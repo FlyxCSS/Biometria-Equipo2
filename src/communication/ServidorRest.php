@@ -80,6 +80,7 @@ function atenderApi(): never
             '/api/v1/recuperaciones' => ['POST'],
             '/api/v1/recuperaciones/confirmacion' => ['POST'],
             '/api/v1/solicitudes' => ['POST'],
+            '/api/v1/asistente' => ['POST'],
         ];
         $parque = null;
         if (preg_match('~^/api/v1/parques/([1-9][0-9]{0,8})/mediciones/ultima$~D', $ruta, $coincidencias)) {
@@ -159,6 +160,11 @@ function atenderApi(): never
             } elseif ($ruta === '/api/v1/mediciones') {
                 $resultado = $logica->guardarMedicion($usuario, $datos);
                 $estado = $resultado['duplicada'] ? 200 : 201;
+            } elseif ($ruta === '/api/v1/asistente') {
+                // Chat del asistente: límite por cuenta (10 preguntas / 15 min) y permisos del propio usuario.
+                $logica->limitar($ruta, $_SERVER['REMOTE_ADDR'] ?? 'desconocida', (string)$usuario['id_usuario']);
+                require_once dirname(__DIR__) . '/business_logic/Asistente.php';
+                $resultado = (new Asistente($logica, $config, $usuario))->responder($datos);
             } elseif ($ruta === '/api/v1/soporte/hilos') {
                 if ($metodo === 'POST') {
                     $logica->limitar($ruta, $_SERVER['REMOTE_ADDR'] ?? 'desconocida', (string)$usuario['id_usuario']);

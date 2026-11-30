@@ -20,9 +20,9 @@ Aportación: Interfaz accesible de acceso, alta, última lectura y recuperación
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SENDA · Parque</title>
-  <link rel="stylesheet" href="/css/estilos.css?v=20261127">
-  <script src="/js/LogicaFake.js?v=20261127" defer></script>
-  <script src="/js/app.js?v=20261127" defer></script>
+  <link rel="stylesheet" href="/css/estilos.css?v=20261130">
+  <script src="/js/LogicaFake.js?v=20261130" defer></script>
+  <script src="/js/app.js?v=20261130" defer></script>
 </head>
 <body>
   <header class="cabecera"><a class="marca" href="/acceso"><img src="/assets/senda.svg" alt="" width="32" height="30.1714"><span>SENDA<small>por Ozora</small></span></a><span class="etiqueta">Web auxiliar · Sprint 2</span><nav id="navegacion-privada" aria-label="Navegación del panel" hidden><a class="solo-jefe" href="#ultima-lectura">Última medición</a><a class="solo-jefe" href="#alta-trabajador">Registrar trabajador</a><a href="#soporte">Soporte técnico</a></nav><a class="volver-publica" href="/">Volver a OZORA</a></header>
@@ -96,6 +96,14 @@ Aportación: Interfaz accesible de acceso, alta, última lectura y recuperación
           <article id="detalle-hilo" class="tarjeta detalle-hilo" aria-live="polite"><p class="nota">Selecciona una consulta para ver la conversación.</p></article>
         </div>
       </section>
+      <button id="abrir-asistente" class="lanzador-asistente" type="button" aria-expanded="false" aria-controls="asistente"><span aria-hidden="true">✦</span> Asistente</button>
+      <aside id="asistente" class="asistente" aria-label="Asistente ambiental" hidden>
+        <div class="cabecera-asistente"><div><p class="ceja">Asistente ambiental</p><p class="sub-asistente">Tus datos de SENDA + calidad del aire + internet</p></div><button id="cerrar-asistente" class="cerrar-asistente" type="button" aria-label="Cerrar el asistente">×</button></div>
+        <div id="conversacion-asistente" class="mensajes-asistente" aria-live="polite"></div>
+        <div id="sugerencias-asistente" class="sugerencias-asistente"></div>
+        <form id="form-asistente" class="form-asistente"><label class="solo-lector" for="pregunta-asistente">Tu pregunta</label><textarea id="pregunta-asistente" rows="2" maxlength="1000" placeholder="Pregunta sobre el aire o tus mediciones…" required></textarea><button type="submit" aria-label="Enviar pregunta">Enviar</button></form>
+        <p class="nota pie-asistente">Información orientativa. No sustituye a fuentes oficiales ni a consejo médico.</p>
+      </aside>
     </section>
   </main>
   <footer>OZORA / SENDA · Entorno auxiliar de integración</footer>

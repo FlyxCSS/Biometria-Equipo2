@@ -148,12 +148,18 @@ class LogicaFake {
     }
 
 
+    /** Asistente ambiental: { pregunta, historial: [{ rol: 'usuario'|'asistente', texto }] } → { respuesta, modo, fuentes }. */
+    preguntarAsistente(token, datos) {
+        return this.#pedir('/asistente', 'POST', token, datos, 90000);
+    }
+
+
     /** --------------------
      * Diseño lógico: ruta: Text, metodo: Text, token: Text, datos: Dato --> #pedir() -->
      * Dato <--
      * Descripción: #pedir. Expone operaciones del negocio y encapsula su invocación remota
      * -------------------- */
-    async #pedir(ruta, metodo, token, datos = null) {
+    async #pedir(ruta, metodo, token, datos = null, espera = 15000) {
         const headers = { Accept: 'application/json' };
         if (token) headers.Authorization = 'Bearer ' + token;
         if (datos !== null) headers['Content-Type'] = 'application/json';
@@ -161,7 +167,7 @@ class LogicaFake {
         try {
             respuesta = await fetch(this.#base + '/api/v1' + ruta, {
                 method: metodo, headers, body: datos === null ? null : JSON.stringify(datos),
-                cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(15000),
+                cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(espera),
             });
         } catch (causa) {
             throw new Error('No se ha podido contactar con el servidor. Comprueba la conexión antes de reintentar.');

@@ -68,6 +68,18 @@ Reglas de seguridad (obligatorias):
    Y pídele: «Lee `src/agente/AGENTS.md` y responde: ¿cómo está hoy el ozono en el parque comparado con lo que mide nuestro llavero?»
 5. Guarda la conversación y la evaluación en `outputs/AAAA-MM-DD/` con la [plantilla](outputs/plantilla.md).
 
-## Siguiente paso (fuera de esta prueba)
+## Chat en la web (prototipo)
 
-Integrarlo como chat: una ruta `/api/v1/asistente` en el servidor que llama al modelo con estos MCP, con el token del usuario que pregunta y un límite de preguntas por día. La app y la web solo envían la pregunta y muestran la respuesta. Ver [la especificación](inputs/spec/ESPECIFICACION.md).
+El panel web (`/acceso`) tiene un botón flotante **✦ Asistente** para todos los roles. Flujo:
+
+```text
+Chat (app.js) → LogicaFake.preguntarAsistente → POST /api/v1/asistente (token del usuario, 10 preguntas / 15 min)
+             → business_logic/Asistente.php → herramientas PHP equivalentes a los MCP (permisos del propio usuario)
+                                              + búsqueda web de la API de Claude
+```
+
+- **Con clave** (`asistente_api_key` en la configuración privada) y el SDK instalado (`composer install` en `src/`, dependencia `anthropic-ai/sdk`): bucle de agente con Claude Opus 5.5, esfuerzo bajo para responder rápido, búsqueda web del servidor de la API y reintento automático con otro modelo si un filtro de seguridad rechaza la petición.
+- **Sin clave**: **modo demostración**. Elige herramientas por palabras clave y redacta una respuesta fija con los datos reales. Sirve para ver el chat; no razona ni busca en internet.
+- El sistema del modelo incluye [el contexto](context/CONTEXTO.md) y las reglas de seguridad de este documento. Las herramientas se ofrecen según el rol: `ultima_medicion_parque` solo al jefe y `mis_mediciones` solo al trabajador.
+
+En un servidor como Plesk, ejecutar PHP y llamar a la API desde la petición es lo más sencillo. Si más adelante el agente necesita conversaciones largas o tareas en segundo plano, Claude Managed Agents (beta) puede alojar el bucle y conectarse a estos MCP.

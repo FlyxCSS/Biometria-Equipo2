@@ -259,8 +259,144 @@ async function abrirPanel() {
     elemento('soporte').hidden = !conSoporte;
     for (const enlace of document.querySelectorAll('#navegacion-privada .solo-jefe')) enlace.hidden = !jefe;
     if (conSoporte) prepararSoporte(tecnico);
+    prepararAsistente();
     if (jefe) await actualizarLectura();
     if (conSoporte) await cargarHilos();
+}
+
+
+
+/* ====================================================================================
+ * Asistente ambiental: chat flotante que cruza los datos del usuario con calidad del aire,
+ * tiempo e internet (POST /api/v1/asistente). El texto llega como datos: se pinta con
+ * textContent y solo **negrita**, _cursiva_ y listas "- " se convierten en etiquetas.
+ * ==================================================================================== */
+let historialAsistente = [];
+
+const SUGERENCIAS = {
+    jefe_parque: ['¿Cuál ha sido la última medición del parque?', '¿Se parece lo que mide el llavero al modelo europeo?', '¿Hay algún aviso por ozono en la Comunitat Valenciana?'],
+    trabajador: ['Resume mis mediciones de esta semana', '¿Por qué el ozono sube por la tarde?', '¿Cómo está el aire ahora mismo?'],
+    otros: ['¿Cómo está el aire ahora en el parque?', '¿Qué tiempo hace y cómo afecta al ozono?', '¿Qué dice la normativa europea sobre el ozono?'],
+};
+
+/** Prepara el chat vacío con un saludo y sugerencias según el rol. */
+function prepararAsistente() {
+    historialAsistente = [];
+    const conversacion = elemento('conversacion-asistente');
+    conversacion.replaceChildren();
+    burbujaAsistente('respuesta', `Hola, ${usuarioActual.nombre.split(' ')[0]}. Puedo consultar tus datos de SENDA, la calidad del aire y el tiempo en la zona, y buscar avisos oficiales. ¿Qué quieres saber?`);
+    const sugerencias = elemento('sugerencias-asistente');
+    sugerencias.replaceChildren();
+    for (const texto of SUGERENCIAS[usuarioActual.rol] || SUGERENCIAS.otros) {
+        const boton = document.createElement('button');
+        boton.type = 'button';
+        boton.textContent = texto;
+        boton.addEventListener('click', () => { elemento('pregunta-asistente').value = texto; elemento('form-asistente').requestSubmit(); });
+        sugerencias.append(boton);
+    }
+    sugerencias.hidden = false;
+}
+
+/** Abre o cierra el panel del chat y lleva el foco donde corresponde. */
+function alternarAsistente(abrir) {
+    elemento('asistente').hidden = !abrir;
+    elemento('abrir-asistente').setAttribute('aria-expanded', String(abrir));
+    (abrir ? elemento('pregunta-asistente') : elemento('abrir-asistente')).focus();
+}
+
+/** Convierte el texto de la respuesta en párrafos y listas sin interpretar HTML. */
+function textoConFormato(contenedor, texto) {
+    const enLinea = (destino, linea) => {
+        for (const trozo of linea.split(/(\*\*[^*]+\*\*|_[^_]+_)/g)) {
+            if (!trozo) continue;
+            const marca = trozo.startsWith('**') && trozo.endsWith('**') ? 'strong' : trozo.length > 2 && trozo.startsWith('_') && trozo.endsWith('_') ? 'em' : '';
+            if (!marca) { destino.append(trozo); continue; }
+            const nodo = document.createElement(marca);
+            nodo.textContent = marca === 'strong' ? trozo.slice(2, -2) : trozo.slice(1, -1);
+            destino.append(nodo);
+        }
+    };
+    for (const bloque of texto.split(/\n{2,}/)) {
+        const lineas = bloque.split('\n').filter(l => l.trim());
+        if (!lineas.length) continue;
+        if (lineas.every(l => /^\s*[-*•] /.test(l))) {
+            const lista = document.createElement('ul');
+            for (const l of lineas) { const item = document.createElement('li'); enLinea(item, l.replace(/^\s*[-*•] /, '')); lista.append(item); }
+            contenedor.append(lista);
+        } else {
+            const p = document.createElement('p');
+            lineas.forEach((l, i) => { if (i) p.append(document.createElement('br')); enLinea(p, l); });
+            contenedor.append(p);
+        }
+    }
+}
+
+/** Añade una burbuja al chat. tipo: usuario | respuesta | error | escribiendo. */
+function burbujaAsistente(tipo, texto = '', extra = {}) {
+    const burbuja = document.createElement('div');
+    burbuja.className = 'burbuja-asistente ' + (tipo === 'escribiendo' ? 'respuesta' : tipo);
+    if (tipo === 'escribiendo') {
+        burbuja.setAttribute('aria-label', 'El asistente está consultando las fuentes');
+        burbuja.innerHTML = '<span class="escribiendo"><i></i><i></i><i></i></span>';
+    } else if (tipo === 'usuario') {
+        burbuja.textContent = texto;
+    } else {
+        textoConFormato(burbuja, texto);
+    }
+    if (extra.fuentes?.length) {
+        const fuentes = document.createElement('div');
+        fuentes.className = 'fuentes-asistente';
+        fuentes.append('Fuentes:');
+        for (const fuente of extra.fuentes) {
+            let nodo;
+            if (/^https?:\/\//.test(fuente)) {
+                nodo = document.createElement('a');
+                nodo.href = fuente; nodo.target = '_blank'; nodo.rel = 'noopener noreferrer';
+                nodo.textContent = new URL(fuente).hostname.replace(/^www\./, '');
+            } else {
+                nodo = document.createElement('span');
+                nodo.textContent = fuente;
+            }
+            fuentes.append(nodo);
+        }
+        burbuja.append(fuentes);
+    }
+    if (extra.modo === 'demostracion') {
+        const modo = document.createElement('span');
+        modo.className = 'modo-asistente';
+        modo.textContent = 'Modo demostración';
+        burbuja.append(modo);
+    }
+    const conversacion = elemento('conversacion-asistente');
+    conversacion.append(burbuja);
+    conversacion.scrollTop = conversacion.scrollHeight;
+    return burbuja;
+}
+
+/** Envía la pregunta con el historial reciente y pinta la respuesta. */
+async function preguntarAsistente(evento) {
+    evento.preventDefault();
+    const campo = elemento('pregunta-asistente');
+    const boton = elemento('form-asistente').querySelector('button[type="submit"]');
+    const pregunta = campo.value.trim();
+    if (!pregunta || boton.disabled) return;
+    elemento('sugerencias-asistente').hidden = true;
+    burbujaAsistente('usuario', pregunta);
+    campo.value = '';
+    boton.disabled = true;
+    const espera = burbujaAsistente('escribiendo');
+    try {
+        const datos = await conSesion(() => logica.preguntarAsistente(tokenSesion, { pregunta, historial: historialAsistente.slice(-10) }));
+        espera.remove();
+        burbujaAsistente('respuesta', datos.respuesta, datos);
+        historialAsistente.push({ rol: 'usuario', texto: pregunta }, { rol: 'asistente', texto: datos.respuesta });
+    } catch (error) {
+        espera.remove();
+        burbujaAsistente('error', error.message);
+    } finally {
+        boton.disabled = false;
+        campo.focus();
+    }
 }
 
 
@@ -554,6 +690,9 @@ async function cerrarSesion() {
         elemento('form-consulta').reset();
         elemento('lista-hilos').replaceChildren();
         hiloAbierto = null;
+        historialAsistente = [];
+        elemento('conversacion-asistente').replaceChildren();
+        alternarAsistente(false);
         mostrar('acceso');
         mensaje('Sesión cerrada.');
     } catch (error) { mensaje(error.message, true); }
@@ -659,6 +798,14 @@ elemento('salir').addEventListener('click', cerrarSesion);
 elemento('form-consulta').addEventListener('submit', crearConsulta);
 elemento('recargar-soporte').addEventListener('click', cargarHilos);
 elemento('estado-soporte').addEventListener('change', cargarHilos);
+elemento('abrir-asistente').addEventListener('click', () => alternarAsistente(true));
+elemento('cerrar-asistente').addEventListener('click', () => alternarAsistente(false));
+elemento('form-asistente').addEventListener('submit', preguntarAsistente);
+elemento('pregunta-asistente').addEventListener('keydown', evento => {
+    // Intro envía; Mayús+Intro hace salto de línea.
+    if (evento.key === 'Enter' && !evento.shiftKey) { evento.preventDefault(); elemento('form-asistente').requestSubmit(); }
+});
+elemento('asistente').addEventListener('keydown', evento => { if (evento.key === 'Escape') alternarAsistente(false); });
 
 const fragmento = new URLSearchParams(location.hash.slice(1));
 if (fragmento.has('token')) {

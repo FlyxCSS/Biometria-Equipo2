@@ -19,4 +19,9 @@ return [
     'mail_from' => 'senda@example.org',
     'mail_directory' => dirname(__DIR__, 2) . '/var/mail',
     'session_hours' => 24,
+    // Asistente ambiental (opcional). Sin clave o sin `composer install` en src/, el chat funciona en modo demostración.
+    'asistente_api_key' => '', // Clave de la API de Claude (Anthropic). Nunca en Git.
+    // Solo para pruebas locales sin OpenSSL: bases HTTP alternativas de Open-Meteo.
+    // 'open_meteo_aire' => 'http://127.0.0.1:8791/aire',
+    // 'open_meteo_tiempo' => 'http://127.0.0.1:8791/tiempo',
 ];
