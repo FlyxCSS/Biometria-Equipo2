@@ -54,6 +54,7 @@ Biometria-Equipo2/
 │   ├── prompts/                 Un xxx_prompt.md por módulo y uso_prompt.md
 │   └── materiales/              Guías, contratos, informes, evidencias y referencias
 ├── src/
+│   ├── agente/                  Prototipo del asistente ambiental con MCP (ver agente/AGENTS.md)
 │   ├── android/                 App, recursos y pruebas Java
 │   ├── business_logic/          Reglas, validación, persistencia y correo
 │   ├── communication/           Adaptadores REST y entrada Plesk

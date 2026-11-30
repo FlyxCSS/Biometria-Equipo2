@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "senda-datos": {
+      "command": "node",
+      "args": ["src/agente/skills/senda-datos/servidor.js"]
+    },
+    "medio-ambiente": {
+      "command": "node",
+      "args": ["src/agente/skills/medio-ambiente/servidor.js"]
+    }
+  }
+}
