@@ -38,7 +38,7 @@ Aportación: Recursos y configuración del componente android.
 <com.google.android.material.button.MaterialButton android:id="@+id/home_heat_toggle" style="@style/HomeMapButton" android:layout_width="48dp" android:layout_height="48dp" android:text="" app:icon="@drawable/ic_s_layers" app:iconTint="@color/senda_ink" app:iconSize="24dp" app:iconPadding="0dp" app:iconGravity="textStart" android:contentDescription="Mostrar u ocultar capa de ozono" android:checkable="true"/>
 <com.google.android.material.button.MaterialButton android:id="@+id/home_recenter" style="@style/HomeMapButton" android:layout_width="48dp" android:layout_height="48dp" android:text="" android:contentDescription="@string/home_locate" app:icon="@drawable/ic_s_navigate" app:iconTint="@color/senda_ink" app:iconSize="22dp" app:iconPadding="0dp" app:iconGravity="textStart"/>
 </LinearLayout>
-<ImageButton android:id="@+id/home_assistant" android:layout_width="56dp" android:layout_height="56dp" android:layout_marginTop="14dp" android:background="@drawable/s_chat_button" android:src="@drawable/ic_s_chat" android:padding="14dp" android:scaleType="fitCenter" android:elevation="6dp" android:contentDescription="Abrir el asistente ambiental"/>
+<ImageButton android:id="@+id/home_assistant" android:layout_width="56dp" android:layout_height="56dp" android:layout_marginTop="14dp" android:background="@drawable/s_chat_button" android:src="@drawable/ic_s_chat" android:padding="14dp" android:scaleType="fitCenter" android:elevation="0dp" android:stateListAnimator="@null" android:contentDescription="Abrir el asistente ambiental"/>
 </LinearLayout>
 </LinearLayout>
 </LinearLayout>
