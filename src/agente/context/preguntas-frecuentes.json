@@ -27,7 +27,13 @@
         "comienz",
         "inicio un recorrido",
         "inicio una ruta",
-        "hacer un recorrido"
+        "hacer un recorrido",
+        "como uso la app",
+        "como funciona la app",
+        "como se usa",
+        "que tengo que hacer",
+        "primeros pasos",
+        "empezar a usar"
       ],
       "relacionadas": [
         "ruta",
@@ -101,7 +107,16 @@
         "poner el llavero",
         "conectar el llavero",
         "conecto el llavero",
-        "asociar"
+        "asociar",
+        "conect",
+        "configur",
+        "enlaz",
+        "sincronizar el llavero",
+        "usar el llavero",
+        "poner en marcha el llavero",
+        "activar el llavero",
+        "encender el llavero",
+        "registrar el llavero"
       ],
       "relacionadas": [
         "llavero",
@@ -187,7 +202,14 @@
         "no recibo",
         "no me llega",
         "no conecta el llavero",
-        "no se conecta"
+        "no se conecta",
+        "no lo detecta",
+        "no lo encuentra",
+        "no aparece el llavero",
+        "no sale el llavero",
+        "no funciona el llavero",
+        "el llavero no funciona",
+        "no va el llavero"
       ],
       "relacionadas": [
         "llavero",
@@ -279,7 +301,11 @@
         "veo mis rutas",
         "veo las rutas",
         "ver las rutas",
-        "mis rutas"
+        "mis rutas",
+        "no aparece la ruta",
+        "no sale la ruta",
+        "donde esta mi ruta",
+        "donde esta el recorrido"
       ],
       "relacionadas": [
         "ruta",
@@ -343,7 +369,12 @@
         "sin cobertura",
         "sin datos moviles",
         "envio al servidor",
-        "reintentar"
+        "reintentar",
+        "no se guardan",
+        "se han perdido",
+        "se pierden",
+        "no aparecen mis mediciones",
+        "no salen mis mediciones"
       ],
       "relacionadas": [
         "datos",
@@ -678,7 +709,9 @@
         "que es el llavero",
         "para que sirve el llavero",
         "que hace el llavero",
-        "que sensor"
+        "que sensor",
+        "que mide el llavero",
+        "como funciona el llavero"
       ],
       "relacionadas": [
         "llavero",

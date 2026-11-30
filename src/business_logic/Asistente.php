@@ -526,8 +526,24 @@ final class Asistente
     /** Minúsculas y sin tildes, para reconocer palabras escritas de cualquier forma. */
     private static function normalizar(string $texto): string
     {
-        return trim(strtr(mb_strtolower($texto), ['á' => 'a', 'é' => 'e', 'í' => 'i', 'ó' => 'o', 'ú' => 'u', 'ü' => 'u', 'ñ' => 'n', '¿' => '', '¡' => '']));
+        $t = trim(strtr(mb_strtolower($texto), ['á' => 'a', 'é' => 'e', 'í' => 'i', 'ó' => 'o', 'ú' => 'u', 'ü' => 'u', 'ñ' => 'n', '¿' => '', '¡' => '']));
+        // Sinónimos: cada persona llama distinto a las mismas cosas. Se reducen a la palabra que usa la guía.
+        return preg_replace(array_keys(self::SINONIMOS), array_values(self::SINONIMOS), $t);
     }
+
+
+
+    private const SINONIMOS = [
+        '/\b(el|la|un|una|mi) (sensor|dispositivo|medidor|aparato|cacharro|llaverito)\b/u' => '$1 llavero',
+        '/\b(sensores|dispositivos|medidores|aparatos)\b/u' => 'llaveros',
+        '/\b(sensor|dispositivo|medidor|aparato)\b/u' => 'llavero',
+        '/\b(aplicacion|aplicaciones)\b/u' => 'app',
+        '/\b(medidas|registros|valores)\b/u' => 'mediciones',
+        '/\b(movil|smartphone|telefono movil)\b/u' => 'movil',
+        '/\b(el |la |mi |tu )?(password|pass|clave de acceso|clave)\b/u' => 'la contrasena',
+        '/\b(login|loguear|loguearme|logearme)\b/u' => 'iniciar sesion',
+        '/\b(paseo|trayecto|camino)\b/u' => 'recorrido',
+    ];
 
 
 
@@ -602,7 +618,8 @@ final class Asistente
         foreach (self::preguntasFrecuentes() as $entrada) {
             if (!empty($entrada['roles']) && !in_array($rol, $entrada['roles'], true)) continue;
             $total = 0;
-            foreach ($entrada['claves'] ?? [] as $clave) if ($esta($clave)) $total += 2;
+            // Las frases largas y concretas pesan un poco más, para desempatar («no me conecta» frente a «conect»).
+            foreach ($entrada['claves'] ?? [] as $clave) if ($esta($clave)) $total += 2 + mb_strlen($clave) / 100;
             foreach ($entrada['relacionadas'] ?? [] as $palabra) if ($esta($palabra)) $total += 1;
             if ($total > $puntos) { $puntos = $total; $mejor = $entrada; }
         }
