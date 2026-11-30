@@ -15,7 +15,7 @@ agente/
 ├── AGENTS.md              Este documento: qué es el agente y cómo se usa
 ├── mcp.json               Ejemplo de configuración MCP para probarlo con un cliente (Claude Code, Claude Desktop…)
 ├── context/CONTEXTO.md    Conocimiento de dominio: unidades, umbrales, fuentes y reglas de respuesta
-├── context/preguntas-frecuentes.json  Guía de uso de la app y la web (≈45 respuestas); editable sin tocar código
+├── context/preguntas-frecuentes.json  Guía de uso de la app y la web (41 respuestas); editable sin tocar código
 ├── inputs/spec/           Especificación de la prueba: objetivo, preguntas de ejemplo y criterios de aceptación
 ├── outputs/               Conversaciones de prueba y evaluaciones (una carpeta por fecha)
 └── skills/                Un servidor MCP por fuente de datos (+ SKILL.md con su uso)
