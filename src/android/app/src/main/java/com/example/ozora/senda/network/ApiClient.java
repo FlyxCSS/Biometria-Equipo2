@@ -59,6 +59,16 @@ public final class ApiClient {
      * Descripción: Usa HTTPS, límites de tiempo y mensajes JSON del servidor
      * -------------------- */
     public JSONObject pedir(String metodo,String ruta,String token,JSONObject datos) throws Exception {
+        return pedir(metodo,ruta,token,datos,8000);
+    }
+
+
+    /** --------------------
+     * Diseño lógico: metodo: Text, ruta: Text, token: Text, datos: Datos, espera: Z --> pedir() -->
+     * Datos <--
+     * Descripción: Igual que pedir(), con un tiempo de lectura propio para operaciones lentas (asistente)
+     * -------------------- */
+    public JSONObject pedir(String metodo,String ruta,String token,JSONObject datos,int espera) throws Exception {
         if(base.isEmpty()) throw new Error(0,"Falta configurar SENDA_API_BASE con la dirección HTTPS del servidor.");
         URL url=new URL(base+ruta);
         boolean emuladorLocal=depuracion && "http".equals(url.getProtocol())
@@ -66,7 +76,7 @@ public final class ApiClient {
         if(!url.getProtocol().equals("https") && !emuladorLocal) throw new Error(0,"La dirección del servidor debe usar HTTPS.");
         HttpURLConnection con=(HttpURLConnection)url.openConnection();
         try {
-            con.setConnectTimeout(8000); con.setReadTimeout(8000); con.setInstanceFollowRedirects(false);
+            con.setConnectTimeout(8000); con.setReadTimeout(espera); con.setInstanceFollowRedirects(false);
             con.setRequestMethod(metodo);
             con.setRequestProperty("Accept","application/json");
             if(token!=null) con.setRequestProperty("Authorization","Bearer "+token);

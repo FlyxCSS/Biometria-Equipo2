@@ -56,6 +56,18 @@ public final class LogicaFake {
 
 
     /** --------------------
+     * Diseño lógico: token: Text, pregunta: Text, historial: [Datos] --> preguntarAsistente() -->
+     * Datos <--
+     * Descripción: Pregunta al asistente ambiental con los permisos de la sesión
+     * -------------------- */
+    public JSONObject preguntarAsistente(String token, String pregunta, org.json.JSONArray historial) throws Exception {
+        // Respuesta: { respuesta, modo, fuentes[] }. Puede tardar si consulta varias fuentes.
+        return transporte.pedir("POST", "/asistente", token,
+                new JSONObject().put("pregunta", pregunta).put("historial", historial), 60000);
+    }
+
+
+    /** --------------------
      * Diseño lógico: token: Text --> consultarSesion() -->
      * Datos <--
      * Descripción: Consultar Sesion. Expone operaciones del negocio y encapsula su invocación remota

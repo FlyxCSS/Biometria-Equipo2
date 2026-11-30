@@ -79,7 +79,8 @@ Chat (app.js) → LogicaFake.preguntarAsistente → POST /api/v1/asistente (toke
 ```
 
 - **Con clave** (`asistente_api_key` en la configuración privada) y el SDK instalado (`composer install` en `src/`, dependencia `anthropic-ai/sdk`): bucle de agente con Claude Opus 5.5, esfuerzo bajo para responder rápido, búsqueda web del servidor de la API y reintento automático con otro modelo si un filtro de seguridad rechaza la petición.
-- **Sin clave**: **modo demostración**. Elige herramientas por palabras clave y redacta una respuesta fija con los datos reales. Sirve para ver el chat; no razona ni busca en internet.
+- **Sin clave**: **modo demostración**. Reconoce el tema por palabras clave, sigue seguimientos cortos («¿y ayer?», «¿eso es malo?», «¿y comparado con el modelo?») usando el historial, filtra por hoy, ayer, semana, mañanas o tardes, y responde dudas de uso de la app (tomar mediciones, vincular el llavero, envíos pendientes, permisos, contraseña). Usa datos reales, pero no razona ni busca en internet. Sin clave no hay límite por cuenta, solo el general por IP.
+- **App Android**: botón flotante **Asistente** en todas las pestañas salvo Rutas, que abre `AsistenteActivity` con la misma API.
 - El sistema del modelo incluye [el contexto](context/CONTEXTO.md) y las reglas de seguridad de este documento. Las herramientas se ofrecen según el rol: `ultima_medicion_parque` solo al jefe y `mis_mediciones` solo al trabajador.
 
 En un servidor como Plesk, ejecutar PHP y llamar a la API desde la petición es lo más sencillo. Si más adelante el agente necesita conversaciones largas o tareas en segundo plano, Claude Managed Agents (beta) puede alojar el bucle y conectarse a estos MCP.

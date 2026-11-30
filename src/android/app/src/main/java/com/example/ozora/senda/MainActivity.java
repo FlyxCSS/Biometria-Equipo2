@@ -287,6 +287,10 @@ public final class      MainActivity extends FieldScreen {
         section = findViewById(destino == R.id.tab_inicio ? R.id.home_host : R.id.section_host);
         routeCards.clear();
         findViewById(R.id.routes_primary_action).setVisibility(destino==R.id.tab_rutas?View.VISIBLE:View.GONE);
+        // Asistente: en todas las secciones salvo Rutas, donde el botón de ruta ocupa ese sitio.
+        View asistente = findViewById(R.id.main_assistant);
+        asistente.setVisibility(destino==R.id.tab_rutas?View.GONE:View.VISIBLE);
+        asistente.setOnClickListener(v -> startActivity(new Intent(this, com.example.ozora.senda.ui.AsistenteActivity.class)));
         tab = destino;
         backToHome.setEnabled(destino != R.id.tab_inicio);
         section.removeAllViews();

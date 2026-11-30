@@ -58,7 +58,7 @@ final class Asistente
             return ['respuesta' => $this->conClaude($pregunta, $historial, $clave), 'modo' => 'claude',
                 'fuentes' => array_values(array_unique($this->fuentes))];
         }
-        return ['respuesta' => $this->demostracion($pregunta), 'modo' => 'demostracion',
+        return ['respuesta' => $this->demostracion($pregunta, $historial), 'modo' => 'demostracion',
             'fuentes' => array_values(array_unique($this->fuentes))];
     }
 
@@ -335,70 +335,301 @@ final class Asistente
 
 
     /** --------------------
-     * Diseño lógico: pregunta: Text --> demostracion() -->
+     * Diseño lógico: pregunta: Text, historial: [Dato] --> demostracion() -->
      * Text <--
-     * Descripción: Sin clave del modelo: elige herramientas por palabras clave y redacta una respuesta fija.
-     * Sirve para enseñar el chat con datos reales; no razona ni busca en internet.
+     * Descripción: Sin clave del modelo: detecta la intención por palabras clave y, si la pregunta es un
+     * seguimiento ("¿y ayer?", "¿eso es malo?"), hereda el tema de la pregunta anterior. Responde solo a lo
+     * que se pregunta con datos reales; no razona ni busca en internet.
      * -------------------- */
-    private function demostracion(string $pregunta): string
+    private function demostracion(string $pregunta, array $historial): string
     {
-        $p = mb_strtolower($pregunta);
-        $partes = [];
-        $propio = preg_match('/parque|últim|ultim|mi[s]? |medici|ruta|semana|hoy|llavero|mido|medido/u', $p);
-        $externo = preg_match('/aire|ozono|o3|modelo|europ|oficial|ahora|compar|parec/u', $p);
-        $tiempo = preg_match('/tiempo|calor|sol|temperatura|viento|tarde|por qu/u', $p);
-        if (!$propio && !$externo && !$tiempo) $propio = $externo = 1;
+        $p = self::normalizar($pregunta);
+        $comoApp = self::ayudaApp($p);
+        if ($comoApp !== null) return $comoApp;
+        $temas = self::temas($p);
+        $periodo = self::periodo($p);
+        $continua = (bool)preg_match('/^(y|e|pero|entonces|vale|ok|y si)\b|\b(eso|ese|esa|esto|cuando|peor|mejor|maximo|minimo|pico)\b/u', $p);
+        $describirPropio = true;
+        $valorarModelo = false;
+        // Seguimiento solo si lo parece: «¿y ayer?», «¿eso es malo?»… no un texto sin sentido.
+        if ((!$temas && $periodo !== null) || $continua) {
+            // Seguimiento: se continúa el tema de la última pregunta del usuario que tuviera uno, con el
+            // periodo más reciente mencionado («resume la semana» → «¿y ayer?» → «¿eso es malo?» = ayer).
+            $periodoReciente = null;
+            for ($i = count($historial) - 1; $i >= 0; $i--) {
+                if ($historial[$i]['role'] !== 'user') continue;
+                $anterior = self::normalizar($historial[$i]['content']);
+                $periodoReciente ??= self::periodo($anterior);
+                $heredados = array_diff(self::temas($anterior), ['saludo', 'gracias', 'ayuda', 'definicion', 'valoracion', 'causa']);
+                if (!$heredados) continue;
+                if (!$temas) {
+                    $temas = array_values($heredados);
+                } elseif (array_intersect(['valoracion', 'externo'], $temas) && !in_array('propio', $temas, true)
+                    && in_array('propio', $heredados, true)) {
+                    // «¿eso es malo?» o «¿y comparado con el modelo?» tras hablar de las mediciones:
+                    // usa esas mediciones sin repetir el resumen.
+                    $temas[] = 'propio';
+                    $describirPropio = false;
+                } elseif (in_array('valoracion', $temas, true) && in_array('externo', $heredados, true)) {
+                    $valorarModelo = true; // «¿y es bueno?» tras preguntar por el aire: valora el dato del modelo.
+                }
+                $periodo ??= $periodoReciente;
+                break;
+            }
+        }
+        $temas = array_values(array_unique($temas));
+        if ($temas === ['gracias']) return '¡De nada! Si quieres, pregúntame por tus mediciones, el aire de ahora o el tiempo.';
+        if ($temas === ['saludo'] || $temas === ['saludo', 'gracias']) return self::ayuda('¡Hola!');
+        if (!$temas || $temas === ['ayuda']) {
+            return self::ayuda($temas ? 'Te cuento lo que sé hacer.' : 'No estoy seguro de haberte entendido.');
+        }
 
-        $ppbPropio = null;
+        $partes = [];
+        if (in_array('definicion', $temas, true)) {
+            $partes[] = 'El **ozono troposférico (O3)** es un contaminante que se forma cerca del suelo cuando el sol actúa sobre '
+                . 'gases del tráfico y la industria. Se mide en **ppb** (partes por mil millones) o en µg/m³ (1 ppb ≈ 2 µg/m³). '
+                . 'En la app, menos de 45 ppb es calidad buena, de 45 a 75 moderada y desde 75 mala. '
+                . 'La UE avisa a la población a partir de 180 µg/m³ (≈ 90 ppb) de media en una hora.';
+        }
+        $valor = null;
+        $momento = '';
         try {
-            if ($propio && $this->usuario['rol'] === 'jefe_parque') {
-                $m = $this->ultimaMedicionParque();
-                if (isset($m['valor_ppb'])) {
-                    $ppbPropio = $m['valor_ppb'];
-                    $partes[] = "La última medición del parque es de **{$m['valor_ppb']} ppb** de ozono (calidad {$m['estado']}), "
-                        . 'tomada el ' . self::fecha($m['fecha_hora']) . " por el llavero {$m['llavero']}.";
-                } else {
-                    $partes[] = 'El parque todavía no tiene mediciones de ozono.';
-                }
-            } elseif ($propio && $this->usuario['rol'] === 'trabajador') {
-                $r = $this->misMediciones(60)['resumen'];
-                if ($r) {
-                    $ppbPropio = $r['media_ppb'];
-                    $partes[] = "En tus últimas {$r['lecturas']} lecturas (desde el " . self::fecha($r['desde']) . ") el ozono ha ido de "
-                        . "{$r['minimo_ppb']} a **{$r['maximo_ppb']} ppb**, con una media de {$r['media_ppb']} ppb. "
-                        . "Calidad buena en {$r['por_estado']['buena']}, moderada en {$r['por_estado']['moderada']} y mala en "
-                        . "{$r['por_estado']['mala']}. El máximo fue el " . self::fecha($r['momento_maximo']) . '.';
-                } else {
-                    $partes[] = 'Todavía no tienes mediciones de ozono.';
-                }
+            if (in_array('propio', $temas, true)
+                || (in_array('valoracion', $temas, true) && !in_array('externo', $temas, true) && !$valorarModelo)) {
+                [$texto, $valor, $momento] = $this->datosPropios($periodo, $describirPropio && in_array('propio', $temas, true));
+                if ($texto !== '') $partes[] = $texto;
             }
         } catch (ErrorDominio $error) {
             $partes[] = 'No he podido leer tus datos de SENDA: ' . $error->getMessage();
         }
         try {
-            if ($externo) {
+            if ((in_array('externo', $temas, true) || $valorarModelo) && $periodo !== null && in_array($periodo[2], ['hoy', 'ayer'], true)
+                && !in_array('propio', $temas, true)) {
+                // El modelo también da la serie horaria de las últimas 48 h.
+                $dia = $periodo[0]->format('Y-m-d');
+                $horas = array_values(array_filter($this->ozonoPorHoras([])['horas'],
+                    static fn(array $h): bool => str_starts_with($h['hora_local'], $dia)));
+                if ($horas) {
+                    $valores = array_column($horas, 'ozono_ppb_aprox');
+                    $pico = $horas[array_search(max($valores), $valores, true)];
+                    if (in_array('externo', $temas, true)) {
+                        $partes[] = 'Según el modelo europeo CAMS (Open-Meteo), ' . $periodo[2] . ' el ozono en la zona del parque fue de '
+                            . min($valores) . ' a **' . max($valores) . ' ppb** aproximadamente, con el máximo hacia las '
+                            . substr($pico['hora_local'], 11, 5) . '.';
+                    }
+                    $valor = (int)round(array_sum($valores) / count($valores));
+                    $momento = 'media de ' . $periodo[2] . ' en la zona según el modelo';
+                    $temas = array_values(array_diff($temas, ['externo']));
+                }
+            }
+            if (in_array('externo', $temas, true)) {
                 $a = $this->calidadAire([]);
                 $texto = 'Según el modelo europeo CAMS (Open-Meteo, a las ' . substr($a['hora_local'], 11, 5) . '), en la zona del parque hay '
                     . "{$a['ozono_ugm3']} µg/m³ de ozono (≈ {$a['ozono_ppb_aprox']} ppb), índice europeo {$a['indice_europeo_eaqi']}.";
-                if ($ppbPropio !== null) {
-                    $diferencia = $ppbPropio - $a['ozono_ppb_aprox'];
-                    $texto .= abs($diferencia) <= 15 ? ' Es parecido a lo que mide el llavero.'
+                if ($valor !== null) {
+                    $diferencia = $valor - $a['ozono_ppb_aprox'];
+                    $texto .= abs($diferencia) <= 15 ? ' Es parecido a lo que marca el llavero.'
                         : ($diferencia > 0 ? " El llavero marca unos {$diferencia} ppb más: puede deberse a la hora, a una zona más soleada o a que el sensor es orientativo."
                             : ' El llavero marca menos que el modelo: el modelo tiene resolución de kilómetros y el sensor es orientativo.');
+                } else {
+                    $valor = $a['ozono_ppb_aprox'];
+                    $momento = 'ahora en la zona, según el modelo';
                 }
                 $partes[] = $texto;
             }
-            if ($tiempo) {
+            if (in_array('valoracion', $temas, true)) {
+                if ($valor === null) {
+                    $a = $this->calidadAire([]);
+                    $valor = $a['ozono_ppb_aprox'];
+                    $momento = 'ahora en la zona, según el modelo CAMS';
+                }
+                $estado = self::estado((int)$valor);
+                $partes[] = "Con **{$valor} ppb** ({$momento}) la calidad del aire por ozono es **{$estado}** según los umbrales de la app. "
+                    . match ($estado) {
+                        'buena' => 'No hay motivo de preocupación por el ozono.',
+                        'moderada' => 'Es un nivel habitual en días soleados; las personas sensibles pueden notar molestias con esfuerzo prolongado al aire libre.',
+                        default => 'Conviene reducir el esfuerzo intenso al aire libre en las horas centrales y seguir los avisos oficiales.',
+                    }
+                    . ' No es una evaluación médica: ante dudas, consulta las recomendaciones de la Conselleria de Sanidad.';
+            }
+            if (array_intersect(['tiempo', 'causa'], $temas)) {
                 $t = $this->tiempo([]);
-                $partes[] = "Ahora hay {$t['temperatura_c']} °C, viento de {$t['viento_kmh']} km/h y {$t['radiacion_solar_wm2']} W/m² de radiación solar "
-                    . '(Open-Meteo). El ozono se forma con sol y calor, por eso suele subir a media tarde y bajar por la noche.';
+                $partes[] = "Ahora hay {$t['temperatura_c']} °C, viento de {$t['viento_kmh']} km/h y {$t['radiacion_solar_wm2']} W/m² de radiación solar (Open-Meteo)."
+                    . (in_array('causa', $temas, true) ? ' El ozono se forma con sol y calor: suele subir desde media mañana, '
+                        . 'llega al máximo a media tarde y baja por la noche. Con viento se dispersa; en días calurosos y sin viento se acumula.' : '');
             }
         } catch (ErrorDominio $error) {
             $partes[] = 'No he podido consultar la fuente externa: ' . $error->getMessage();
         }
-        $partes[] = '_Modo demostración: respuesta generada sin modelo de IA a partir de los datos reales. '
-            . 'Con la clave configurada, el asistente razona, combina las fuentes y busca en internet._';
+        if (!$partes) return self::ayuda('No he encontrado datos para responder a eso.');
+        if (!$historial) $partes[] = '_Modo demostración: respuestas a partir de los datos reales, sin modelo de IA._';
         return implode("\n\n", $partes);
+    }
+
+
+
+    /** Datos propios según el rol, filtrados por periodo. Devuelve [texto, valor de referencia en ppb, cuándo]. */
+    private function datosPropios(?array $periodo, bool $describir): array
+    {
+        $rol = $this->usuario['rol'];
+        if ($rol === 'jefe_parque') {
+            $m = $this->ultimaMedicionParque();
+            if (!isset($m['valor_ppb'])) return ['El parque todavía no tiene mediciones de ozono.', null, ''];
+            $aviso = $periodo ? ' Desde aquí solo puedo ver la última medición del parque, no las de un periodo.' : '';
+            $texto = $describir ? "La última medición del parque es de **{$m['valor_ppb']} ppb** de ozono (calidad {$m['estado']}), "
+                . 'tomada el ' . self::fecha($m['fecha_hora']) . " por el llavero {$m['llavero']}.{$aviso}" : '';
+            return [$texto, $m['valor_ppb'], 'última medición del parque'];
+        }
+        if ($rol !== 'trabajador') {
+            return ['Tu cuenta no tiene mediciones propias; puedo contarte cómo está el aire en la zona o el tiempo.', null, ''];
+        }
+        $zona = new DateTimeZone('Europe/Madrid');
+        $lecturas = array_values(array_filter($this->misMediciones(100)['lecturas'],
+            static fn(array $m): bool => $m['unidad'] === 'ppb' && !$m['simulada']));
+        $nombre = 'en tus últimas lecturas';
+        if ($periodo) {
+            [$desde, $hasta, $nombre, $horas] = $periodo;
+            $lecturas = array_values(array_filter($lecturas, static function (array $m) use ($desde, $hasta, $horas, $zona): bool {
+                $t = (new DateTimeImmutable($m['fecha_hora']))->setTimezone($zona);
+                $h = (int)$t->format('G');
+                return $t >= $desde && $t < $hasta && ($horas === null || ($h >= $horas[0] && $h < $horas[1]));
+            }));
+        }
+        if (!$lecturas) return ["No tienes mediciones de ozono {$nombre}.", null, ''];
+        $valores = array_column($lecturas, 'valor');
+        $estados = ['buena' => 0, 'moderada' => 0, 'mala' => 0];
+        foreach ($valores as $v) $estados[self::estado($v)]++;
+        $max = $lecturas[array_search(max($valores), $valores, true)];
+        $media = (int)round(array_sum($valores) / count($valores));
+        $texto = '';
+        if ($describir) {
+            $texto = self::mayuscula($nombre) . ' (' . count($valores) . ' lecturas) el ozono ha ido de ' . min($valores) . ' a **' . max($valores)
+                . " ppb**, con una media de {$media} ppb. Calidad buena en {$estados['buena']}, moderada en {$estados['moderada']} "
+                . "y mala en {$estados['mala']}. El máximo fue el " . self::fecha($max['fecha_hora']) . '.';
+        }
+        return [$texto, $media, 'media ' . $nombre];
+    }
+
+
+
+    private static function mayuscula(string $texto): string
+    {
+        return mb_strtoupper(mb_substr($texto, 0, 1)) . mb_substr($texto, 1);
+    }
+
+
+
+    /** Minúsculas y sin tildes, para reconocer palabras escritas de cualquier forma. */
+    private static function normalizar(string $texto): string
+    {
+        return trim(strtr(mb_strtolower($texto), ['á' => 'a', 'é' => 'e', 'í' => 'i', 'ó' => 'o', 'ú' => 'u', 'ü' => 'u', '¿' => '', '¡' => '']));
+    }
+
+
+
+    /** Temas de una pregunta ya normalizada. */
+    private static function temas(string $p): array
+    {
+        $reglas = [
+            'saludo' => '/^(hola|buenas|buenos dias|hey)\b/u',
+            'gracias' => '/\b(gracias|genial|perfecto)\b/u',
+            'ayuda' => '/\b(ayuda|que (puedes|sabes) hacer|como funcionas|que haces)\b/u',
+            'definicion' => '/\b(que es|que son|que significa)\b.*\b(ozono|o3|ppb|eaqi|indice)\b/u',
+            'propio' => '/\b(mis|mi|me|parque|ultim[ao]|medicion|mediciones|lectura|lecturas|ruta|rutas|llavero|mido|medido|resum)/u',
+            'externo' => '/\b(aire|modelo|europe|oficial|compar|parec|estacion|zona|fuera|exterior|ahora)/u',
+            'valoracion' => '/\b(malo|mala|bueno|buena|peligros|sano|salud|preocup|riesgo|normal|alto|alta|puedo (salir|correr|trabajar)|deberia)/u',
+            'causa' => '/\b(por que|porque|causa|motivo|sube|subir|baja|explica)/u',
+            'tiempo' => '/\b(tiempo|calor|sol|temperatura|viento|lluvia|grados|clima)/u',
+        ];
+        $temas = [];
+        foreach ($reglas as $tema => $regla) if (preg_match($regla, $p)) $temas[] = $tema;
+        // «ozono» a secas, sin más contexto: el aire de ahora.
+        if (!array_diff($temas, ['saludo']) && preg_match('/\b(ozono|o3)\b/u', $p)) $temas[] = 'externo';
+        return $temas;
+    }
+
+
+
+    /** Periodo pedido: [desde, hasta, nombre, franja horaria o null] en hora de Madrid; null si no hay. */
+    private static function periodo(string $p): ?array
+    {
+        $zona = new DateTimeZone('Europe/Madrid');
+        $hoy = new DateTimeImmutable('today', $zona);
+        $manana = $hoy->modify('+1 day');
+        return match (true) {
+            (bool)preg_match('/\bayer\b/u', $p) => [$hoy->modify('-1 day'), $hoy, 'ayer', null],
+            (bool)preg_match('/\bsemana\b|ultimos dias|estos dias/u', $p) => [$hoy->modify('-6 days'), $manana, 'esta semana', null],
+            (bool)preg_match('/por la manana|esta manana|mananas/u', $p) => [$hoy->modify('-6 days'), $manana, 'por las mañanas', [6, 14]],
+            (bool)preg_match('/por la tarde|esta tarde|tardes/u', $p) => [$hoy->modify('-6 days'), $manana, 'por las tardes', [14, 22]],
+            (bool)preg_match('/\bhoy\b/u', $p) => [$hoy, $manana, 'hoy', null],
+            default => null,
+        };
+    }
+
+
+
+    private static function ayuda(string $inicio): string
+    {
+        return "{$inicio} En modo demostración puedo responder a cosas como:\n"
+            . "- «Resume mis mediciones de esta semana» (o de hoy, ayer, por la tarde…)\n"
+            . "- «¿Cómo está el aire ahora?» y «¿se parece a lo que mide mi llavero?»\n"
+            . "- «¿Eso es malo?» o «¿por qué sube el ozono por la tarde?»\n"
+            . "- «¿Qué tiempo hace?» y «¿qué es el ozono?»\n"
+            . "- Dudas de la app: «¿cómo tomo mediciones?», «¿cómo vinculo el llavero?», «¿por qué no se envían mis datos?»";
+    }
+
+
+
+    /** --------------------
+     * Diseño lógico: p: Text --> ayudaApp() -->
+     * Text | null <--
+     * Descripción: Preguntas frecuentes sobre el uso de la app y la web. Devuelve null si la pregunta no es de uso.
+     * Los pasos usan los mismos nombres que ve el usuario en las pantallas.
+     * -------------------- */
+    private static function ayudaApp(string $p): ?string
+    {
+        $esDuda = (bool)preg_match('/\b(como|donde|que hago|que tengo que|se puede|puedo|para que sirve|pasos)\b'
+            . '|\bno (me |se )?(funciona|sale|aparece|conecta|deja|llega|envi|guarda|ve|sincroniz)/u', $p);
+        if (!$esDuda) return null;
+        $respuestas = [
+            '/\b(tom|hag|hace|registr|grab|empez|comenz|inici|captur)\w*\b.*\b(medicion|mediciones|medida|datos|ruta|recorrido)|\bcomo mido\b|\bmedir\b/u' =>
+                "Para tomar mediciones con la app:\n"
+                . "- Vincula tu llavero una vez: pestaña **Llavero** → **Escanear QR del llavero** y apunta al código del sensor.\n"
+                . "- Acepta los permisos de **ubicación precisa** y **dispositivos cercanos** (Bluetooth); sin ellos no se guardan lecturas.\n"
+                . "- En **Inicio**, pulsa **Iniciar recorrido** y lleva el llavero encendido cerca del móvil mientras andas.\n"
+                . "- Al terminar, pulsa **Finalizar recorrido** (en **Rutas**). Verás el resumen de la ruta y el aviso de calidad del aire.\n\n"
+                . "Las lecturas se guardan en el móvil y se envían al servidor solas cuando hay conexión.",
+            '/\b(vincul|qr|desvincul|cambi\w* (de )?llavero|emparej)|conect\w*.*llavero|llavero.*(conect|detect|encuentr|recib)/u' =>
+                "Para vincular el llavero ve a la pestaña **Llavero** y pulsa **Escanear QR del llavero**. El servidor comprueba "
+                . "que el llavero es de tu parque y que no lo usa otra persona.\n\n"
+                . "Para cambiarlo o liberarlo, pulsa **Desvincular llavero**. Si tienes un recorrido en marcha, primero tienes que finalizarlo. "
+                . "Con **Comprobar recepción Bluetooth** puedes ver si el móvil recibe la señal.",
+            '/\b(no (se )?(envia|envian|llega|sube|sincroniz)|pendiente|sin (conexion|internet|cobertura)|sincroniz)/u' =>
+                "Si no hay conexión, las mediciones se quedan guardadas en el móvil y se envían solas cuando vuelve la red; no se pierden. "
+                . "Para forzarlo, en **Ajustes** pulsa **Reintentar envíos pendientes**. Si sigue fallando, cierra sesión y vuelve a entrar: "
+                . "puede que la sesión haya caducado.",
+            '/\b(historial|rutas anteriores|ver (mis )?(rutas|recorridos|mediciones)|donde (veo|estan))/u' =>
+                "En **Rutas** tienes tus recorridos por periodo (hoy, ayer, esta semana…); pulsa uno para ver el mapa, la gráfica "
+                . "y la calidad media. En **Historial** están las mediciones una a una. También puedes preguntarme aquí, por ejemplo «resume mis mediciones de ayer».",
+            '/\b(permis|ubicacion|gps|bluetooth|localizacion)/u' =>
+                "La app necesita **ubicación precisa** (para saber dónde se toma cada medición) y **dispositivos cercanos** "
+                . "(para recibir el llavero por Bluetooth). Puedes revisarlos en **Ajustes** → **Permisos de ubicación**, "
+                . "o en los ajustes del sistema del móvil → Aplicaciones → SENDA → Permisos.",
+            '/\b(contrasena|clave|huella|biometr|olvid)/u' =>
+                "Para cambiar la contraseña ve a **Ajustes** → **Contraseña y seguridad**. Si la has olvidado, en la pantalla de acceso "
+                . "pulsa **¿Has olvidado tu contraseña?** y te llegará un enlace al correo. Para entrar con la huella, activa "
+                . "**Autenticación biométrica** en **Ajustes**.",
+            '/\b(aviso|notificacion|alerta)/u' =>
+                "Durante un recorrido la app te avisa si la calidad del aire pasa a mala (ozono de 75 ppb o más), y al finalizar "
+                . "te muestra un resumen con la calidad media. Revisa que las notificaciones estén permitidas en **Ajustes**.",
+            '/\b(asistente|chat|preguntar)/u' =>
+                "Soy el asistente de SENDA. Pulsa **Asistente** (abajo a la derecha) y pregúntame por tus mediciones, el aire de ahora, "
+                . "el tiempo o cómo usar la app.",
+        ];
+        foreach ($respuestas as $regla => $respuesta) {
+            if (preg_match($regla, $p)) return $respuesta;
+        }
+        return null;
     }
 
 

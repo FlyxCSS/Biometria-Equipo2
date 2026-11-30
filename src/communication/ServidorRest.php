@@ -161,8 +161,10 @@ function atenderApi(): never
                 $resultado = $logica->guardarMedicion($usuario, $datos);
                 $estado = $resultado['duplicada'] ? 200 : 201;
             } elseif ($ruta === '/api/v1/asistente') {
-                // Chat del asistente: límite por cuenta (10 preguntas / 15 min) y permisos del propio usuario.
-                $logica->limitar($ruta, $_SERVER['REMOTE_ADDR'] ?? 'desconocida', (string)$usuario['id_usuario']);
+                // Chat del asistente con los permisos del propio usuario. Con modelo de IA (cuesta dinero):
+                // 10 preguntas por cuenta cada 15 min; en modo demostración solo el límite general por IP.
+                $conModelo = ($config['asistente_api_key'] ?? '') !== '';
+                $logica->limitar($ruta, $_SERVER['REMOTE_ADDR'] ?? 'desconocida', $conModelo ? (string)$usuario['id_usuario'] : '');
                 require_once dirname(__DIR__) . '/business_logic/Asistente.php';
                 $resultado = (new Asistente($logica, $config, $usuario))->responder($datos);
             } elseif ($ruta === '/api/v1/soporte/hilos') {

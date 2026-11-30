@@ -88,6 +88,7 @@ Aportación: Recursos y configuración del componente android.
         <activity android:screenOrientation="portrait" android:name=".auth.BiometricSetupActivity" android:exported="false" />
         <activity android:screenOrientation="portrait" android:name=".ui.AccountActivity" android:windowSoftInputMode="adjustResize" android:exported="false" />
         <activity android:screenOrientation="portrait" android:name=".ui.PermissionsActivity" android:exported="false" />
+        <activity android:screenOrientation="portrait" android:name=".ui.AsistenteActivity" android:windowSoftInputMode="adjustResize" android:exported="false" />
         <!-- PANTALLAS DE PERSONA 2 -->
         <activity android:screenOrientation="portrait"
             android:name=".MainActivity"
