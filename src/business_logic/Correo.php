@@ -102,19 +102,29 @@ function plantillaCorreoHtml(string $asunto, string $texto, string $urlApp): str
 {
     $e = static fn(string $valor): string => htmlspecialchars($valor, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
     $enlace = preg_match('~https?://\S+~', $texto, $coincidencia) ? $coincidencia[0] : '';
-    // Textos según el tipo de correo: bienvenida (contraseña inicial) o recuperación (enlace).
-    $bienvenida = str_contains($texto, "Contraseña inicial:");
+    // El asunto identifica el tipo; una respuesta de soporte no es una recuperación.
+    $soporte = $asunto === 'SENDA: respuesta a tu consulta';
+    $bienvenida = !$soporte && str_contains($texto, "Contraseña inicial:");
     $titulo = $bienvenida ? "Bienvenido a SENDA" : "Establece tu contraseña";
     $textoBoton = $bienvenida ? "Iniciar sesión" : "Establecer contraseña";
     $resumen = $bienvenida ? "Tu cuenta de SENDA está lista. Dentro tienes tu contraseña inicial." : "Tu enlace para entrar en SENDA. Caduca en 30 minutos.";
     $aviso = $bienvenida ? "<strong>Por seguridad:</strong> esta contraseña es temporal. Al entrar por primera vez tendrás que cambiarla por una propia y segura. OZORA nunca te pedirá tu contraseña por correo."
         : "<strong>Por seguridad:</strong> el enlace caduca en 30 minutos y solo puede usarse una vez. OZORA nunca te pedirá tu contraseña por correo.";
+    if ($soporte) {
+        $titulo = 'Respuesta a tu consulta';
+        $textoBoton = 'Ver soporte';
+        $resumen = 'El equipo técnico de OZORA ha respondido a tu consulta.';
+        $aviso = 'OZORA nunca te pedirá tu contraseña por correo.';
+        // Solo el acceso oficial se convierte en botón, no una URL del mensaje.
+        $acceso = rtrim($urlApp, '/') . '/acceso';
+        $enlace = $urlApp !== '' && str_ends_with(trim($texto), $acceso) ? $acceso : '';
+    }
     $parrafos = '';
     foreach (preg_split('/\R{2,}/', trim($texto)) as $bloque) {
         $bloque = trim($bloque);
         if ($bloque === '') continue;
         if ($bloque === $enlace) { $parrafos .= "{{BOTON}}"; continue; }
-        if (str_contains($bloque, 'Contraseña inicial:')) {
+        if ($bienvenida && str_contains($bloque, 'Contraseña inicial:')) {
             // Credenciales destacadas en una caja, con la contraseña en letra de ancho fijo para copiarla bien.
             $filas = '';
             foreach (preg_split('/\R/', $bloque) as $linea) {
@@ -147,7 +157,7 @@ function plantillaCorreoHtml(string $asunto, string $texto, string $urlApp): str
     ' . $cabecera . '
     <tr><td style="padding:30px 40px 6px;">' . $logo . '</td></tr>
     <tr><td style="padding:12px 40px 8px;">
-      <p style="margin:0 0 8px;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:#5f7e7d;">Acceso a SENDA</p>
+      <p style="margin:0 0 8px;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:#5f7e7d;">' . ($soporte ? 'Soporte de SENDA' : 'Acceso a SENDA') . '</p>
       <h1 style="margin:0 0 18px;font-size:28px;line-height:1.2;font-weight:700;color:#123f42;">' . $e($titulo) . '</h1>
       ' . (str_contains($parrafos, '{{BOTON}}') ? str_replace('{{BOTON}}', $boton, $parrafos) : $parrafos . $boton) . '
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 28px;"><tr>
@@ -157,7 +167,7 @@ function plantillaCorreoHtml(string $asunto, string $texto, string $urlApp): str
     </td></tr>
     <tr><td style="padding:20px 40px 30px;border-top:1px solid #e1ebe5;font-size:12px;line-height:1.6;color:#7b9391;">
       <strong style="color:#123f42;">OZORA</strong> · El aire, con más contexto<br>
-      Has recibido este correo porque se solicitó acceso a una cuenta de SENDA con esta dirección.
+      ' . ($soporte ? 'Has recibido este correo como respuesta a tu consulta al equipo de SENDA.' : 'Has recibido este correo porque se solicitó acceso a una cuenta de SENDA con esta dirección.') . '
     </td></tr>
   </table>
 </td></tr></table>

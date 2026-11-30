@@ -691,7 +691,14 @@ final class LogicaNegocio
         $asunto = $this->textoSoporte($datos['asunto'], 'asunto', 4, 150);
         $texto = $this->textoSoporte($datos['mensaje'], 'mensaje', 10, 4000);
         $organizacion = $usuario['id_parque'] ? 'Parque ' . $usuario['id_parque'] : 'Organización';
-        $id = $this->insertarHilo($usuario, $usuario['nombre'], $usuario['email'], $organizacion, $asunto, 'soporte', $texto);
+        $this->db->beginTransaction();
+        try {
+            $id = $this->insertarHilo($usuario, $usuario['nombre'], $usuario['email'], $organizacion, $asunto, 'soporte', $texto);
+            $this->db->commit();
+        } catch (Throwable $error) {
+            $this->db->rollBack();
+            throw $error;
+        }
         return ['id_hilo' => $id, 'mensaje' => 'Consulta enviada. El equipo técnico te responderá aquí y por correo.'];
     }
 

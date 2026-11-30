@@ -163,6 +163,9 @@ public final class Login extends AuthScreen {
                     : logica.consultarSesion(guardado);
                 JSONObject u=d.getJSONObject("usuario");
                 String cuentaBio=u.optString("email","");
+                if(guardado!=null && correo!=null && cuentaBio.isEmpty()) {
+                    throw new ApiClient.Error(409,"No se ha podido verificar la cuenta de la biometría. Usa tu contraseña.");
+                }
                 if(guardado!=null && correo!=null && !cuentaBio.isEmpty() && !correo.equalsIgnoreCase(cuentaBio)) {
                     // 409: no borra la biometría guardada, solo impide entrar en una cuenta distinta a la escrita.
                     throw new ApiClient.Error(409,"La biometría de este móvil pertenece a otra cuenta ("+ocultarCorreo(cuentaBio)
