@@ -287,10 +287,11 @@ public final class      MainActivity extends FieldScreen {
         section = findViewById(destino == R.id.tab_inicio ? R.id.home_host : R.id.section_host);
         routeCards.clear();
         findViewById(R.id.routes_primary_action).setVisibility(destino==R.id.tab_rutas?View.VISIBLE:View.GONE);
-        // Asistente: en todas las secciones salvo Rutas, donde el botón de ruta ocupa ese sitio.
+        // Asistente: en Inicio va bajo los controles del mapa (home_assistant, en la sección);
+        // en Rutas se oculta (ahí está el botón de ruta); en el resto, burbuja abajo a la derecha.
         View asistente = findViewById(R.id.main_assistant);
-        asistente.setVisibility(destino==R.id.tab_rutas?View.GONE:View.VISIBLE);
-        asistente.setOnClickListener(v -> startActivity(new Intent(this, com.example.ozora.senda.ui.AsistenteActivity.class)));
+        asistente.setVisibility(destino==R.id.tab_rutas || destino==R.id.tab_inicio ? View.GONE : View.VISIBLE);
+        asistente.setOnClickListener(v -> abrirAsistente());
         tab = destino;
         backToHome.setEnabled(destino != R.id.tab_inicio);
         section.removeAllViews();
@@ -312,6 +313,7 @@ public final class      MainActivity extends FieldScreen {
             homeMap = new HomeMapController(this, section, session, heatEnabled, heatWeek);
             homeMap.start();
             accion(R.id.home_recenter, this::centrarMapa);
+            accion(R.id.home_assistant, this::abrirAsistente);
             accion(R.id.home_avatar_button, () -> startActivity(new Intent(this, AccountActivity.class)));
             ajustarPanelInicio();
             navigation.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> { if (t != ot) ajustarPanelInicio(); });
@@ -1016,6 +1018,11 @@ public final class      MainActivity extends FieldScreen {
      * Diseño lógico: mostrarAyuda() -->
      * Descripción: Mostrar Ayuda. Coordina cinco secciones, permisos y acciones del trabajador
      * -------------------- */
+    private void abrirAsistente() {
+        startActivity(new Intent(this, com.example.ozora.senda.ui.AsistenteActivity.class));
+    }
+
+
     private void mostrarAyuda() {
         new AlertDialog.Builder(this).setTitle(R.string.account_help)
                 .setMessage("Llavero: escanea su QR y comienza un recorrido para recibir lecturas por Bluetooth. La batería y el firmware no están disponibles con el protocolo actual.\n\nUbicación: permite la ubicación precisa y los dispositivos cercanos para registrar el recorrido.\n\nPerfil: la foto se guarda en tu cuenta del servidor; el nombre visible y el teléfono se guardan en este móvil. Para cambiar el correo o el parque, contacta con tu responsable.\n\nEnvíos: si falla la conexión, las lecturas se conservan en el móvil. Puedes reintentarlas desde Ajustes.")
