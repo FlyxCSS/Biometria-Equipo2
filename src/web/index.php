@@ -15,7 +15,7 @@ require_once dirname(__DIR__) . '/communication/ContextoWeb.php';
 ini_set('display_errors', '0');
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: no-referrer');
-header("Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
+header("Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' https://tile.openstreetmap.org; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
 $base = rutaBaseAplicacion();
 $ruta = rutaPeticionAplicacion();
 if ($ruta !== null && str_starts_with($ruta, '/api/')) {
@@ -27,6 +27,8 @@ $archivos = ['/js/LogicaFake.js' => ['LogicaFake.js', 'text/javascript'], '/' =>
     '/index.php' => ['index.html', 'text/html'], '/acceso' => ['acceso.html', 'text/html'],
     '/acceso/' => ['acceso.html', 'text/html'], '/js/app.js' => ['js/app.js', 'text/javascript'],
     '/js/publica.js' => ['js/publica.js', 'text/javascript'], '/css/publica.css' => ['css/publica.css', 'text/css'],
+    '/map/leaflet.js' => ['vendor/leaflet/leaflet.js', 'text/javascript'],
+    '/map/leaflet.css' => ['vendor/leaflet/leaflet.css', 'text/css'],
     '/css/estilos.css' => ['css/estilos.css', 'text/css']];
 // El nombre debe ser un archivo simple existente, sin segmentos de directorio del solicitante.
 if ($ruta !== null && preg_match('~^/assets/([a-z0-9-]+\.(svg|png|jpg))$~D', $ruta, $recurso)) {

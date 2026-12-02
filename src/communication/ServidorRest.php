@@ -76,6 +76,9 @@ function atenderApi(): never
             '/api/v1/usuarios/actual/mediciones' => ['GET'],
             '/api/v1/usuarios/actual/foto' => ['POST'],
             '/api/v1/llaveros/actual' => ['POST', 'DELETE'],
+            '/api/v1/parque/llaveros' => ['GET'],
+            '/api/v1/parque/llaveros/liberar' => ['POST'],
+            '/api/v1/parque/mediciones' => ['GET'],
             '/api/v1/trabajadores' => ['POST'],
             '/api/v1/recuperaciones' => ['POST'],
             '/api/v1/recuperaciones/confirmacion' => ['POST'],
@@ -155,6 +158,12 @@ function atenderApi(): never
             } elseif ($ruta === '/api/v1/llaveros/actual') {
                 $resultado = $metodo === 'POST' ? $logica->vincularLlavero($usuario, $datos)
                     : $logica->desvincularLlavero($usuario);
+            } elseif ($ruta === '/api/v1/parque/llaveros') {
+                $resultado = $logica->llaverosDelParque($usuario);
+            } elseif ($ruta === '/api/v1/parque/llaveros/liberar') {
+                $resultado = $logica->liberarLlaveroDelParque($usuario, $datos);
+            } elseif ($ruta === '/api/v1/parque/mediciones') {
+                $resultado = $logica->historialDelParque($usuario, $_GET);
             } elseif ($ruta === '/api/v1/usuarios/actual/mediciones') {
                 $resultado = $logica->historialMediciones($usuario, $_GET['cursor'] ?? null);
             } elseif ($ruta === '/api/v1/mediciones') {

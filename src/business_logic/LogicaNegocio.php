@@ -328,6 +328,105 @@ final class LogicaNegocio
         }
     }
 
+    /** Lista el inventario del jefe y el trabajador asociado a cada llavero. */
+    public function llaverosDelParque(array $usuario): array
+    {
+        $this->exigirRol($usuario, 'jefe_parque');
+        $filas = $this->consulta(
+            'SELECT l.id_llavero, l.identificador_ble, l.estado, l.id_usuario, u.nombre AS trabajador
+             FROM LLAVEROS l LEFT JOIN USUARIOS u ON u.id_usuario = l.id_usuario AND u.id_parque = l.id_parque
+             WHERE l.id_parque = ? ORDER BY l.id_llavero',
+            [$usuario['id_parque']]
+        )->fetchAll();
+        return ['llaveros' => array_map(static fn(array $fila): array => [
+            'id_llavero' => $fila['id_llavero'], 'identificador_ble' => $fila['identificador_ble'],
+            'activo' => (bool)$fila['estado'], 'trabajador' => $fila['trabajador'],
+            'id_usuario' => $fila['id_usuario'] === null ? null : (int)$fila['id_usuario'],
+        ], $filas)];
+    }
+
+    /** Libera únicamente la asignación que el jefe vio en pantalla. */
+    public function liberarLlaveroDelParque(array $usuario, array $datos): array
+    {
+        $this->exigirRol($usuario, 'jefe_parque');
+        $llavero = $datos['id_llavero'] ?? null;
+        $asignado = $datos['id_usuario'] ?? null;
+        if (!is_string($llavero) || $llavero === '' || strlen($llavero) > 400
+            || !is_int($asignado) || $asignado <= 0) {
+            throw new ErrorDominio('DATOS_INVALIDOS', 'Selecciona un llavero asignado.');
+        }
+        $cambio = $this->consulta(
+            'UPDATE LLAVEROS SET id_usuario = NULL WHERE id_llavero = ? AND id_parque = ? AND id_usuario = ?',
+            [$llavero, $usuario['id_parque'], $asignado]
+        );
+        if ($cambio->rowCount() !== 1) {
+            throw new ErrorDominio('LLAVERO_OCUPADO', 'La asignación ya no coincide. Actualiza la lista de sensores.');
+        }
+        return ['mensaje' => 'Sensor liberado.'];
+    }
+
+    /** Interpreta las fechas del panel en horario peninsular y devuelve sus límites en UTC. */
+    private function fechaFiltroParque(mixed $valor): ?DateTimeImmutable
+    {
+        if ($valor === null || $valor === '') return null;
+        if (is_string($valor) && preg_match('/^[1-9][0-9]{3}-[0-9]{2}-[0-9]{2}$/D', $valor)) {
+            $fecha = DateTimeImmutable::createFromFormat('!Y-m-d', $valor, new DateTimeZone('Europe/Madrid'));
+            if ($fecha && $fecha->format('Y-m-d') === $valor) return $fecha;
+        }
+        throw new ErrorDominio('DATOS_INVALIDOS', 'Introduce una fecha válida.');
+    }
+
+    /** Consulta ozono por parque histórico y comparte el filtro entre tabla, mapa y resumen. */
+    public function historialDelParque(array $usuario, array $filtro): array
+    {
+        $this->exigirRol($usuario, 'jefe_parque');
+        $desde = $this->fechaFiltroParque($filtro['desde'] ?? null);
+        $hasta = $this->fechaFiltroParque($filtro['hasta'] ?? null);
+        if ($desde && $hasta && $desde > $hasta) {
+            throw new ErrorDominio('DATOS_INVALIDOS', 'La fecha inicial debe ser anterior o igual a la final.');
+        }
+        $pagina = $filtro['pagina'] ?? '1';
+        if (!is_string($pagina) || !preg_match('/^[1-9][0-9]{0,7}$/D', $pagina)) {
+            throw new ErrorDominio('DATOS_INVALIDOS', 'La página solicitada no es válida.');
+        }
+
+        $utc = new DateTimeZone('UTC');
+        $condicion = " FROM MEDICIONES WHERE id_parque = ? AND tipo = 'O3'";
+        $parametros = [$usuario['id_parque']];
+        if ($desde) {
+            $condicion .= ' AND fecha_hora >= ?';
+            $parametros[] = $desde->setTimezone($utc)->format('Y-m-d H:i:s');
+        }
+        if ($hasta) {
+            $condicion .= ' AND fecha_hora < ?';
+            $parametros[] = $hasta->modify('+1 day')->setTimezone($utc)->format('Y-m-d H:i:s');
+        }
+
+        $resumen = $this->consulta('SELECT COUNT(*) AS total, AVG(valor) AS media,
+            MIN(valor) AS minimo, MAX(valor) AS maximo' . $condicion, $parametros)->fetch();
+        $total = (int)$resumen['total'];
+        $paginas = max(1, (int)ceil($total / 25));
+        $pagina = min((int)$pagina, $paginas);
+        $offset = ($pagina - 1) * 25;
+        $filas = $this->consulta('SELECT fecha_hora, valor, unidad, latitud, longitud, simulada' . $condicion
+            . ' ORDER BY fecha_hora DESC, id_llavero DESC LIMIT 25 OFFSET ' . $offset, $parametros)->fetchAll();
+        $mediciones = array_map(static fn(array $fila): array => [
+            'fecha_hora' => fechaJson($fila['fecha_hora']), 'valor' => (float)$fila['valor'],
+            'unidad' => $fila['unidad'], 'simulada' => (bool)$fila['simulada'],
+            'latitud' => $fila['latitud'] === null ? null : (float)$fila['latitud'],
+            'longitud' => $fila['longitud'] === null ? null : (float)$fila['longitud'],
+        ], $filas);
+        $puntos = $this->consulta('SELECT latitud, longitud, COUNT(*) AS total, AVG(valor) AS media' . $condicion
+            . ' AND latitud IS NOT NULL AND longitud IS NOT NULL GROUP BY latitud, longitud
+                ORDER BY MAX(fecha_hora) DESC, latitud, longitud LIMIT 1501', $parametros)->fetchAll();
+        return [
+            'mediciones' => $mediciones, 'pagina' => $pagina, 'paginas' => $paginas,
+            'resumen' => ['total' => $total, 'media' => $total ? (float)$resumen['media'] : null,
+                'minimo' => $total ? (float)$resumen['minimo'] : null, 'maximo' => $total ? (float)$resumen['maximo'] : null],
+            'puntos' => array_slice($puntos, 0, 1500), 'mapa_limitado' => count($puntos) > 1500,
+        ];
+    }
+
     /** Historial propio por clave estable: nuevas capturas no desplazan las páginas ya vistas. */
 
     /** --------------------

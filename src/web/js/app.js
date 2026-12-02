@@ -255,16 +255,163 @@ async function abrirPanel() {
     elemento('saludo').textContent = `Hola, ${usuarioActual.nombre}.`;
     elemento('parque').textContent = usuarioActual.id_parque ? `Parque ${usuarioActual.id_parque}` : '';
     elemento('contenido-jefe').hidden = !jefe;
+    elemento('gestion-parque').hidden = !jefe;
     elemento('contenido-trabajador').hidden = conSoporte;
     elemento('soporte').hidden = !conSoporte;
     for (const enlace of document.querySelectorAll('#navegacion-privada .solo-jefe')) enlace.hidden = !jefe;
     if (conSoporte) prepararSoporte(tecnico);
     prepararAsistente();
-    if (jefe) await actualizarLectura();
+    if (jefe) {
+        elemento('form-historial').reset();
+        await Promise.all([actualizarLectura(), cargarSensores(), aplicarHistorial()]);
+    }
     if (conSoporte) await cargarHilos();
 }
 
 
+
+let consultaHistorial = 0;
+let periodoHistorial = {};
+let paginaHistorial = 1;
+let mapaHistorial;
+let puntosHistorial;
+
+function filaParque(valores) {
+    const fila = document.createElement('tr');
+    for (const valor of valores) {
+        const celda = document.createElement('td');
+        celda.append(valor);
+        fila.append(celda);
+    }
+    return fila;
+}
+
+async function cargarSensores() {
+    const sesion = tokenSesion;
+    const aviso = elemento('aviso-sensores');
+    const actualizar = elemento('actualizar-sensores');
+    const filas = elemento('filas-sensores');
+    actualizar.disabled = true;
+    filas.replaceChildren();
+    aviso.textContent = 'Consultando sensores…';
+    try {
+        const { llaveros } = await conSesion(() => logica.llaverosDelParque(sesion));
+        if (sesion !== tokenSesion) return;
+        for (const sensor of llaveros) {
+            let accion = '—';
+            if (sensor.id_usuario !== null) {
+                accion = document.createElement('button');
+                accion.type = 'button';
+                accion.className = 'secundario';
+                accion.textContent = 'Liberar';
+                accion.setAttribute('aria-label', 'Liberar sensor ' + sensor.id_llavero);
+                accion.addEventListener('click', () => liberarSensor(sensor, accion));
+            }
+            const estado = !sensor.activo ? 'Inactivo' : sensor.id_usuario === null ? 'Disponible' : 'Asignado';
+            filas.append(filaParque([sensor.id_llavero, estado, sensor.trabajador ?? '—', accion]));
+        }
+        aviso.textContent = llaveros.length ? '' : 'Este parque aún no tiene sensores.';
+    } catch (error) {
+        if (sesion === tokenSesion) aviso.textContent = error.message;
+    } finally {
+        actualizar.disabled = false;
+    }
+}
+
+async function liberarSensor(sensor, boton) {
+    if (!window.confirm('¿Liberar el sensor ' + sensor.id_llavero + '?')) return;
+    const sesion = tokenSesion;
+    boton.disabled = true;
+    try {
+        const { mensaje: confirmacion } = await conSesion(() => logica.liberarLlaveroDelParque(sesion, {
+            id_llavero: sensor.id_llavero, id_usuario: sensor.id_usuario,
+        }));
+        if (sesion !== tokenSesion) return;
+        await cargarSensores();
+        if (sesion === tokenSesion) mensaje(confirmacion);
+    } catch (error) {
+        if (sesion === tokenSesion) elemento('aviso-sensores').textContent = error.message;
+    } finally {
+        boton.disabled = false;
+    }
+}
+
+function dibujarHistorial(puntos) {
+    const contenedor = elemento('mapa-historial');
+    puntosHistorial?.clearLayers();
+    contenedor.hidden = !puntos.length || !window.L;
+    if (contenedor.hidden) return;
+    if (!mapaHistorial) {
+        mapaHistorial = L.map(contenedor);
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19, referrerPolicy: 'strict-origin-when-cross-origin',
+            attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+        }).addTo(mapaHistorial);
+        puntosHistorial = L.featureGroup().addTo(mapaHistorial);
+    }
+    mapaHistorial.invalidateSize();
+    for (const punto of puntos) {
+        const detalle = parrafo('Media: ' + Number(punto.media).toLocaleString('es-ES', { maximumFractionDigits: 2 })
+            + ' ppb · Mediciones: ' + Number(punto.total));
+        L.circleMarker([Number(punto.latitud), Number(punto.longitud)], {
+            radius: Math.min(12, 4 + Math.sqrt(Number(punto.total))), color: '#146b52', fillOpacity: 0.65,
+        }).bindPopup(detalle).addTo(puntosHistorial);
+    }
+    mapaHistorial.fitBounds(puntosHistorial.getBounds(), { padding: [20, 20], maxZoom: 17 });
+}
+
+function aplicarHistorial() {
+    periodoHistorial = { desde: elemento('historial-desde').value, hasta: elemento('historial-hasta').value };
+    return cargarHistorial(1);
+}
+
+async function cargarHistorial(pagina) {
+    const consulta = ++consultaHistorial;
+    const sesion = tokenSesion;
+    const aviso = elemento('aviso-historial');
+    const mapaAviso = elemento('aviso-mapa-historial');
+    const resumenNodo = elemento('resumen-historial');
+    const filas = elemento('filas-historial');
+    const paginas = elemento('paginas-historial');
+    aviso.textContent = 'Consultando mediciones…';
+    mapaAviso.textContent = '';
+    resumenNodo.textContent = '';
+    filas.replaceChildren();
+    paginas.hidden = true;
+    dibujarHistorial([]);
+    try {
+        const datos = await conSesion(() => logica.historialDelParque(sesion, { ...periodoHistorial, pagina }));
+        if (consulta !== consultaHistorial || sesion !== tokenSesion) return;
+        if (!datos.resumen.total) {
+            aviso.textContent = 'No hay mediciones en el periodo seleccionado.';
+            return;
+        }
+        const numero = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 2 });
+        const fecha = new Intl.DateTimeFormat('es-ES', { dateStyle: 'short', timeStyle: 'medium', timeZone: 'Europe/Madrid' });
+        const r = datos.resumen;
+        aviso.textContent = '';
+        resumenNodo.textContent = [
+            'Mediciones: ' + numero.format(r.total), 'Media: ' + numero.format(r.media) + ' ppb',
+            'Mínima: ' + numero.format(r.minimo) + ' ppb', 'Máxima: ' + numero.format(r.maximo) + ' ppb',
+        ].join(' · ');
+        for (const m of datos.mediciones) {
+            const ubicacion = m.latitud === null || m.longitud === null ? 'Sin ubicación' : m.latitud + ', ' + m.longitud;
+            filas.append(filaParque([fecha.format(new Date(m.fecha_hora)), m.valor + ' ' + m.unidad
+                + (m.simulada ? ' (simulada)' : ''), ubicacion]));
+        }
+        paginaHistorial = datos.pagina;
+        paginas.hidden = datos.paginas < 2;
+        elemento('historial-pagina').textContent = datos.pagina + ' / ' + datos.paginas;
+        elemento('historial-anterior').disabled = datos.pagina <= 1;
+        elemento('historial-siguiente').disabled = datos.pagina >= datos.paginas;
+        dibujarHistorial(datos.puntos);
+        if (!datos.puntos.length) mapaAviso.textContent = 'Las mediciones de este periodo no tienen ubicación.';
+        else if (!window.L) mapaAviso.textContent = 'No se ha podido cargar el mapa.';
+        else if (datos.mapa_limitado) mapaAviso.textContent = 'El mapa muestra las 1.500 ubicaciones más recientes. Acorta el periodo para ver más detalle.';
+    } catch (error) {
+        if (consulta === consultaHistorial && sesion === tokenSesion) aviso.textContent = error.message;
+    }
+}
 
 /* ====================================================================================
  * Asistente ambiental: chat flotante que cruza los datos del usuario con calidad del aire,
@@ -794,6 +941,17 @@ elemento('abrir-recuperacion').addEventListener('click', abrirRecuperacion);
 elemento('volver-acceso').addEventListener('click', volverAcceso);
 elemento('cancelar-restablecer').addEventListener('click', volverAcceso);
 elemento('actualizar').addEventListener('click', actualizarLectura);
+elemento('actualizar-sensores').addEventListener('click', cargarSensores);
+elemento('form-historial').addEventListener('submit', evento => {
+    evento.preventDefault();
+    aplicarHistorial();
+});
+elemento('limpiar-historial').addEventListener('click', () => {
+    elemento('form-historial').reset();
+    aplicarHistorial();
+});
+elemento('historial-anterior').addEventListener('click', () => cargarHistorial(paginaHistorial - 1));
+elemento('historial-siguiente').addEventListener('click', () => cargarHistorial(paginaHistorial + 1));
 elemento('salir').addEventListener('click', cerrarSesion);
 elemento('form-consulta').addEventListener('submit', crearConsulta);
 elemento('recargar-soporte').addEventListener('click', cargarHilos);

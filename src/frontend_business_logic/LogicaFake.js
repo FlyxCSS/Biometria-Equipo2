@@ -134,6 +134,18 @@ class LogicaFake {
     }
 
 
+    llaverosDelParque(token) {
+        return this.#pedir('/parque/llaveros', 'GET', token);
+    }
+
+    liberarLlaveroDelParque(token, datos) {
+        return this.#pedir('/parque/llaveros/liberar', 'POST', token, datos);
+    }
+
+    historialDelParque(token, filtro) {
+        return this.#pedir('/parque/mediciones?' + new URLSearchParams(filtro), 'GET', token);
+    }
+
     /** Soporte técnico: añade una respuesta { texto }. */
     responderHilo(token, id, datos) {
         if (!Number.isSafeInteger(id) || id <= 0) return Promise.reject(new Error('Consulta no válida.'));
