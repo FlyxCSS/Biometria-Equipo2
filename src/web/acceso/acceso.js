@@ -1,0 +1,131 @@
+/*
+ * Nombre: acceso.js
+ * Descripción: Páginas de acceso comunes a todos los perfiles: iniciar sesión, recuperar y cambiar la contraseña inicial.
+ * Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
+ * Fecha: 04/12/2026
+ * Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
+ * Aportación: Lleva a cada rol a su panel, gestiona el enlace de recuperación y el primer cambio de contraseña.
+ */
+'use strict';
+
+
+
+/** --------------------
+ * Diseño lógico: usuario: Dato --> entrarEnPanel() -->
+ * Descripción: Lleva al panel del rol o al cambio de contraseña inicial; el trabajador usa la app Android
+ * -------------------- */
+async function entrarEnPanel(usuario) {
+    if (usuario.debe_cambiar_contrasena) { location.replace(url('/acceso/cambiar-contrasena-inicial')); return; }
+    if (PANELES[usuario.rol]) { location.replace(url(PANELES[usuario.rol])); return; }
+    // Trabajador: su herramienta es la app. Se cierra la sesión web para no dejarla abierta.
+    try { await logica.cerrarSesion(Sesion.token()); } catch { /* La sesión caduca sola. */ }
+    Sesion.borrar();
+    elemento('form-login').reset();
+    mensaje('Tu cuenta es de trabajador: utiliza la app Android SENDA para vincular tu llavero y enviar las mediciones.', false, 'aviso-form-login');
+}
+
+
+
+/** --------------------
+ * Diseño lógico: evento: Dato --> iniciarSesion() -->
+ * Descripción: Inicia sesión, guarda el token para las demás páginas y abre el panel del rol
+ * -------------------- */
+async function iniciarSesion(evento) {
+    await ejecutarFormulario(evento, async () => {
+        const datos = await logica.iniciarSesion({ correo: elemento('correo').value, contrasena: elemento('contrasena').value });
+        elemento('contrasena').value = '';
+        Sesion.guardar(datos.token, datos.usuario);
+        await entrarEnPanel(datos.usuario);
+    });
+}
+
+
+
+/** --------------------
+ * Diseño lógico: evento: Dato --> solicitarRecuperacion() -->
+ * Descripción: Envía el enlace de recuperación al correo si la cuenta existe
+ * -------------------- */
+async function solicitarRecuperacion(evento) {
+    await ejecutarFormulario(evento, async () => {
+        const datos = await logica.solicitarRecuperacion({ correo: elemento('correo-recuperacion').value });
+        mensaje(datos.mensaje, false, 'aviso-form-recuperacion');
+    });
+}
+
+
+
+/** --------------------
+ * Diseño lógico: token: Text, evento: Dato --> restablecerContrasena() -->
+ * Descripción: Consume el enlace del correo con la nueva contraseña y vuelve al acceso
+ * -------------------- */
+async function restablecerContrasena(token, evento) {
+    await ejecutarFormulario(evento, async () => {
+        const nueva = elemento('nueva').value;
+        if (nueva !== elemento('repetir').value) throw new Error('Las contraseñas no coinciden.');
+        const problema = problemaContrasena(nueva, '');
+        if (problema) throw new Error(problema);
+        await logica.restablecerContrasena({ token, contrasena_nueva: nueva });
+        irAlAcceso('Contraseña actualizada. Ya puedes iniciar sesión con ella.');
+    });
+}
+
+
+
+/** --------------------
+ * Diseño lógico: evento: Dato --> cambiarContrasenaInicial() -->
+ * Descripción: Cambia la contraseña inicial con la sesión abierta y pide un acceso nuevo
+ * -------------------- */
+async function cambiarContrasenaInicial(evento) {
+    await ejecutarFormulario(evento, async () => {
+        const nueva = elemento('nueva-inicial').value;
+        if (nueva !== elemento('repetir-inicial').value) throw new Error('Las contraseñas no coinciden.');
+        const problema = problemaContrasena(nueva, Sesion.usuario()?.email || '');
+        if (problema) throw new Error(problema);
+        await conSesion(() => logica.cambiarContrasena(Sesion.token(), {
+            contrasena_actual: elemento('actual-inicial').value, contrasena_nueva: nueva,
+        }));
+        irAlAcceso('Contraseña cambiada. Inicia sesión con la nueva contraseña.');
+    });
+}
+
+
+
+/* Cada página de acceso carga este archivo; se activa la parte cuyo formulario existe. */
+prepararFormularios();
+const avisoPendiente = Sesion.tomarAviso();
+if (avisoPendiente) mensaje(avisoPendiente);
+
+if (elemento('form-login')) {
+    const fragmento = new URLSearchParams(location.hash.slice(1));
+    if (fragmento.has('token')) {
+        // Enlace de los correos (…/acceso#token=…): se completa en la página de recuperación.
+        location.replace(url('/acceso/recuperar-contrasena') + location.hash);
+    } else {
+        elemento('form-login').addEventListener('submit', iniciarSesion);
+        // Con una sesión válida abierta en esta pestaña, se entra directamente en el panel.
+        if (Sesion.token()) {
+            logica.consultarSesion(Sesion.token()).then(d => { Sesion.guardar(Sesion.token(), d.usuario); return entrarEnPanel(d.usuario); })
+                .catch(() => Sesion.borrar());
+        }
+    }
+}
+
+if (elemento('form-recuperacion')) {
+    const fragmento = new URLSearchParams(location.hash.slice(1));
+    const token = fragmento.get('token');
+    if (token) {
+        // El token sale de la barra de direcciones en cuanto se lee.
+        history.replaceState(null, '', location.pathname);
+        elemento('solicitar').hidden = true;
+        elemento('restablecer').hidden = false;
+        elemento('form-restablecer').addEventListener('submit', evento => restablecerContrasena(token, evento));
+    } else {
+        elemento('form-recuperacion').addEventListener('submit', solicitarRecuperacion);
+    }
+}
+
+if (elemento('form-cambio-inicial')) {
+    if (!Sesion.token()) irAlAcceso();
+    elemento('form-cambio-inicial').addEventListener('submit', cambiarContrasenaInicial);
+    elemento('salir-cambio').addEventListener('click', cerrarSesion);
+}

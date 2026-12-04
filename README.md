@@ -64,7 +64,18 @@ Biometria-Equipo2/
 │   ├── microprocesador/         Sketch único y seis cabeceras, incluida batería
 │   ├── tests/                   Pruebas PHP/JavaScript y ejemplos
 │   ├── tools/                   Administración y desarrollo local
-│   ├── web/                     Portada y panel
+│   ├── web/
+│   │   ├── index.php            Entrada y rutas de la web (solo sirve archivos permitidos)
+│   │   ├── .htaccess
+│   │   ├── publica/             Web pública de OZORA: portada, presentación y contacto
+│   │   ├── acceso/              Acceso común: iniciar sesión, recuperar y cambiar la contraseña inicial
+│   │   ├── panel/
+│   │   │   ├── admin/           Técnico de OZORA: soporte (incidencias); organizaciones y llaveros pendientes
+│   │   │   ├── organizacion/    Responsable de Medio Ambiente: soporte; parques, jefes, llaveros y mediciones pendientes
+│   │   │   ├── jefe-parque/     Jefe de parque: trabajadores, llaveros y mediciones del parque
+│   │   │   └── compartido/      Navegación y sesión, mediciones (tablas y mapa), soporte, asistente y estilos
+│   │   ├── assets/              Imágenes, iconos y fuentes
+│   │   └── vendor/leaflet/      Biblioteca de mapas
 │   └── router.php               Adaptador del servidor PHP local
 ├── agents/                     Agentes del equipo; no modificado
 ├── AUTHORS.md

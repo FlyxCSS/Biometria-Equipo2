@@ -1,0 +1,204 @@
+/*
+ * Nombre: soporte.js
+ * Descripción: Soporte técnico tipo foro, compartido por admin (bandeja), organización y jefe de parque (consultas).
+ * Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
+ * Fecha: 04/12/2026
+ * Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
+ * Aportación: El técnico ve todas las consultas (también las del formulario de contacto), filtra, responde y cierra;
+ *             jefes y organizaciones abren consultas y siguen solo las suyas.
+ */
+'use strict';
+const ESTADOS_HILO = { abierto: 'Pendiente', respondido: 'Respondida', cerrado: 'Cerrada' };
+
+const Soporte = {
+    tecnico: false,
+    hiloAbierto: null,
+
+    /** --------------------
+     * Diseño lógico: contenedor: Dato, tecnico: B --> montar() -->
+     * Descripción: Crea la sección de soporte dentro del contenedor y carga las consultas
+     * -------------------- */
+    montar(contenedor, tecnico) {
+        Soporte.tecnico = tecnico;
+        contenedor.classList.add('soporte');
+        contenedor.innerHTML = `
+          <div class="fila titulo-soporte"><div><p class="ceja">Soporte técnico</p><h2 id="titulo-soporte"></h2></div>
+            <div class="acciones-soporte"><label class="filtro" id="filtro-soporte" hidden>Estado <select id="estado-soporte"><option value="">Todas</option><option value="abierto">Pendientes</option><option value="respondido">Respondidas</option><option value="cerrado">Cerradas</option></select></label><button id="recargar-soporte" class="secundario" type="button">Actualizar</button></div></div>
+          <p id="explicacion-soporte" class="nota"></p>
+          <div class="columnas-soporte">
+            <div class="tarjeta lista-soporte">
+              <form id="form-consulta" hidden><h3>Nueva consulta</h3><label for="asunto-consulta">Asunto</label><input id="asunto-consulta" name="asunto" minlength="4" maxlength="150" required placeholder="Ej.: El llavero no envía mediciones"><label for="mensaje-consulta">Describe el problema</label><textarea id="mensaje-consulta" name="mensaje" rows="4" minlength="10" maxlength="4000" required placeholder="Qué ha pasado, cuándo y en qué dispositivo…"></textarea><button type="submit">Enviar consulta</button></form>
+              <ul id="lista-hilos" class="lista-hilos" aria-live="polite"></ul>
+            </div>
+            <article id="detalle-hilo" class="tarjeta detalle-hilo" aria-live="polite"></article>
+          </div>`;
+        elemento('titulo-soporte').textContent = tecnico ? 'Bandeja de consultas' : 'Consultas y respuestas';
+        elemento('explicacion-soporte').textContent = tecnico
+            ? 'Aquí llegan las solicitudes del formulario de contacto y las consultas de jefes de parque y organizaciones. Al responder, la persona recibe también un correo.'
+            : '¿Algo no funciona o tienes una duda? Abre una consulta: el equipo técnico de OZORA te responderá aquí y por correo.';
+        elemento('filtro-soporte').hidden = !tecnico;
+        elemento('form-consulta').hidden = tecnico;
+        elemento('detalle-hilo').replaceChildren(parrafo('Selecciona una consulta para ver la conversación.', 'nota'));
+        elemento('form-consulta').addEventListener('submit', Soporte.crearConsulta);
+        elemento('recargar-soporte').addEventListener('click', Soporte.cargar);
+        elemento('estado-soporte').addEventListener('change', Soporte.cargar);
+        return Soporte.cargar();
+    },
+
+    fechaCorta(iso) {
+        return iso ? new Date(iso).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' }) : '';
+    },
+
+    chipEstado(estado) {
+        const chip = document.createElement('span');
+        chip.className = `chip-estado estado-${estado}`;
+        chip.textContent = ESTADOS_HILO[estado] || estado;
+        return chip;
+    },
+
+    /** Carga la lista de consultas (con filtro de estado para el técnico). */
+    async cargar() {
+        const lista = elemento('lista-hilos');
+        const boton = elemento('recargar-soporte');
+        boton.disabled = true;
+        try {
+            const estado = Soporte.tecnico ? elemento('estado-soporte').value : '';
+            const { hilos } = await conSesion(() => logica.listarHilos(Sesion.token(), estado));
+            lista.replaceChildren();
+            if (!hilos.length) {
+                const vacio = document.createElement('li');
+                vacio.className = 'vacio';
+                vacio.textContent = Soporte.tecnico ? 'No hay consultas con este filtro.' : 'Aún no has abierto ninguna consulta.';
+                lista.append(vacio);
+            }
+            for (const hilo of hilos) {
+                const item = document.createElement('li');
+                const boton = document.createElement('button');
+                boton.type = 'button';
+                boton.className = 'hilo' + (hilo.id_hilo === Soporte.hiloAbierto ? ' activo' : '');
+                boton.dataset.hilo = String(hilo.id_hilo);
+                const cabecera = document.createElement('span');
+                cabecera.className = 'hilo-cabecera';
+                const asunto = document.createElement('strong');
+                asunto.textContent = hilo.asunto;
+                cabecera.append(asunto, Soporte.chipEstado(hilo.estado));
+                const meta = document.createElement('span');
+                meta.className = 'hilo-meta';
+                const origen = hilo.origen === 'contacto' ? 'Web pública' : 'Soporte';
+                meta.textContent = (Soporte.tecnico ? `${hilo.nombre_contacto} · ${hilo.organizacion_contacto} · ${origen} · ` : '')
+                    + `${hilo.mensajes ?? 0} mensaje${hilo.mensajes === 1 ? '' : 's'} · ${Soporte.fechaCorta(hilo.actualizado_en)}`;
+                boton.append(cabecera, meta);
+                boton.addEventListener('click', () => Soporte.abrir(hilo.id_hilo));
+                item.append(boton);
+                lista.append(item);
+            }
+        } catch (error) {
+            lista.replaceChildren(parrafo('No se han podido cargar las consultas. Pulsa Actualizar para reintentar.', 'nota'));
+            mensaje(error.message, true);
+        } finally { boton.disabled = false; }
+    },
+
+    /** Abre una consulta y muestra la conversación con el formulario de respuesta. */
+    async abrir(id) {
+        const detalle = elemento('detalle-hilo');
+        Soporte.hiloAbierto = id;
+        for (const boton of document.querySelectorAll('#lista-hilos .hilo')) boton.classList.toggle('activo', boton.dataset.hilo === String(id));
+        detalle.replaceChildren(parrafo('Cargando conversación…', 'nota'));
+        try {
+            const { hilo, mensajes } = await conSesion(() => logica.verHilo(Sesion.token(), id));
+            const tecnico = Soporte.tecnico;
+            const cabecera = document.createElement('div');
+            cabecera.className = 'fila';
+            const titulo = document.createElement('h3');
+            titulo.textContent = hilo.asunto;
+            cabecera.append(titulo, Soporte.chipEstado(hilo.estado));
+            const meta = parrafo(tecnico
+                ? `${hilo.nombre_contacto} <${hilo.correo_contacto}> · ${hilo.organizacion_contacto} · ${hilo.origen === 'contacto' ? 'Formulario de la web pública' : 'Soporte del panel'}`
+                : `Abierta el ${Soporte.fechaCorta(hilo.creado_en)}`, 'nota');
+            const conversacion = document.createElement('ol');
+            conversacion.className = 'conversacion';
+            for (const m of mensajes) {
+                const burbuja = document.createElement('li');
+                burbuja.className = 'burbuja' + (m.es_tecnico ? ' tecnico' : '');
+                const autor = document.createElement('span');
+                autor.className = 'autor';
+                autor.textContent = `${m.autor} · ${Soporte.fechaCorta(m.creado_en)}`;
+                const texto = document.createElement('p');
+                texto.textContent = m.texto; // El texto del usuario nunca se interpreta como HTML.
+                burbuja.append(autor, texto);
+                conversacion.append(burbuja);
+            }
+            detalle.replaceChildren(cabecera, meta, conversacion);
+            if (hilo.estado !== 'cerrado' || tecnico) detalle.append(Soporte.formularioRespuesta(hilo));
+            else detalle.append(parrafo('Esta consulta está cerrada. Si necesitas más ayuda, abre una nueva.', 'nota'));
+            if (tecnico) {
+                const alternar = document.createElement('button');
+                alternar.type = 'button';
+                alternar.className = 'secundario';
+                alternar.textContent = hilo.estado === 'cerrado' ? 'Reabrir consulta' : 'Marcar como resuelta y cerrar';
+                alternar.addEventListener('click', async () => {
+                    alternar.disabled = true;
+                    try {
+                        const r = await conSesion(() => logica.cambiarEstadoHilo(Sesion.token(), id, { estado: hilo.estado === 'cerrado' ? 'abierto' : 'cerrado' }));
+                        await Soporte.cargar();
+                        await Soporte.abrir(id);
+                        mensaje(r.mensaje);
+                    } catch (error) { mensaje(error.message, true); alternar.disabled = false; }
+                });
+                detalle.append(alternar);
+            }
+            conversacion.lastElementChild?.scrollIntoView({ block: 'nearest' });
+        } catch (error) {
+            detalle.replaceChildren(parrafo(error.message, 'nota'));
+        }
+    },
+
+    /** Formulario para responder a una consulta. */
+    formularioRespuesta(hilo) {
+        const tecnico = Soporte.tecnico;
+        const formulario = document.createElement('form');
+        formulario.id = 'form-respuesta';
+        formulario.className = 'form-respuesta';
+        const etiqueta = document.createElement('label');
+        etiqueta.htmlFor = 'texto-respuesta';
+        etiqueta.textContent = tecnico ? `Responder a ${hilo.nombre_contacto}` : 'Añadir un mensaje';
+        const campo = document.createElement('textarea');
+        campo.id = 'texto-respuesta';
+        campo.name = 'texto';
+        campo.rows = 3;
+        campo.minLength = 2;
+        campo.maxLength = 4000;
+        campo.required = true;
+        campo.placeholder = tecnico ? 'Escribe la respuesta. Le llegará también por correo.' : 'Añade más detalles o responde al técnico…';
+        const aviso = document.createElement('div');
+        aviso.id = 'aviso-form-respuesta';
+        aviso.className = 'aviso-formulario';
+        aviso.setAttribute('role', 'status');
+        aviso.tabIndex = -1;
+        aviso.hidden = true;
+        const enviar = document.createElement('button');
+        enviar.type = 'submit';
+        enviar.textContent = tecnico ? 'Enviar respuesta' : 'Enviar mensaje';
+        formulario.append(etiqueta, campo, aviso, enviar);
+        formulario.addEventListener('submit', evento => ejecutarFormulario(evento, async () => {
+            const r = await conSesion(() => logica.responderHilo(Sesion.token(), hilo.id_hilo, { texto: campo.value }));
+            await Soporte.cargar();
+            await Soporte.abrir(hilo.id_hilo);
+            mensaje(r.mensaje);
+        }));
+        return formulario;
+    },
+
+    /** Jefe u organización abre una consulta nueva. */
+    async crearConsulta(evento) {
+        await ejecutarFormulario(evento, async () => {
+            const datos = await conSesion(() => logica.crearHilo(Sesion.token(), {
+                asunto: elemento('asunto-consulta').value, mensaje: elemento('mensaje-consulta').value,
+            }));
+            elemento('form-consulta').reset();
+            mensaje(datos.mensaje, false, 'aviso-form-consulta');
+            await Soporte.cargar();
+            await Soporte.abrir(datos.id_hilo);
+        });
+    },
+};

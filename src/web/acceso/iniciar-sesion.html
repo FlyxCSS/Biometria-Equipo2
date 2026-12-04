@@ -1,0 +1,39 @@
+<!doctype html>
+<!--
+Nombre: iniciar-sesion.html
+Descripción: Inicio de sesión común a todos los perfiles de SENDA.
+Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
+Fecha: 04/12/2026
+Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
+Aportación: Acceso que lleva a cada rol a su panel (admin, organización o jefe de parque).
+-->
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SENDA · Acceso</title>
+  <link rel="stylesheet" href="/panel/compartido/estilos.css?v=20261204">
+  <script src="/js/LogicaFake.js?v=20261204" defer></script>
+  <script src="/panel/compartido/comun.js?v=20261204" defer></script>
+  <script src="/panel/compartido/navegacion/sesion.js?v=20261204" defer></script>
+  <script src="/acceso/acceso.js?v=20261204" defer></script>
+</head>
+<body>
+  <header class="cabecera"><a class="marca" href="/acceso"><img src="/assets/senda.svg" alt="" width="32" height="30.1714"><span>SENDA<small>por Ozora</small></span></a><a class="volver-publica" href="/">Volver a OZORA</a></header>
+  <main>
+    <div id="mensaje" role="status" aria-live="polite" tabindex="-1" hidden></div>
+    <section class="tarjeta estrecha">
+      <a class="volver-landing" href="/" aria-label="Volver a OZORA"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M10 6l-6 6 6 6"/></svg></a>
+      <img class="logo-acceso" src="/assets/ozora.svg?v=20261104-2" alt="OZORA" width="160" height="77">
+      <h1>Accede a <strong>SENDA</strong></h1>
+      <form id="form-login">
+        <label for="correo">Email</label><input id="correo" name="correo" type="email" maxlength="100" autocomplete="username" placeholder="ejemplo@correo.com" required>
+        <label for="contrasena">Contraseña</label><input id="contrasena" name="contrasena" type="password" autocomplete="current-password" placeholder="Introduzca su contraseña" required>
+        <button type="submit">Iniciar Sesión</button>
+      </form>
+      <p class="pie-acceso">¿Has olvidado tu contraseña? <a class="enlace" href="/acceso/recuperar-contrasena">Recuperar contraseña</a></p>
+    </section>
+  </main>
+  <footer>OZORA / SENDA</footer>
+</body>
+</html>

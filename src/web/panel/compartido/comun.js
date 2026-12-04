@@ -1,0 +1,186 @@
+/*
+ * Nombre: comun.js
+ * Descripción: Utilidades comunes de las páginas de acceso y de los paneles.
+ * Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
+ * Fecha: 04/12/2026
+ * Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
+ * Aportación: Avisos accesibles, formularios sin envíos dobles, contraseñas seguras y rutas con la base de Plesk.
+ */
+'use strict';
+const RUTA_BASE = document.documentElement.dataset.basePath || '';
+const logica = new LogicaFake(RUTA_BASE);
+
+
+
+/** --------------------
+ * Diseño lógico: ruta: Text --> url() -->
+ * Text <--
+ * Descripción: Antepone la base de la aplicación (/senda en Plesk) a una ruta interna
+ * -------------------- */
+function url(ruta) { return RUTA_BASE + ruta; }
+
+
+
+/** --------------------
+ * Diseño lógico: id: Text --> elemento() -->
+ * Dato <--
+ * Descripción: Localiza un control conocido de la página
+ * -------------------- */
+function elemento(id) { return document.getElementById(id); }
+
+
+
+/** --------------------
+ * Diseño lógico: texto: Text, error: B, destino: Text --> mensaje() -->
+ * Descripción: Informa del resultado con texto seguro y aviso accesible
+ * -------------------- */
+function mensaje(texto, error = false, destino = 'mensaje') {
+    const aviso = elemento(destino);
+    if (!aviso) return;
+    aviso.textContent = texto;
+    aviso.classList.toggle('error', error);
+    aviso.hidden = texto === '';
+    if (texto && destino !== 'mensaje') {
+        aviso.focus({ preventScroll: true });
+        aviso.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+}
+
+
+
+/** --------------------
+ * Diseño lógico: texto: Text, clase: Text --> parrafo() -->
+ * Dato <--
+ * Descripción: Crea texto de lectura sin interpretar HTML procedente del servidor
+ * -------------------- */
+function parrafo(texto, clase = '') {
+    const nodo = document.createElement('p');
+    nodo.textContent = texto;
+    nodo.className = clase;
+    return nodo;
+}
+
+
+
+/** --------------------
+ * Diseño lógico: valor: Text, correo: Text --> problemaContrasena() -->
+ * Text | null <--
+ * Descripción: Mismas reglas de contraseña segura que el servidor (Apoyo.php::validarContrasena)
+ * -------------------- */
+function problemaContrasena(valor, correo) {
+    const bytes = new TextEncoder().encode(valor).length;
+    if (bytes < 12 || bytes > 72 || valor.includes('\0')) return 'La contraseña debe tener entre 12 y 72 caracteres.';
+    const faltan = [];
+    if (!/\p{Lu}/u.test(valor)) faltan.push('una mayúscula');
+    if (!/\p{Ll}/u.test(valor)) faltan.push('una minúscula');
+    if (!/\d/.test(valor)) faltan.push('un número');
+    if (!/[^\p{L}\d]/u.test(valor)) faltan.push('un símbolo (! ? # . -)');
+    if (faltan.length) return `La contraseña no es segura: le falta ${faltan.join(', ')}.`;
+    const minusculas = valor.toLowerCase();
+    const partes = (correo.split('@')[0] || '').toLowerCase().split(/[._+\-\d]+/);
+    if (partes.some(parte => parte.length >= 4 && minusculas.includes(parte)) || /(.)\1{3,}/u.test(valor)
+        || /(1234|2345|3456|4567|5678|6789|abcd|qwer|asdf|password|contrase|senda|ozora)/u.test(minusculas)) {
+        return 'La contraseña es fácil de adivinar: evita tu correo, el nombre de la app, secuencias (1234, abcd) o caracteres repetidos.';
+    }
+    return null;
+}
+
+
+
+/** --------------------
+ * Diseño lógico: contenedor: Dato --> ocultarContrasenas() -->
+ * Descripción: Restablece la privacidad de los campos al terminar un formulario
+ * -------------------- */
+function ocultarContrasenas(contenedor = document) {
+    for (const boton of contenedor.querySelectorAll('[data-ver-contrasena]')) {
+        elemento(boton.getAttribute('aria-controls')).type = 'password';
+        boton.setAttribute('aria-label', 'Mostrar contraseña');
+        boton.title = 'Mostrar contraseña';
+        boton.setAttribute('aria-pressed', 'false');
+    }
+}
+
+
+
+/** --------------------
+ * Diseño lógico: evento: Dato, operacion: Dato --> ejecutarFormulario() -->
+ * Descripción: Evita envíos repetidos y presenta errores junto al botón sin perder el formulario
+ * -------------------- */
+async function ejecutarFormulario(evento, operacion) {
+    evento.preventDefault();
+    const formulario = evento.currentTarget;
+    const boton = formulario.querySelector('button[type="submit"]');
+    const destino = `aviso-${formulario.id}`;
+    if (boton.disabled) return;
+    boton.disabled = true;
+    for (const campo of formulario.querySelectorAll('[aria-invalid]')) {
+        campo.removeAttribute('aria-invalid');
+        campo.removeAttribute('aria-describedby');
+    }
+    mensaje('', false, destino);
+    try { await operacion(); }
+    catch (error) {
+        for (const campo of formulario.querySelectorAll('input')) {
+            if (error.campos?.[campo.name]) {
+                campo.setAttribute('aria-invalid', 'true');
+                campo.setAttribute('aria-describedby', destino);
+            }
+        }
+        mensaje(error.message, true, destino);
+    }
+    finally { boton.disabled = false; }
+}
+
+
+
+/** --------------------
+ * Diseño lógico: evento: Dato --> alternarContrasena() -->
+ * Descripción: Muestra u oculta exclusivamente el campo asociado al botón
+ * -------------------- */
+function alternarContrasena(evento) {
+    const boton = evento.currentTarget;
+    const campo = elemento(boton.getAttribute('aria-controls'));
+    const visible = campo.type === 'password';
+    campo.type = visible ? 'text' : 'password';
+    const etiqueta = visible ? 'Ocultar contraseña' : 'Mostrar contraseña';
+    boton.setAttribute('aria-label', etiqueta);
+    boton.title = etiqueta;
+    boton.setAttribute('aria-pressed', String(visible));
+}
+
+
+
+/** --------------------
+ * Diseño lógico: prepararFormularios() -->
+ * Descripción: Añade el botón de ver contraseña y un aviso junto al botón de cada formulario de la página
+ * -------------------- */
+function prepararFormularios() {
+    for (const campo of document.querySelectorAll('input[type="password"]')) {
+        if (campo.parentElement.classList.contains('campo-contrasena')) continue; // Ya preparado.
+        const boton = document.createElement('button');
+        boton.type = 'button'; // Mostrar la clave nunca debe enviar el formulario.
+        boton.className = 'ver-contrasena';
+        boton.setAttribute('aria-label', 'Mostrar contraseña');
+        boton.title = 'Mostrar contraseña';
+        boton.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="ojo-tachado" d="m3 3 18 18"/></svg>';
+        boton.dataset.verContrasena = '';
+        boton.setAttribute('aria-controls', campo.id);
+        boton.setAttribute('aria-pressed', 'false');
+        boton.addEventListener('click', alternarContrasena);
+        const grupo = document.createElement('div');
+        grupo.className = 'campo-contrasena';
+        campo.before(grupo);
+        grupo.append(campo, boton);
+    }
+    for (const formulario of document.querySelectorAll('form[id]')) {
+        if (elemento(`aviso-${formulario.id}`)) continue;
+        const aviso = document.createElement('div');
+        aviso.id = `aviso-${formulario.id}`;
+        aviso.className = 'aviso-formulario';
+        aviso.setAttribute('role', 'status');
+        aviso.setAttribute('aria-live', 'polite');
+        aviso.tabIndex = -1;
+        aviso.hidden = true;
+        formulario.querySelector('button[type="submit"]').before(aviso);
+    }
+}

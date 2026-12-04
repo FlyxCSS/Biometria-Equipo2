@@ -1,0 +1,48 @@
+<!doctype html>
+<!--
+Nombre: inicio.html (organización)
+Descripción: Panel del responsable de Medio Ambiente de la organización.
+Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
+Fecha: 04/12/2026
+Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
+Aportación: Soporte técnico y asistente; parques, jefes de parque, llaveros y mediciones se añadirán en sus carpetas.
+-->
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SENDA · Panel de la organización</title>
+  <link rel="stylesheet" href="/panel/compartido/estilos.css?v=20261204">
+  <script src="/js/LogicaFake.js?v=20261204" defer></script>
+  <script src="/panel/compartido/comun.js?v=20261204" defer></script>
+  <script src="/panel/compartido/navegacion/sesion.js?v=20261204" defer></script>
+  <script src="/panel/compartido/soporte/soporte.js?v=20261204" defer></script>
+  <script src="/panel/compartido/asistente/asistente.js?v=20261204" defer></script>
+  <script src="/panel/organizacion/inicio.js?v=20261204" defer></script>
+</head>
+<body class="panel-abierto">
+  <header class="cabecera"><a class="marca" href="/panel/organizacion"><img src="/assets/senda.svg" alt="" width="32" height="30.1714"><span>SENDA<small>por Ozora</small></span></a>
+    <nav id="navegacion-privada" aria-label="Navegación del panel" hidden><a href="#proximamente">Gestión de la organización</a><a href="#soporte">Soporte técnico</a></nav>
+    <a class="volver-publica" href="/">Volver a OZORA</a></header>
+  <main>
+    <div id="mensaje" role="status" aria-live="polite" tabindex="-1" hidden></div>
+    <div class="titulo-panel"><div><p id="ceja-panel" class="ceja">Panel de la organización</p><h1 id="saludo">Bienvenido</h1><p id="parque"></p></div><button id="salir" class="secundario" type="button">Cerrar sesión</button></div>
+
+    <section id="proximamente" class="tarjeta">
+      <h2>Gestión de la organización</h2>
+      <p>Desde aquí podrás gestionar tu organización. Estas secciones están en desarrollo:</p>
+      <ul>
+        <li><strong>Parques</strong>: crear y gestionar los parques.</li>
+        <li><strong>Jefes de parque</strong>: dar de alta responsables y asignarlos a parques.</li>
+        <li><strong>Llaveros</strong>: repartir los llaveros contratados entre los parques.</li>
+        <li><strong>Mediciones</strong>: historial y estadísticas por parque.</li>
+      </ul>
+      <p class="nota">Mientras tanto, si necesitas cualquiera de estas gestiones, abre una consulta al soporte técnico.</p>
+    </section>
+
+    <!-- compartido/soporte -->
+    <section id="soporte"></section>
+  </main>
+  <footer>OZORA / SENDA</footer>
+</body>
+</html>

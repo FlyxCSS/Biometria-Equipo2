@@ -74,7 +74,7 @@ Reglas de seguridad (obligatorias):
 El panel web (`/acceso`) tiene un botón flotante **✦ Asistente** para todos los roles. Flujo:
 
 ```text
-Chat (app.js) → LogicaFake.preguntarAsistente → POST /api/v1/asistente (token del usuario, 10 preguntas / 15 min)
+Chat (web/panel/compartido/asistente/asistente.js) → LogicaFake.preguntarAsistente → POST /api/v1/asistente (token del usuario, 10 preguntas / 15 min)
              → business_logic/Asistente.php → herramientas PHP equivalentes a los MCP (permisos del propio usuario)
                                               + búsqueda web de la API de Claude
 ```

@@ -8,11 +8,32 @@ Interfaz pública OZORA y panel SENDA. Las pantallas invocan exclusivamente el p
 
 Portada pública OZORA con información del proyecto y formulario de contacto. Acceso por correo/contraseña; recuperación por enlace de un solo uso y cambio de contraseña inicial. Panel de responsable con última lectura O3 del parque y alta de trabajadores. La temperatura se persiste pero el indicador existente de última lectura mantiene O3 y ppb.
 
-Los controles invocan LogicaFake; no realizan fetch directo. La sesión web reside en memoria y recargar exige volver a entrar. Formularios presentan errores públicos sin revelar existencia de cuentas en recuperación. El controlador index.php sirve únicamente recursos permitidos desde la copia privada.
+Los controles invocan LogicaFake; no realizan fetch directo. Formularios presentan errores públicos sin revelar existencia de cuentas en recuperación. El controlador index.php sirve únicamente recursos permitidos desde la copia privada.
 
-### app
+### Estructura por perfiles (04/12/2026)
 
-Implementación: [src/web/js/app.js](../src/web/js/app.js).
+```text
+src/web/
+├── index.php, .htaccess        Rutas: /, /acceso, /acceso/recuperar-contrasena, /acceso/cambiar-contrasena-inicial,
+│                               /panel/admin, /panel/organizacion, /panel/jefe-parque; .js/.css solo de estas carpetas
+├── publica/                    index.html, publica.css, publica.js
+├── acceso/                     iniciar-sesion.html, recuperar-contrasena.html, cambiar-contrasena-inicial.html, acceso.js
+├── panel/
+│   ├── admin/                  inicio.html/js (bandeja de soporte); organizaciones/, llaveros/, soporte/ con README
+│   ├── organizacion/           inicio.html/js (soporte); parques/, jefes-parque/, llaveros/, mediciones/ con README
+│   ├── jefe-parque/            inicio.html/js; mediciones/, trabajadores/, llaveros/ con su JS
+│   └── compartido/             comun.js, estilos.css, navegacion/sesion.js, mediciones/, soporte/, asistente/
+├── assets/                     Imágenes, iconos y fuentes
+└── vendor/leaflet/             Mapas
+```
+
+- **Sesión entre páginas**: el token se guarda en `sessionStorage` (`navegacion/sesion.js`); se borra al cerrar la pestaña o la sesión. Cada panel llama a `exigirPanel(roles)`, que valida la sesión con el servidor y redirige si el rol no corresponde (técnico → `/panel/admin`, organización → `/panel/organizacion`, jefe → `/panel/jefe-parque`). El trabajador usa la app Android: al entrar en la web se le indica y se cierra la sesión.
+- **Enlaces de los correos**: siguen llegando a `/acceso#token=…`; la página de inicio de sesión los pasa a `/acceso/recuperar-contrasena`, que quita el token de la barra de direcciones.
+- **Piezas compartidas**: el soporte (`compartido/soporte`) y el asistente (`compartido/asistente`) se montan en cada panel con `Soporte.montar(contenedor, esTecnico)` y `Asistente.montar(usuario)`.
+
+### app (histórico)
+
+Antes del 04/12/2026 toda la web privada estaba en `src/web/acceso.html` y `src/web/js/app.js`; su lógica se ha repartido en `acceso/acceso.js` y los módulos de `panel/`. El diagrama siguiente describe las funciones originales.
 
 ```text
                  -------- app --------
@@ -99,7 +120,7 @@ evento: Dato --> alternarContrasena() -->
 
 ### publica
 
-Implementación: [src/web/js/publica.js](../src/web/js/publica.js).
+Implementación: [src/web/publica/publica.js](../src/web/publica/publica.js).
 
 ```text
                  -------- publica --------

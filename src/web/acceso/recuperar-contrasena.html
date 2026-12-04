@@ -1,0 +1,44 @@
+<!doctype html>
+<!--
+Nombre: recuperar-contrasena.html
+Descripción: Solicitud del enlace de recuperación y elección de la nueva contraseña.
+Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
+Fecha: 04/12/2026
+Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
+Aportación: Sin token muestra la solicitud; con el enlace del correo (#token=…) muestra el formulario de nueva contraseña.
+-->
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SENDA · Recuperar contraseña</title>
+  <link rel="stylesheet" href="/panel/compartido/estilos.css?v=20261204">
+  <script src="/js/LogicaFake.js?v=20261204" defer></script>
+  <script src="/panel/compartido/comun.js?v=20261204" defer></script>
+  <script src="/panel/compartido/navegacion/sesion.js?v=20261204" defer></script>
+  <script src="/acceso/acceso.js?v=20261204" defer></script>
+</head>
+<body>
+  <header class="cabecera"><a class="marca" href="/acceso"><img src="/assets/senda.svg" alt="" width="32" height="30.1714"><span>SENDA<small>por Ozora</small></span></a><a class="volver-publica" href="/">Volver a OZORA</a></header>
+  <main>
+    <div id="mensaje" role="status" aria-live="polite" tabindex="-1" hidden></div>
+    <section id="solicitar" class="tarjeta estrecha">
+      <p class="ceja">Recuperar acceso</p><h1>Vuelve a entrar.</h1>
+      <p>Te enviaremos un enlace a tu correo. Caduca en 30 minutos y solo puede usarse una vez.</p>
+      <form id="form-recuperacion"><label for="correo-recuperacion">Correo electrónico</label><input id="correo-recuperacion" name="correo" type="email" maxlength="100" autocomplete="email" required><button type="submit">Solicitar enlace</button></form>
+      <a class="enlace" href="/acceso">Volver al acceso</a>
+    </section>
+    <section id="restablecer" class="tarjeta estrecha" hidden>
+      <p class="ceja">Establecer contraseña</p><h1>Un nuevo comienzo.</h1>
+      <p>Mínimo 12 caracteres, con mayúscula, minúscula, número y símbolo (! ? # . -). Evita tu nombre o secuencias como 1234.</p>
+      <form id="form-restablecer">
+        <label for="nueva">Nueva contraseña</label><input id="nueva" name="nueva" type="password" minlength="12" autocomplete="new-password" required>
+        <label for="repetir">Repetir contraseña</label><input id="repetir" name="repetir" type="password" autocomplete="new-password" required>
+        <button type="submit">Guardar contraseña</button>
+      </form>
+      <a class="enlace" href="/acceso">Volver al acceso</a>
+    </section>
+  </main>
+  <footer>OZORA / SENDA</footer>
+</body>
+</html>
