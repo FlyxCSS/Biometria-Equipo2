@@ -382,10 +382,11 @@ public final class HomeMapController implements LocationTracker.Oyente {
             activity.runOnUiThread(() -> {
                 if (disposed || requestedWeek != week || temperature || SessionManager.current() != session) return;
                 points = result; min = low; max = high;
-                ((TextView) root.findViewById(R.id.home_min)).setText(points.length() == 0 ? "—" : min + " ppb");
-                ((TextView) root.findViewById(R.id.home_max)).setText(points.length() == 0 ? "—" : max + " ppb");
+                // Escala fija de la UE (ver colorOzono en assets/map/home.html), igual para todas las cuentas.
+                ((TextView) root.findViewById(R.id.home_min)).setText("0 · buena");
                 TextView mid = root.findViewById(R.id.home_mid);
-                if (mid != null) mid.setText(points.length() == 0 || max == min ? "" : Math.round((min + max) / 2f) + " ppb");
+                if (mid != null) mid.setText("60 · objetivo UE");
+                ((TextView) root.findViewById(R.id.home_max)).setText("120+ · alerta");
                 render(); showStatus();
             });
         });

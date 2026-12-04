@@ -27,6 +27,27 @@ function filaTabla(valores) {
 
 
 
+/** --------------------
+ * Diseño lógico: ppb: R --> colorOzono() -->
+ * Text <--
+ * Descripción: Escala FIJA según los umbrales de la UE (la misma que el mapa de calor de la app): verde hasta 40 ppb,
+ * amarillo en 60 (valor objetivo, 120 µg/m³), naranja en 90 (información, 180 µg/m³), rojo desde 120 (alerta, 240 µg/m³)
+ * -------------------- */
+const ESCALA_OZONO = [[0, [76, 175, 96]], [40, [107, 180, 110]], [60, [226, 181, 74]], [90, [230, 120, 45]], [120, [210, 50, 45]]];
+function colorOzono(ppb) {
+    if (ppb <= ESCALA_OZONO[0][0]) return `rgb(${ESCALA_OZONO[0][1].join(',')})`;
+    for (let i = 1; i < ESCALA_OZONO.length; i++) {
+        const [hasta, c2] = ESCALA_OZONO[i], [desde, c1] = ESCALA_OZONO[i - 1];
+        if (ppb <= hasta) {
+            const t = (ppb - desde) / (hasta - desde);
+            return `rgb(${c1.map((v, k) => Math.round(v + (c2[k] - v) * t)).join(',')})`;
+        }
+    }
+    return `rgb(${ESCALA_OZONO[ESCALA_OZONO.length - 1][1].join(',')})`;
+}
+
+
+
 /** Mapa de puntos de medición sobre OpenStreetMap. Un objeto por contenedor. */
 class MapaMediciones {
     #contenedor;
@@ -56,7 +77,7 @@ class MapaMediciones {
             const detalle = parrafo('Media: ' + Number(punto.media).toLocaleString('es-ES', { maximumFractionDigits: 2 })
                 + ' ppb · Mediciones: ' + Number(punto.total));
             L.circleMarker([Number(punto.latitud), Number(punto.longitud)], {
-                radius: Math.min(12, 4 + Math.sqrt(Number(punto.total))), color: '#146b52', fillOpacity: 0.65,
+                radius: Math.min(12, 4 + Math.sqrt(Number(punto.total))), color: colorOzono(Number(punto.media)), fillOpacity: 0.7,
             }).bindPopup(detalle).addTo(this.#capa);
         }
         this.#mapa.fitBounds(this.#capa.getBounds(), { padding: [20, 20], maxZoom: 17 });

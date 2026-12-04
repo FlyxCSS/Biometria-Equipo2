@@ -56,6 +56,22 @@ map.getPanes().overlayPane.appendChild(canvas);
 const context=canvas.getContext('2d');
 
 /* --------------------
+ * Diseño lógico: ppb: R --> colorOzono() --> Text <--
+ * Descripción: Escala FIJA según los umbrales de la UE para el ozono (Directiva 2008/50/CE), no relativa a las
+ * lecturas de la cuenta: verde hasta 40 ppb, amarillo en 60 (valor objetivo, 120 µg/m³), naranja en 90 (umbral de
+ * información, 180 µg/m³) y rojo desde 120 (umbral de alerta, 240 µg/m³).
+ * -------------------- */
+const ESCALA_OZONO=[[0,[76,175,96]],[40,[107,180,110]],[60,[226,181,74]],[90,[230,120,45]],[120,[210,50,45]]];
+function colorOzono(ppb){
+ if(ppb<=ESCALA_OZONO[0][0])return ESCALA_OZONO[0][1].join(',');
+ for(let i=1;i<ESCALA_OZONO.length;i++){
+  const [hasta,c2]=ESCALA_OZONO[i],[desde,c1]=ESCALA_OZONO[i-1];
+  if(ppb<=hasta){const t=(ppb-desde)/(hasta-desde);return c1.map((v,k)=>Math.round(v+(c2[k]-v)*t)).join(',');}
+ }
+ return ESCALA_OZONO[ESCALA_OZONO.length-1][1].join(',');
+}
+
+/* --------------------
  * Diseño lógico: drawHeat() -->
  * Descripción: Actualiza la representación del mapa conforme a los datos recibidos.
  * -------------------- */
@@ -77,8 +93,7 @@ function drawHeat(){
  });
  cells.forEach(cell=>{
   const x=cell.x/cell.n,y=cell.y/cell.n,value=cell.sum/cell.n;
-  const fraction=maximum>minimum?Math.max(0,Math.min(1,(value-minimum)/(maximum-minimum))):.5;
-  const green=Math.round(235-190*fraction),color='255,'+green+',35';
+  const color=colorOzono(value);
   const gradient=context.createRadialGradient(x,y,0,x,y,65);
   gradient.addColorStop(0,'rgba('+color+',0.68)');
   gradient.addColorStop(.4,'rgba('+color+',0.45)');
