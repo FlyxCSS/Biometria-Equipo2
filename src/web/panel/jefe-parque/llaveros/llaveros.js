@@ -1,64 +1,146 @@
-/*
- * Nombre: llaveros.js (jefe de parque)
- * Descripción: Sensores (llaveros) del parque: estado, trabajador asignado y liberación.
- * Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
- * Fecha: 04/12/2026
- * Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
- * Aportación: Lista los llaveros del parque y permite liberar uno asignado para otro trabajador.
- */
 'use strict';
 
 const LlaverosParque = {
-    iniciar() {
-        elemento('actualizar-sensores').addEventListener('click', LlaverosParque.cargar);
+    sensores: [],
+    equipo: null,
+    horas: 24,
+    clave: '',
+
+    iniciar(usuario, equipo) {
+        LlaverosParque.equipo = equipo;
+        LlaverosParque.clave = 'senda.inactividad.' + usuario.id_usuario;
+        elemento('actualizar-sensores')?.addEventListener('click', LlaverosParque.cargar);
+        elemento('buscar-llaveros')?.addEventListener('input', LlaverosParque.mostrar);
+        if (vistaParque === 'actividad') {
+            try {
+                const horas = Number(localStorage.getItem(LlaverosParque.clave));
+                if ([12, 24, 48, 72].includes(horas)) LlaverosParque.horas = horas;
+            } catch { /* El valor por defecto sigue disponible. */ }
+            const form = elemento('form-umbral');
+            form.addEventListener('submit', evento => {
+                evento.preventDefault();
+                LlaverosParque.horas = Number(elemento('umbral-horas').value);
+                try { localStorage.setItem(LlaverosParque.clave, String(LlaverosParque.horas)); } catch {}
+                form.closest('dialog').close();
+                LlaverosParque.mostrar();
+            });
+            elemento('dialogo-umbral').addEventListener('close', () => {
+                elemento('umbral-horas').value = String(LlaverosParque.horas);
+            });
+        }
         return LlaverosParque.cargar();
     },
 
-    /** Lista los llaveros con su estado y un botón de liberar si están asignados. */
     async cargar() {
         const aviso = elemento('aviso-sensores');
-        const actualizar = elemento('actualizar-sensores');
-        const filas = elemento('filas-sensores');
-        actualizar.disabled = true;
-        filas.replaceChildren();
-        aviso.textContent = 'Consultando sensores…';
+        const boton = elemento('actualizar-sensores');
+        if (boton) boton.disabled = true;
+        if (aviso) aviso.textContent = 'Consultando llaveros…';
         try {
             const { llaveros } = await conSesion(() => logica.llaverosDelParque(Sesion.token()));
-            for (const sensor of llaveros) {
-                let accion = '—';
-                if (sensor.id_usuario !== null) {
-                    accion = document.createElement('button');
-                    accion.type = 'button';
-                    accion.className = 'secundario';
-                    accion.textContent = 'Liberar';
-                    accion.setAttribute('aria-label', 'Liberar sensor ' + sensor.id_llavero);
-                    accion.addEventListener('click', () => LlaverosParque.liberar(sensor, accion));
-                }
-                const estado = !sensor.activo ? 'Inactivo' : sensor.id_usuario === null ? 'Disponible' : 'Asignado';
-                filas.append(filaTabla([sensor.id_llavero, estado, sensor.trabajador ?? '—', accion]));
-            }
-            aviso.textContent = llaveros.length ? '' : 'Este parque aún no tiene sensores.';
+            LlaverosParque.sensores = llaveros;
+            LlaverosParque.mostrar();
         } catch (error) {
-            aviso.textContent = error.message;
+            if (aviso) aviso.textContent = error.message;
+            else mensaje(error.message, true);
         } finally {
-            actualizar.disabled = false;
+            if (boton) boton.disabled = false;
         }
     },
 
-    /** Libera un llavero asignado tras confirmarlo. */
-    async liberar(sensor, boton) {
-        if (!window.confirm('¿Liberar el sensor ' + sensor.id_llavero + '?')) return;
-        boton.disabled = true;
-        try {
-            const { mensaje: confirmacion } = await conSesion(() => logica.liberarLlaveroDelParque(Sesion.token(), {
+    mostrar() {
+        const sensores = LlaverosParque.sensores;
+        const asignados = sensores.filter(sensor => sensor.id_usuario !== null).length;
+        const disponibles = sensores.filter(sensor => sensor.activo && sensor.id_usuario === null).length;
+        metricaParque('asignacion', asignados + ' / ' + sensores.length, disponibles + ' disponibles');
+        metricaParque('inventario', sensores.length, 'Inventario del parque');
+        metricaParque('asignados', asignados, 'A trabajadores');
+        metricaParque('disponibles', disponibles, 'Sin trabajador');
+        const filas = elemento('filas-sensores');
+        if (!filas) return;
+        filas.replaceChildren();
+        const consulta = (elemento('buscar-llaveros')?.value || '').trim().toLocaleLowerCase('es-ES');
+        const ahora = Date.now();
+        const horas = LlaverosParque.horas;
+        const totales = { recientes: 0, inactivos: 0, 'sin-mediciones': 0 };
+        for (const sensor of sensores) {
+            const llave = sensor.identificador_ble || sensor.id_llavero;
+            if (!(llave + ' ' + sensor.id_llavero + ' ' + (sensor.trabajador || '')).toLocaleLowerCase('es-ES').includes(consulta)) continue;
+            const trabajador = sensor.trabajador || 'Sin asignar';
+            const recepcion = sensor.ultima_recepcion ? new Date(sensor.ultima_recepcion) : null;
+            const fecha = recepcion ? fechaParque.format(recepcion) : '—';
+            const valor = sensor.ultimo_valor == null ? '—' : valorParque(sensor.ultimo_valor, sensor.unidad)
+                + (sensor.simulada ? ' · Simulada' : '');
+            if (vistaParque === 'actividad') {
+                const reciente = recepcion && ahora - recepcion.getTime() <= horas * 3600000;
+                const clave = !recepcion ? 'sin-mediciones' : reciente ? 'recientes' : 'inactivos';
+                const etiqueta = !recepcion ? 'Sin mediciones' : reciente ? 'Con mediciones' : 'Inactivo';
+                totales[clave]++;
+                filas.append(filaTabla([llave, trabajador, fecha, valor, chapaParque(etiqueta, !recepcion ? 'neutro' : reciente ? '' : 'inactivo')]));
+                continue;
+            }
+            const asignado = sensor.id_usuario !== null;
+            const estado = !sensor.activo ? 'Inactivo' : asignado ? 'Asignado' : 'Disponible';
+            const celdas = [llave, trabajador, chapaParque(estado, sensor.activo ? '' : 'inactivo'),
+                vistaParque === 'inicio' && recepcion ? valor + ' · ' + fecha : fecha];
+            if (vistaParque === 'llaveros') {
+                celdas.push(asignado ? accionParque('Liberar', () => LlaverosParque.liberar(sensor, llave))
+                    : sensor.activo ? accionParque('Asignar', () => LlaverosParque.asignar(sensor, llave)) : '—');
+            }
+            filas.append(filaTabla(celdas));
+        }
+        elemento('aviso-sensores').textContent = filas.childElementCount ? '' :
+            consulta ? 'No hay llaveros que coincidan con tu búsqueda.' : 'Este parque todavía no tiene llaveros.';
+        if (vistaParque === 'actividad') {
+            elemento('abrir-umbral').textContent = 'Umbral: ' + horas + ' h';
+            elemento('umbral-horas').value = String(horas);
+            metricaParque('recientes', totales.recientes, 'En las últimas ' + horas + ' h');
+            metricaParque('inactivos', totales.inactivos, 'Sin recepción reciente');
+            metricaParque('sin-mediciones', totales['sin-mediciones'], 'Nunca han enviado datos');
+        }
+    },
+
+    liberar(sensor, llave) {
+        dialogoParque('Liberar llavero · ' + llave, [
+            parrafo('¿Liberar el llavero de ' + (sensor.trabajador || 'este trabajador') + '?'),
+            parrafo('Las mediciones anteriores se conservarán.', 'parque-nota'),
+        ], 'Liberar llavero', async () => {
+            const datos = await conSesion(() => logica.liberarLlaveroDelParque(Sesion.token(), {
                 id_llavero: sensor.id_llavero, id_usuario: sensor.id_usuario,
             }));
             await LlaverosParque.cargar();
-            mensaje(confirmacion);
-        } catch (error) {
-            elemento('aviso-sensores').textContent = error.message;
-        } finally {
-            boton.disabled = false;
+            mensaje(datos.mensaje);
+        });
+    },
+
+    async asignar(sensor, llave) {
+        const equipo = await LlaverosParque.equipo;
+        if (!equipo || elemento('detalle-parque').open) return;
+        const ocupados = new Set(LlaverosParque.sensores.map(sensor => sensor.id_usuario));
+        const candidatos = equipo.trabajadores.filter(persona => persona.activo && !ocupados.has(persona.id_usuario));
+        if (!candidatos.length) {
+            dialogoParque('Asignar llavero · ' + llave, [parrafo('No hay trabajadores activos sin llavero.')]);
+            return;
         }
+        const etiqueta = document.createElement('label');
+        etiqueta.textContent = 'Trabajador disponible';
+        const selector = document.createElement('select');
+        selector.append(new Option('Selecciona un trabajador', ''));
+        for (const persona of candidatos) selector.append(new Option(persona.nombre, persona.id_usuario));
+        etiqueta.append(selector);
+        dialogoParque('Asignar llavero · ' + llave, [etiqueta,
+            parrafo('Solo aparecen trabajadores de este parque que no tienen llavero.', 'parque-nota')], 'Asignar llavero', async () => {
+            if (!selector.value) throw new Error('Selecciona un trabajador.');
+            try {
+                const datos = await conSesion(() => logica.asignarLlaveroDelParque(Sesion.token(), {
+                    id_llavero: sensor.id_llavero, id_usuario: Number(selector.value),
+                }));
+                await LlaverosParque.cargar();
+                mensaje(datos.mensaje);
+            } catch (error) {
+                if (error.status === 409) await LlaverosParque.cargar();
+                throw error;
+            }
+        });
     },
 };

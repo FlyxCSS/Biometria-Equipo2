@@ -30,8 +30,18 @@ $paginas = [
     '/acceso/cambiar-contrasena-inicial' => 'acceso/cambiar-contrasena-inicial.html',
     '/panel/admin' => 'panel/admin/inicio.html',
     '/panel/organizacion' => 'panel/organizacion/inicio.html',
-    '/panel/jefe-parque' => 'panel/jefe-parque/inicio.html',
 ];
+$vistasParque = [
+    '/panel/jefe-parque' => 'inicio',
+    '/panel/jefe-parque/mapa' => 'mapa',
+    '/panel/jefe-parque/historial' => 'historial',
+    '/panel/jefe-parque/trabajadores' => 'trabajadores',
+    '/panel/jefe-parque/llaveros' => 'llaveros',
+    '/panel/jefe-parque/llaveros/actividad' => 'actividad',
+    '/panel/jefe-parque/soporte' => 'soporte',
+];
+$vistaParque = $vistasParque[$ruta] ?? null;
+if ($vistaParque !== null) $paginas[$ruta] = 'panel/jefe-parque/panel.php';
 $archivos = ['/js/LogicaFake.js' => ['LogicaFake.js', 'text/javascript']];
 foreach ($paginas as $direccion => $pagina) $archivos[$direccion] = [$pagina, 'text/html'];
 // Hojas de estilo y scripts de la web: solo .js/.css dentro de publica/, acceso/, panel/ y vendor/, con nombres
@@ -68,7 +78,13 @@ if ($_SERVER['REQUEST_METHOD'] !== 'HEAD') {
         : __DIR__ . '/' . $archivos[$ruta][0];
     $tipo = $archivos[$ruta][1];
     if ($tipo === 'text/html') {
-        $html = file_get_contents($archivo);
+        if ($vistaParque !== null) {
+            ob_start();
+            require $archivo;
+            $html = ob_get_clean();
+        } else {
+            $html = file_get_contents($archivo);
+        }
         $html = str_replace('<html lang="es">', '<html lang="es" data-base-path="' . htmlspecialchars($base, ENT_QUOTES, 'UTF-8') . '">', $html);
         echo str_replace(['href="/', 'src="/'], ['href="' . $base . '/', 'src="' . $base . '/'], $html);
     } elseif ($tipo === 'text/css') {

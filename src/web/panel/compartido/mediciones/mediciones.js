@@ -60,7 +60,7 @@ class MapaMediciones {
      * Diseño lógico: puntos: [Dato] --> dibujar() -->
      * Descripción: Pinta un círculo por zona (latitud, longitud, media, total); oculta el mapa si no hay puntos o Leaflet
      * -------------------- */
-    dibujar(puntos) {
+    dibujar(puntos, tipo = 'O3', calor = false) {
         this.#capa?.clearLayers();
         this.#contenedor.hidden = !puntos.length || !window.L;
         if (this.#contenedor.hidden) return;
@@ -74,10 +74,17 @@ class MapaMediciones {
         }
         this.#mapa.invalidateSize();
         for (const punto of puntos) {
-            const detalle = parrafo('Media: ' + Number(punto.media).toLocaleString('es-ES', { maximumFractionDigits: 2 })
-                + ' ppb · Mediciones: ' + Number(punto.total));
-            L.circleMarker([Number(punto.latitud), Number(punto.longitud)], {
-                radius: Math.min(12, 4 + Math.sqrt(Number(punto.total))), color: colorOzono(Number(punto.media)), fillOpacity: 0.7,
+            const valor = Number(punto.media);
+            const temperatura = tipo === 'TEMPERATURA';
+            const color = temperatura
+                ? (valor < 0 ? '#345bca' : valor < 15 ? '#71c2e0' : valor < 30 ? '#f8d774' : '#c7392e')
+                : colorOzono(valor);
+            const detalle = parrafo('Media: ' + valor.toLocaleString('es-ES', { maximumFractionDigits: 2 })
+                + (temperatura ? ' °C' : ' ppb') + ' · Mediciones: ' + Number(punto.total));
+            const coordenadas = [Number(punto.latitud), Number(punto.longitud)];
+            if (calor) L.circleMarker(coordenadas, { radius: 34, color, stroke: false, fillOpacity: 0.19, interactive: false }).addTo(this.#capa);
+            L.circleMarker(coordenadas, {
+                radius: Math.min(12, 4 + Math.sqrt(Number(punto.total))), color, fillOpacity: 0.7,
             }).bindPopup(detalle).addTo(this.#capa);
         }
         this.#mapa.fitBounds(this.#capa.getBounds(), { padding: [20, 20], maxZoom: 17 });

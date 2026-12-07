@@ -31,8 +31,8 @@ class BasePrueba extends PDO {
     }
 }
 $db = new BasePrueba();
-$db->exec('CREATE TABLE USUARIOS(id_usuario INTEGER PRIMARY KEY, foto_perfil TEXT);
-    INSERT INTO USUARIOS VALUES(1,NULL),(2,NULL);
+$db->exec('CREATE TABLE USUARIOS(id_usuario INTEGER PRIMARY KEY, foto_perfil TEXT, activo INT NOT NULL DEFAULT 1);
+    INSERT INTO USUARIOS(id_usuario, foto_perfil) VALUES(1,NULL),(2,NULL);
     CREATE TABLE LLAVEROS(id_llavero TEXT PRIMARY KEY, identificador_ble TEXT UNIQUE, id_parque INT, id_organizacion INT, estado INT, id_usuario INT UNIQUE);
     INSERT INTO LLAVEROS VALUES("uno","S-001",1,1,1,NULL),("dos","S-002",1,1,1,2),("tres","S-003",2,1,1,NULL),("cuatro","S-004",1,1,0,NULL);');
 $l = new LogicaNegocio($db, []);

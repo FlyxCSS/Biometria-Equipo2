@@ -232,7 +232,9 @@ final class LogicaNegocio
             throw new ErrorDominio('LLAVERO_INVALIDO', 'El código del llavero no es válido.');
         $this->db->beginTransaction();
         try {
-            $this->consulta('SELECT id_usuario FROM USUARIOS WHERE id_usuario=? FOR UPDATE', [$usuario['id_usuario']]);
+            $activo = $this->consulta('SELECT activo FROM USUARIOS WHERE id_usuario=? FOR UPDATE',
+                [$usuario['id_usuario']])->fetchColumn();
+            if (!$activo) throw new ErrorDominio('CUENTA_DESACTIVADA', 'La cuenta está desactivada.');
             $actual = $this->consulta('SELECT identificador_ble FROM LLAVEROS WHERE id_usuario=? FOR UPDATE',
                 [$usuario['id_usuario']])->fetchColumn();
             if ($actual && $actual !== $datos['nombre_micro'])
@@ -333,8 +335,15 @@ final class LogicaNegocio
     {
         $this->exigirRol($usuario, 'jefe_parque');
         $filas = $this->consulta(
-            'SELECT l.id_llavero, l.identificador_ble, l.estado, l.id_usuario, u.nombre AS trabajador
+            'SELECT l.id_llavero, l.identificador_ble, l.estado, l.id_usuario, u.nombre AS trabajador,
+                    m.recibida_en, m.valor, m.unidad, m.simulada
              FROM LLAVEROS l LEFT JOIN USUARIOS u ON u.id_usuario = l.id_usuario AND u.id_parque = l.id_parque
+             LEFT JOIN MEDICIONES m ON m.id_llavero = l.id_llavero AND m.id_parque = l.id_parque
+                AND (m.fecha_hora, m.tipo) = (
+                    SELECT x.fecha_hora, x.tipo FROM MEDICIONES x
+                    WHERE x.id_llavero = l.id_llavero AND x.id_parque = l.id_parque
+                    ORDER BY x.recibida_en DESC, x.fecha_hora DESC, x.tipo LIMIT 1
+                )
              WHERE l.id_parque = ? ORDER BY l.id_llavero',
             [$usuario['id_parque']]
         )->fetchAll();
@@ -342,7 +351,89 @@ final class LogicaNegocio
             'id_llavero' => $fila['id_llavero'], 'identificador_ble' => $fila['identificador_ble'],
             'activo' => (bool)$fila['estado'], 'trabajador' => $fila['trabajador'],
             'id_usuario' => $fila['id_usuario'] === null ? null : (int)$fila['id_usuario'],
+            'ultima_recepcion' => $fila['recibida_en'] === null ? null : fechaJson($fila['recibida_en']),
+            'ultimo_valor' => $fila['valor'] === null ? null : (float)$fila['valor'],
+            'unidad' => $fila['unidad'], 'simulada' => (bool)$fila['simulada'],
         ], $filas)];
+    }
+
+    /** Devuelve el nombre del parque y las cuentas de trabajadores que administra el jefe. */
+    public function trabajadoresDelParque(array $usuario): array
+    {
+        $this->exigirRol($usuario, 'jefe_parque');
+        $parque = $this->consulta('SELECT nombre, cupo_llaveros FROM PARQUES WHERE id_parque = ?',
+            [$usuario['id_parque']])->fetch();
+        $trabajadores = $this->consulta(
+            "SELECT u.id_usuario, u.nombre, u.email, u.activo, l.identificador_ble AS llavero
+             FROM USUARIOS u JOIN ROLES r ON r.id_rol = u.id_rol
+             LEFT JOIN LLAVEROS l ON l.id_usuario = u.id_usuario AND l.id_parque = u.id_parque
+             WHERE u.id_parque = ? AND r.codigo = 'trabajador' ORDER BY u.nombre, u.id_usuario",
+            [$usuario['id_parque']]
+        )->fetchAll();
+        return ['parque' => $parque['nombre'], 'cupo_llaveros' => (int)$parque['cupo_llaveros'],
+            'trabajadores' => array_map(static fn(array $fila): array => [
+                'id_usuario' => (int)$fila['id_usuario'], 'nombre' => $fila['nombre'], 'email' => $fila['email'],
+                'activo' => (bool)$fila['activo'], 'llavero' => $fila['llavero'],
+            ], $trabajadores)];
+    }
+
+    /** Asigna un llavero libre al trabajador activo, con la misma exclusividad que el alta por QR. */
+    public function asignarLlaveroDelParque(array $usuario, array $datos): array
+    {
+        $this->exigirRol($usuario, 'jefe_parque');
+        $llavero = $datos['id_llavero'] ?? null;
+        $trabajador = $datos['id_usuario'] ?? null;
+        if (!is_string($llavero) || $llavero === '' || strlen($llavero) > 400
+            || !is_int($trabajador) || $trabajador <= 0) {
+            throw new ErrorDominio('DATOS_INVALIDOS', 'Selecciona un llavero y un trabajador.');
+        }
+        try {
+            $cambio = $this->consulta(
+                "UPDATE USUARIOS u JOIN ROLES r ON r.id_rol = u.id_rol
+                 JOIN LLAVEROS l ON l.id_parque = u.id_parque AND l.id_organizacion = u.id_organizacion
+                 SET l.id_usuario = u.id_usuario
+                 WHERE u.id_usuario = ? AND u.id_parque = ? AND u.activo = 1 AND r.codigo = 'trabajador'
+                   AND l.id_llavero = ? AND l.estado = 1 AND l.id_usuario IS NULL",
+                [$trabajador, $usuario['id_parque'], $llavero]
+            );
+        } catch (PDOException $error) {
+            if (($error->errorInfo[1] ?? null) === 1062) {
+                throw new ErrorDominio('YA_TIENE_LLAVERO', 'Este trabajador ya tiene un llavero.');
+            }
+            throw $error;
+        }
+        if ($cambio->rowCount() !== 1) {
+            throw new ErrorDominio('LLAVERO_OCUPADO', 'El llavero o el trabajador ya no están disponibles.');
+        }
+        return ['mensaje' => 'Llavero asignado.'];
+    }
+
+    /** Desactiva una cuenta del parque y revoca sus sesiones conservando las mediciones. */
+    public function desactivarTrabajadorDelParque(array $usuario, array $datos): array
+    {
+        $this->exigirRol($usuario, 'jefe_parque');
+        $id = $datos['id_usuario'] ?? null;
+        if (!is_int($id) || $id <= 0) {
+            throw new ErrorDominio('DATOS_INVALIDOS', 'Selecciona un trabajador.');
+        }
+        $this->db->beginTransaction();
+        try {
+            $cambio = $this->consulta(
+                "UPDATE USUARIOS u JOIN ROLES r ON r.id_rol = u.id_rol SET u.activo = 0
+                 WHERE u.id_usuario = ? AND u.id_parque = ? AND r.codigo = 'trabajador' AND u.activo = 1",
+                [$id, $usuario['id_parque']]
+            );
+            if ($cambio->rowCount() !== 1) {
+                throw new ErrorDominio('CUENTA_NO_EXISTE', 'La cuenta activa ya no está disponible en este parque.');
+            }
+            $this->consulta('DELETE FROM SESIONES WHERE id_usuario = ?', [$id]);
+            $this->consulta('UPDATE LLAVEROS SET id_usuario = NULL WHERE id_usuario = ? AND id_parque = ?', [$id, $usuario['id_parque']]);
+            $this->db->commit();
+        } catch (Throwable $error) {
+            $this->db->rollBack();
+            throw $error;
+        }
+        return ['mensaje' => 'Trabajador desactivado.'];
     }
 
     /** Libera únicamente la asignación que el jefe vio en pantalla. */
@@ -391,8 +482,16 @@ final class LogicaNegocio
         }
 
         $utc = new DateTimeZone('UTC');
-        $condicion = " FROM MEDICIONES WHERE id_parque = ? AND tipo = 'O3'";
+        $tipo = $filtro['tipo'] ?? 'O3';
+        if (!in_array($tipo, ['O3', 'TEMPERATURA', 'todos'], true)) {
+            throw new ErrorDominio('DATOS_INVALIDOS', 'Selecciona un tipo de medición válido.');
+        }
+        $condicion = ' FROM MEDICIONES m WHERE m.id_parque = ?';
         $parametros = [$usuario['id_parque']];
+        if ($tipo !== 'todos') {
+            $condicion .= ' AND m.tipo = ?';
+            $parametros[] = $tipo;
+        }
         if ($desde) {
             $condicion .= ' AND fecha_hora >= ?';
             $parametros[] = $desde->setTimezone($utc)->format('Y-m-d H:i:s');
@@ -408,15 +507,17 @@ final class LogicaNegocio
         $paginas = max(1, (int)ceil($total / 25));
         $pagina = min((int)$pagina, $paginas);
         $offset = ($pagina - 1) * 25;
-        $filas = $this->consulta('SELECT fecha_hora, valor, unidad, latitud, longitud, simulada' . $condicion
-            . ' ORDER BY fecha_hora DESC, id_llavero DESC LIMIT 25 OFFSET ' . $offset, $parametros)->fetchAll();
+        $filas = $this->consulta('SELECT fecha_hora, valor, unidad, latitud, longitud, simulada, tipo, nombre_micro,
+            (SELECT u.nombre FROM USUARIOS u WHERE u.id_usuario = m.id_usuario AND u.id_parque = m.id_parque) AS trabajador'
+            . $condicion . ' ORDER BY fecha_hora DESC, id_llavero DESC, tipo LIMIT 25 OFFSET ' . $offset, $parametros)->fetchAll();
         $mediciones = array_map(static fn(array $fila): array => [
             'fecha_hora' => fechaJson($fila['fecha_hora']), 'valor' => (float)$fila['valor'],
             'unidad' => $fila['unidad'], 'simulada' => (bool)$fila['simulada'],
+            'tipo' => $fila['tipo'], 'llavero' => $fila['nombre_micro'], 'trabajador' => $fila['trabajador'],
             'latitud' => $fila['latitud'] === null ? null : (float)$fila['latitud'],
             'longitud' => $fila['longitud'] === null ? null : (float)$fila['longitud'],
         ], $filas);
-        $puntos = $this->consulta('SELECT latitud, longitud, COUNT(*) AS total, AVG(valor) AS media' . $condicion
+        $puntos = $tipo === 'todos' ? [] : $this->consulta('SELECT latitud, longitud, COUNT(*) AS total, AVG(valor) AS media' . $condicion
             . ' AND latitud IS NOT NULL AND longitud IS NOT NULL GROUP BY latitud, longitud
                 ORDER BY MAX(fecha_hora) DESC, latitud, longitud LIMIT 1501', $parametros)->fetchAll();
         return [

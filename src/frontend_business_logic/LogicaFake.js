@@ -142,6 +142,18 @@ class LogicaFake {
         return this.#pedir('/parque/llaveros/liberar', 'POST', token, datos);
     }
 
+    asignarLlaveroDelParque(token, datos) {
+        return this.#pedir('/parque/llaveros/asignar', 'POST', token, datos);
+    }
+
+    trabajadoresDelParque(token) {
+        return this.#pedir('/parque/trabajadores', 'GET', token);
+    }
+
+    desactivarTrabajadorDelParque(token, datos) {
+        return this.#pedir('/parque/trabajadores/desactivar', 'POST', token, datos);
+    }
+
     historialDelParque(token, filtro) {
         return this.#pedir('/parque/mediciones?' + new URLSearchParams(filtro), 'GET', token);
     }

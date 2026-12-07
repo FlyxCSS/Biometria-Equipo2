@@ -78,6 +78,9 @@ function atenderApi(): never
             '/api/v1/llaveros/actual' => ['POST', 'DELETE'],
             '/api/v1/parque/llaveros' => ['GET'],
             '/api/v1/parque/llaveros/liberar' => ['POST'],
+            '/api/v1/parque/llaveros/asignar' => ['POST'],
+            '/api/v1/parque/trabajadores' => ['GET'],
+            '/api/v1/parque/trabajadores/desactivar' => ['POST'],
             '/api/v1/parque/mediciones' => ['GET'],
             '/api/v1/trabajadores' => ['POST'],
             '/api/v1/recuperaciones' => ['POST'],
@@ -162,6 +165,12 @@ function atenderApi(): never
                 $resultado = $logica->llaverosDelParque($usuario);
             } elseif ($ruta === '/api/v1/parque/llaveros/liberar') {
                 $resultado = $logica->liberarLlaveroDelParque($usuario, $datos);
+            } elseif ($ruta === '/api/v1/parque/llaveros/asignar') {
+                $resultado = $logica->asignarLlaveroDelParque($usuario, $datos);
+            } elseif ($ruta === '/api/v1/parque/trabajadores') {
+                $resultado = $logica->trabajadoresDelParque($usuario);
+            } elseif ($ruta === '/api/v1/parque/trabajadores/desactivar') {
+                $resultado = $logica->desactivarTrabajadorDelParque($usuario, $datos);
             } elseif ($ruta === '/api/v1/parque/mediciones') {
                 $resultado = $logica->historialDelParque($usuario, $_GET);
             } elseif ($ruta === '/api/v1/usuarios/actual/mediciones') {
