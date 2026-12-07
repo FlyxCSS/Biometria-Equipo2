@@ -1,4 +1,11 @@
 <?php
+/*
+ * Nombre: panel.php
+ * Descripción: Compone las pantallas del jefe de parque y sus herramientas de gestión.
+ * Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen De Oliveira; Soufiane Belfquih El Khalfi
+ * Fecha: 07/12/2026
+ * Aportación: Integración del componente ambiental compartido conservando trabajadores y llaveros.
+ */
 $enlacePanel = '/panel/jefe-parque';
 $rolSidebar = 'Jefe de parque';
 $menuSidebar = [
@@ -27,21 +34,22 @@ $metricasParque = [
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SENDA · <?= $tituloParque ?></title>
   <link rel="stylesheet" href="/panel/compartido/estilos.css?v=20261204">
-  <link rel="stylesheet" href="/panel/jefe-parque/panel.css?v=20261207">
+  <link rel="stylesheet" href="/panel/jefe-parque/panel.css?v=20261207b">
   <?php if (in_array($vistaParque, ['inicio', 'mapa'], true)): ?>
   <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="/panel/compartido/mediciones/mapa.css?v=20261207b">
   <script src="/vendor/leaflet/leaflet.js" defer></script>
   <?php endif; ?>
-  <script src="/js/LogicaFake.js?v=20261207" defer></script>
+  <script src="/js/LogicaFake.js?v=20261207b" defer></script>
   <script src="/panel/compartido/comun.js?v=20261204" defer></script>
   <script src="/panel/compartido/navegacion/sesion.js?v=20261204" defer></script>
-  <script src="/panel/compartido/mediciones/mediciones.js?v=20261207" defer></script>
+  <script src="/panel/compartido/mediciones/mediciones.js?v=20261207b" defer></script>
   <script src="/panel/compartido/soporte/soporte.js?v=20261204" defer></script>
   <script src="/panel/compartido/asistente/asistente.js?v=20261204" defer></script>
-  <script src="/panel/jefe-parque/mediciones/mediciones.js?v=20261207" defer></script>
-  <script src="/panel/jefe-parque/trabajadores/trabajadores.js?v=20261207" defer></script>
-  <script src="/panel/jefe-parque/llaveros/llaveros.js?v=20261207" defer></script>
-  <script src="/panel/jefe-parque/inicio.js?v=20261207" defer></script>
+  <script src="/panel/jefe-parque/mediciones/mediciones.js?v=20261207b" defer></script>
+  <script src="/panel/jefe-parque/trabajadores/trabajadores.js?v=20261207b" defer></script>
+  <script src="/panel/jefe-parque/llaveros/llaveros.js?v=20261207b" defer></script>
+  <script src="/panel/jefe-parque/inicio.js?v=20261207b" defer></script>
 </head>
 <body class="panel-abierto parque" data-vista="<?= $vistaParque ?>">
   <p id="cargando-parque" role="status">Comprobando la sesión…</p>
@@ -99,14 +107,7 @@ $metricasParque = [
           </div>
         <?php endif; ?>
       </div>
-      <div class="parque-mapa">
-        <div id="mapa-historial" aria-label="Mapa de las mediciones del parque" hidden></div>
-        <div id="leyenda-mapa" class="parque-leyenda" hidden>
-          <strong id="titulo-leyenda">Concentración de ozono · ppb</strong>
-          <div class="parque-escala"></div><div id="valores-leyenda">0 · 40 · 60 · 90 · 120+</div>
-        </div>
-        <p id="aviso-mapa-historial" role="status">Consultando mediciones…</p>
-      </div>
+      <?php require dirname(__DIR__) . '/compartido/mediciones/mapa.php'; ?>
     </section>
     <?php endif; ?>
     <?php if ($vistaParque === 'inicio'): ?>

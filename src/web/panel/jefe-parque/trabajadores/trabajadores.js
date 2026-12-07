@@ -1,3 +1,9 @@
+/*
+ * Nombre: trabajadores.js
+ * Descripción: Gestiona el listado, registro y cambios de estado de trabajadores del parque autenticado.
+ * Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen De Oliveira; Soufiane Belfquih El Khalfi
+ * Aportación: Reactivación de cuentas y confirmación de cambios conservando las mediciones.
+ */
 'use strict';
 
 const TrabajadoresParque = {
@@ -22,7 +28,7 @@ const TrabajadoresParque = {
             if (!(persona.nombre + ' ' + persona.email).toLocaleLowerCase('es-ES').includes(consulta)) continue;
             filas.append(filaTabla([persona.nombre, persona.email, persona.llavero || 'Sin asignar',
                 chapaParque(persona.activo ? 'Activo' : 'Inactivo', persona.activo ? '' : 'inactivo'),
-                persona.activo ? accionParque('Desactivar', () => TrabajadoresParque.desactivar(persona)) : '—']));
+                accionParque(persona.activo ? 'Desactivar' : 'Activar', () => TrabajadoresParque.desactivar(persona))]));
         }
         elemento('aviso-trabajadores').textContent = filas.childElementCount ? '' :
             consulta ? 'No hay trabajadores que coincidan con tu búsqueda.' : 'Todavía no hay trabajadores registrados.';
@@ -54,11 +60,12 @@ const TrabajadoresParque = {
     },
 
     desactivar(persona) {
-        dialogoParque('Desactivar trabajador', [
-            parrafo('¿Desactivar la cuenta de ' + persona.nombre + '?'),
-            parrafo('Perderá el acceso a la app. Si tiene un llavero asignado, quedará disponible. Las mediciones se conservarán.', 'parque-nota'),
-        ], 'Desactivar cuenta', async () => {
-            const datos = await conSesion(() => logica.desactivarTrabajadorDelParque(Sesion.token(), { id_usuario: persona.id_usuario }));
+        const activar = !persona.activo;
+        dialogoParque(activar ? 'Activar trabajador' : 'Desactivar trabajador', [
+            parrafo('¿' + (activar ? 'Activar' : 'Desactivar') + ' la cuenta de ' + persona.nombre + '?'),
+            parrafo(activar ? 'Recuperará el acceso con sus credenciales. No se asignará ningún llavero automáticamente.' : 'Perderá el acceso a la app. Si tiene un llavero asignado, quedará disponible. Las mediciones se conservarán.', 'parque-nota'),
+        ], activar ? 'Activar cuenta' : 'Desactivar cuenta', async () => {
+            const datos = await conSesion(() => logica.desactivarTrabajadorDelParque(Sesion.token(), { id_usuario: persona.id_usuario, activo: activar }));
             await Promise.all([cargarEquipoParque(), LlaverosParque.cargar()]);
             mensaje(datos.mensaje);
         });

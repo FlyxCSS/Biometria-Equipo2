@@ -1,3 +1,10 @@
+/*
+ * Nombre: inicio.js
+ * Descripción: Inicializa la sesión y las herramientas comunes del panel del jefe.
+ * Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen De Oliveira; Soufiane Belfquih El Khalfi
+ * Fecha: 07/12/2026
+ * Aportación: Conserva el control de acceso y documenta las utilidades de presentación.
+ */
 'use strict';
 
 const vistaParque = document.body.dataset.vista;
@@ -7,6 +14,7 @@ const numeroParque = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 2 }
 const unidadParque = unidad => unidad === 'C' ? '°C' : unidad;
 const valorParque = (valor, unidad) => numeroParque.format(valor) + ' ' + unidadParque(unidad);
 
+/** Entrada: clave, valor y nota. Salida: ninguna; actualiza la tarjeta si existe. */
 function metricaParque(clave, valor, nota = '') {
     const nodo = elemento('metrica-' + clave);
     if (!nodo) return;
@@ -14,6 +22,7 @@ function metricaParque(clave, valor, nota = '') {
     elemento('nota-' + clave).textContent = nota;
 }
 
+/** Entrada: texto y clase opcional. Salida: span con la etiqueta de estado. */
 function chapaParque(texto, estilo = '') {
     const chapa = document.createElement('span');
     chapa.className = 'parque-badge ' + estilo;
@@ -21,6 +30,7 @@ function chapaParque(texto, estilo = '') {
     return chapa;
 }
 
+/** Entrada: etiqueta y función de clic. Salida: botón con su acción asociada. */
 function accionParque(texto, accion) {
     const boton = document.createElement('button');
     boton.type = 'button';
@@ -30,6 +40,7 @@ function accionParque(texto, accion) {
     return boton;
 }
 
+/** Entrada: título, nodos, etiqueta y confirmación opcional. Salida: ninguna; abre el diálogo y gestiona su confirmación. */
 function dialogoParque(titulo, contenido, etiqueta = 'Aceptar', confirmar = null) {
     const dialogo = elemento('detalle-parque');
     const aviso = elemento('aviso-detalle');
@@ -40,6 +51,7 @@ function dialogoParque(titulo, contenido, etiqueta = 'Aceptar', confirmar = null
     elemento('cancelar-detalle').hidden = !confirmar;
     aviso.hidden = true;
     boton.textContent = etiqueta;
+    boton.classList.toggle('peligro', etiqueta.startsWith('Desactivar'));
     boton.onclick = async () => {
         if (!confirmar) { dialogo.close(); return; }
         boton.disabled = true;
@@ -59,6 +71,7 @@ function dialogoParque(titulo, contenido, etiqueta = 'Aceptar', confirmar = null
     dialogo.showModal();
 }
 
+/** Entrada: ninguna. Salida: promesa del equipo; actualiza nombre del parque y contadores. */
 async function cargarEquipoParque() {
     try {
         const datos = await conSesion(() => logica.trabajadoresDelParque(Sesion.token()));

@@ -14,8 +14,8 @@ require_once dirname(__DIR__) . '/business_logic/Apoyo.php';
 require_once dirname(__DIR__) . '/communication/ContextoWeb.php';
 ini_set('display_errors', '0');
 header('X-Content-Type-Options: nosniff');
-header('Referrer-Policy: no-referrer');
-header("Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data: https://tile.openstreetmap.org; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
+header('Referrer-Policy: strict-origin-when-cross-origin');
+header("Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
 $base = rutaBaseAplicacion();
 $ruta = rutaPeticionAplicacion();
 if ($ruta !== null && str_starts_with($ruta, '/api/')) {

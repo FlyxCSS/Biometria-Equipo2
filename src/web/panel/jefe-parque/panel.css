@@ -1,3 +1,10 @@
+/*
+ * Nombre: panel.css
+ * Descripción: Distribuye las pantallas del jefe con separaciones y adaptación móvil.
+ * Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen De Oliveira; Soufiane Belfquih El Khalfi
+ * Fecha: 07/12/2026
+ * Aportación: Alineación de filtros y tarjetas sin alterar los módulos de gestión.
+ */
 .parque {
   --parque-fondo: #f3f3ed;
   --parque-verde: #1d3c30;
@@ -100,3 +107,20 @@
   .parque-metricas { grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 8px; }
   .parque-metricas .tarjeta { padding: 12px; }
 }
+
+.parque .filtro-historial { display:grid; grid-template-columns:repeat(3,minmax(120px,1fr)) auto auto; align-items:end; margin:0; }
+.parque .filtro-historial button { margin:0; min-height:44px; }
+.parque .filtro-historial input,.parque .filtro-historial select { min-height:44px; box-sizing:border-box; }
+.parque .parque-fila { align-items:center; justify-content:space-between; gap:16px; }
+@media(max-width:1100px) { .parque .filtro-historial { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:500px) { .parque .filtro-historial { grid-template-columns:1fr; } }
+
+/* Estados y acciones distinguibles, con contraste también en soporte. */
+.parque-badge { background:#daf5e2; color:#166b35; }
+.parque-badge.inactivo { background:#fde4e4; color:#a51d27; }
+.parque-badge.neutro { background:#eceeeb; color:#526e60; }
+.parque #confirmar-detalle.peligro { background:#bd2733; color:#fff; }
+.parque .soporte button.hilo { display:block; width:100%; text-align:left; border:1px solid #d0dbd0; border-radius:12px; background:#f4f8f2; color:#172f26; padding:14px; }
+.parque .soporte button.hilo.activo { background:#dfece0; border-color:#427759; color:#172f26; }
+.parque .soporte .hilo-meta { display:block; margin-top:6px; color:#526e60; }
+.parque-titulo { margin-bottom:16px; }

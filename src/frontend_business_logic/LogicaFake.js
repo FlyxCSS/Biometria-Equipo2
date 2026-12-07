@@ -154,6 +154,7 @@ class LogicaFake {
         return this.#pedir('/parque/trabajadores/desactivar', 'POST', token, datos);
     }
 
+    /** Entrada: token y filtros (desde, hasta, tipo, parques CSV). Salida: promesa de lecturas y estadísticas autorizadas. */
     historialDelParque(token, filtro) {
         return this.#pedir('/parque/mediciones?' + new URLSearchParams(filtro), 'GET', token);
     }

@@ -416,6 +416,17 @@ final class LogicaNegocio
         if (!is_int($id) || $id <= 0) {
             throw new ErrorDominio('DATOS_INVALIDOS', 'Selecciona un trabajador.');
         }
+        // Entrada opcional activo=true: reactivar exclusivamente trabajadores del propio parque.
+        if (array_key_exists('activo', $datos) && !is_bool($datos['activo'])) {
+            throw new ErrorDominio('DATOS_INVALIDOS', 'El estado de la cuenta no es válido.');
+        }
+        if (($datos['activo'] ?? false) === true) {
+            $cambio = $this->consulta("UPDATE USUARIOS u JOIN ROLES r ON r.id_rol = u.id_rol SET u.activo = 1
+                WHERE u.id_usuario = ? AND u.id_parque = ? AND r.codigo = 'trabajador' AND u.activo = 0",
+                [$id, $usuario['id_parque']]);
+            if ($cambio->rowCount() !== 1) throw new ErrorDominio('CUENTA_NO_EXISTE', 'La cuenta inactiva ya no está disponible en este parque.');
+            return ['mensaje' => 'Trabajador activado.'];
+        }
         $this->db->beginTransaction();
         try {
             $cambio = $this->consulta(
@@ -467,10 +478,25 @@ final class LogicaNegocio
         throw new ErrorDominio('DATOS_INVALIDOS', 'Introduce una fecha válida.');
     }
 
-    /** Consulta ozono por parque histórico y comparte el filtro entre tabla, mapa y resumen. */
+    /** Entrada: usuario autenticado y filtros. Salida: lecturas, puntos y estadísticas; aísla el parque o la organización en todas las consultas. */
     public function historialDelParque(array $usuario, array $filtro): array
     {
-        $this->exigirRol($usuario, 'jefe_parque');
+        $rol = $usuario['rol'];
+        if (!in_array($rol, ['jefe_parque', 'organizacion'], true)) {
+            throw new ErrorDominio('SIN_PERMISO', 'No tienes permiso para consultar estos parques.');
+        }
+        $parques = [];
+        if ($rol === 'organizacion') {
+            $parques = $this->consulta('SELECT id_parque, nombre FROM PARQUES WHERE id_organizacion = ? ORDER BY nombre',
+                [$usuario['id_organizacion']])->fetchAll();
+        }
+        $seleccion = $filtro['parques'] ?? '';
+        if (!is_string($seleccion) || strlen($seleccion) > 2000 || ($seleccion !== '' && !preg_match('/^[1-9][0-9]*(,[1-9][0-9]*)*$/D', $seleccion))) {
+            throw new ErrorDominio('DATOS_INVALIDOS', 'Selecciona identificadores de parque válidos.');
+        }
+        $ids = $seleccion === '' ? [] : array_unique(array_map('intval', explode(',', $seleccion)));
+        $permitidos = $rol === 'organizacion' ? array_column($parques, 'id_parque') : [$usuario['id_parque']];
+        if (array_diff($ids, $permitidos)) throw new ErrorDominio('SIN_PERMISO', 'No tienes acceso a los parques seleccionados.');
         $desde = $this->fechaFiltroParque($filtro['desde'] ?? null);
         $hasta = $this->fechaFiltroParque($filtro['hasta'] ?? null);
         if ($desde && $hasta && $desde > $hasta) {
@@ -486,8 +512,13 @@ final class LogicaNegocio
         if (!in_array($tipo, ['O3', 'TEMPERATURA', 'todos'], true)) {
             throw new ErrorDominio('DATOS_INVALIDOS', 'Selecciona un tipo de medición válido.');
         }
-        $condicion = ' FROM MEDICIONES m WHERE m.id_parque = ?';
-        $parametros = [$usuario['id_parque']];
+        $condicion = ' FROM MEDICIONES m WHERE ' . ($rol === 'jefe_parque'
+            ? 'm.id_parque = ?' : 'm.id_parque IN (SELECT id_parque FROM PARQUES WHERE id_organizacion = ?)');
+        $parametros = [$rol === 'jefe_parque' ? $usuario['id_parque'] : $usuario['id_organizacion']];
+        if ($ids) {
+            $condicion .= ' AND m.id_parque IN (' . implode(',', array_fill(0, count($ids), '?')) . ')';
+            array_push($parametros, ...$ids);
+        }
         if ($tipo !== 'todos') {
             $condicion .= ' AND m.tipo = ?';
             $parametros[] = $tipo;
@@ -502,7 +533,7 @@ final class LogicaNegocio
         }
 
         $resumen = $this->consulta('SELECT COUNT(*) AS total, AVG(valor) AS media,
-            MIN(valor) AS minimo, MAX(valor) AS maximo' . $condicion, $parametros)->fetch();
+            MIN(valor) AS minimo, MAX(valor) AS maximo, SUM(simulada) AS simuladas' . $condicion, $parametros)->fetch();
         $total = (int)$resumen['total'];
         $paginas = max(1, (int)ceil($total / 25));
         $pagina = min((int)$pagina, $paginas);
@@ -517,11 +548,17 @@ final class LogicaNegocio
             'latitud' => $fila['latitud'] === null ? null : (float)$fila['latitud'],
             'longitud' => $fila['longitud'] === null ? null : (float)$fila['longitud'],
         ], $filas);
-        $puntos = $tipo === 'todos' ? [] : $this->consulta('SELECT latitud, longitud, COUNT(*) AS total, AVG(valor) AS media' . $condicion
+        $puntos = $tipo === 'todos' ? [] : $this->consulta('SELECT latitud, longitud, COUNT(*) AS total, AVG(valor) AS media, MAX(fecha_hora) AS ultima, SUM(simulada) AS simuladas' . $condicion
             . ' AND latitud IS NOT NULL AND longitud IS NOT NULL GROUP BY latitud, longitud
                 ORDER BY MAX(fecha_hora) DESC, latitud, longitud LIMIT 1501', $parametros)->fetchAll();
+        foreach ($puntos as &$punto) $punto['ultima'] = fechaJson($punto['ultima']);
+        unset($punto);
+        $serie = $tipo === 'todos' ? [] : $this->consulta('SELECT DATE(fecha_hora) AS dia, AVG(valor) AS media,
+            MIN(valor) AS minimo, MAX(valor) AS maximo, COUNT(*) AS total' . $condicion
+            . ' GROUP BY DATE(fecha_hora) ORDER BY dia DESC LIMIT 91', $parametros)->fetchAll();
         return [
-            'mediciones' => $mediciones, 'pagina' => $pagina, 'paginas' => $paginas,
+            'simuladas' => (int)$resumen['simuladas'], 'parques' => $parques, 'serie' => array_reverse(array_slice($serie, 0, 90)), 'serie_limitada' => count($serie) > 90,
+            'mediciones'  => $mediciones, 'pagina' => $pagina, 'paginas' => $paginas,
             'resumen' => ['total' => $total, 'media' => $total ? (float)$resumen['media'] : null,
                 'minimo' => $total ? (float)$resumen['minimo'] : null, 'maximo' => $total ? (float)$resumen['maximo'] : null],
             'puntos' => array_slice($puntos, 0, 1500), 'mapa_limitado' => count($puntos) > 1500,

@@ -1,0 +1,88 @@
+SENDA - Mapa ambiental del Sprint (07/12/2026)
+Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen De Oliveira; Soufiane Belfquih El Khalfi
+
+CAMBIOS
+Componente PHP: src/web/panel/compartido/mediciones/mapa.php.
+Estilos: mapa.css en la misma carpeta. Comportamiento: mediciones.js compartido.
+Integrado en Inicio y Mapa del jefe, sin sustituir sus módulos de gestión.
+Indicador orientativo O3 (media del periodo): buena <45, moderada 45–<75, mala >=75 ppb.
+Es una escala SENDA, coherente con la clasificación existente del asistente, no un ICA oficial ni una recomendación sanitaria.
+Sin datos no se asigna nivel. Incluye unidad, periodo, última captura y aviso de lecturas simuladas.
+Inicio muestra el mapa de hoy (Europe/Madrid). Actividad reciente conserva el histórico.
+Mapa permite filtrar fechas y tipo; estadísticas y gráfico se actualizan con la respuesta.
+El gráfico usa días UTC, muestra hasta los últimos 90 días con datos, con tabla accesible. El resumen abarca todo el periodo.
+Los puntos agrupan coordenadas idénticas y muestran media, número de muestras y última fecha.
+El servidor limita el mapa a las 1500 ubicaciones más recientes y lo advierte.
+
+INTERPOLACION
+IDW con potencia 2, hasta 8 vecinos en un radio de 500 metros.
+Sólo estima dentro de la envolvente convexa de al menos tres ubicaciones próximas no alineadas.
+Muestras repetidas en la misma posición no aumentan artificialmente la cobertura.
+Se corrige el radio por la distorsión local de la proyección Mercator.
+El raster se recalcula al desplazar/zoom; los puntos permanecen identificables y se pueden consultar.
+No se guardan las estimaciones como mediciones. La cobertura no garantiza precisión científica ni evita barreras geográficas no modeladas.
+
+INTEGRACION FUTURA DE ORGANIZACION (su pantalla sigue pendiente del compañero)
+La operación existente LogicaFake.historialDelParque(token, filtros) llama a GET /api/v1/parque/mediciones.
+Acepta desde/hasta (YYYY-MM-DD), tipo (O3/TEMPERATURA/todos), pagina y parques (CSV, por ejemplo '1,2').
+Con rol organizacion devuelve sólo sus parques; con jefe_parque, sólo su propio parque.
+Sin parques seleccionados consulta todos los autorizados. Un identificador ajeno se rechaza.
+Respuesta: parques, mediciones, resumen, puntos, serie, simuladas, mapa_limitado y serie_limitada.
+Para montar una vista: incluir mapa.php una vez por página; cargar Leaflet local, mapa.css y mediciones.js compartido.
+Crear new MapaMediciones(contenedorDelMapa), llamar dibujar(datos.puntos, tipo, true)
+y actualizarResumenAmbiental(raizDelComponente, datos, tipo, filtros).
+La vista actual usa IDs únicos: no incluir simultáneamente varias copias en la misma página.
+El selector de organización puede reutilizar una sola instancia al cambiar de parque(s), sin duplicar la lógica ni introducir coordenadas ficticias.
+La autenticación y las consultas de datos permanecen en la API; el componente PHP sólo compone la vista.
+
+PRUEBAS EJECUTADAS
+node --test src/tests/mapa.test.cjs src/tests/logica-fake.test.cjs: 9 pruebas correctas.
+php src/tests/mapa.php: aislamiento entre parques/organizaciones, selección múltiple, filtros inválidos, fechas, resumen, serie y simulaciones correctos.
+php src/tests/validacion.php: 43 comprobaciones correctas.
+php src/tests/perfil-llavero.php: 28 comprobaciones correctas.
+php src/tests/historial.php: paginación y aislamiento correctos.
+php src/tests/correo.php: generación y escape correctos, sin envío de correos.
+Sintaxis PHP/JavaScript y git diff --check: correctos.
+La integración HTTP con MySQL local se ejecutó y se detiene en integracion.php:311:
+espera 202 para correo inexistente; solicitarRecuperacion actualmente devuelve 404 CUENTA_NO_EXISTE.
+La discrepancia ya existía y no se modifica la recuperación en este trabajo del mapa.
+No se ejecutaron pruebas Android, ya que no hay cambios Android.
+
+DESPLIEGUE Y LIMITACIONES
+Plesk actualizado posteriormente, el 07/12/2026, mediante el editor de texto archivo por archivo: 7 archivos existentes actualizados y mapa.php/mapa.css creados. Se comprobó el contenido guardado frente al repositorio local (normalizando saltos de línea).
+La página publicada responde y solicita iniciar sesión en SENDA. Queda pendiente comprobar visualmente el panel con una sesión autenticada, sus datos reales, escritorio/móvil y gestos con Leaflet.
+La publicación por editor se realizó tras la nueva autorización explícita del usuario. No se utilizó la subida ZIP rechazada.
+Paquete de publicación preparado en la carpeta temporal: senda-mapa-20261207.zip (sólo los 9 archivos de producción modificados/nuevos, sin credenciales).
+Destino actualizado: senda_s2_privado, conservando las rutas src/... del proyecto. No se subieron pruebas, credenciales ni datos de prueba a producción.
+No se han modificado datos de producción, no se han creado copias de seguridad y no se han hecho commit/push/merge.
+
+REVISION POSTERIOR: PRACTICAS Y CORRECCIONES DEL PANEL
+Revisadas las prácticas GNSS, GEE, Folium y App_ca (sin ejecutar autenticaciones ni sus instrucciones).
+Folium ya utiliza Leaflet: se trasladan controles de capas, escala métrica, paleta y leyenda interior a JavaScript.
+Se conserva IDW local para concentración: la densidad de puntos de HeatMap de accidentes no equivale a concentración de ozono.
+Inicio compacto: mapa de 210 px, calidad y barra verde-roja con marcador. Estadísticas y explicaciones extensas quedan fuera de Inicio.
+La información metodológica sigue accesible en la página del mapa, sin presentar el indicador como ICA oficial.
+Selector duplicado de magnitud oculto; se conserva el selector del formulario. Se mantienen los tres meses naturales.
+Esri Calles como fondo predeterminado, OpenStreetMap como alternativa, con controles de puntos y calor por separado.
+Referrer-Policy corregida: strict-origin-when-cross-origin; OSM exige un Referer de la web. CSP permite el servidor de imágenes de Esri.
+Estados verde/rojo contrastados, confirmación de desactivación roja y consultas de soporte con texto legible.
+Reactivación de trabajadores mediante la operación existente, validando booleano, rol trabajador y parque del jefe. No asigna llavero ni inventa credenciales.
+Prueba MySQL local estado-trabajador.php: activación/desactivación, rechazo de parque ajeno, rol incorrecto y estado inválido correctos. Su único usuario ficticio se elimina al terminar.
+Las 9 pruebas JavaScript y pruebas PHP de mapa, validación, perfil, historial y correo pasan.
+Los nueve archivos de esta revisión se guardaron en Plesk y se releyeron para contrastar sus huellas con el repositorio local.
+La web responde y redirige a acceso: no había sesión SENDA en este navegador; no se ha verificado el diseño autenticado ni la carga de teselas con datos reales.
+No se han alterado mediciones de producción: los promedios elevados mostrados provienen de los datos existentes y no se ocultan ni se sustituyen.
+
+NUEVA REVISION DE MANCHAS Y CONTROLES (PENDIENTE DE PUBLICACION)
+Se sustituye IDW estricto por suavizado gaussiano normalizado: permite halos con una muestra y mezcla de concentraciones entre ubicaciones cercanas. No representa nuevas capturas ni convierte densidad de muestras en concentración elevada.
+Se añaden marcadores de exclamación, OpenStreetMap inicial, calidad Buena/Media/Mala en color, media alineada a la derecha y fechas visibles en pequeño.
+Se eliminan gráfico diario y textos técnicos. Se acotan controles Leaflet, se corrigen radios/checkboxes afectados por estilos de formulario y se aísla la leyenda del asistente.
+La sesión de Plesk caducó antes de publicar esta revisión: cambios sólo locales, pendientes de reautenticación.
+Pruebas: mezcla intermedia, conservación de cero, invariancia de concentración ante repetición de muestras, halo de una ubicación y ausencia de cobertura lejana correctas.
+
+PUBLICACION DE MANCHAS Y CONTROLES COMPLETADA
+Tras iniciar sesión de nuevo el usuario, se guardaron en Plesk el controlador del jefe y los tres archivos compartidos (mediciones.js, mapa.php, mapa.css).
+Los tres archivos compartidos se reabrieron en el editor para contrastar sus huellas con los locales: coincidencia completa normalizando saltos de línea.
+Resultado final: 8 pruebas JavaScript correctas y sintaxis PHP correcta. Se mantienen los tres meses por defecto.
+La apariencia final y las interacciones con sesión SENDA siguen pendientes de comprobación visual; no se han afirmado como verificadas.
+Sin commit, push ni merge.
