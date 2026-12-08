@@ -33,14 +33,14 @@ public final class RouteManager extends SQLiteOpenHelper {
      * RouteManager <--
      * Descripción: Construye RouteManager. Persiste recorridos, posiciones, O3 y temperatura en SQLite
      * -------------------- */
-    public RouteManager(Context context,String archivo) { super(context,archivo,null,5); }
+    public RouteManager(Context context,String archivo) { super(context,archivo,null,6); }
 
     /** --------------------
      * Diseño lógico: db: DepositoLocal --> onCreate() -->
      * Descripción: On Create. Persiste recorridos, posiciones, O3 y temperatura en SQLite
      * -------------------- */
     @Override public void onCreate(SQLiteDatabase db) {
-        db.execSQL("CREATE TABLE ruta(id INTEGER PRIMARY KEY, usuario INTEGER NOT NULL, parque INTEGER NOT NULL, sensor TEXT, inicio INTEGER NOT NULL, fin INTEGER, metros REAL DEFAULT 0)");
+        db.execSQL("CREATE TABLE ruta(id INTEGER PRIMARY KEY, usuario INTEGER NOT NULL, parque INTEGER NOT NULL, sensor TEXT, inicio INTEGER NOT NULL, fin INTEGER, metros REAL DEFAULT 0, servidor INTEGER NOT NULL DEFAULT 0)");
         db.execSQL("CREATE UNIQUE INDEX ruta_activa ON ruta(usuario) WHERE fin IS NULL");
         db.execSQL("CREATE TABLE punto(id INTEGER PRIMARY KEY, ruta INTEGER, lat REAL, lon REAL, fecha INTEGER, segmento INTEGER)");
         db.execSQL("CREATE INDEX puntos_ruta ON punto(ruta,id)");
@@ -70,6 +70,106 @@ public final class RouteManager extends SQLiteOpenHelper {
             db.execSQL("ALTER TABLE temperatura ADD COLUMN lat REAL");
             db.execSQL("ALTER TABLE temperatura ADD COLUMN lon REAL");
         }
+        if(oldVersion<6) {
+            // servidor=1: recorrido reconstruido desde la cuenta; se rehace en cada descarga.
+            db.execSQL("ALTER TABLE ruta ADD COLUMN servidor INTEGER NOT NULL DEFAULT 0");
+            // Los recorridos de demostración que se insertaron a mano en el móvil nunca llegaron al
+            // servidor (DEMO-S-001 no es un identificador BLE válido). Ahora las simuladas viven en la cuenta.
+            db.execSQL("DELETE FROM lectura WHERE ruta IN (SELECT id FROM ruta WHERE sensor='DEMO-S-001')");
+            db.execSQL("DELETE FROM temperatura WHERE ruta IN (SELECT id FROM ruta WHERE sensor='DEMO-S-001')");
+            db.execSQL("DELETE FROM punto WHERE ruta IN (SELECT id FROM ruta WHERE sensor='DEMO-S-001')");
+            db.execSQL("DELETE FROM ruta WHERE sensor='DEMO-S-001'");
+        }
+    }
+
+    /** Lectura confirmada en el servidor, tal como la devuelve el historial de la cuenta. */
+    public static final class LecturaServidor {
+        public final String fecha, nombreMicro;
+        public final double valor, lat, lon;
+        public final long instante;
+        public LecturaServidor(String fecha, String nombreMicro, double valor, double lat, double lon) {
+            this.fecha=fecha; this.nombreMicro=nombreMicro; this.valor=valor; this.lat=lat; this.lon=lon;
+            this.instante=milisegundos(fecha);
+        }
+
+        /** Convierte "2026-12-01T09:00:00.000Z" a milisegundos (java.time no existe en API 24-25). */
+        private static long milisegundos(String fecha) {
+            java.text.SimpleDateFormat formato=new java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",java.util.Locale.ROOT);
+            formato.setTimeZone(java.util.TimeZone.getTimeZone("UTC"));
+            try { return formato.parse(fecha).getTime(); }
+            catch(java.text.ParseException error) { throw new IllegalArgumentException("Fecha inválida: "+fecha,error); }
+        }
+    }
+
+    /** Pausa máxima entre lecturas de un mismo recorrido al reconstruirlo desde el servidor. */
+    private static final long PAUSA_RECORRIDO = 10 * 60_000L;
+
+    /** --------------------
+     * Diseño lógico: worker: Worker, ozono: [LecturaServidor], temperaturas: [LecturaServidor] --> importarDelServidor() -->
+     * Z <--
+     * Descripción: Sustituye los recorridos descargados de la cuenta por los del servidor. Omite lo que ya
+     * está en este móvil (capturado aquí) y agrupa el resto en recorridos por pausas de más de 10 minutos.
+     * Devuelve cuántos recorridos quedan reconstruidos.
+     * -------------------- */
+    public int importarDelServidor(Worker worker, List<LecturaServidor> ozono, List<LecturaServidor> temperaturas) {
+        SQLiteDatabase db=getWritableDatabase();
+        String usuario=String.valueOf(worker.id), parque=String.valueOf(worker.parkId);
+        db.beginTransaction();
+        try {
+            String deCuenta="SELECT id FROM ruta WHERE usuario=? AND parque=? AND servidor=1";
+            db.execSQL("DELETE FROM lectura WHERE ruta IN ("+deCuenta+")",new Object[]{usuario,parque});
+            db.execSQL("DELETE FROM temperatura WHERE ruta IN ("+deCuenta+")",new Object[]{usuario,parque});
+            db.execSQL("DELETE FROM punto WHERE ruta IN ("+deCuenta+")",new Object[]{usuario,parque});
+            db.execSQL("DELETE FROM ruta WHERE usuario=? AND parque=? AND servidor=1",new Object[]{usuario,parque});
+            java.util.Set<String> locales=new java.util.HashSet<>();
+            try(Cursor c=db.rawQuery("SELECT l.fecha,l.nombre_micro FROM lectura l JOIN ruta r ON r.id=l.ruta WHERE r.usuario=? AND r.parque=?",
+                    new String[]{usuario,parque})) {
+                while(c.moveToNext()) locales.add(c.getString(0)+"|"+c.getString(1));
+            }
+            List<LecturaServidor> pendientes=new ArrayList<>();
+            for(LecturaServidor l:ozono) if(!locales.contains(l.fecha+"|"+l.nombreMicro)) pendientes.add(l);
+            pendientes.sort((a,b)->Long.compare(a.instante,b.instante));
+            List<LecturaServidor> temps=new ArrayList<>(temperaturas);
+            temps.sort((a,b)->Long.compare(a.instante,b.instante));
+            int creados=0, t=0, i=0;
+            while(i<pendientes.size()) {
+                int j=i+1;
+                while(j<pendientes.size() && pendientes.get(j).instante-pendientes.get(j-1).instante<=PAUSA_RECORRIDO
+                        && pendientes.get(j).nombreMicro.equals(pendientes.get(i).nombreMicro)) j++;
+                LecturaServidor primera=pendientes.get(i), ultima=pendientes.get(j-1);
+                ContentValues v=new ContentValues();
+                v.put("usuario",worker.id); v.put("parque",worker.parkId); v.put("sensor",primera.nombreMicro);
+                v.put("inicio",primera.instante); v.put("fin",ultima.instante); v.put("servidor",1);
+                long ruta=db.insertOrThrow("ruta",null,v);
+                double metros=0;
+                for(int k=i;k<j;k++) {
+                    LecturaServidor l=pendientes.get(k);
+                    if(k>i) {
+                        float[] d=new float[1];
+                        LecturaServidor p=pendientes.get(k-1);
+                        Location.distanceBetween(p.lat,p.lon,l.lat,l.lon,d);
+                        metros+=d[0];
+                    }
+                    db.execSQL("INSERT INTO punto(ruta,lat,lon,fecha,segmento) VALUES (?,?,?,?,0)",
+                            new Object[]{ruta,l.lat,l.lon,l.instante});
+                    db.execSQL("INSERT INTO lectura(ruta,ppb,fecha,lat,lon,contador,nombre_micro,enviado) VALUES (?,?,?,?,?,?,?,1)",
+                            new Object[]{ruta,(int)Math.round(l.valor),l.fecha,l.lat,l.lon,k-i+1,l.nombreMicro});
+                }
+                db.execSQL("UPDATE ruta SET metros=? WHERE id=?",new Object[]{metros,ruta});
+                // Temperaturas del mismo llavero capturadas durante el recorrido (con un minuto de margen).
+                while(t<temps.size() && temps.get(t).instante<primera.instante-60_000L) t++;
+                for(int k=t;k<temps.size() && temps.get(k).instante<=ultima.instante+60_000L;k++) {
+                    LecturaServidor l=temps.get(k);
+                    if(!l.nombreMicro.equals(primera.nombreMicro)) continue;
+                    db.execSQL("INSERT INTO temperatura(ruta,valor,fecha,nombre_micro,lat,lon,enviado) VALUES (?,?,?,?,?,?,1)",
+                            new Object[]{ruta,(int)Math.round(l.valor*100),l.fecha,l.nombreMicro,l.lat,l.lon});
+                }
+                creados++;
+                i=j;
+            }
+            db.setTransactionSuccessful();
+            return creados;
+        } finally { db.endTransaction(); }
     }
 
 
@@ -171,7 +271,7 @@ public final class RouteManager extends SQLiteOpenHelper {
      * Descripción: Resumen. Persiste recorridos, posiciones, O3 y temperatura en SQLite
      * -------------------- */
     public Cursor resumen(int usuario,int parque) {
-        return getReadableDatabase().rawQuery("SELECT r.id,inicio,fin,metros,sensor,COUNT(l.id),AVG(ppb),MIN(ppb),MAX(ppb) FROM (SELECT * FROM ruta WHERE usuario=? AND parque=? ORDER BY (fin IS NULL) DESC,id DESC LIMIT 1) r LEFT JOIN lectura l ON l.ruta=r.id GROUP BY r.id",
+        return getReadableDatabase().rawQuery("SELECT r.id,inicio,fin,metros,sensor,COUNT(l.id),AVG(ppb),MIN(ppb),MAX(ppb) FROM (SELECT * FROM ruta WHERE usuario=? AND parque=? ORDER BY (fin IS NULL) DESC,inicio DESC,id DESC LIMIT 1) r LEFT JOIN lectura l ON l.ruta=r.id GROUP BY r.id",
                 new String[]{String.valueOf(usuario),String.valueOf(parque)});
     }
 
@@ -237,7 +337,7 @@ public final class RouteManager extends SQLiteOpenHelper {
      * -------------------- */
     public Cursor listar(Worker worker, int limite, int desplazamiento) {
         return getReadableDatabase().rawQuery(
-                "SELECT id,inicio,fin FROM ruta WHERE usuario=? AND parque=? ORDER BY id DESC LIMIT ? OFFSET ?",
+                "SELECT id,inicio,fin FROM ruta WHERE usuario=? AND parque=? ORDER BY inicio DESC,id DESC LIMIT ? OFFSET ?",
                 new String[]{String.valueOf(worker.id), String.valueOf(worker.parkId),
                         String.valueOf(limite), String.valueOf(desplazamiento)});
     }

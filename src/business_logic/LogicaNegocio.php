@@ -568,15 +568,23 @@ final class LogicaNegocio
     /** Historial propio por clave estable: nuevas capturas no desplazan las páginas ya vistas. */
 
     /** --------------------
-     * Diseño lógico: usuario: [Dato], cursor: Dato --> historialMediciones() -->
+     * Diseño lógico: usuario: [Dato], cursor: Dato, tipo: Dato --> historialMediciones() -->
      * [Dato] <--
-     * Descripción: Historial Mediciones. Aplica reglas de cuentas, asignación, mediciones y recuperación
+     * Descripción: Historial Mediciones. Con tipo (O3 o TEMPERATURA) la clave fecha+llavero es única y
+     * la paginación no salta la otra magnitud capturada en el mismo instante
      * -------------------- */
-    public function historialMediciones(array $usuario, mixed $cursor = null): array
+    public function historialMediciones(array $usuario, mixed $cursor = null, mixed $tipo = null): array
     {
         $this->exigirRol($usuario, 'trabajador');
+        if ($tipo !== null && !in_array($tipo, ['O3', 'TEMPERATURA'], true)) {
+            throw new ErrorDominio('DATOS_INVALIDOS', 'Revisa los campos indicados.', ['tipo' => 'Usa O3 o TEMPERATURA.']);
+        }
         $parametros = [$usuario['id_usuario'], $usuario['id_parque']];
         $continuacion = '';
+        if ($tipo !== null) {
+            $continuacion = ' AND tipo = ?';
+            $parametros[] = $tipo;
+        }
         if ($cursor !== null) {
             if (!is_string($cursor) || strlen($cursor) > 1024) {
                 throw new ErrorDominio('CURSOR_INVALIDO', 'Actualiza el historial para comenzar de nuevo.');
@@ -587,7 +595,7 @@ final class LogicaNegocio
                 || !is_string($clave[1]) || strlen($clave[1]) < 1 || strlen($clave[1]) > 100) {
                 throw new ErrorDominio('CURSOR_INVALIDO', 'Actualiza el historial para comenzar de nuevo.');
             }
-            $continuacion = ' AND (fecha_hora < ? OR (fecha_hora = ? AND id_llavero < ?))';
+            $continuacion .= ' AND (fecha_hora < ? OR (fecha_hora = ? AND id_llavero < ?))';
             array_push($parametros, $clave[0], $clave[0], $clave[1]);
         }
         $filas = $this->consulta('SELECT * FROM MEDICIONES WHERE id_usuario=? AND id_parque=?'
@@ -599,7 +607,9 @@ final class LogicaNegocio
             $siguiente = base64_encode(json_encode([$ultima['fecha_hora'], $ultima['id_llavero']], JSON_THROW_ON_ERROR));
         }
         $mediciones = array_map(static fn(array $fila): array => [
-            'nombre_micro' => $fila['nombre_micro'], 'valor' => (int)$fila['valor'],
+            'nombre_micro' => $fila['nombre_micro'], 'tipo' => $fila['tipo'],
+            // La temperatura conserva sus centésimas; el ozono sigue siendo un entero en ppb.
+            'valor' => $fila['unidad'] === 'C' ? (float)$fila['valor'] : (int)$fila['valor'],
             'fecha_hora' => fechaJson($fila['fecha_hora']), 'unidad' => $fila['unidad'],
             'latitud' => (float)$fila['latitud'], 'longitud' => (float)$fila['longitud'],
             'simulada' => (bool)$fila['simulada'],

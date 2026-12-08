@@ -174,7 +174,7 @@ function atenderApi(): never
             } elseif ($ruta === '/api/v1/parque/mediciones') {
                 $resultado = $logica->historialDelParque($usuario, $_GET);
             } elseif ($ruta === '/api/v1/usuarios/actual/mediciones') {
-                $resultado = $logica->historialMediciones($usuario, $_GET['cursor'] ?? null);
+                $resultado = $logica->historialMediciones($usuario, $_GET['cursor'] ?? null, $_GET['tipo'] ?? null);
             } elseif ($ruta === '/api/v1/mediciones') {
                 $resultado = $logica->guardarMedicion($usuario, $datos);
                 $estado = $resultado['duplicada'] ? 200 : 201;

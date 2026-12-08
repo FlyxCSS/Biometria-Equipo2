@@ -217,7 +217,7 @@ public final class HistoryScreen {
             try {
                 if (SessionManager.current()!=session) return;
                 if (fromServer) {
-                    JSONObject data=new LogicaFake(app).historialMediciones(session.token,cursor);
+                    JSONObject data=new LogicaFake(app).historialMediciones(session.token,cursor,"O3");
                     JSONArray items=data.getJSONArray("mediciones");
                     for(int i=0;i<items.length();i++) {
                         JSONObject item=items.getJSONObject(i);

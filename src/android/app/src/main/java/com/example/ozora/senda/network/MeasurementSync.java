@@ -15,7 +15,11 @@ import com.example.ozora.senda.auth.SessionManager;
 import com.example.ozora.senda.model.MedicionAmbiental;
 import com.example.ozora.senda.model.MedicionTemperatura;
 import com.example.ozora.senda.routes.RouteManager;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.ExecutorService;
+import org.json.JSONArray;
+import org.json.JSONObject;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -80,6 +84,56 @@ public final class MeasurementSync {
         comenzar(contexto, false);
     }
 
+    /** Sesión cuyos recorridos ya se descargaron del servidor. */
+    private static volatile SessionManager descargada;
+
+    /** Límite de páginas (20 lecturas cada una) por magnitud al descargar la cuenta. */
+    private static final int PAGINAS_MAXIMAS = 250;
+
+    /** --------------------
+     * Diseño lógico: rutas: RouteManager, logica: LogicaFake, sesion: SessionManager --> descargarCuenta() --x
+     * Text <--
+     * Descripción: Descarga las lecturas O3 y de temperatura de la cuenta y rehace sus recorridos en este
+     * móvil. Así las mediciones van con la cuenta y no con el dispositivo. Devuelve null si no se pudo.
+     * -------------------- */
+    private static String descargarCuenta(RouteManager rutas, LogicaFake logica, SessionManager sesion) {
+        try {
+            List<RouteManager.LecturaServidor> ozono = descargarTipo(logica, sesion, "O3");
+            List<RouteManager.LecturaServidor> temperaturas = descargarTipo(logica, sesion, "TEMPERATURA");
+            if (ozono == null || temperaturas == null) return null;
+            int recorridos = rutas.importarDelServidor(sesion.worker, ozono, temperaturas);
+            return recorridos == 0 ? "Tu cuenta no tiene recorridos de otros móviles."
+                    : recorridos + " recorridos de tu cuenta descargados del servidor.";
+        } catch (Exception error) {
+            android.util.Log.w("SendaSync", "Descarga de la cuenta", error);
+            return null;
+        }
+    }
+
+    /** --------------------
+     * Diseño lógico: logica: LogicaFake, sesion: SessionManager, tipo: Text --> descargarTipo() --x
+     * [LecturaServidor] <--
+     * Descripción: Recorre todas las páginas del historial de una magnitud; null si cambia la sesión
+     * -------------------- */
+    private static List<RouteManager.LecturaServidor> descargarTipo(LogicaFake logica, SessionManager sesion,
+                                                                    String tipo) throws Exception {
+        List<RouteManager.LecturaServidor> lecturas = new ArrayList<>();
+        String cursor = null;
+        for (int pagina = 0; pagina < PAGINAS_MAXIMAS; pagina++) {
+            if (SessionManager.current() != sesion) return null;
+            JSONObject datos = logica.historialMediciones(sesion.token, cursor, tipo);
+            JSONArray items = datos.getJSONArray("mediciones");
+            for (int i = 0; i < items.length(); i++) {
+                JSONObject m = items.getJSONObject(i);
+                lecturas.add(new RouteManager.LecturaServidor(m.getString("fecha_hora"), m.getString("nombre_micro"),
+                        m.getDouble("valor"), m.getDouble("latitud"), m.getDouble("longitud")));
+            }
+            if (datos.isNull("siguiente")) break;
+            cursor = datos.getString("siguiente");
+        }
+        return lecturas;
+    }
+
     /** Recuento compartido de un envío: lecturas confirmadas y rechazadas. */
     private static final class Recuento { int sent, rejected; }
 
@@ -100,6 +154,11 @@ public final class MeasurementSync {
             if (!enviarTabla(db, logica, sesion, true, recuento)) return;
             estado = recuento.sent == 0 && recuento.rejected == 0 ? "No hay lecturas pendientes de envío."
                     : recuento.sent + " enviadas · " + recuento.rejected + " rechazadas. Las lecturas se conservan en el móvil.";
+            // Con la cola vacía, trae los recorridos de la cuenta (una vez por sesión o al reintentar).
+            if (retry || descargada != sesion) {
+                String resultado = descargarCuenta(rutas, logica, sesion);
+                if (resultado != null) { descargada = sesion; estado = estado + "\n" + resultado; }
+            }
         } catch(Exception error) {
             estado="No se pudo abrir la cola local. Vuelve a entrar para reintentar.";
         } finally { EN_CURSO.set(false); }

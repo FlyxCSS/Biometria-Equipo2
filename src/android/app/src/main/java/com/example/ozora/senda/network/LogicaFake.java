@@ -193,8 +193,20 @@ public final class LogicaFake {
      * Descripción: Historial Mediciones. Expone operaciones del negocio y encapsula su invocación remota
      * -------------------- */
     public JSONObject historialMediciones(String token, String cursor) throws Exception {
-        return transporte.pedir("GET", "/usuarios/actual/mediciones" + (cursor == null ? ""
-                : "?cursor=" + java.net.URLEncoder.encode(cursor, "UTF-8")), token, null);
+        return historialMediciones(token, cursor, null);
+    }
+
+    /** --------------------
+     * Diseño lógico: token: Text, cursor: Text, tipo: Text --> historialMediciones() -->
+     * Datos <--
+     * Descripción: Historial de la cuenta filtrado por magnitud (O3 o TEMPERATURA); null = todas
+     * -------------------- */
+    public JSONObject historialMediciones(String token, String cursor, String tipo) throws Exception {
+        StringBuilder ruta = new StringBuilder("/usuarios/actual/mediciones");
+        char separador = '?';
+        if (tipo != null) { ruta.append(separador).append("tipo=").append(tipo); separador = '&'; }
+        if (cursor != null) ruta.append(separador).append("cursor=").append(java.net.URLEncoder.encode(cursor, "UTF-8"));
+        return transporte.pedir("GET", ruta.toString(), token, null);
     }
 
 
