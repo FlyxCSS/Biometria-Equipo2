@@ -85,7 +85,7 @@ function estadoErrorDominio(ErrorDominio $error): int
         'CURSOR_INVALIDO' => 422,
         'PARQUE_NO_DISPONIBLE' => 404,
         'ALTA_NO_DISPONIBLE' => 409,
-        'LLAVERO_DUPLICADO', 'LIMITE_CONTRATADO' => 409,
+        'LLAVERO_DUPLICADO', 'LIMITE_CONTRATADO', 'CUPO_INFERIOR' => 409,
         'ESQUEMA_PARQUE_REQUERIDO' => 409,
         'ORGANIZACION_NO_EXISTE' => 404,
         'CONTRASENA_ACTUAL_INVALIDA' => 403,

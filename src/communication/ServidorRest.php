@@ -71,6 +71,10 @@ function atenderApi(): never
         $rutas = [
             '/api/v1/admin/organizaciones' => ['GET', 'POST'],
             '/api/v1/admin/llaveros' => ['GET', 'POST'],
+            '/api/v1/organizacion/parques' => ['GET', 'POST'],
+            '/api/v1/organizacion/llaveros/cupo' => ['POST'],
+            '/api/v1/organizacion/jefes-parque' => ['GET', 'POST'],
+            '/api/v1/organizacion/jefes-parque/desactivar' => ['POST'],
             '/api/v1/sesiones' => ['POST'],
             '/api/v1/sesiones/actual' => ['GET', 'DELETE'],
             '/api/v1/usuarios/actual/contrasena' => ['POST'],
@@ -163,6 +167,20 @@ function atenderApi(): never
             } elseif ($ruta === '/api/v1/admin/llaveros') {
                 $resultado = $metodo === 'GET' ? $logica->llaverosAdmin($usuario) : $logica->registrarLlaveroAdmin($usuario, $datos);
                 if ($metodo === 'POST') $estado = 201;
+            } elseif ($ruta === '/api/v1/organizacion/parques') {
+                $resultado = $metodo === 'GET' ? $logica->parquesOrganizacion($usuario) : $logica->crearParqueOrganizacion($usuario, $datos);
+                if ($metodo === 'POST') $estado = 201;
+            } elseif ($ruta === '/api/v1/organizacion/llaveros/cupo') {
+                $resultado = $logica->cambiarCupoOrganizacion($usuario, $datos);
+            } elseif ($ruta === '/api/v1/organizacion/jefes-parque') {
+                $resultado = $metodo === 'GET' ? $logica->jefesParqueOrganizacion($usuario) : $logica->crearJefeParqueOrganizacion($usuario, $datos);
+                if ($metodo === 'POST') {
+                    $estado = 201;
+                    try { entregarCorreos($db, $config); }
+                    catch (Throwable $fallo) { error_log('SENDA: correo de alta pendiente de entrega.'); }
+                }
+            } elseif ($ruta === '/api/v1/organizacion/jefes-parque/desactivar') {
+                $resultado = $logica->desactivarJefeParqueOrganizacion($usuario, $datos);
             } elseif ($ruta === '/api/v1/sesiones/actual') {
                 $resultado = $metodo === 'GET' ? $logica->consultarSesion($usuario) : $logica->cerrarSesion($usuario);
             } elseif ($ruta === '/api/v1/usuarios/actual/contrasena') {

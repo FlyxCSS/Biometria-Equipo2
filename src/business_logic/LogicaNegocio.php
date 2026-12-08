@@ -14,6 +14,137 @@ require_once __DIR__ . '/Apoyo.php';
 
 final class LogicaNegocio
 {
+    private function idOrganizacionDelResponsable(array $usuario): int
+    {
+        $this->exigirRol($usuario, 'organizacion');
+        $id = (int)($usuario['id_organizacion'] ?? 0);
+        if ($id < 1) throw new ErrorDominio('SIN_PERMISO', 'Tu cuenta no tiene una organización.');
+        return $id;
+    }
+
+    public function parquesOrganizacion(array $usuario): array
+    {
+        $id = $this->idOrganizacionDelResponsable($usuario);
+        $organizacion = $this->consulta('SELECT nombre, llaveros_contratados FROM ORGANIZACIONES WHERE id_organizacion = ?', [$id])->fetch();
+        $parques = $this->consulta('SELECT p.id_parque, p.nombre, p.ubicacion, p.cupo_llaveros,
+            (SELECT COUNT(*) FROM LLAVEROS l WHERE l.id_parque = p.id_parque AND l.id_organizacion = p.id_organizacion) AS asignados
+            FROM PARQUES p WHERE p.id_organizacion = ? ORDER BY p.nombre, p.id_parque', [$id])->fetchAll();
+        $distribuidos = 0;
+        foreach ($parques as &$parque) {
+            foreach (['id_parque', 'cupo_llaveros', 'asignados'] as $campo) $parque[$campo] = (int)$parque[$campo];
+            $parque['disponibles'] = $parque['cupo_llaveros'] - $parque['asignados'];
+            $distribuidos += $parque['cupo_llaveros'];
+        }
+        unset($parque);
+        $contratados = (int)$organizacion['llaveros_contratados'];
+        return ['organizacion' => $organizacion['nombre'], 'parques' => $parques, 'contratados' => $contratados,
+            'distribuidos' => $distribuidos, 'disponibles' => $contratados - $distribuidos];
+    }
+
+    public function crearParqueOrganizacion(array $usuario, array $datos): array
+    {
+        $id = $this->idOrganizacionDelResponsable($usuario);
+        $nombre = $this->textoAdmin($datos['nombre'] ?? null, 'nombre');
+        $ubicacion = $this->textoAdmin($datos['ubicacion'] ?? null, 'ubicacion');
+        $this->consulta('INSERT INTO PARQUES (nombre, ubicacion, id_organizacion, cupo_llaveros) VALUES (?, ?, ?, 0)',
+            [$nombre, $ubicacion, $id]);
+        return ['id_parque' => (int)$this->db->lastInsertId(), 'mensaje' => 'Parque creado.'];
+    }
+
+    private function parqueDeOrganizacion(int $id, mixed $parque): int
+    {
+        if (!is_int($parque) || $parque < 1 || $parque > 2147483647) {
+            throw new ErrorDominio('DATOS_INVALIDOS', 'Selecciona un parque válido.', ['id_parque' => 'Selecciona un parque.']);
+        }
+        if (!$this->consulta('SELECT id_parque FROM PARQUES WHERE id_organizacion = ? AND id_parque = ?', [$id, $parque])->fetch()) {
+            throw new ErrorDominio('PARQUE_NO_DISPONIBLE', 'Parque no disponible.');
+        }
+        return $parque;
+    }
+
+    public function cambiarCupoOrganizacion(array $usuario, array $datos): array
+    {
+        $id = $this->idOrganizacionDelResponsable($usuario);
+        $cupo = $datos['cupo_llaveros'] ?? null;
+        if (!is_int($cupo) || $cupo < 0 || $cupo > 2147483647) {
+            throw new ErrorDominio('DATOS_INVALIDOS', 'Introduce un cupo entero no negativo.', ['cupo_llaveros' => 'Introduce un cupo válido.']);
+        }
+        $this->db->beginTransaction();
+        try {
+            // Todas las modificaciones de cupo de la organización se serializan sobre esta fila.
+            $limite = (int)$this->consulta('SELECT llaveros_contratados FROM ORGANIZACIONES WHERE id_organizacion = ? FOR UPDATE', [$id])->fetchColumn();
+            $parque = $this->parqueDeOrganizacion($id, $datos['id_parque'] ?? null);
+            $asignados = (int)$this->consulta('SELECT COUNT(*) FROM LLAVEROS WHERE id_organizacion = ? AND id_parque = ?', [$id, $parque])->fetchColumn();
+            $otros = (int)$this->consulta('SELECT COALESCE(SUM(cupo_llaveros), 0) FROM PARQUES WHERE id_organizacion = ? AND id_parque <> ?', [$id, $parque])->fetchColumn();
+            if ($cupo < $asignados) {
+                throw new ErrorDominio('CUPO_INFERIOR', 'El cupo no puede ser inferior a los llaveros asignados.',
+                    ['cupo_llaveros' => "El mínimo es $asignados."]);
+            }
+            if ($cupo + $otros > $limite) {
+                throw new ErrorDominio('LIMITE_CONTRATADO', 'El reparto supera el límite contratado.',
+                    ['cupo_llaveros' => 'Reduce el cupo o libera plazas en otro parque.']);
+            }
+            $this->consulta('UPDATE PARQUES SET cupo_llaveros = ? WHERE id_organizacion = ? AND id_parque = ?', [$cupo, $id, $parque]);
+            $this->db->commit();
+        } catch (Throwable $error) {
+            $this->db->rollBack();
+            throw $error;
+        }
+        return ['mensaje' => 'Cupo actualizado.'];
+    }
+
+    public function jefesParqueOrganizacion(array $usuario): array
+    {
+        $id = $this->idOrganizacionDelResponsable($usuario);
+        return ['jefes' => $this->consulta("SELECT u.id_usuario, u.nombre, u.email, u.activo, p.nombre AS parque
+            FROM USUARIOS u JOIN ROLES r ON r.id_rol = u.id_rol
+            JOIN PARQUES p ON p.id_parque = u.id_parque AND p.id_organizacion = u.id_organizacion
+            WHERE u.id_organizacion = ? AND r.codigo = 'jefe_parque' ORDER BY u.nombre, u.id_usuario", [$id])->fetchAll()];
+    }
+
+    public function crearJefeParqueOrganizacion(array $usuario, array $datos): array
+    {
+        $id = $this->idOrganizacionDelResponsable($usuario);
+        $nombre = $this->textoAdmin($datos['nombre'] ?? null, 'nombre');
+        $correo = $this->correoAdmin($datos['correo'] ?? null, 'correo');
+        $parque = $this->parqueDeOrganizacion($id, $datos['id_parque'] ?? null);
+        $this->db->beginTransaction();
+        try {
+            $this->consulta("INSERT INTO USUARIOS (nombre, email, id_rol, id_parque, id_organizacion)
+                VALUES (?, ?, (SELECT id_rol FROM ROLES WHERE codigo = 'jefe_parque'), ?, ?)", [$nombre, $correo, $parque, $id]);
+            $nuevo = (int)$this->db->lastInsertId();
+            $this->prepararEnlace(['id_usuario' => $nuevo, 'email' => $correo], 'alta');
+            $this->db->commit();
+        } catch (Throwable $error) {
+            $this->db->rollBack();
+            if ($error instanceof PDOException && ($error->errorInfo[1] ?? 0) === 1062) {
+                throw new ErrorDominio('ALTA_NO_DISPONIBLE', 'Ya existe una cuenta con ese correo.', ['correo' => 'Este correo ya está registrado.']);
+            }
+            throw $error;
+        }
+        return ['id_usuario' => $nuevo, 'mensaje' => 'Cuenta creada. El enlace para configurar la contraseña está en la cola de correo.'];
+    }
+
+    public function desactivarJefeParqueOrganizacion(array $usuario, array $datos): array
+    {
+        $id = $this->idOrganizacionDelResponsable($usuario);
+        $jefe = $datos['id_usuario'] ?? null;
+        if (!is_int($jefe) || $jefe < 1) throw new ErrorDominio('DATOS_INVALIDOS', 'Selecciona una cuenta válida.');
+        $this->db->beginTransaction();
+        try {
+            $cambio = $this->consulta("UPDATE USUARIOS u JOIN ROLES r ON r.id_rol = u.id_rol SET u.activo = 0
+                WHERE u.id_usuario = ? AND u.id_organizacion = ? AND r.codigo = 'jefe_parque' AND u.activo = 1", [$jefe, $id]);
+            if ($cambio->rowCount() !== 1) throw new ErrorDominio('CUENTA_NO_EXISTE', 'La cuenta activa no está disponible.');
+            $this->consulta('DELETE FROM SESIONES WHERE id_usuario = ?', [$jefe]);
+            $this->consulta('DELETE FROM TOKENS_ACCESO WHERE id_usuario = ? AND usado_en IS NULL', [$jefe]);
+            $this->db->commit();
+        } catch (Throwable $error) {
+            $this->db->rollBack();
+            throw $error;
+        }
+        return ['mensaje' => 'Cuenta desactivada.'];
+    }
+
     /** HU-01/02. Contexto proveedor --> organizaciones, parques y contadores reales. */
     public function organizacionesAdmin(array $usuario): array
     {

@@ -1,3 +1,5 @@
 # Gestión y asignación a parques
 
-Pendiente. Alta de jefes de parque y asignación a un parque, como hace el jefe con sus trabajadores (ver ../../jefe-parque/trabajadores).
+El panel lista y crea cuentas de jefe de parque para la organización autenticada.
+El alta genera un enlace de un solo uso para configurar la contraseña. La desactivación conserva
+la cuenta y elimina sus sesiones y enlaces vigentes.

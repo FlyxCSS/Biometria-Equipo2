@@ -1,0 +1,41 @@
+.organizacion {
+    display: grid;
+    grid-template-columns: minmax(12rem, 17rem) minmax(0, 1fr);
+    min-height: 100vh;
+    background: #f3f4ed;
+}
+.organizacion [hidden] { display: none !important; }
+.organizacion-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    padding: 1.25rem;
+    background: #1d3c30;
+    color: #fff;
+}
+.organizacion-menu .marca, .organizacion-menu .marca small { color: inherit; }
+.organizacion-menu nav { display: grid; gap: .4rem; }
+.organizacion-menu nav a { color: inherit; padding: .6rem .8rem; border-radius: .55rem; }
+.organizacion-menu nav a[aria-current] { background: #e4eddf; color: #1d3c30; font-weight: 700; }
+.organizacion-menu #salir { margin-top: auto; }
+.organizacion main { width: 100%; max-width: 90rem; padding: clamp(1rem, 3vw, 2rem); margin: 0 auto; }
+.organizacion-contadores { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; margin-bottom: 1rem; }
+.organizacion-contadores strong { display: block; font-size: 1.65rem; }
+.organizacion-tabla { overflow-x: auto; }
+.organizacion table { width: 100%; border-collapse: collapse; }
+.organizacion th, .organizacion td { padding: .7rem; border-bottom: 1px solid #dfe6dc; text-align: left; }
+.organizacion th { background: #e4eddf; color: #1d3c30; }
+.organizacion dialog { width: min(32rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); padding: 1.5rem; border: 0; border-radius: 1rem; color: #19332a; }
+.organizacion dialog::backdrop { background: #16362988; }
+.organizacion fieldset { display: grid; gap: .8rem; padding: 0; margin: 0; border: 0; }
+.organizacion label { display: grid; gap: .25rem; }
+.organizacion #buscar-parque { max-width: 22rem; }
+.organizacion-acciones { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .6rem; margin-top: 1rem; }
+.organizacion #dialogo-error { color: #9c2323; }
+@media (max-width: 720px) {
+    .organizacion { display: block; }
+    .organizacion-menu nav { display: flex; flex-wrap: wrap; }
+    .organizacion-menu { gap: .65rem; }
+    .organizacion-menu #salir { align-self: flex-start; }
+    .organizacion-contadores { grid-template-columns: 1fr; }
+}

@@ -13,36 +13,72 @@ Aportación: Soporte técnico y asistente; parques, jefes de parque, llaveros y 
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SENDA · Panel de la organización</title>
   <link rel="stylesheet" href="/panel/compartido/estilos.css?v=20261204">
-  <script src="/js/LogicaFake.js?v=20261204" defer></script>
+  <link rel="stylesheet" href="/panel/organizacion/panel.css">
+  <script src="/js/LogicaFake.js?v=organizacion-1" defer></script>
   <script src="/panel/compartido/comun.js?v=20261204" defer></script>
   <script src="/panel/compartido/navegacion/sesion.js?v=20261204" defer></script>
   <script src="/panel/compartido/soporte/soporte.js?v=20261204" defer></script>
   <script src="/panel/compartido/asistente/asistente.js?v=20261204" defer></script>
-  <script src="/panel/organizacion/inicio.js?v=20261204" defer></script>
+  <script src="/panel/organizacion/inicio.js?v=organizacion-1" defer></script>
 </head>
-<body class="panel-abierto">
-  <header class="cabecera"><a class="marca" href="/panel/organizacion"><img src="/assets/senda.svg" alt="" width="32" height="30.1714"><span>SENDA<small>por Ozora</small></span></a>
-    <nav id="navegacion-privada" aria-label="Navegación del panel" hidden><a href="#proximamente">Gestión de la organización</a><a href="#soporte">Soporte técnico</a></nav>
-    <a class="volver-publica" href="/">Volver a OZORA</a></header>
-  <main>
+<body class="panel-abierto organizacion">
+  <aside class="organizacion-menu">
+    <a class="marca" href="/panel/organizacion"><img src="/assets/senda.svg" alt="" width="32" height="30"><span>SENDA<small>por Ozora</small></span></a>
+    <nav id="navegacion-privada" aria-label="Navegación del panel" hidden>
+      <a href="#inicio">Inicio</a><a href="#parques">Parques</a><a href="#llaveros">Llaveros</a>
+      <a href="#jefes-parque">Jefes de parque</a><a href="#soporte">Soporte técnico</a>
+    </nav>
+    <button id="salir" class="secundario" type="button" hidden>Cerrar sesión</button>
+  </aside>
+  <main id="panel-organizacion" hidden>
     <div id="mensaje" role="status" aria-live="polite" tabindex="-1" hidden></div>
-    <div class="titulo-panel"><div><p id="ceja-panel" class="ceja">Panel de la organización</p><h1 id="saludo">Bienvenido</h1><p id="parque"></p></div><button id="salir" class="secundario" type="button">Cerrar sesión</button></div>
-
-    <section id="proximamente" class="tarjeta">
-      <h2>Gestión de la organización</h2>
-      <p>Desde aquí podrás gestionar tu organización. Estas secciones están en desarrollo:</p>
-      <ul>
-        <li><strong>Parques</strong>: crear y gestionar los parques.</li>
-        <li><strong>Jefes de parque</strong>: dar de alta responsables y asignarlos a parques.</li>
-        <li><strong>Llaveros</strong>: repartir los llaveros contratados entre los parques.</li>
-        <li><strong>Mediciones</strong>: historial y estadísticas por parque.</li>
-      </ul>
-      <p class="nota">Mientras tanto, si necesitas cualquiera de estas gestiones, abre una consulta al soporte técnico.</p>
+    <div class="titulo-panel"><div><p id="ceja-panel" class="ceja">Panel de la organización</p><h1 id="saludo">Bienvenido</h1><p id="parque"></p></div>
+      <button id="crear-parque" type="button" hidden>Crear parque</button>
+      <button id="crear-jefe" type="button" hidden>Crear responsable</button>
+    </div>
+    <p id="carga-organizacion" role="status">Cargando datos de la organización…</p>
+    <div id="contadores" class="organizacion-contadores" hidden>
+      <div class="tarjeta"><span>Total contratado</span><strong id="contratados">—</strong></div>
+      <div class="tarjeta"><span>Cupos distribuidos</span><strong id="distribuidos">—</strong></div>
+      <div class="tarjeta"><span>Disponibles para distribuir</span><strong id="disponibles">—</strong></div>
+    </div>
+    <section id="lista-parques" class="tarjeta" hidden>
+      <h2>Parques de mi organización</h2>
+      <label>Buscar parque<input id="buscar-parque" type="search"></label>
+      <div class="organizacion-tabla"><table><thead><tr><th>Parque</th><th>Ubicación</th><th>Cupo</th></tr></thead><tbody id="filas-parques"></tbody></table></div>
+      <p id="sin-parques" role="status" hidden></p>
     </section>
-
-    <!-- compartido/soporte -->
-    <section id="soporte"></section>
+    <section id="lista-llaveros" class="tarjeta" hidden>
+      <h2>Cupos por parque</h2>
+      <div class="organizacion-tabla"><table><thead><tr><th>Parque</th><th>Cupo máximo</th><th>Asignados</th><th>Disponibles</th><th>Acción</th></tr></thead><tbody id="filas-llaveros"></tbody></table></div>
+      <p id="sin-llaveros" hidden>Crea un parque para distribuir sus cupos.</p>
+    </section>
+    <section id="lista-jefes" class="tarjeta" hidden>
+      <h2>Responsables registrados</h2>
+      <div class="organizacion-tabla"><table><thead><tr><th>Nombre</th><th>Correo electrónico</th><th>Parque</th><th>Estado</th><th>Acción</th></tr></thead><tbody id="filas-jefes"></tbody></table></div>
+      <p id="sin-jefes" hidden>Todavía no hay jefes de parque registrados.</p>
+    </section>
+    <section id="soporte" hidden></section>
   </main>
-  <footer>OZORA / SENDA</footer>
+  <dialog id="dialogo-organizacion" aria-labelledby="dialogo-titulo">
+    <form id="form-organizacion" novalidate>
+      <h2 id="dialogo-titulo"></h2>
+      <p id="dialogo-detalle" hidden></p>
+      <fieldset id="campos-parque" hidden disabled>
+        <label>Nombre del parque<input name="nombre" maxlength="100" required></label>
+        <label>Ubicación<input name="ubicacion" maxlength="100" required></label>
+      </fieldset>
+      <fieldset id="campos-cupo" hidden disabled>
+        <label>Cupo máximo<input name="cupo_llaveros" type="number" min="0" max="2147483647" step="1" required></label>
+      </fieldset>
+      <fieldset id="campos-jefe" hidden disabled>
+        <label>Nombre y apellidos<input name="nombre" maxlength="100" required></label>
+        <label>Correo electrónico<input name="correo" type="email" maxlength="100" required></label>
+        <label>Parque asignado<select name="id_parque" required></select></label>
+      </fieldset>
+      <p id="dialogo-error" role="alert" hidden></p>
+      <div class="organizacion-acciones"><button id="dialogo-cancelar" class="secundario" type="button">Cancelar</button><button id="dialogo-enviar" type="submit">Guardar</button></div>
+    </form>
+  </dialog>
 </body>
 </html>
