@@ -85,7 +85,7 @@ public final class SummaryActivity extends RouteScreen {
         LinearLayout.LayoutParams backSize = new LinearLayout.LayoutParams(dp(48), dp(48));
         backSize.topMargin = dp(28);
         content.addView(backButton(), backSize);
-        TextView title = label(route == null ? getString(R.string.route_info) : "Ruta " + route.id, 34, true);
+        TextView title = label(route == null ? getString(R.string.route_info) : "Ruta " + manager.numeroRuta(session.worker, route.id), 34, true);
         title.setLetterSpacing(-0.02f);
         title.setPadding(0, dp(10), 0, 0);
         content.addView(title);

@@ -150,9 +150,7 @@ public class FinalScreensTest {
      * -------------------- */
     @Test public void historyReadsServerAndEmptyState() throws Exception {
         try(ActivityScenario<MainActivity> screen=ActivityScenario.launch(new Intent(context,MainActivity.class).putExtra(MainActivity.EXTRA_SECTION,R.id.tab_historial))) {
-            awaitHistory(screen);
-            capture("history-empty.png");
-            screen.onActivity(a -> a.findViewById(R.id.history_account).performClick());
+            // El historial abre directamente con la cuenta (servidor): ya no hay selector «Este móvil».
             awaitHistory(screen);
             screen.onActivity(a -> assertEquals(1,((android.widget.LinearLayout)a.findViewById(R.id.list_history)).getChildCount()));
             capture("history-server.png");

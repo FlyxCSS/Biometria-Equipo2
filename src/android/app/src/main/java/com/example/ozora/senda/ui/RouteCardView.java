@@ -24,6 +24,7 @@ import java.util.TimeZone;
 
 public final class RouteCardView extends MaterialCardView {
     private long routeId,start;
+    private int numero;
 
     /** --------------------
      * Diseño lógico: context: Entorno --> RouteCardView() -->
@@ -66,10 +67,11 @@ public final class RouteCardView extends MaterialCardView {
         } else chip.setVisibility(GONE);
     }
 
-    public void bind(long id,long start,Long end,double meters,int count,List<RoutePoint> points) {
-        this.routeId=id; this.start=start;
-        ((RoutePreviewView)findViewById(R.id.route_preview)).setSeed(id);
-        android.text.SpannableStringBuilder name=new android.text.SpannableStringBuilder("Ruta "+id);
+    public void bind(long id,int numero,long start,Long end,double meters,int count,List<RoutePoint> points) {
+        this.routeId=id; this.numero=numero; this.start=start;
+        ((RoutePreviewView)findViewById(R.id.route_preview)).setSeed(numero);
+        // Número de la cuenta (por fecha), no el id interno del móvil: coincide en todos los teléfonos.
+        android.text.SpannableStringBuilder name=new android.text.SpannableStringBuilder("Ruta "+numero);
         name.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD),0,name.length(),0);
         int from=name.length();
         name.append(" · ").append(new SimpleDateFormat("dd/MM/yy",Locale.getDefault()).format(new Date(start)));
@@ -114,7 +116,7 @@ public final class RouteCardView extends MaterialCardView {
         ((TextView)findViewById(R.id.route_duration)).setText(duration);
         ((TextView)findViewById(R.id.route_distance)).setText(distance);
         ((TextView)findViewById(R.id.route_count)).setText(String.valueOf(count));
-        setContentDescription("Ruta "+routeId+", "+(active?"en curso":"finalizada")+", "+duration+
+        setContentDescription("Ruta "+numero+", "+(active?"en curso":"finalizada")+", "+duration+
                 ", "+distance+", "+count+" mediciones. Abrir resumen.");
     }
 }

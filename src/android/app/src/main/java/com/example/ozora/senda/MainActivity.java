@@ -782,7 +782,7 @@ public final class      MainActivity extends FieldScreen {
     private void agregarRuta(LinearLayout lista, Cursor ruta) {
         long routeId=ruta.getLong(0);
         RouteCardView card=new RouteCardView(this);
-        card.bind(routeId,ruta.getLong(1),ruta.isNull(2)?null:ruta.getLong(2),ruta.getDouble(3),
+        card.bind(routeId,ruta.getInt(6),ruta.getLong(1),ruta.isNull(2)?null:ruta.getLong(2),ruta.getDouble(3),
                 ruta.getInt(4),rutas.vistaPrevia(session.worker,routeId));
         if(!ruta.isNull(5)) card.setCalidad(CalidadAire.de(ruta.getDouble(5), CalidadAire.umbral(this, session)));
         boolean rutaActiva=ruta.isNull(2);

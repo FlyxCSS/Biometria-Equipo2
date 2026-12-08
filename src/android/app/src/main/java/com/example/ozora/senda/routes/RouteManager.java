@@ -367,11 +367,33 @@ public final class RouteManager extends SQLiteOpenHelper {
     public Cursor listarPeriodo(Worker worker, long since, long until, int limit, int offset) {
         return getReadableDatabase().rawQuery(
                 "SELECT r.id,r.inicio,r.fin,r.metros,(SELECT COUNT(*) FROM lectura l WHERE l.ruta=r.id),"
-                + "(SELECT AVG(l.ppb) FROM lectura l WHERE l.ruta=r.id)"
-                + " FROM ruta r WHERE r.usuario=? AND r.parque=? AND r.inicio>=? AND r.inicio<?"
+                + "(SELECT AVG(l.ppb) FROM lectura l WHERE l.ruta=r.id)," + NUMERO
+                + " FROM ruta r WHERE r.usuario=? AND r.parque=? AND r.inicio>=? AND r.inicio<? AND " + CON_LECTURAS.replace("x.","r.")
                 + " ORDER BY (r.fin IS NULL) DESC,r.inicio DESC,r.id DESC LIMIT ? OFFSET ?",
                 new String[]{String.valueOf(worker.id),String.valueOf(worker.parkId),String.valueOf(since),
                     String.valueOf(until),String.valueOf(limit),String.valueOf(offset)});
+    }
+
+    /**
+     * Recorridos que cuentan para la cuenta: el que está en curso y los que tienen lecturas. Uno
+     * terminado sin lecturas nunca llega al servidor, así que solo existiría en este móvil.
+     */
+    private static final String CON_LECTURAS = "(x.fin IS NULL OR EXISTS(SELECT 1 FROM lectura l WHERE l.ruta=x.id))";
+
+    /** Número de ruta de la cuenta: posición por fecha de inicio (1 = la más antigua), igual en todos los móviles. */
+    private static final String NUMERO = "(SELECT COUNT(*) FROM ruta x WHERE x.usuario=r.usuario AND x.parque=r.parque AND "
+            + CON_LECTURAS + " AND (x.inicio<r.inicio OR (x.inicio=r.inicio AND x.id<=r.id)))";
+
+    /** --------------------
+     * Diseño lógico: worker: Worker, id: Z --> numeroRuta() -->
+     * Z <--
+     * Descripción: Número visible de la ruta dentro de la cuenta (no el id interno de este móvil)
+     * -------------------- */
+    public int numeroRuta(Worker worker, long id) {
+        try(Cursor c=getReadableDatabase().rawQuery("SELECT "+NUMERO+" FROM ruta r WHERE r.id=? AND r.usuario=? AND r.parque=?",
+                new String[]{String.valueOf(id),String.valueOf(worker.id),String.valueOf(worker.parkId)})) {
+            return c.moveToFirst() ? c.getInt(0) : 0;
+        }
     }
 
     /** Muestreo acotado de puntos reales para la miniatura, conservando inicio y final. */
@@ -424,7 +446,7 @@ public final class RouteManager extends SQLiteOpenHelper {
     public Cursor historial(Worker worker, String sensor, int limite, int desplazamiento) {
         String identidad = "COALESCE(l.nombre_micro,r.sensor)";
         String sql = "SELECT l.ppb,l.fecha," + identidad + ",r.id,l.enviado,l.error_envio,l.lat,l.lon FROM lectura l JOIN ruta r ON r.id=l.ruta"
-                + " WHERE r.usuario=? AND r.parque=?" + (sensor == null ? "" : " AND " + identidad + "=?")
+                + " WHERE r.usuario=? AND r.parque=? AND r.servidor=0" + (sensor == null ? "" : " AND " + identidad + "=?")
                 + " ORDER BY l.fecha DESC,l.id DESC LIMIT ? OFFSET ?";
         String usuario = String.valueOf(worker.id), parque = String.valueOf(worker.parkId);
         String max = String.valueOf(limite), offset = String.valueOf(desplazamiento);
@@ -433,19 +455,8 @@ public final class RouteManager extends SQLiteOpenHelper {
                 : new String[]{usuario, parque, sensor, max, offset});
     }
 
-    /** Lecturas locales de la cuenta desde un instante UTC ISO, para el gráfico del historial. */
 
-    /** --------------------
-     * Diseño lógico: worker: Worker, since: Text --> lecturasDesde() -->
-     * Cursor <--
-     * Descripción: Lecturas Desde. Persiste recorridos, posiciones, O3 y temperatura en SQLite
-     * -------------------- */
-    public Cursor lecturasDesde(Worker worker, String since) {
-        return getReadableDatabase().rawQuery(
-                "SELECT l.ppb,l.fecha FROM lectura l JOIN ruta r ON r.id=l.ruta"
-                + " WHERE r.usuario=? AND r.parque=? AND l.fecha>=? ORDER BY l.fecha LIMIT 20000",
-                new String[]{String.valueOf(worker.id), String.valueOf(worker.parkId), since});
-    }
+
 
 
     /** --------------------

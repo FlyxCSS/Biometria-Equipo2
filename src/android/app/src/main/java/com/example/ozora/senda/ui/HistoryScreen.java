@@ -9,7 +9,6 @@
 package com.example.ozora.senda.ui;
 
 import android.app.Activity;
-import android.database.Cursor;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.view.View;
@@ -19,7 +18,6 @@ import com.example.ozora.senda.R;
 import com.example.ozora.senda.auth.SessionManager;
 import com.example.ozora.senda.network.ApiClient;
 import com.example.ozora.senda.network.LogicaFake;
-import com.example.ozora.senda.routes.RouteManager;
 import com.google.android.material.button.MaterialButtonToggleGroup;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -38,7 +36,7 @@ public final class HistoryScreen {
     private final SessionManager session;
     private final List<String> cursors = new ArrayList<>();
     private int page, generation, chartGeneration, period;
-    private boolean remote, closed, busy, temperature;
+    private boolean closed, busy, temperature;
     private String next;
 
     /** --------------------
@@ -49,14 +47,11 @@ public final class HistoryScreen {
     public HistoryScreen(Activity activity, View root, SessionManager session) {
         this.activity=activity; this.root=root; this.session=session;
         cursors.add(null);
-        ((MaterialButtonToggleGroup)root.findViewById(R.id.history_source)).addOnButtonCheckedListener((g,id,checked) -> {
-            if (!checked) return;
-            remote = id == R.id.history_account;
-            reset();
-        });
+        // El historial es siempre el de la cuenta (servidor): lo mismo en todos los móviles.
         root.findViewById(R.id.button_refresh_history).setOnClickListener(v -> { reset(); chart(); });
         ((MaterialButtonToggleGroup)root.findViewById(R.id.history_magnitude)).addOnButtonCheckedListener((g,id,checked) -> {
-            if (checked) { temperature = id == R.id.history_temperature; chart(); }
+            // La magnitud cambia el gráfico y también la lista de mediciones recientes (ppb o °C).
+            if (checked) { temperature = id == R.id.history_temperature; reset(); chart(); }
         });
         ((MaterialButtonToggleGroup)root.findViewById(R.id.history_period)).addOnButtonCheckedListener((g,id,checked) -> {
             if (!checked) return;
@@ -67,10 +62,8 @@ public final class HistoryScreen {
         root.findViewById(R.id.button_previous).setOnClickListener(v -> { if (!busy && page>0) load(page-1); });
         root.findViewById(R.id.button_next).setOnClickListener(v -> {
             if (busy || next==null) return;
-            if (remote) {
-                while(cursors.size()>page+1) cursors.remove(cursors.size()-1);
-                cursors.add(next);
-            }
+            while(cursors.size()>page+1) cursors.remove(cursors.size()-1);
+            cursors.add(next);
             load(page+1);
         });
         reset();
@@ -93,11 +86,6 @@ public final class HistoryScreen {
         boolean temp=temperature; int range=period;
         TextView mean=text(R.id.history_mean);
         BarChartView view=root.findViewById(R.id.history_chart);
-        if (temp) {
-            mean.setText("Sin mediciones de temperatura");
-            view.setData(new float[0],new String[0],false,"El llavero actual no mide temperatura");
-            return;
-        }
         android.content.Context app=activity.getApplicationContext();
         IO.execute(() -> {
             java.util.Calendar now=java.util.Calendar.getInstance();
@@ -110,13 +98,12 @@ public final class HistoryScreen {
             else { start.set(java.util.Calendar.HOUR_OF_DAY,0); start.set(java.util.Calendar.DAY_OF_MONTH,1); start.add(java.util.Calendar.MONTH,-11); buckets=12; }
             double[] sum=new double[buckets]; int[] count=new int[buckets];
             double total=0; int all=0;
-            java.text.SimpleDateFormat utc=new java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",java.util.Locale.ROOT);
-            utc.setTimeZone(java.util.TimeZone.getTimeZone("UTC"));
-            try(RouteManager db=new RouteManager(app); Cursor c=db.lecturasDesde(session.worker,utc.format(start.getTime()))) {
+            try {
+                List<double[]> muestras=muestras(app,temp,start.getTimeInMillis());
                 java.util.Calendar when=java.util.Calendar.getInstance();
-                while(c.moveToNext()) {
-                    long instant;
-                    try { instant=SessionManager.instante(c.getString(1)); } catch(java.text.ParseException e) { continue; }
+                for(double[] muestra:muestras) {
+                    long instant=(long)muestra[0];
+                    double valor=muestra[1];
                     if (instant<start.getTimeInMillis()) continue;
                     when.setTimeInMillis(instant);
                     int index;
@@ -125,7 +112,7 @@ public final class HistoryScreen {
                             +when.get(java.util.Calendar.MONTH)-start.get(java.util.Calendar.MONTH);
                     else { long days=(instant-start.getTimeInMillis())/86_400_000L; index=(int)(range==1?days:days/7); }
                     if (index<0||index>=buckets) continue;
-                    sum[index]+=c.getInt(0); count[index]++; total+=c.getInt(0); all++;
+                    sum[index]+=valor; count[index]++; total+=valor; all++;
                 }
             } catch(Exception error) { all=-1; }
             int first=0, last=buckets-1;
@@ -157,16 +144,49 @@ public final class HistoryScreen {
                     mean.setText(finalAll<0?"No se pudieron leer las mediciones":names[range]+"  —");
                 } else {
                     android.text.SpannableStringBuilder s=new android.text.SpannableStringBuilder(names[range]+"  ");
-                    int a=s.length(); s.append(String.valueOf(Math.round(finalTotal/finalAll)));
+                    int a=s.length(); s.append(temp ? String.format(java.util.Locale.getDefault(),"%.1f",finalTotal/finalAll)
+                            : String.valueOf(Math.round(finalTotal/finalAll)));
                     s.setSpan(new android.text.style.AbsoluteSizeSpan(30,true),a,s.length(),0);
                     s.setSpan(new android.text.style.StyleSpan(Typeface.BOLD),a,s.length(),0);
                     s.setSpan(new android.text.style.ForegroundColorSpan(0xff1f3d2f),a,s.length(),0);
-                    s.append("  ppb");
+                    s.append(temp ? "  °C" : "  ppb");
                     mean.setText(s);
                 }
-                view.setData(values,labels,true,"Sin lecturas en este periodo");
+                view.setData(values,labels,!temp,finalAll<0
+                        ? "No se pudo consultar tu cuenta. Comprueba la conexión y pulsa Actualizar."
+                        : "Tu cuenta no tiene lecturas en este periodo");
             });
         });
+    }
+
+    /** Tope de páginas del servidor (20 lecturas cada una) para un gráfico. */
+    private static final int PAGINAS_GRAFICO = 300;
+
+    /** --------------------
+     * Diseño lógico: app: Entorno, temp: B, desde: Z --> muestras() --x
+     * [[instante, valor]] <--
+     * Descripción: Lecturas de la cuenta en el periodo, pedidas al servidor (iguales en cualquier móvil).
+     * Temperatura en C, ozono en ppb
+     * -------------------- */
+    private List<double[]> muestras(android.content.Context app, boolean temp, long desde) throws Exception {
+        List<double[]> salida=new ArrayList<>();
+        LogicaFake logica=new LogicaFake(app);
+        String cursor=null;
+        for (int pagina=0; pagina<PAGINAS_GRAFICO; pagina++) {
+            if (closed || SessionManager.current()!=session) break;
+            JSONObject datos=logica.historialMediciones(session.token,cursor,temp?"TEMPERATURA":"O3");
+            JSONArray items=datos.getJSONArray("mediciones");
+            boolean anterior=false;
+            for (int i=0;i<items.length();i++) {
+                JSONObject m=items.getJSONObject(i);
+                long instante=SessionManager.instante(m.getString("fecha_hora"));
+                if (instante<desde) { anterior=true; break; } // Vienen de la más reciente a la más antigua.
+                salida.add(new double[]{instante,m.getDouble("valor")});
+            }
+            if (anterior || datos.isNull("siguiente")) break;
+            cursor=datos.getString("siguiente");
+        }
+        return salida;
     }
 
     /** --------------------
@@ -197,8 +217,8 @@ public final class HistoryScreen {
      * -------------------- */
     private void load(int targetPage) {
         int request=++generation;
-        boolean fromServer=remote;
-        String cursor=remote?cursors.get(targetPage):null;
+        boolean temp=temperature;
+        String cursor=cursors.get(targetPage);
         busy=true;
         root.findViewById(R.id.history_loading).setVisibility(View.VISIBLE);
         root.findViewById(R.id.button_previous).setEnabled(false);
@@ -208,30 +228,23 @@ public final class HistoryScreen {
         root.findViewById(R.id.list_history).setVisibility(View.GONE);
         root.findViewById(R.id.text_list_empty).setVisibility(View.GONE);
         text(R.id.page_number).setText("");
-        text(R.id.history_hint).setText(remote ? "Lecturas confirmadas de tu cuenta en el servidor, también desde otros móviles."
-                : "Lecturas guardadas en este móvil, incluidas las pendientes de envío.");
         android.content.Context app=activity.getApplicationContext();
         IO.execute(() -> {
             List<Reading> rows=new ArrayList<>();
-            String following=null;
+            String following;
             try {
                 if (SessionManager.current()!=session) return;
-                if (fromServer) {
-                    JSONObject data=new LogicaFake(app).historialMediciones(session.token,cursor,"O3");
-                    JSONArray items=data.getJSONArray("mediciones");
-                    for(int i=0;i<items.length();i++) {
-                        JSONObject item=items.getJSONObject(i);
-                        rows.add(new Reading(item.getInt("valor"),item.getString("fecha_hora"),item.getString("nombre_micro"),
-                                item.optBoolean("simulada")?"Simulada · En el servidor":"En el servidor",null));
-                    }
-                    following=data.isNull("siguiente")?null:data.getString("siguiente");
-                } else {
-                    try(RouteManager db=new RouteManager(app); Cursor c=db.historial(session.worker,null,21,targetPage*20)) {
-                        while(rows.size()<20 && c.moveToNext()) rows.add(new Reading(c.getInt(0),c.getString(1),c.getString(2),
-                                c.getInt(4)==1?"Enviada":c.getInt(4)==2?"Rechazada · Conservada en el móvil":"Pendiente de envío",c.getString(5)));
-                        if(c.moveToNext()) following="local";
-                    }
+                // Siempre la cuenta (servidor): lo mismo en cualquier móvil, de la magnitud elegida arriba.
+                JSONObject data=new LogicaFake(app).historialMediciones(session.token,cursor,temp?"TEMPERATURA":"O3");
+                JSONArray items=data.getJSONArray("mediciones");
+                for(int i=0;i<items.length();i++) {
+                    JSONObject item=items.getJSONObject(i);
+                    String valor=temp ? String.format(java.util.Locale.getDefault(),"%.1f °C",item.getDouble("valor"))
+                            : item.getInt("valor")+" ppb";
+                    rows.add(new Reading(valor,item.getString("fecha_hora"),item.getString("nombre_micro"),
+                            item.optBoolean("simulada")?"Simulada":"Medida",null));
                 }
+                following=data.isNull("siguiente")?null:data.getString("siguiente");
                 String finalNext=following;
                 activity.runOnUiThread(() -> {
                     if(!valid(request)) return;
@@ -239,8 +252,8 @@ public final class HistoryScreen {
                     LinearLayout list=root.findViewById(R.id.list_history);
                     for(Reading row:rows) card(list,row);
                     list.setVisibility(rows.isEmpty()?View.GONE:View.VISIBLE);
-                    text(R.id.text_list_empty).setText(fromServer ? "Todavía no hay lecturas guardadas en tu cuenta. Consulta Este móvil para ver los envíos pendientes."
-                            : "Todavía no hay lecturas en este móvil. Vincula tu llavero y comienza un recorrido.");
+                    text(R.id.text_list_empty).setText(temp ? "Tu cuenta todavía no tiene lecturas de temperatura."
+                            : "Tu cuenta todavía no tiene lecturas. Vincula tu llavero y comienza un recorrido.");
                     root.findViewById(R.id.text_list_empty).setVisibility(rows.isEmpty()?View.VISIBLE:View.GONE);
                     text(R.id.page_number).setText("Página "+(page+1));
                     root.findViewById(R.id.history_pages).setVisibility(page>0||next!=null?View.VISIBLE:View.GONE);
@@ -253,10 +266,8 @@ public final class HistoryScreen {
                     android.util.Log.w("SendaHistorial", "Historial de cuenta: " + status + " " + error.getMessage());
                     text(R.id.text_list_empty).setText(status==401
                             ? "Tu sesión ha caducado. Vuelve a iniciar sesión para consultar tu cuenta."
-                            : fromServer && status==404 ? "El servidor todavía no ofrece el historial de cuenta (ruta no disponible). Las lecturas siguen guardadas: consulta Este móvil."
-                            : fromServer && status>0 ? "No se pudo cargar el historial de tu cuenta: " + error.getMessage()
-                            : fromServer ? "Sin conexión con el servidor. Pulsa Actualizar para reintentarlo o consulta las lecturas de Este móvil."
-                            : "No se pudieron leer las mediciones del móvil. Pulsa Actualizar para reintentarlo.");
+                            : status>0 ? "No se pudo cargar el historial de tu cuenta: " + error.getMessage()
+                            : "Sin conexión con el servidor. Pulsa Actualizar para reintentarlo.");
                     root.findViewById(R.id.text_list_empty).setVisibility(View.VISIBLE);
                     root.findViewById(R.id.history_pages).setVisibility(page>0?View.VISIBLE:View.GONE);
                 });
@@ -302,7 +313,7 @@ public final class HistoryScreen {
         LinearLayout body=new LinearLayout(activity); body.setOrientation(LinearLayout.VERTICAL);
         LinearLayout.LayoutParams bodySize=new LinearLayout.LayoutParams(0,-2,1); bodySize.setMarginStart(dp(14));
         row.addView(body,bodySize);
-        TextView value=label(body,reading.ppb+" ppb",18,true); value.setPadding(0,0,0,0);
+        TextView value=label(body,reading.valor,18,true); value.setPadding(0,0,0,0);
         String detail=reading.status+" · "+(reading.sensor==null?"Llavero sin identificar":reading.sensor);
         TextView sub=label(body,detail,14,false); sub.setPadding(0,dp(2),0,0); sub.setTextColor(activity.getColor(
                 reading.status.contains("Rechazada") ? R.color.status_error : R.color.senda_muted));
@@ -318,7 +329,7 @@ public final class HistoryScreen {
         TextView time=new TextView(activity); time.setText(when); time.setTextSize(17); time.setTextColor(0xff5e6861);
         LinearLayout.LayoutParams timeSize=new LinearLayout.LayoutParams(-2,-2); timeSize.setMarginStart(dp(8));
         row.addView(time,timeSize);
-        row.setContentDescription(reading.ppb+" ppb, "+when+", "+detail);
+        row.setContentDescription(reading.valor+", "+when+", "+detail);
         list.addView(row);
     }
 
@@ -332,15 +343,15 @@ public final class HistoryScreen {
         text.setPadding(0,dp(4),0,dp(4)); if(bold) text.setTypeface(FieldScreen.inter(activity,true)); card.addView(text); return text;
     }
     private static final class Reading {
-        final int ppb; final String date,sensor,status,error;
+        final String valor,date,sensor,status,error;
 
         /** --------------------
-         * Diseño lógico: ppb: Z, date: Text, sensor: Text, status: Text, error: Text --> Reading() -->
+         * Diseño lógico: valor: Text, date: Text, sensor: Text, status: Text, error: Text --> Reading() -->
          * Reading <--
-         * Descripción: Construye Reading. Aplicación de campo: acceso, captura, recorridos y presentación Android
+         * Descripción: Lectura ya formateada con su unidad (ppb o °C)
          * -------------------- */
-        Reading(int ppb,String date,String sensor,String status,String error) {
-            this.ppb=ppb;this.date=date;this.sensor=sensor;this.status=status;this.error=error;
+        Reading(String valor,String date,String sensor,String status,String error) {
+            this.valor=valor;this.date=date;this.sensor=sensor;this.status=status;this.error=error;
         }
     }
 }
