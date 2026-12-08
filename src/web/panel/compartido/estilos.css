@@ -44,6 +44,10 @@ button:hover { background: #174631; }
 button:disabled { opacity: .6; cursor: wait; }
 input:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid #be8c32; outline-offset: 3px; }
 input[aria-invalid="true"] { border: 2px solid #a23f28; }
+select[aria-invalid="true"] { border: 2px solid #a23f28; }
+.error-campo, .parque .error-campo { color:#a12c23; font-size:.8rem; }
+.requisitos-contrasena { margin:4px 0; padding-left:0; list-style:none; font-size:.8rem; color:#5b625e; }
+.requisitos-contrasena .cumple { color:#22663c; }
 .enlace { background: transparent; color: #205b42; padding: .8rem 0; text-decoration: underline; font-size: .9rem; margin-top: .5rem; }
 .enlace:hover { background: transparent; color: #173e33; }
 .secundario { background: white; border-color: #bccfc1; color: #205b42; font-size: .85rem; }

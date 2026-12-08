@@ -69,6 +69,8 @@ function atenderApi(): never
         $ruta = rutaPeticionAplicacion();
         $metodo = $_SERVER['REQUEST_METHOD'];
         $rutas = [
+            '/api/v1/admin/organizaciones' => ['GET', 'POST'],
+            '/api/v1/admin/llaveros' => ['GET', 'POST'],
             '/api/v1/sesiones' => ['POST'],
             '/api/v1/sesiones/actual' => ['GET', 'DELETE'],
             '/api/v1/usuarios/actual/contrasena' => ['POST'],
@@ -151,7 +153,17 @@ function atenderApi(): never
                 && !in_array($ruta, ['/api/v1/sesiones/actual', '/api/v1/usuarios/actual/contrasena'], true)) {
                 throw new ErrorApi(403, 'CAMBIO_CONTRASENA_REQUERIDO', 'Debes cambiar la contraseña inicial antes de continuar.');
             }
-            if ($ruta === '/api/v1/sesiones/actual') {
+            if ($ruta === '/api/v1/admin/organizaciones') {
+                $resultado = $metodo === 'GET' ? $logica->organizacionesAdmin($usuario) : $logica->registrarOrganizacion($usuario, $datos);
+                if ($metodo === 'POST') {
+                    $estado = 201;
+                    try { entregarCorreos($db, $config); }
+                    catch (Throwable $fallo) { error_log('SENDA: correo de alta pendiente de entrega.'); }
+                }
+            } elseif ($ruta === '/api/v1/admin/llaveros') {
+                $resultado = $metodo === 'GET' ? $logica->llaverosAdmin($usuario) : $logica->registrarLlaveroAdmin($usuario, $datos);
+                if ($metodo === 'POST') $estado = 201;
+            } elseif ($ruta === '/api/v1/sesiones/actual') {
                 $resultado = $metodo === 'GET' ? $logica->consultarSesion($usuario) : $logica->cerrarSesion($usuario);
             } elseif ($ruta === '/api/v1/usuarios/actual/contrasena') {
                 $logica->limitar($ruta, $_SERVER['REMOTE_ADDR'] ?? 'desconocida', (string)$usuario['id_usuario']);
