@@ -104,14 +104,17 @@ final class LogicaNegocio
             // Hash ficticio válido para realizar también el trabajo de verificación si no existe cuenta.
             $hash = $usuario['password_hash'] ?? '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.';
             $valida = password_verify($datos['contrasena'], $hash);
+            // Mensajes concretos para quien inicia sesión (el límite de intentos frena la enumeración de cuentas).
             if (!$usuario) {
-                throw new ErrorDominio('CREDENCIALES_INVALIDAS', 'El correo electrónico o la contraseña no son correctos.');
+                throw new ErrorDominio('CUENTA_NO_EXISTE', 'No existe ninguna cuenta con ese correo. Revisa que esté bien escrito.',
+                    ['correo' => 'No hay ninguna cuenta con este correo.']);
             }
             if (!(bool)$usuario['activo'] || ($usuario['id_organizacion'] !== null && $usuario['estado_organizacion'] !== 'activo')) {
                 throw new ErrorDominio('CUENTA_DESACTIVADA', 'Esta cuenta está desactivada. Contacta con el responsable de tu parque.');
             }
             if (!$usuario['password_hash'] || !$valida) {
-                throw new ErrorDominio('CREDENCIALES_INVALIDAS', 'El correo electrónico o la contraseña no son correctos.');
+                throw new ErrorDominio('CONTRASENA_INCORRECTA', 'La contraseña no es correcta. Inténtalo de nuevo o recupérala.',
+                    ['contrasena' => 'Contraseña incorrecta.']);
             }
             $token = bin2hex(random_bytes(32));
             $horas = max(1, min(168, (int)($this->config['session_hours'] ?? 24)));
@@ -183,126 +186,6 @@ final class LogicaNegocio
      * Diseño lógico: usuario: [Dato], rol: Text --> exigirRol() -->
      * Descripción: Restringe operaciones de jefe o trabajador antes de consultar recursos
      * -------------------- */
-    /** Inventario general y parques para el panel del administrador. */
-    public function inventarioAdministrador(array $usuario): array
-    {
-        $this->exigirRol($usuario, 'proveedor');
-        $organizaciones = $this->consulta('SELECT o.id_organizacion, o.nombre, o.email_contacto, o.estado,
-            o.llaveros_contratados, COUNT(l.id_llavero) AS llaveros_registrados
-            FROM ORGANIZACIONES o LEFT JOIN LLAVEROS l ON l.id_organizacion = o.id_organizacion
-            GROUP BY o.id_organizacion, o.nombre, o.email_contacto, o.estado, o.llaveros_contratados
-            ORDER BY o.nombre')->fetchAll();
-        $llaveros = $this->consulta('SELECT l.id_llavero, l.identificador_ble, l.estado,
-            l.id_organizacion, o.nombre AS organizacion, l.id_parque, p.nombre AS parque
-            FROM LLAVEROS l JOIN ORGANIZACIONES o ON o.id_organizacion = l.id_organizacion
-            JOIN PARQUES p ON p.id_parque = l.id_parque AND p.id_organizacion = l.id_organizacion
-            ORDER BY l.id_llavero')->fetchAll();
-        $parques = $this->consulta('SELECT id_parque, id_organizacion, nombre FROM PARQUES ORDER BY nombre')->fetchAll();
-        foreach ($organizaciones as &$fila) {
-            $fila['id_organizacion'] = (int)$fila['id_organizacion'];
-            $fila['llaveros_contratados'] = (int)$fila['llaveros_contratados'];
-            $fila['llaveros_registrados'] = (int)$fila['llaveros_registrados'];
-        }
-        unset($fila);
-        return ['organizaciones' => $organizaciones, 'llaveros' => $llaveros, 'parques' => $parques];
-    }
-
-    /** Crea organización y responsable en una única transacción, con el alta inicial existente. */
-    public function registrarOrganizacion(array $usuario, array $datos): array
-    {
-        $this->exigirRol($usuario, 'proveedor');
-        exigirCampos($datos, ['nombre', 'email_contacto', 'llaveros_contratados', 'nombre_responsable', 'correo_responsable', 'contrasena_inicial']);
-        foreach (['nombre' => 100, 'nombre_responsable' => 100] as $campo => $limite) {
-            if (!is_string($datos[$campo]) || trim($datos[$campo]) === '' || mb_strlen(trim($datos[$campo]), 'UTF-8') > $limite) {
-                throw new ErrorDominio('DATOS_INVALIDOS', 'Completa los nombres obligatorios.', [$campo => 'Introduce un nombre de hasta 100 caracteres.']);
-            }
-        }
-        try { $contacto = validarCorreo($datos['email_contacto']); }
-        catch (ErrorDominio $e) { throw new ErrorDominio($e->codigo, $e->getMessage(), ['email_contacto' => 'Introduce un correo válido.']); }
-        try { $correo = validarCorreo($datos['correo_responsable']); }
-        catch (ErrorDominio $e) { throw new ErrorDominio($e->codigo, $e->getMessage(), ['correo_responsable' => 'Introduce un correo válido.']); }
-        if (!is_int($datos['llaveros_contratados']) || $datos['llaveros_contratados'] < 0 || $datos['llaveros_contratados'] > 1000000) {
-            throw new ErrorDominio('DATOS_INVALIDOS', 'Indica un límite de llaveros válido.', ['llaveros_contratados' => 'Introduce un número entre 0 y 1000000.']);
-        }
-        try { $contrasena = validarContrasena($datos['contrasena_inicial'], $correo); }
-        catch (ErrorDominio $e) { throw new ErrorDominio($e->codigo, $e->getMessage(), ['contrasena_inicial' => $e->getMessage()]); }
-        try { validarCorreoEntregable($correo); }
-        catch (ErrorDominio $e) { throw new ErrorDominio($e->codigo, $e->getMessage(), ['correo_responsable' => $e->getMessage()]); }
-        $this->db->beginTransaction();
-        try {
-            $this->consulta('INSERT INTO ORGANIZACIONES (nombre, llaveros_contratados, email_contacto) VALUES (?, ?, ?)',
-                [trim($datos['nombre']), $datos['llaveros_contratados'], $contacto]);
-            $id = (int)$this->db->lastInsertId();
-            $this->consulta('INSERT INTO USUARIOS (nombre, email, password_hash, debe_cambiar_contrasena, id_rol, id_organizacion)
-                VALUES (?, ?, ?, 1, (SELECT id_rol FROM ROLES WHERE codigo = ?), ?)',
-                [trim($datos['nombre_responsable']), $correo, password_hash($contrasena, PASSWORD_BCRYPT), 'organizacion', $id]);
-            $acceso = rtrim((string)$this->config['app_url'], '/') . '/acceso';
-            $this->consulta('INSERT INTO CORREOS_PENDIENTES (destinatario, asunto, cuerpo) VALUES (?, ?, ?)',
-                [$correo, 'SENDA: tu cuenta está lista',
-                    'Hola, ' . trim($datos['nombre_responsable']) . ". Se ha creado tu cuenta de responsable de organización en SENDA.\n\n"
-                    . "Correo: $correo\nContraseña inicial: $contrasena\n\nCámbiala en el primer acceso.\n\n$acceso"]);
-            $this->db->commit();
-            return ['id_organizacion' => $id, 'mensaje' => 'Organización y responsable registrados.'];
-        } catch (Throwable $error) {
-            $this->db->rollBack();
-            if ($error instanceof PDOException && ($error->errorInfo[1] ?? 0) === 1062) {
-                throw new ErrorDominio('CORREO_DUPLICADO', 'El correo del responsable ya está registrado.',
-                    ['correo_responsable' => 'Este correo ya está registrado.']);
-            }
-            throw $error;
-        }
-    }
-
-    /** El bloqueo de la organización serializa las altas y protege el límite contratado. */
-    public function registrarLlaveroAdministrador(array $usuario, array $datos): array
-    {
-        $this->exigirRol($usuario, 'proveedor');
-        exigirCampos($datos, ['id_llavero', 'identificador_ble', 'id_organizacion', 'id_parque']);
-        foreach (['id_llavero', 'identificador_ble'] as $campo) {
-            if (!is_string($datos[$campo]) || trim($datos[$campo]) === '' || strlen(trim($datos[$campo])) > 100) {
-                throw new ErrorDominio('DATOS_INVALIDOS', 'Completa los identificadores del llavero.', [$campo => 'Introduce hasta 100 caracteres.']);
-            }
-        }
-        foreach (['id_organizacion', 'id_parque'] as $campo) {
-            if (!is_int($datos[$campo]) || $datos[$campo] < 1) {
-                throw new ErrorDominio('DATOS_INVALIDOS', 'Selecciona organización y parque.', [$campo => 'Selecciona una opción válida.']);
-            }
-        }
-        $this->db->beginTransaction();
-        try {
-            $organizacion = $this->consulta('SELECT id_organizacion, llaveros_contratados FROM ORGANIZACIONES
-                WHERE id_organizacion = ? AND estado = ? FOR UPDATE', [$datos['id_organizacion'], 'activo'])->fetch();
-            if (!$organizacion) throw new ErrorDominio('ORGANIZACION_NO_EXISTE', 'La organización no existe o está inactiva.');
-            $parque = $this->consulta('SELECT id_parque FROM PARQUES WHERE id_parque = ? AND id_organizacion = ?',
-                [$datos['id_parque'], $datos['id_organizacion']])->fetch();
-            if (!$parque) throw new ErrorDominio('PARQUE_NO_VALIDO', 'Selecciona un parque de la organización.');
-            $total = (int)$this->consulta('SELECT COUNT(*) FROM LLAVEROS WHERE id_organizacion = ?',
-                [$datos['id_organizacion']])->fetchColumn();
-            if ($total >= (int)$organizacion['llaveros_contratados']) {
-                throw new ErrorDominio('LIMITE_LLAVEROS', 'La organización ha alcanzado el límite de llaveros contratados.');
-            }
-            if ($this->consulta('SELECT 1 FROM LLAVEROS WHERE id_llavero = ?', [trim($datos['id_llavero'])])->fetchColumn()) {
-                throw new ErrorDominio('LLAVERO_DUPLICADO', 'El identificador del llavero ya existe.',
-                    ['id_llavero' => 'Este identificador ya está registrado.']);
-            }
-            if ($this->consulta('SELECT 1 FROM LLAVEROS WHERE identificador_ble = ?', [trim($datos['identificador_ble'])])->fetchColumn()) {
-                throw new ErrorDominio('LLAVERO_DUPLICADO', 'El identificador Bluetooth ya existe.',
-                    ['identificador_ble' => 'Este identificador Bluetooth ya está registrado.']);
-            }
-            $this->consulta('INSERT INTO LLAVEROS (id_llavero, identificador_ble, id_parque, id_organizacion)
-                VALUES (?, ?, ?, ?)', [trim($datos['id_llavero']), trim($datos['identificador_ble']),
-                    $datos['id_parque'], $datos['id_organizacion']]);
-            $this->db->commit();
-            return ['id_llavero' => trim($datos['id_llavero']), 'mensaje' => 'Llavero registrado.'];
-        } catch (Throwable $error) {
-            $this->db->rollBack();
-            if ($error instanceof PDOException && ($error->errorInfo[1] ?? 0) === 1062) {
-                throw new ErrorDominio('LLAVERO_DUPLICADO', 'El identificador del llavero o Bluetooth ya existe.');
-            }
-            throw $error;
-        }
-    }
-
     private function exigirRol(array $usuario, string $rol): void
     {
         if ($usuario['rol'] !== $rol) {
@@ -871,16 +754,18 @@ final class LogicaNegocio
                 LEFT JOIN ORGANIZACIONES o ON o.id_organizacion = u.id_organizacion
                 WHERE u.email = ? AND u.activo = 1
                 AND (u.id_organizacion IS NULL OR o.estado = ?) FOR UPDATE', [$correo, 'activo'])->fetch();
-            if ($usuario) {
-                validarCorreoEntregable($correo);
-                $this->prepararEnlace($usuario, 'recuperacion');
+            if (!$usuario) {
+                throw new ErrorDominio('CUENTA_NO_EXISTE', 'No existe ninguna cuenta activa con ese correo. Revisa que esté bien escrito.',
+                    ['correo' => 'No hay ninguna cuenta con este correo.']);
             }
+            validarCorreoEntregable($correo);
+            $this->prepararEnlace($usuario, 'recuperacion');
             $this->db->commit();
         } catch (Throwable $error) {
             $this->db->rollBack();
             throw $error;
         }
-        return ['mensaje' => 'Si existe una cuenta activa con ese correo, recibirás un enlace para restablecer la contraseña.'];
+        return ['mensaje' => 'Te hemos enviado un enlace a ' . $correo . '. Revisa también la carpeta de correo no deseado.'];
     }
 
 

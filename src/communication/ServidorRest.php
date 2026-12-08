@@ -83,9 +83,6 @@ function atenderApi(): never
             '/api/v1/parque/trabajadores/desactivar' => ['POST'],
             '/api/v1/parque/mediciones' => ['GET'],
             '/api/v1/trabajadores' => ['POST'],
-            '/api/v1/admin/inventario' => ['GET'],
-            '/api/v1/admin/organizaciones' => ['POST'],
-            '/api/v1/admin/llaveros' => ['POST'],
             '/api/v1/recuperaciones' => ['POST'],
             '/api/v1/recuperaciones/confirmacion' => ['POST'],
             '/api/v1/solicitudes' => ['POST'],
@@ -161,16 +158,6 @@ function atenderApi(): never
                 $resultado = $logica->cambiarContrasena($usuario, $datos);
             } elseif ($ruta === '/api/v1/usuarios/actual/foto') {
                 $resultado = $logica->actualizarFotoPerfil($usuario, $datos);
-            } elseif ($ruta === '/api/v1/admin/inventario') {
-                $resultado = $logica->inventarioAdministrador($usuario);
-            } elseif ($ruta === '/api/v1/admin/organizaciones') {
-                $resultado = $logica->registrarOrganizacion($usuario, $datos);
-                $estado = 201;
-                try { entregarCorreos($db, $config); }
-                catch (Throwable $fallo) { error_log('SENDA: no se pudo entregar el correo de bienvenida: ' . $fallo->getMessage()); }
-            } elseif ($ruta === '/api/v1/admin/llaveros') {
-                $resultado = $logica->registrarLlaveroAdministrador($usuario, $datos);
-                $estado = 201;
             } elseif ($ruta === '/api/v1/llaveros/actual') {
                 $resultado = $metodo === 'POST' ? $logica->vincularLlavero($usuario, $datos)
                     : $logica->desvincularLlavero($usuario);

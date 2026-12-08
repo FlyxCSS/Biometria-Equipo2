@@ -171,21 +171,6 @@ function prepararFormularios() {
         grupo.className = 'campo-contrasena';
         campo.before(grupo);
         grupo.append(campo, boton);
-        if (campo.autocomplete === 'new-password' && !campo.id.startsWith('repetir')) {
-            const requisitos = document.createElement('ul');
-            requisitos.className = 'requisitos-contrasena';
-            const reglas = [
-                ['Entre 12 y 72 caracteres', v => { const n = new TextEncoder().encode(v).length; return n >= 12 && n <= 72; }],
-                ['Una mayúscula', v => /\p{Lu}/u.test(v)],
-                ['Una minúscula', v => /\p{Ll}/u.test(v)],
-                ['Un número', v => /\d/.test(v)],
-                ['Un símbolo', v => /[^\p{L}\d]/u.test(v)],
-            ];
-            const items = reglas.map(([texto]) => { const li = document.createElement('li'); li.textContent = texto; requisitos.append(li); return li; });
-            grupo.after(requisitos);
-            const actualizar = () => reglas.forEach(([, cumple], i) => items[i].classList.toggle('cumple', cumple(campo.value)));
-            campo.addEventListener('input', actualizar); actualizar();
-        }
     }
     for (const formulario of document.querySelectorAll('form[id]')) {
         if (elemento(`aviso-${formulario.id}`)) continue;
