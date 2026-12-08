@@ -12,7 +12,7 @@
     const usuario = await exigirPanel(['organizacion']);
     if (!usuario) return;
     prepararCabecera(usuario, 'Panel de la organización');
-    elemento('salir').hidden = false;
+    elemento('nombre-cuenta').textContent = usuario.nombre;
     elemento('panel-organizacion').hidden = false;
     Asistente.montar(usuario);
     prepararFormularios();
@@ -24,7 +24,8 @@
     const aviso = elemento('dialogo-error');
     const saludo = elemento('saludo').textContent;
     const titulos = { inicio: saludo, parques: 'Parques naturales', llaveros: 'Distribución de llaveros',
-        'jefes-parque': 'Jefes de parque', soporte: 'Soporte técnico' };
+        'jefes-parque': 'Jefes de parque', mediciones: 'Mediciones ambientales', soporte: 'Soporte técnico' };
+    const vista = document.body.dataset.vista;
     const llamar = (metodo, datos) => conSesion(() => logica[metodo](Sesion.token(), datos));
     let resumen;
     let jefes = [];
@@ -115,6 +116,7 @@
             resumen = parques;
             jefes = responsables.jefes;
             mostrarDatos();
+            if (vista === 'mediciones') montarComparacion(resumen.parques);
         } catch (error) {
             mensaje(error.message, true);
         } finally {
@@ -124,8 +126,6 @@
     }
 
     function navegar() {
-        const destino = location.hash.slice(1);
-        const vista = Object.hasOwn(titulos, destino) ? destino : 'inicio';
         elemento('saludo').textContent = titulos[vista];
         elemento('contadores').hidden = !resumen || !['inicio', 'llaveros'].includes(vista);
         elemento('lista-parques').hidden = !resumen || !['inicio', 'parques'].includes(vista);
@@ -134,10 +134,6 @@
         elemento('crear-parque').hidden = !resumen || !['inicio', 'parques'].includes(vista);
         elemento('crear-jefe').hidden = !resumen || vista !== 'jefes-parque';
         elemento('soporte').hidden = vista !== 'soporte';
-        for (const enlace of elemento('navegacion-privada').querySelectorAll('a')) {
-            if (enlace.hash === '#' + vista) enlace.setAttribute('aria-current', 'page');
-            else enlace.removeAttribute('aria-current');
-        }
         if (vista === 'soporte' && !soporteCargado) {
             soporteCargado = true;
             Soporte.montar(elemento('soporte'), false).catch(error => {
@@ -173,6 +169,5 @@
             enviar.disabled = cancelar.disabled = false;
         }
     });
-    window.addEventListener('hashchange', navegar);
     await cargar();
 })();

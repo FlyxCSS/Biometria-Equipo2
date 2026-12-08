@@ -29,8 +29,13 @@ $paginas = [
     '/acceso/recuperar-contrasena' => 'acceso/recuperar-contrasena.html',
     '/acceso/cambiar-contrasena-inicial' => 'acceso/cambiar-contrasena-inicial.html',
     '/panel/admin' => 'panel/admin/inicio.html',
-    '/panel/organizacion' => 'panel/organizacion/inicio.html',
 ];
+$vistaOrganizacion = [
+    '/panel/organizacion' => 'inicio', '/panel/organizacion/parques' => 'parques',
+    '/panel/organizacion/llaveros' => 'llaveros', '/panel/organizacion/jefes-parque' => 'jefes-parque',
+    '/panel/organizacion/mediciones' => 'mediciones', '/panel/organizacion/soporte' => 'soporte',
+][$ruta] ?? null;
+if ($vistaOrganizacion !== null) $paginas[$ruta] = 'panel/organizacion/panel.php';
 $vistasParque = [
     '/panel/jefe-parque' => 'inicio',
     '/panel/jefe-parque/mapa' => 'mapa',
@@ -82,7 +87,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'HEAD') {
         : __DIR__ . '/' . $archivos[$ruta][0];
     $tipo = $archivos[$ruta][1];
     if ($tipo === 'text/html') {
-        if ($vistaParque !== null || $vistaAdmin !== null) {
+        if ($vistaParque !== null || $vistaAdmin !== null || $vistaOrganizacion !== null) {
             ob_start();
             require $archivo;
             $html = ob_get_clean();
