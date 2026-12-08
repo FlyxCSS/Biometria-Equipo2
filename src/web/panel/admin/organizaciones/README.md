@@ -1,3 +1,3 @@
 # Alta de organizaciones y responsables
 
-Pendiente. Alta de organizaciones clientes (nombre, llaveros contratados, correo de contacto) y de su responsable de Medio Ambiente (rol organizacion). Hoy se hace con src/tools/gestionar.php. Necesita rutas REST nuevas en ServidorRest.php y operaciones en LogicaNegocio.php.
+Implementado en `/panel/admin#organizaciones`. El alta crea la organización y su responsable (`organizacion`) en una transacción. La contraseña inicial usa el procedimiento actual del proyecto y debe cambiarse en el primer acceso.

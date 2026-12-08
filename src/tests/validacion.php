@@ -73,6 +73,15 @@ foreach ([0, 65535] as $valor) {
     comprobar(validarMedicion($limite)['valor'] === $valor, 'Los extremos técnicos son válidos.');
 }
 comprobar(validarCorreo(' Julia@example.org ') === 'julia@example.org', 'Correo normalizado.');
+foreach (['Corta1!', 'minusculas123!', 'MAYUSCULAS123!', 'SinNumeros!Aa', 'SinSimbolo123Aa'] as $debil) {
+    try { validarContrasena($debil); throw new RuntimeException('Se aceptó una contraseña débil.'); }
+    catch (ErrorDominio $error) { comprobar(estadoErrorDominio($error) === 422, 'Contraseña débil rechazada.'); }
+}
+if (function_exists('mb_strtolower')) {
+    comprobar(validarContrasena('ClaveSegura9!X') === 'ClaveSegura9!X', 'Contraseña segura aceptada.');
+}
+comprobar(estadoErrorDominio(new ErrorDominio('LLAVERO_DUPLICADO', 'Duplicado')) === 409, 'Llavero duplicado produce conflicto.');
+comprobar(estadoErrorDominio(new ErrorDominio('LIMITE_LLAVEROS', 'Límite')) === 409, 'Límite contratado produce conflicto.');
 echo "$comprobaciones comprobaciones de validación correctas.\n";
 
 $temperatura = array_replace($lectura, ['tipo' => 'TEMPERATURA', 'unidad' => 'C', 'valor' => 29.39,

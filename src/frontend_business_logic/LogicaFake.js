@@ -74,6 +74,18 @@ class LogicaFake {
         return this.#pedir('/trabajadores', 'POST', token, datos);
     }
 
+    inventarioAdministrador(token) {
+        return this.#pedir('/admin/inventario', 'GET', token);
+    }
+
+    registrarOrganizacion(token, datos) {
+        return this.#pedir('/admin/organizaciones', 'POST', token, datos);
+    }
+
+    registrarLlaveroAdministrador(token, datos) {
+        return this.#pedir('/admin/llaveros', 'POST', token, datos);
+    }
+
 
     /** --------------------
      * Diseño lógico: token: Text, datos: Dato --> cambiarContrasena() -->

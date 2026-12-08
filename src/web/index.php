@@ -28,7 +28,7 @@ $paginas = [
     '/acceso' => 'acceso/iniciar-sesion.html', '/acceso/' => 'acceso/iniciar-sesion.html',
     '/acceso/recuperar-contrasena' => 'acceso/recuperar-contrasena.html',
     '/acceso/cambiar-contrasena-inicial' => 'acceso/cambiar-contrasena-inicial.html',
-    '/panel/admin' => 'panel/admin/inicio.html',
+    '/panel/admin' => 'panel/admin/panel.php',
     '/panel/organizacion' => 'panel/organizacion/inicio.html',
 ];
 $vistasParque = [
@@ -78,7 +78,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'HEAD') {
         : __DIR__ . '/' . $archivos[$ruta][0];
     $tipo = $archivos[$ruta][1];
     if ($tipo === 'text/html') {
-        if ($vistaParque !== null) {
+        if ($vistaParque !== null || $ruta === '/panel/admin') {
             ob_start();
             require $archivo;
             $html = ob_get_clean();
