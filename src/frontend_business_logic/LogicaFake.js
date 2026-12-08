@@ -12,6 +12,12 @@
 class LogicaFake {
     #base;
 
+    /** Administración: contexto autenticado proveedor; datos y validación en el negocio. */
+    organizacionesAdmin(token) { return this.#pedir('/admin/organizaciones', 'GET', token); }
+    registrarOrganizacion(token, datos) { return this.#pedir('/admin/organizaciones', 'POST', token, datos); }
+    llaverosAdmin(token) { return this.#pedir('/admin/llaveros', 'GET', token); }
+    registrarLlaveroAdmin(token, datos) { return this.#pedir('/admin/llaveros', 'POST', token, datos); }
+
     /** --------------------
      * Diseño lógico: rutaBase: Dato --> constructor() -->
      * Dato <--

@@ -42,6 +42,10 @@ $vistasParque = [
 ];
 $vistaParque = $vistasParque[$ruta] ?? null;
 if ($vistaParque !== null) $paginas[$ruta] = 'panel/jefe-parque/panel.php';
+$vistasAdmin = ['/panel/admin' => 'inicio', '/panel/admin/organizaciones' => 'organizaciones',
+    '/panel/admin/llaveros' => 'llaveros', '/panel/admin/soporte' => 'soporte'];
+$vistaAdmin = $vistasAdmin[$ruta] ?? null;
+if ($vistaAdmin !== null) $paginas[$ruta] = 'panel/admin/panel.php';
 $archivos = ['/js/LogicaFake.js' => ['LogicaFake.js', 'text/javascript']];
 foreach ($paginas as $direccion => $pagina) $archivos[$direccion] = [$pagina, 'text/html'];
 // Hojas de estilo y scripts de la web: solo .js/.css dentro de publica/, acceso/, panel/ y vendor/, con nombres
@@ -78,7 +82,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'HEAD') {
         : __DIR__ . '/' . $archivos[$ruta][0];
     $tipo = $archivos[$ruta][1];
     if ($tipo === 'text/html') {
-        if ($vistaParque !== null) {
+        if ($vistaParque !== null || $vistaAdmin !== null) {
             ob_start();
             require $archivo;
             $html = ob_get_clean();

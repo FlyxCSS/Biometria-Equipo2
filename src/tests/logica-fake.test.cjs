@@ -37,6 +37,10 @@ test('operaciones con nombres de la lógica real envían método, token y JSON',
     }));
     const datos = { correo: 'test@example.org' };
     const casos = [
+        ['organizacionesAdmin', ['test'], 'GET', '/admin/organizaciones', true, null],
+        ['registrarOrganizacion', ['test', datos], 'POST', '/admin/organizaciones', true, datos],
+        ['llaverosAdmin', ['test'], 'GET', '/admin/llaveros', true, null],
+        ['registrarLlaveroAdmin', ['test', datos], 'POST', '/admin/llaveros', true, datos],
         ['iniciarSesion', [datos], 'POST', '/sesiones', false, datos],
         ['consultarSesion', ['test'], 'GET', '/sesiones/actual', true, null],
         ['cerrarSesion', ['test'], 'DELETE', '/sesiones/actual', true, null],

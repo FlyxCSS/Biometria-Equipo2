@@ -14,13 +14,17 @@ $iconosSidebar = [
   <nav id="navegacion-privada" aria-label="Navegación del panel">
     <?php foreach ($menuSidebar as $seccion => [$etiqueta, $destino]): ?>
     <a href="<?= $destino ?>"<?= $seccion === $seccionSidebar ? ' aria-current="page"' : '' ?>>
+      <?php if (isset($imagenesSidebar[$seccion])): ?>
+      <span class="admin-icono admin-icono-<?= $seccion ?>"><img src="<?= $imagenesSidebar[$seccion] ?>" alt=""></span>
+      <?php else: ?>
       <svg viewBox="0 0 24 24" aria-hidden="true"><?= $iconosSidebar[$seccion] ?? '' ?></svg>
+      <?php endif; ?>
       <?= htmlspecialchars($etiqueta, ENT_QUOTES, 'UTF-8') ?>
     </a>
     <?php endforeach; ?>
   </nav>
   <details class="parque-cuenta">
-    <summary><strong id="nombre-cuenta">Mi cuenta</strong><small><?= htmlspecialchars($rolSidebar, ENT_QUOTES, 'UTF-8') ?></small></summary>
+    <summary><?php if (isset($imagenCuenta)): ?><img class="admin-cuenta-icono" src="<?= $imagenCuenta ?>" alt=""><?php endif; ?><strong id="nombre-cuenta">Mi cuenta</strong><small><?= htmlspecialchars($rolSidebar, ENT_QUOTES, 'UTF-8') ?></small></summary>
     <a href="<?= $enlacePanel ?>/soporte">Soporte técnico</a>
     <button id="salir" class="secundario" type="button">Cerrar sesión</button>
   </details>
