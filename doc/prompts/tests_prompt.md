@@ -2,7 +2,7 @@
 
 ## Objetivo y alcance
 
-Implementa de forma completa `src/tests/` a partir de `doc/tests_design.md`. Responsabilidad: Pruebas reproducibles del negocio y de los proxies, casos JSON/HTTP y preparación de pruebas Android. Las pruebas de escritura integrales necesitan una base aislada terminada en _test.. Este prompt se envía en el mismo chat que los otros módulos, pero cada contrato debe poder verificarse en archivos.
+Implementa de forma completa `src/tests/` a partir de `doc/tests_design.md`. Responsabilidad: Pruebas reproducibles del negocio y de los proxies, casos JSON/HTTP y preparación de pruebas Android. Las pruebas de escritura integrales necesitan una base aislada terminada en _test. Este prompt se envía en el mismo chat que los otros módulos, pero cada contrato debe poder verificarse en archivos.
 
 ## Entradas normativas
 
@@ -29,7 +29,7 @@ Lee el código existente y el inventario de funciones. Expón dependencias, inva
 
 ## /implement · Validación y entrega
 
-Ejecutar todas las pruebas locales no destructivas, informar resultados y requisitos de integracion.php. Incluir casos de fallo y límites, no pruebas que repliquen la implementación.
+Ejecutar todas las pruebas locales no destructivas, informar resultados y requisitos de recorrido-integracion-test.php. Incluir casos de fallo y límites, no pruebas que repliquen la implementación.
 
 Entrega los archivos completos, una lista concreta de cambios, comandos ejecutados y sus resultados. Distingue pruebas pasadas, omitidas y bloqueadas. No certifiques comportamiento de hardware o servidor que no hayas observado.
 
@@ -45,9 +45,17 @@ Entrega los archivos completos, una lista concreta de cambios, comandos ejecutad
 - No incluir credenciales, datos personales reales, contraseñas maestras ni éxitos simulados. No ejecutar pruebas de escritura en producción.
 - No iniciar emuladores, subir firmware, instalar en teléfonos, desplegar, hacer commit, push, merge ni crear copias de seguridad automáticamente.
 
-## Inventario de partida
+## Entradas de pruebas
 
-- `src/tests/integracion.php`
-- `src/tests/logica-fake.test.cjs`
-- `src/tests/perfil-llavero.php`
-- `src/tests/validacion.php`
+- `src/tests/recorrido-integracion-test.php`
+- `src/tests/web-test.php`
+- `src/tests/logica-negocio-test.php`
+- `src/tests/validaciones-test.php`
+- `src/tests/administracion-test.php`
+- `src/tests/organizacion-test.php`
+- `src/tests/jefe-parque-test.php`
+- `src/tests/soporte-test.php`
+- `src/tests/correo-test.php`
+- `src/tests/ejecutar-tests.php`
+
+Los escenarios cortos están en `casos/` y las utilidades compartidas en `apoyo/`. Los comandos y su preparación se documentan en el README.

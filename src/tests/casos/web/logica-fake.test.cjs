@@ -21,7 +21,7 @@ const { resolve } = require('node:path');
 function cliente(responder) {
     const peticiones = [];
     const LogicaFake = runInNewContext(readFileSync(resolve(__dirname,
-        '../frontend_business_logic/LogicaFake.js'), 'utf8') + '\nLogicaFake;', {
+        '../../../frontend_business_logic/LogicaFake.js'), 'utf8') + '\nLogicaFake;', {
         AbortSignal,
         fetch: async (url, opciones) => {
             peticiones.push({ url, ...opciones });

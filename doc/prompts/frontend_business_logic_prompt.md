@@ -28,7 +28,7 @@ Lee el código existente y el inventario de funciones. Expón dependencias, inva
 
 ## /implement · Validación y entrega
 
-node --test src/tests/logica-fake.test.cjs. Comprobar método, ruta, credencial, datos y errores; la GUI no contiene fetch.
+php src/tests/web-test.php. Comprobar método, ruta, credencial, datos y errores; la GUI no contiene fetch.
 
 Entrega los archivos completos, una lista concreta de cambios, comandos ejecutados y sus resultados. Distingue pruebas pasadas, omitidas y bloqueadas. No certifiques comportamiento de hardware o servidor que no hayas observado.
 

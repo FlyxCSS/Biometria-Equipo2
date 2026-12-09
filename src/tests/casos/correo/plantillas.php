@@ -1,10 +1,13 @@
 <?php
-declare(strict_types=1);
-require_once dirname(__DIR__) . '/business_logic/Correo.php';
+/*
+ * Nombre: plantillas.php
+ * Descripción: Comprueba recuperación, bienvenida, soporte, escape HTML y alternativas MIME.
+ * Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
+ * Fecha: 09/12/2026
+ * Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
+ * Aportación: Casos por responsabilidad, diagnóstico de fallos y ejecución reproducible.
+ */
 
-function comprobar(bool $ok, string $mensaje): void {
-    if (!$ok) throw new RuntimeException($mensaje);
-}
 $base = 'https://example.org/senda';
 $enlace = $base . '/acceso#token=' . str_repeat('a', 64);
 $html = plantillaCorreoHtml('SENDA: establece tu contraseña', "Recuperación\n\n$enlace", $base);
@@ -21,4 +24,3 @@ foreach (['', "\n\n$base/acceso"] as $acceso) {
 }
 $mensaje = componerCorreo(['asunto' => 'Recuperación', 'cuerpo' => "Prueba\n\n$enlace"], ['app_url' => $base]);
 comprobar(str_contains($mensaje['cuerpo'], 'text/plain') && str_contains($mensaje['cuerpo'], 'text/html'), 'Faltan alternativas MIME');
-echo "Correo: recuperación, bienvenida, soporte, enlaces y escape HTML correctos. No se han enviado correos.\n";

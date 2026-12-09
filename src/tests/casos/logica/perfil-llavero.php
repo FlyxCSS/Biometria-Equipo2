@@ -1,35 +1,13 @@
 <?php
 /*
  * Nombre: perfil-llavero.php
- * Descripción: Comprobación automática de contratos, límites y aislamiento.
+ * Descripción: Comprueba fotos y asignación del llavero con datos aislados en memoria.
  * Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
- * Fecha: 19/11/2026
+ * Fecha: 09/12/2026
  * Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
- * Aportación: Comprobación automática de contratos, límites y aislamiento.
+ * Aportación: Casos por responsabilidad, diagnóstico de fallos y ejecución reproducible.
  */
 
-/** Pruebas de perfil y asignación con SQLite aislado. No prueba los bloqueos de MySQL. */
-declare(strict_types=1);
-require_once dirname(__DIR__) . '/communication/ContextoWeb.php';
-require_once dirname(__DIR__) . '/business_logic/LogicaNegocio.php';
-class BasePrueba extends PDO {
-
-    /** --------------------
-     * Diseño lógico: __construct() -->
-     * Dato <--
-     * Descripción: Construye BasePrueba. Comprobación automática de contratos, límites y aislamiento
-     * -------------------- */
-    public function __construct() { parent::__construct('sqlite::memory:', null, null, [PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC]); }
-
-    /** --------------------
-     * Diseño lógico: query: Text, options: [Dato] --> prepare() -->
-     * PDOStatementfalse <--
-     * Descripción: Prepare. Comprobación automática de contratos, límites y aislamiento
-     * -------------------- */
-    public function prepare(string $query, array $options = []): PDOStatement|false {
-        return parent::prepare(str_replace(' FOR UPDATE', '', $query), $options);
-    }
-}
 $db = new BasePrueba();
 $db->exec('CREATE TABLE USUARIOS(id_usuario INTEGER PRIMARY KEY, foto_perfil TEXT, activo INT NOT NULL DEFAULT 1);
     INSERT INTO USUARIOS(id_usuario, foto_perfil) VALUES(1,NULL),(2,NULL);
@@ -37,22 +15,6 @@ $db->exec('CREATE TABLE USUARIOS(id_usuario INTEGER PRIMARY KEY, foto_perfil TEX
     INSERT INTO LLAVEROS VALUES("uno","S-001",1,1,1,NULL),("dos","S-002",1,1,1,2),("tres","S-003",2,1,1,NULL),("cuatro","S-004",1,1,0,NULL);');
 $l = new LogicaNegocio($db, []);
 $u = ['id_usuario'=>1,'id_parque'=>1,'id_organizacion'=>1,'rol'=>'trabajador'];
-$n = 0;
-
-/** --------------------
- * Diseño lógico: ok: B --> verificar() -->
- * Descripción: Verificar. Comprobación automática de contratos, límites y aislamiento
- * -------------------- */
-function verificar(bool $ok): void { global $n; if (!$ok) throw new RuntimeException('Prueba fallida '.($n+1)); $n++; }
-
-/** --------------------
- * Diseño lógico: operacion: Closure, estado: Z --> rechazo() -->
- * Descripción: Rechazo. Comprobación automática de contratos, límites y aislamiento
- * -------------------- */
-function rechazo(Closure $operacion, int $estado): void {
-    try { $operacion(); } catch (ErrorDominio $e) { verificar(estadoErrorDominio($e) === $estado); return; }
-    throw new RuntimeException('Se aceptó una operación inválida.');
-}
 foreach ([['foto_perfil'=>123], ['foto_perfil'=>'data:image/png;base64,AA=='], ['foto_perfil'=>'data:image/jpeg;base64,incorrecto'], ['foto_perfil'=>null,'id_usuario'=>2], []] as $datos) {
     rechazo(fn()=> $l->actualizarFotoPerfil($u,$datos),422);
 }
@@ -75,4 +37,3 @@ verificar($l->desvincularLlavero($u) === ['llavero'=>null]);
 verificar($db->query("SELECT id_usuario FROM LLAVEROS WHERE identificador_ble='S-001'")->fetchColumn() === null);
 verificar((int)$db->query("SELECT id_usuario FROM LLAVEROS WHERE identificador_ble='S-002'")->fetchColumn() === 2);
 verificar($l->desvincularLlavero($u) === ['llavero'=>null]);
-echo "$n comprobaciones de perfil y llavero correctas (SQLite; sin concurrencia MySQL).\n";

@@ -27,7 +27,7 @@ Lee el código existente y el inventario de funciones. Expón dependencias, inva
 
 ## /implement · Validación y entrega
 
-Ejecutar php src/tests/validacion.php, perfil-llavero.php e historial.php; integrar contra MySQL aislado cuando esté disponible. Probar rol, parque, vínculo ocupado, reintento idéntico/conflictivo, temperatura negativa, GPS inválido, foto y caducidad.
+Ejecutar php src/tests/validaciones-test.php y php src/tests/logica-negocio-test.php; integrar contra MySQL aislado cuando esté disponible. Probar rol, parque, vínculo ocupado, reintento idéntico/conflictivo, temperatura negativa, GPS inválido, foto y caducidad.
 
 Entrega los archivos completos, una lista concreta de cambios, comandos ejecutados y sus resultados. Distingue pruebas pasadas, omitidas y bloqueadas. No certifiques comportamiento de hardware o servidor que no hayas observado.
 

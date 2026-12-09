@@ -14,6 +14,6 @@ Para completar el alta y probar la concurrencia de inserciones, el equipo debe d
 
 ## Pruebas
 
-- `node --test src/tests/logica-fake.test.cjs` desde la raíz del repositorio.
+- `php src/tests/web-test.php` desde la raíz del repositorio.
 - `php -l` para los PHP editados y `node --check` para los JavaScript editados.
-- `src/tests/admin-hu01-hu02.php` necesita PDO MySQL/MariaDB, una base local cuyo nombre termine en `_test`, correo a archivos y servidor REST local. No debe apuntarse a producción.
+- `src/tests/administracion-test.php` necesita PDO MySQL/MariaDB, una base local cuyo nombre termine en `_test`, correo a archivos y, con `--http`, servidor REST local. No debe apuntarse a producción.

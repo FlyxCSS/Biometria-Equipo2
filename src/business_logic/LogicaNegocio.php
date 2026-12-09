@@ -1073,18 +1073,16 @@ final class LogicaNegocio
                 LEFT JOIN ORGANIZACIONES o ON o.id_organizacion = u.id_organizacion
                 WHERE u.email = ? AND u.activo = 1
                 AND (u.id_organizacion IS NULL OR o.estado = ?) FOR UPDATE', [$correo, 'activo'])->fetch();
-            if (!$usuario) {
-                throw new ErrorDominio('CUENTA_NO_EXISTE', 'No existe ninguna cuenta activa con ese correo. Revisa que esté bien escrito.',
-                    ['correo' => 'No hay ninguna cuenta con este correo.']);
+            // Una dirección válida recibe la misma respuesta, exista o no una cuenta activa.
+            if ($usuario) {
+                $this->prepararEnlace($usuario, 'recuperacion');
             }
-            validarCorreoEntregable($correo);
-            $this->prepararEnlace($usuario, 'recuperacion');
             $this->db->commit();
         } catch (Throwable $error) {
             $this->db->rollBack();
             throw $error;
         }
-        return ['mensaje' => 'Te hemos enviado un enlace a ' . $correo . '. Revisa también la carpeta de correo no deseado.'];
+        return ['mensaje' => 'Si existe una cuenta activa con ese correo, recibirás un enlace para restablecer tu contraseña. Revisa también la carpeta de correo no deseado.'];
     }
 
 

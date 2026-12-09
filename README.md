@@ -2,7 +2,7 @@
 
 ## Introducción al proyecto
 
-SENDA es la plataforma del Equipo 2 para recoger y consultar mediciones ambientales de los trabajadores de un parque. El llavero mide ozono y temperatura, Android añade la ubicación y conserva las lecturas, y el servidor las valida y almacena. OZORA es la presentación pública del proyecto; el panel SENDA permite al responsable consultar la última lectura O3 del parque y registrar trabajadores.
+SENDA es la plataforma del Equipo 2 de Proyecto Biometria 3ro GTI que permite recoger y consultar mediciones ambientales de los trabajadores de un parque. El llavero mide ozono y temperatura, Android añade la ubicación y conserva las lecturas, y el servidor las valida y almacena. OZORA es la presentación pública del proyecto; el panel SENDA permite al responsable consultar la última lectura O3 del parque y registrar trabajadores.
 
 ## Sprint actual · Sprint 2
 
@@ -62,7 +62,7 @@ Biometria-Equipo2/
 │   ├── database/                Esquema y migraciones
 │   ├── frontend_business_logic/ Proxy JavaScript del negocio
 │   ├── microprocesador/         Sketch único y seis cabeceras, incluida batería
-│   ├── tests/                   Pruebas PHP/JavaScript y ejemplos
+│   ├── tests/                   Suites PHP, escenarios y ejemplos
 │   ├── tools/                   Administración y desarrollo local
 │   ├── web/
 │   │   ├── index.php            Entrada y rutas de la web (solo sirve archivos permitidos)
@@ -134,25 +134,162 @@ arduino-cli compile --fqbn adafruit:nrf52:sparkfunnrf52840mini src/microprocesad
 
 ## Pruebas y aceptación
 
-Desde la raíz:
+Ejecutar los comandos desde la **raíz del proyecto**, en terminales PowerShell de VS Code. Los tests muestran qué escenario pasa o falla, el motivo y el archivo del error.
+
+Las pruebas detectan automáticamente el entorno local que ya tienes preparado en `%LOCALAPPDATA%\SENDA\integracion-local`. **No necesitas crear otra base de datos ni copiar variables en la terminal principal.** Si defines `SENDA_CONFIG` o `PHPRC` manualmente, se respeta tu configuración.
+
+### Tests que no necesitan servidores
 
 ```powershell
-php src/tests/validacion.php
-php src/tests/perfil-llavero.php
-php src/tests/historial.php
-node --test src/tests/logica-fake.test.cjs
+php src/tests/validaciones-test.php
 ```
 
-Desde `src/android`:
+Comprueba formatos, límites, GPS, fechas y valores de ozono y temperatura.
+
+```powershell
+php src/tests/logica-negocio-test.php
+```
+
+Comprueba directamente la lógica de fotos, vinculación de llaveros, historial y filtros/estadísticas del mapa. Usa una base temporal en memoria.
+
+```powershell
+php src/tests/correo-test.php
+```
+
+Comprueba las plantillas de bienvenida, recuperación y soporte, los enlaces y el formato del correo. No envía correos reales.
+
+```powershell
+php src/tests/web-test.php
+```
+
+Comprueba el proxy web `LogicaFake.js` y los cálculos del mapa. El comando es PHP; necesita Node.js instalado para ejecutar las comprobaciones del código JavaScript.
+
+```powershell
+php src/tests/ejecutar-tests.php
+```
+
+Ejecuta juntos validaciones, lógica en memoria y correo, sin arrancar MySQL ni PHP como servidor.
+
+### Tests con MySQL: arrancar los servidores
+
+**1. Abre otra terminal de PowerShell en VS Code**, dentro de la raíz del proyecto. Copia y pega este bloque completo:
+
+```powershell
+$sendaPruebas = "$env:LOCALAPPDATA\SENDA\integracion-local"
+
+$env:PHPRC = "$sendaPruebas\php-test.ini"
+$env:SENDA_CONFIG = "$sendaPruebas\config-test.php"
+
+Start-Process `
+  -FilePath "$sendaPruebas\tools\mysql-8.4.13-winx64\bin\mysqld.exe" `
+  -ArgumentList "--defaults-file=$sendaPruebas\mysql-test.ini" `
+  -WindowStyle Hidden
+
+php -S 127.0.0.1:8081 -t src/web src/router.php
+```
+
+Arranca MySQL local y el servidor PHP. **Deja esta terminal abierta** mientras haces las pruebas. Si ya tienes los servidores arrancados, no repitas el bloque. MySQL usa el puerto `3307` y PHP el `8081`.
+
+**2. Vuelve a la terminal principal de VS Code.** Ejecuta el comando del test que quieras comprobar; no necesitas volver a pegar las variables:
+
+```powershell
+php src/tests/integracion.php
+```
+
+Comprueba el recorrido completo: iniciar sesión, enviar mediciones por HTTP, guardarlas en MySQL y consultarlas. También comprueba permisos, recuperación, caducidad, correo local, contacto y archivos privados. Este comando conserva los escenarios cortos de `recorrido-integracion-test.php`.
+
+```powershell
+php src/tests/logica-negocio-test.php --mysql
+```
+
+Añade sesiones y guardado/consulta de mediciones a las pruebas de lógica, con MySQL real.
+
+```powershell
+php src/tests/administracion-test.php
+```
+
+Comprueba organizaciones, responsables, duplicados, límites e inventario del administrador.
+
+```powershell
+php src/tests/administracion-test.php --http
+```
+
+Añade a la prueba anterior las peticiones reales a la API de administración.
+
+```powershell
+php src/tests/organizacion-test.php
+```
+
+Comprueba parques, cupos, responsables y separación de datos entre organizaciones.
+
+```powershell
+php src/tests/jefe-parque-test.php
+```
+
+Comprueba trabajadores, inventario del parque, asignación exclusiva y liberación de llaveros.
+
+```powershell
+php src/tests/soporte-test.php
+```
+
+Comprueba consultas privadas, respuestas, cierre/reapertura y avisos de correo del soporte.
+
+```powershell
+php src/tests/ejecutar-tests.php --integracion --web
+```
+
+Ejecuta todas las suites anteriores, incluidas integración y web. Necesita los servidores arrancados y Node.js.
+
+Ejecuta los tests uno detrás de otro. Usan datos ficticios en `senda_test` y un buzón de archivos local; conservan esos datos para inspeccionarlos. Al terminar puedes detener el servidor PHP con `Ctrl+C` en su terminal.
+
+### Cómo leer el resultado
+
+Un **escenario** agrupa varias **comprobaciones**. Por ejemplo, el escenario de correo puede superar 11 comprobaciones:
+
+```text
+Comprobaciones: 11 correctas | 0 fallidas | 11 realizadas
+Escenarios: 1 correctos | 0 fallidos | 0 omitidos | 0.00 s
+```
+
+Las 11 comprobaciones han pasado. `[FALLO]` indica la causa concreta; `[OMITIDO]` indica un escenario que no pudo ejecutarse. Código de salida: `0` si todo pasa, `1` si falla algo y `2` si quedan escenarios omitidos. Un error de ejecución también puede hacer fallar un escenario antes de llegar a una comprobación.
+
+La recuperación responde HTTP 202 con el mismo mensaje para correos válidos, tanto si tienen una cuenta activa como si no. Solo genera un enlace y un correo para una cuenta activa. El detalle de cobertura y el bloqueo actual del alta de llaveros sin parque están en el [diseño de pruebas](doc/tests_design.md).
+
+### Android y aceptación física
+
+**Desde Android Studio, con clic derecho y Run:**
+
+1. Abre Android Studio y selecciona **Open**. Abre la carpeta `src/android` del repositorio y espera a que termine la sincronización de Gradle.
+2. En el panel izquierdo selecciona la vista **Project** y abre `app/src/test/java`. Aquí están los tests unitarios que se ejecutan en el ordenador, sin móvil ni emulador.
+3. Por ejemplo, busca `com/example/ozora/senda/qr/QrLlaveroParserTest.java`. Haz **clic derecho → Run 'QrLlaveroParserTest'** para comprobar cómo se interpretan los códigos QR.
+4. Para ejecutar todos los unitarios, haz **clic derecho → Run Tests** sobre la carpeta `app/src/test/java` o el paquete que quieras comprobar. El nombre exacto de la opción puede incluir el nombre del paquete.
+5. Los resultados aparecen en la ventana **Run**, normalmente abajo: a la izquierda están los tests y su estado; en la consola de esa ventana aparecen los mensajes y errores. Haz clic sobre un test fallido para ver su causa. No es la pestaña **Terminal**, salvo que ejecutes los comandos de abajo.
+
+Si usas la vista **Android**, los paquetes aparecen agrupados dentro de `app > java`, identificados con `(test)` y `(androidTest)`.
+
+**Tests que necesitan el móvil:** están en `app/src/androidTest/java`. Por ejemplo, busca `com/example/ozora/senda/AccessScreensTest.java`, conecta tu Xiaomi con la depuración USB activada, acepta la autorización y selecciona el teléfono en Android Studio. Haz **clic derecho → Run 'AccessScreensTest'**. Comprueba que se ha seleccionado el Xiaomi, sin arrancar ningún emulador. Estos tests instalan el APK de pruebas y pueden interactuar con la app; algunos tests de flujos también necesitan el backend de pruebas configurado.
+
+Puedes ejecutar una sola función pulsando el triángulo verde junto a su nombre. Consulta la [guía oficial de ejecución de tests en Android Studio](https://developer.android.com/studio/test/test-in-android-studio).
+
+**Alternativa desde la terminal de VS Code**, empezando en la raíz:
+
+```powershell
+cd src/android
+```
+
+Entra en la carpeta que contiene `gradlew.bat`. A continuación:
 
 ```powershell
 ./gradlew.bat :app:testDebugUnitTest :app:testReleaseUnitTest
+```
+
+Ejecuta los tests JVM de Android sin iniciar un emulador.
+
+```powershell
 ./gradlew.bat :app:assembleDebug :app:assembleRelease :app:assembleDebugAndroidTest
 ```
 
-`php src/tests/integracion.php` exige un entorno local y una base aislada terminada en `_test`, además de un servidor PHP y PDO MySQL configurados. Comprueba persistencia real y no debe ejecutarse contra producción. Las pruebas instrumentadas requieren un dispositivo seleccionado explícitamente; compilar su APK no certifica su ejecución. BLE, GPS, huella, batería y calibración requieren comprobación física.
-
-Criterios críticos: sin acceso ajeno a cuenta/parque; no vincular un sensor ocupado; conservar lecturas sin red; deduplicar reintentos sin perder temperaturas; rechazar posiciones inválidas; mantener la sesión sin saltarse su caducidad; no transmitir secretos en errores. [Informe de esta reorganización](doc/materiales/informes/reestructuracion-2026-11-19.md).
+Compila Debug, Release y el APK instrumentado. Compilar ese APK no equivale a ejecutarlo en un teléfono. BLE, GPS, huella, batería y calibración requieren comprobación física. `src/tests/preparar-android.php` es una herramienta auxiliar para preparar datos de Android.
 
 ## Generación guiada con IA
 
