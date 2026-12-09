@@ -46,9 +46,20 @@ final class LogicaNegocio
         $id = $this->idOrganizacionDelResponsable($usuario);
         $nombre = $this->textoAdmin($datos['nombre'] ?? null, 'nombre');
         $ubicacion = $this->textoAdmin($datos['ubicacion'] ?? null, 'ubicacion');
-        $this->consulta('INSERT INTO PARQUES (nombre, ubicacion, id_organizacion, cupo_llaveros) VALUES (?, ?, ?, 0)',
-            [$nombre, $ubicacion, $id]);
-        return ['id_parque' => (int)$this->db->lastInsertId(), 'mensaje' => 'Parque creado.'];
+        $cupo = $this->validarCupo($datos['cupo_llaveros'] ?? 0);
+        $this->db->beginTransaction();
+        try {
+            $limite = $this->bloquearContrato($id);
+            $this->validarReparto($id, 0, $cupo, $limite);
+            $this->consulta('INSERT INTO PARQUES (nombre, ubicacion, id_organizacion, cupo_llaveros) VALUES (?, ?, ?, ?)',
+                [$nombre, $ubicacion, $id, $cupo]);
+            $parque = (int)$this->db->lastInsertId();
+            $this->db->commit();
+        } catch (Throwable $error) {
+            $this->db->rollBack();
+            throw $error;
+        }
+        return ['id_parque' => $parque, 'mensaje' => 'Parque creado.'];
     }
 
     private function parqueDeOrganizacion(int $id, mixed $parque): int
@@ -62,35 +73,73 @@ final class LogicaNegocio
         return $parque;
     }
 
-    public function cambiarCupoOrganizacion(array $usuario, array $datos): array
+    private function validarCupo(mixed $cupo): int
     {
-        $id = $this->idOrganizacionDelResponsable($usuario);
-        $cupo = $datos['cupo_llaveros'] ?? null;
         if (!is_int($cupo) || $cupo < 0 || $cupo > 2147483647) {
             throw new ErrorDominio('DATOS_INVALIDOS', 'Introduce un cupo entero no negativo.', ['cupo_llaveros' => 'Introduce un cupo válido.']);
         }
+        return $cupo;
+    }
+
+    private function bloquearContrato(int $id): int
+    {
+        return (int)$this->consulta('SELECT llaveros_contratados FROM ORGANIZACIONES WHERE id_organizacion = ? FOR UPDATE', [$id])->fetchColumn();
+    }
+
+    private function validarReparto(int $id, int $parque, int $cupo, int $limite): void
+    {
+        $asignados = (int)$this->consulta('SELECT COUNT(*) FROM LLAVEROS WHERE id_organizacion = ? AND id_parque = ?', [$id, $parque])->fetchColumn();
+        $otros = (int)$this->consulta('SELECT COALESCE(SUM(cupo_llaveros), 0) FROM PARQUES WHERE id_organizacion = ? AND id_parque <> ?', [$id, $parque])->fetchColumn();
+        if ($cupo < $asignados) {
+            throw new ErrorDominio('CUPO_INFERIOR', 'El cupo no puede ser inferior a los llaveros asignados.',
+                ['cupo_llaveros' => "El mínimo es $asignados."]);
+        }
+        if ($cupo + $otros > $limite) {
+            throw new ErrorDominio('LIMITE_CONTRATADO', 'El reparto supera el límite contratado.',
+                ['cupo_llaveros' => 'Reduce el cupo o libera plazas en otro parque.']);
+        }
+    }
+
+    public function cambiarCupoOrganizacion(array $usuario, array $datos): array
+    {
+        return $this->actualizarParqueOrganizacion($usuario, $datos, false);
+    }
+
+    public function actualizarParqueOrganizacion(array $usuario, array $datos, bool $editarParque = true): array
+    {
+        $id = $this->idOrganizacionDelResponsable($usuario);
+        $cupo = $this->validarCupo($datos['cupo_llaveros'] ?? null);
+        $nombre = $editarParque ? $this->textoAdmin($datos['nombre'] ?? null, 'nombre') : null;
+        $ubicacion = $editarParque ? $this->textoAdmin($datos['ubicacion'] ?? null, 'ubicacion') : null;
         $this->db->beginTransaction();
         try {
-            // Todas las modificaciones de cupo de la organización se serializan sobre esta fila.
-            $limite = (int)$this->consulta('SELECT llaveros_contratados FROM ORGANIZACIONES WHERE id_organizacion = ? FOR UPDATE', [$id])->fetchColumn();
+            $limite = $this->bloquearContrato($id);
             $parque = $this->parqueDeOrganizacion($id, $datos['id_parque'] ?? null);
-            $asignados = (int)$this->consulta('SELECT COUNT(*) FROM LLAVEROS WHERE id_organizacion = ? AND id_parque = ?', [$id, $parque])->fetchColumn();
-            $otros = (int)$this->consulta('SELECT COALESCE(SUM(cupo_llaveros), 0) FROM PARQUES WHERE id_organizacion = ? AND id_parque <> ?', [$id, $parque])->fetchColumn();
-            if ($cupo < $asignados) {
-                throw new ErrorDominio('CUPO_INFERIOR', 'El cupo no puede ser inferior a los llaveros asignados.',
-                    ['cupo_llaveros' => "El mínimo es $asignados."]);
-            }
-            if ($cupo + $otros > $limite) {
-                throw new ErrorDominio('LIMITE_CONTRATADO', 'El reparto supera el límite contratado.',
-                    ['cupo_llaveros' => 'Reduce el cupo o libera plazas en otro parque.']);
-            }
-            $this->consulta('UPDATE PARQUES SET cupo_llaveros = ? WHERE id_organizacion = ? AND id_parque = ?', [$cupo, $id, $parque]);
+            $this->validarReparto($id, $parque, $cupo, $limite);
+            $this->consulta('UPDATE PARQUES SET cupo_llaveros = ?, nombre = COALESCE(?, nombre),
+                ubicacion = COALESCE(?, ubicacion) WHERE id_organizacion = ? AND id_parque = ?', [$cupo, $nombre, $ubicacion, $id, $parque]);
             $this->db->commit();
         } catch (Throwable $error) {
             $this->db->rollBack();
             throw $error;
         }
-        return ['mensaje' => 'Cupo actualizado.'];
+        return ['mensaje' => $editarParque ? 'Parque actualizado.' : 'Cupo actualizado.'];
+    }
+
+    public function eliminarParqueOrganizacion(array $usuario, array $datos): array
+    {
+        $id = $this->idOrganizacionDelResponsable($usuario);
+        $parque = $this->parqueDeOrganizacion($id, $datos['id_parque'] ?? null);
+        try {
+            $resultado = $this->consulta('DELETE FROM PARQUES WHERE id_organizacion = ? AND id_parque = ?', [$id, $parque]);
+        } catch (PDOException $error) {
+            if (($error->errorInfo[1] ?? 0) === 1451) {
+                throw new ErrorDominio('PARQUE_CON_DATOS', 'El parque tiene cuentas, llaveros o mediciones asociados.');
+            }
+            throw $error;
+        }
+        if ($resultado->rowCount() !== 1) throw new ErrorDominio('PARQUE_NO_DISPONIBLE', 'Parque no disponible.');
+        return ['mensaje' => 'Parque eliminado.'];
     }
 
     public function jefesParqueOrganizacion(array $usuario): array

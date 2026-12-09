@@ -72,6 +72,8 @@ function atenderApi(): never
             '/api/v1/admin/organizaciones' => ['GET', 'POST'],
             '/api/v1/admin/llaveros' => ['GET', 'POST'],
             '/api/v1/organizacion/parques' => ['GET', 'POST'],
+            '/api/v1/organizacion/parques/editar' => ['POST'],
+            '/api/v1/organizacion/parques/eliminar' => ['POST'],
             '/api/v1/organizacion/llaveros/cupo' => ['POST'],
             '/api/v1/organizacion/jefes-parque' => ['GET', 'POST'],
             '/api/v1/organizacion/jefes-parque/desactivar' => ['POST'],
@@ -170,6 +172,10 @@ function atenderApi(): never
             } elseif ($ruta === '/api/v1/organizacion/parques') {
                 $resultado = $metodo === 'GET' ? $logica->parquesOrganizacion($usuario) : $logica->crearParqueOrganizacion($usuario, $datos);
                 if ($metodo === 'POST') $estado = 201;
+            } elseif ($ruta === '/api/v1/organizacion/parques/editar') {
+                $resultado = $logica->actualizarParqueOrganizacion($usuario, $datos);
+            } elseif ($ruta === '/api/v1/organizacion/parques/eliminar') {
+                $resultado = $logica->eliminarParqueOrganizacion($usuario, $datos);
             } elseif ($ruta === '/api/v1/organizacion/llaveros/cupo') {
                 $resultado = $logica->cambiarCupoOrganizacion($usuario, $datos);
             } elseif ($ruta === '/api/v1/organizacion/jefes-parque') {

@@ -33,7 +33,8 @@ $paginas = [
 $vistaOrganizacion = [
     '/panel/organizacion' => 'inicio', '/panel/organizacion/parques' => 'parques',
     '/panel/organizacion/llaveros' => 'llaveros', '/panel/organizacion/jefes-parque' => 'jefes-parque',
-    '/panel/organizacion/mediciones' => 'mediciones', '/panel/organizacion/soporte' => 'soporte',
+    '/panel/organizacion/mediciones' => 'mediciones', '/panel/organizacion/estadisticas' => 'mediciones',
+    '/panel/organizacion/soporte' => 'soporte',
 ][$ruta] ?? null;
 if ($vistaOrganizacion !== null) $paginas[$ruta] = 'panel/organizacion/panel.php';
 $vistasParque = [

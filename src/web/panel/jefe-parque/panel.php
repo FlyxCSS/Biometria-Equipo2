@@ -43,7 +43,7 @@ $metricasParque = [
   <script src="/js/LogicaFake.js?v=20261207b" defer></script>
   <script src="/panel/compartido/comun.js?v=20261204" defer></script>
   <script src="/panel/compartido/navegacion/sesion.js?v=20261204" defer></script>
-  <script src="/panel/compartido/mediciones/mediciones.js?v=20261207b" defer></script>
+  <script src="/panel/compartido/mediciones/mediciones.js?v=capas-1" defer></script>
   <script src="/panel/compartido/soporte/soporte.js?v=20261204" defer></script>
   <script src="/panel/compartido/asistente/asistente.js?v=20261204" defer></script>
   <script src="/panel/jefe-parque/mediciones/mediciones.js?v=20261207b" defer></script>

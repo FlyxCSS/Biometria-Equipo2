@@ -24,7 +24,7 @@
     const aviso = elemento('dialogo-error');
     const saludo = elemento('saludo').textContent;
     const titulos = { inicio: saludo, parques: 'Parques naturales', llaveros: 'Distribución de llaveros',
-        'jefes-parque': 'Jefes de parque', mediciones: 'Mediciones ambientales', soporte: 'Soporte técnico' };
+        'jefes-parque': 'Jefes de parque', mediciones: 'Estadísticas', soporte: 'Soporte técnico' };
     const vista = document.body.dataset.vista;
     const llamar = (metodo, datos) => conSesion(() => logica[metodo](Sesion.token(), datos));
     let resumen;
@@ -59,7 +59,24 @@
         const consulta = elemento('buscar-parque').value.trim().toLocaleLowerCase('es');
         const parques = (resumen?.parques || []).filter(p =>
             [p.nombre, p.ubicacion].some(texto => (texto || '').toLocaleLowerCase('es').includes(consulta)));
-        elemento('filas-parques').replaceChildren(...parques.map(p => fila([p.nombre, p.ubicacion || '—', p.cupo_llaveros])));
+        elemento('filas-parques').replaceChildren(...parques.map(p => {
+            const registro = fila([p.nombre, p.ubicacion || '—', p.cupo_llaveros]);
+            if (vista === 'parques') {
+                const acciones = registro.insertCell();
+                for (const [texto, ejecutar] of [['Editar', () => editarParque(p)], ['Eliminar', () => abrir('', 'Eliminar parque',
+                    '¿Quieres eliminar ' + p.nombre + '? Se liberará su cupo.', 'Eliminar parque',
+                    () => llamar('eliminarParqueOrganizacion', { id_parque: p.id_parque }))]]) {
+                    const boton = document.createElement('button');
+                    boton.type = 'button';
+                    boton.className = 'secundario';
+                    boton.textContent = texto;
+                    boton.setAttribute('aria-label', texto + ' ' + p.nombre);
+                    boton.addEventListener('click', ejecutar);
+                    acciones.append(boton);
+                }
+            }
+            return registro;
+        }));
         const vacio = elemento('sin-parques');
         vacio.hidden = parques.length !== 0 || !resumen;
         vacio.textContent = consulta ? 'No hay parques que coincidan con la búsqueda.' : 'Todavía no hay parques registrados.';
@@ -87,7 +104,20 @@
             'Guardar cupo', campos => llamar('cambiarCupoOrganizacion', {
                 id_parque: parque.id_parque, cupo_llaveros: Number(campos.cupo_llaveros)
             }));
-        formulario.elements.cupo_llaveros.value = parque.cupo_llaveros;
+        elemento('campos-cupo').querySelector('input').value = parque.cupo_llaveros;
+    }
+
+    function editarParque(parque = null) {
+        abrir('parque', parque ? 'Editar parque' : 'Crear parque', '', parque ? 'Guardar cambios' : 'Crear parque', datos => {
+            const campos = { ...datos, cupo_llaveros: Number(datos.cupo_llaveros) };
+            return parque ? llamar('actualizarParqueOrganizacion', { ...campos, id_parque: parque.id_parque })
+                : llamar('crearParqueOrganizacion', campos);
+        });
+        const campos = elemento('campos-parque');
+        campos.querySelector('[name="nombre"]').value = parque?.nombre ?? '';
+        campos.querySelector('[name="ubicacion"]').value = parque?.ubicacion ?? '';
+        campos.querySelector('[name="cupo_llaveros"]').value = parque?.cupo_llaveros ?? 0;
+        elemento('disponibles-alta').textContent = resumen.disponibles;
     }
 
     function mostrarDatos() {
@@ -144,8 +174,7 @@
     }
 
     elemento('buscar-parque').addEventListener('input', mostrarParques);
-    elemento('crear-parque').addEventListener('click', () =>
-        abrir('parque', 'Crear parque', '', 'Crear parque', datos => llamar('crearParqueOrganizacion', datos)));
+    elemento('crear-parque').addEventListener('click', () => editarParque());
     elemento('crear-jefe').addEventListener('click', () =>
         abrir('jefe', 'Crear jefe de parque', 'La persona recibirá un enlace para configurar su contraseña.', 'Crear cuenta',
             datos => llamar('crearJefeParqueOrganizacion', { ...datos, id_parque: Number(datos.id_parque) })));

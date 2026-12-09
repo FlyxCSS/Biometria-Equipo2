@@ -54,7 +54,7 @@ function estimarMancha(x,y,puntos,sigma) {
 }
 /** Mapa reutilizable: un objeto por contenedor; puntos registrados y superficie estimada separadas. */
 class MapaMediciones {
-    #contenedor; #mapa=null; #capa=null; #superficie=null; #calor=null; #puntos=[]; #tipo='O3';
+    #contenedor; #mapa=null; #capa=null; #superficie=null; #calor=null; #puntos=[]; #tipo='O3'; #lecturas=[];
     /** Entrada: elemento HTML. Salida: instancia independiente; no consulta el servidor. */
     constructor(contenedor) { this.#contenedor=contenedor; }
     /** Entrada: puntos agregados, tipo, calor. Salida: booleano de cobertura; representa datos y ajusta encuadre. */
@@ -63,6 +63,7 @@ class MapaMediciones {
         this.#superficie?.clearLayers(); this.#calor=null;
         this.#puntos=[];
         const validos=puntos.filter(p=>p.latitud!==null && p.longitud!==null && Number.isFinite(Number(p.media)) && Number.isFinite(Number(p.latitud)) && Number.isFinite(Number(p.longitud)) && Math.abs(Number(p.latitud))<=85 && Math.abs(Number(p.longitud))<=180);
+        this.#lecturas=validos;
         this.#contenedor.hidden=!validos.length || !window.L;
         if(this.#contenedor.hidden) return false;
         if(!this.#mapa) {
@@ -74,16 +75,38 @@ class MapaMediciones {
                 maxZoom:19, attribution:'© OpenStreetMap contributors', referrerPolicy:'strict-origin-when-cross-origin',
             }).addTo(this.#mapa);
             calles.on('tileerror',()=>{ this.#contenedor.setAttribute('aria-description','No se ha podido cargar parte del mapa base. Puede cambiar de capa.'); });
-            this.#capa=L.featureGroup().addTo(this.#mapa);
+            this.#capa=L.featureGroup();
+            this.#capa.on('add',()=>this.#dibujarMarcadores());
+            this.#capa.on('remove',()=>this.#capa.clearLayers());
             this.#superficie=L.layerGroup().addTo(this.#mapa);
             L.control.scale({imperial:false}).addTo(this.#mapa);
             // LayerControl de las prácticas Folium: fondos y capas independientes, con atribución visible.
             L.control.layers({'OpenStreetMap':osm,'Esri · Calles':calles}, {'Puntos registrados':this.#capa,'Calor estimado':this.#superficie}, {collapsed:true}).addTo(this.#mapa);
             this.#mapa.on('moveend',()=>this.#interpolar());
+            this.#mapa.on('overlayadd',evento=>{
+                if(evento.layer===this.#superficie) this.#interpolar();
+            });
+        }
+        const limites=L.latLngBounds([]);
+        for(const p of validos) {
+            const coordenadas=L.latLng(Number(p.latitud),Number(p.longitud));
+            limites.extend(coordenadas);
+            if(calor) {
+                const m=L.CRS.EPSG3857.project(coordenadas);
+                this.#puntos.push({x:m.x,y:m.y,valor:Number(p.media)});
+            }
         }
         this.#tipo=tipo;
         this.#mapa.invalidateSize();
-        for(const p of validos) {
+        this.#mapa.fitBounds(limites,{padding:[24,24],maxZoom:17});
+        if(this.#mapa.hasLayer(this.#capa)) this.#dibujarMarcadores();
+        this.#interpolar();
+        return this.#calor !== null;
+    }
+
+    #dibujarMarcadores() {
+        const tipo=this.#tipo;
+        for(const p of this.#lecturas) {
             const valor=Number(p.media), coordenadas=[Number(p.latitud),Number(p.longitud)];
             const detalle=document.createElement('div');
             detalle.textContent=`Media: ${valor.toLocaleString('es-ES')} ${tipo==='O3'?'ppb':'°C'} · ${p.total} lecturas`;
@@ -92,19 +115,14 @@ class MapaMediciones {
             L.marker(coordenadas, {title:'Medición registrada: '+valor+' '+(tipo==='O3'?'ppb':'°C'),
                 icon:L.divIcon({className:'senda-punto nivel-'+(tipo==='O3'?nivelOzono(valor):'temperatura'),html:'<span aria-hidden="true">!</span>',iconSize:[24,24],iconAnchor:[12,12]}),
             }).bindPopup(detalle).addTo(this.#capa);
-            const m=L.CRS.EPSG3857.project(L.latLng(coordenadas));
-            if(calor) this.#puntos.push({x:m.x,y:m.y,valor});
         }
-        this.#mapa.fitBounds(this.#capa.getBounds(),{padding:[24,24],maxZoom:17});
-        this.#interpolar();
-        return this.#calor !== null;
     }
     /** Entrada: valor numérico. Salida: color CSS según la magnitud seleccionada. */
     #color(valor) { return this.#tipo==='O3'?colorOzono(valor):valor<0?'#345bca':valor<15?'#71c2e0':valor<30?'#f8d774':'#c7392e'; }
     /** Entrada: vista y muestras actuales. Salida: capa de imagen; mezcla gaussiana local de concentraciones en metros, sin bloquear los gestos. */
     #interpolar() {
         this.#superficie?.clearLayers(); this.#calor=null;
-        if(!this.#puntos.length) return;
+        if(!this.#puntos.length || !this.#mapa.hasLayer(this.#superficie)) return;
         const size=this.#mapa.getSize(), bounds=this.#mapa.getBounds();
         const canvas=document.createElement('canvas');
         canvas.width=Math.max(1,Math.min(100,Math.ceil(size.x/8))); canvas.height=Math.max(1,Math.min(70,Math.ceil(size.y/8)));

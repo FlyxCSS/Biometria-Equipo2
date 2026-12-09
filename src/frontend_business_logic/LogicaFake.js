@@ -18,6 +18,8 @@ class LogicaFake {
     llaverosAdmin(token) { return this.#pedir('/admin/llaveros', 'GET', token); }
     parquesOrganizacion(token) { return this.#pedir('/organizacion/parques', 'GET', token); }
     crearParqueOrganizacion(token, datos) { return this.#pedir('/organizacion/parques', 'POST', token, datos); }
+    actualizarParqueOrganizacion(token, datos) { return this.#pedir('/organizacion/parques/editar', 'POST', token, datos); }
+    eliminarParqueOrganizacion(token, datos) { return this.#pedir('/organizacion/parques/eliminar', 'POST', token, datos); }
     cambiarCupoOrganizacion(token, datos) { return this.#pedir('/organizacion/llaveros/cupo', 'POST', token, datos); }
     jefesParqueOrganizacion(token) { return this.#pedir('/organizacion/jefes-parque', 'GET', token); }
     crearJefeParqueOrganizacion(token, datos) { return this.#pedir('/organizacion/jefes-parque', 'POST', token, datos); }

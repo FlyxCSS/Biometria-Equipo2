@@ -6,7 +6,7 @@ $menuSidebar = [
     'parques' => ['Parques', "$enlacePanel/parques"],
     'llaveros' => ['Llaveros', "$enlacePanel/llaveros"],
     'trabajadores' => ['Jefes de parque', "$enlacePanel/jefes-parque"],
-    'mapa' => ['Mediciones', "$enlacePanel/mediciones"],
+    'mapa' => ['Estadísticas', "$enlacePanel/estadisticas"],
 ];
 $seccionSidebar = ['jefes-parque' => 'trabajadores', 'mediciones' => 'mapa'][$vistaOrganizacion] ?? $vistaOrganizacion;
 ?>
@@ -26,20 +26,20 @@ Aportación: Soporte técnico y asistente; parques, jefes de parque, llaveros y 
   <title>SENDA · Panel de la organización</title>
   <link rel="stylesheet" href="/panel/compartido/estilos.css?v=20261204">
   <link rel="stylesheet" href="/panel/compartido/panel.css?v=20261208">
-  <link rel="stylesheet" href="/panel/organizacion/panel.css?v=2">
+  <link rel="stylesheet" href="/panel/organizacion/panel.css?v=3">
   <?php if ($vistaOrganizacion === 'mediciones'): ?>
   <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="/panel/compartido/mediciones/mapa.css">
   <script src="/vendor/leaflet/leaflet.js" defer></script>
-  <script src="/panel/compartido/mediciones/mediciones.js" defer></script>
-  <script src="/panel/organizacion/mediciones/comparacion.js" defer></script>
+  <script src="/panel/compartido/mediciones/mediciones.js?v=capas-1" defer></script>
+  <script src="/panel/organizacion/mediciones/comparacion.js?v=3" defer></script>
   <?php endif; ?>
-  <script src="/js/LogicaFake.js?v=organizacion-1" defer></script>
+  <script src="/js/LogicaFake.js?v=organizacion-3" defer></script>
   <script src="/panel/compartido/comun.js?v=20261204" defer></script>
   <script src="/panel/compartido/navegacion/sesion.js?v=20261204" defer></script>
   <script src="/panel/compartido/soporte/soporte.js?v=20261204" defer></script>
   <script src="/panel/compartido/asistente/asistente.js?v=20261204" defer></script>
-  <script src="/panel/organizacion/inicio.js?v=organizacion-2" defer></script>
+  <script src="/panel/organizacion/inicio.js?v=organizacion-3" defer></script>
 </head>
 <body class="panel-abierto parque organizacion" data-vista="<?= $vistaOrganizacion ?>">
   <div id="panel-organizacion" class="parque-layout" hidden>
@@ -59,7 +59,7 @@ Aportación: Soporte técnico y asistente; parques, jefes de parque, llaveros y 
     <section id="lista-parques" class="tarjeta" hidden>
       <h2>Parques de mi organización</h2>
       <label>Buscar parque<input id="buscar-parque" type="search"></label>
-      <div class="tabla-parque"><table><thead><tr><th>Parque</th><th>Ubicación</th><th>Cupo</th></tr></thead><tbody id="filas-parques"></tbody></table></div>
+      <div class="tabla-parque"><table><thead><tr><th>Parque</th><th>Ubicación</th><th>Cupo</th><?php if ($vistaOrganizacion === 'parques'): ?><th>Acciones</th><?php endif; ?></tr></thead><tbody id="filas-parques"></tbody></table></div>
       <p id="sin-parques" role="status" hidden></p>
     </section>
     <section id="lista-llaveros" class="tarjeta" hidden>
@@ -85,20 +85,23 @@ Aportación: Soporte técnico y asistente; parques, jefes de parque, llaveros y 
       </form>
       <p id="aviso-comparacion" role="status"></p>
     </section>
-    <div class="organizacion-comparacion">
-      <?php foreach (['primero', 'segundo'] as $lado): ?>
-      <section class="tarjeta" data-parque-comparado="<?= $lado ?>" hidden>
-        <h2 data-nombre></h2>
-        <p data-resumen></p>
-        <div class="organizacion-mapa" data-mapa aria-label="Mapa de ozono" hidden></div>
-        <h3>Media diaria de ozono · ppb</h3>
-        <div data-grafico></div>
-        <details><summary>Mediciones recientes</summary><div class="tabla-parque">
-        <table><thead><tr><th>Fecha</th><th>Ozono</th><th>Origen</th></tr></thead><tbody data-lecturas></tbody></table>
-        </div></details>
-      </section>
-      <?php endforeach; ?>
-    </div>
+    <?php foreach (['grafico' => 'Media diaria de ozono · ppb', 'mapa' => 'Mapas de ozono', 'lecturas' => 'Mediciones recientes'] as $bloque => $tituloBloque): ?>
+    <section class="organizacion-bloque" data-bloque="<?= $bloque ?>" hidden>
+      <h2><?= $tituloBloque ?></h2>
+      <div class="organizacion-comparacion">
+        <?php foreach (['primero', 'segundo'] as $lado): ?>
+        <article class="tarjeta" data-parque-comparado="<?= $lado ?>" hidden>
+          <h3 data-nombre></h3>
+          <?php if ($bloque === 'grafico'): ?><p data-resumen></p><div data-grafico></div>
+          <?php elseif ($bloque === 'mapa'): ?><p data-aviso-mapa hidden></p><div class="organizacion-mapa" data-mapa aria-label="Mapa de ozono" hidden></div>
+          <?php else: ?><p data-aviso-lecturas hidden>Sin mediciones en el periodo.</p><div class="tabla-parque">
+            <table><thead><tr><th>Fecha</th><th>Ozono</th><th>Origen</th></tr></thead><tbody data-lecturas></tbody></table>
+          </div><?php endif; ?>
+        </article>
+        <?php endforeach; ?>
+      </div>
+    </section>
+    <?php endforeach; ?>
     <?php endif; ?>
   </main>
   </div>
@@ -109,6 +112,10 @@ Aportación: Soporte técnico y asistente; parques, jefes de parque, llaveros y 
       <fieldset id="campos-parque" hidden disabled>
         <label>Nombre del parque<input name="nombre" maxlength="100" required></label>
         <label>Ubicación<input name="ubicacion" maxlength="100" required></label>
+        <div class="organizacion-cupo">
+          <label>Cupo de llaveros<input name="cupo_llaveros" type="number" min="0" max="2147483647" step="1" required></label>
+          <p>Disponibles para distribuir <strong id="disponibles-alta"></strong></p>
+        </div>
       </fieldset>
       <fieldset id="campos-cupo" hidden disabled>
         <label>Cupo máximo<input name="cupo_llaveros" type="number" min="0" max="2147483647" step="1" required></label>

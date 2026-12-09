@@ -34,6 +34,16 @@ function rechaza(string $codigo, callable $operacion): void
 $parque = $logica->crearParqueOrganizacion($primera, ['nombre' => 'Uno', 'ubicacion' => 'Valencia', 'id_organizacion' => 2])['id_parque'];
 $otro = $logica->crearParqueOrganizacion($primera, ['nombre' => 'Dos', 'ubicacion' => 'Pego'])['id_parque'];
 $ajeno = $logica->crearParqueOrganizacion($segunda, ['nombre' => 'Ajeno', 'ubicacion' => 'Otra'])['id_parque'];
+$temporal = $logica->crearParqueOrganizacion($primera, ['nombre' => 'Temporal', 'ubicacion' => 'Pego', 'cupo_llaveros' => 3])['id_parque'];
+comprobar($logica->parquesOrganizacion($primera)['disponibles'] === 2);
+rechaza('LIMITE_CONTRATADO', fn() => $logica->crearParqueOrganizacion($primera,
+    ['nombre' => 'Exceso', 'ubicacion' => 'Pego', 'cupo_llaveros' => 3]));
+$logica->actualizarParqueOrganizacion($primera, ['id_parque' => $temporal, 'nombre' => 'Editado', 'ubicacion' => 'Gandia', 'cupo_llaveros' => 4]);
+$editado = array_column($logica->parquesOrganizacion($primera)['parques'], null, 'id_parque')[$temporal];
+comprobar($editado['nombre'] === 'Editado' && $editado['ubicacion'] === 'Gandia' && $editado['cupo_llaveros'] === 4);
+rechaza('PARQUE_NO_DISPONIBLE', fn() => $logica->eliminarParqueOrganizacion($segunda, ['id_parque' => $temporal]));
+$logica->eliminarParqueOrganizacion($primera, ['id_parque' => $temporal]);
+comprobar($logica->parquesOrganizacion($primera)['disponibles'] === 5);
 rechaza('DATOS_INVALIDOS', fn() => $logica->crearParqueOrganizacion($primera, ['nombre' => ' ']));
 rechaza('SIN_PERMISO', fn() => $logica->parquesOrganizacion(['rol' => 'proveedor']));
 comprobar(count($logica->parquesOrganizacion($primera)['parques']) === 2);
@@ -44,6 +54,7 @@ $cupo($parque, 2);
 $cupo($otro, 3);
 $db->exec("INSERT INTO LLAVEROS (id_llavero, identificador_ble, id_parque, id_organizacion)
     VALUES ('prueba', 'prueba', $parque, 1)");
+rechaza('PARQUE_CON_DATOS', fn() => $logica->eliminarParqueOrganizacion($primera, ['id_parque' => $parque]));
 $resumen = $logica->parquesOrganizacion($primera);
 comprobar($resumen['contratados'] === 5 && $resumen['distribuidos'] === 5 && $resumen['disponibles'] === 0);
 $datosParque = array_column($resumen['parques'], null, 'id_parque')[$parque];
