@@ -23,7 +23,7 @@ $pruebas = [
 ];
 if ($integracion) $pruebas = array_merge($pruebas, [
     ['administracion-test.php', ['--http']], ['organizacion-test.php', []],
-    ['jefe-parque-test.php', []], ['soporte-test.php', []], ['recorrido-integracion-test.php', []],
+    ['jefe-parque-test.php', []], ['paneles-test.php', []], ['soporte-test.php', []], ['recorrido-integracion-test.php', []],
 ]);
 if (in_array('--web', $opciones, true)) $pruebas[] = ['web-test.php', []];
 foreach ($pruebas as [$archivo, $opcionesCaso]) {

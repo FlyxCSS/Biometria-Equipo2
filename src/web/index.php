@@ -34,13 +34,13 @@ $vistaOrganizacion = [
     '/panel/organizacion' => 'inicio', '/panel/organizacion/parques' => 'parques',
     '/panel/organizacion/llaveros' => 'llaveros', '/panel/organizacion/jefes-parque' => 'jefes-parque',
     '/panel/organizacion/mediciones' => 'mediciones', '/panel/organizacion/estadisticas' => 'mediciones',
-    '/panel/organizacion/soporte' => 'soporte',
+    '/panel/organizacion/soporte' => 'soporte', '/panel/organizacion/consultas'=>'soporte', '/panel/organizacion/guardabosques'=>'guardabosques',
 ][$ruta] ?? null;
 if ($vistaOrganizacion !== null) $paginas[$ruta] = 'panel/organizacion/panel.php';
 $vistasParque = [
     '/panel/jefe-parque' => 'inicio',
-    '/panel/jefe-parque/mapa' => 'mapa',
-    '/panel/jefe-parque/historial' => 'historial',
+    '/panel/jefe-parque/mapa' => 'mapa', '/panel/jefe-parque/estadisticas'=>'mapa', '/panel/jefe-parque/rutas'=>'rutas',
+    '/panel/jefe-parque/historial' => 'rutas',
     '/panel/jefe-parque/trabajadores' => 'trabajadores',
     '/panel/jefe-parque/llaveros' => 'llaveros',
     '/panel/jefe-parque/llaveros/actividad' => 'actividad',
@@ -49,7 +49,7 @@ $vistasParque = [
 $vistaParque = $vistasParque[$ruta] ?? null;
 if ($vistaParque !== null) $paginas[$ruta] = 'panel/jefe-parque/panel.php';
 $vistasAdmin = ['/panel/admin' => 'inicio', '/panel/admin/organizaciones' => 'organizaciones',
-    '/panel/admin/llaveros' => 'llaveros', '/panel/admin/soporte' => 'soporte'];
+    '/panel/admin/llaveros' => 'llaveros', '/panel/admin/soporte' => 'soporte', '/panel/admin/consultas'=>'soporte'];
 $vistaAdmin = $vistasAdmin[$ruta] ?? null;
 if ($vistaAdmin !== null) $paginas[$ruta] = 'panel/admin/panel.php';
 $archivos = ['/js/LogicaFake.js' => ['LogicaFake.js', 'text/javascript']];

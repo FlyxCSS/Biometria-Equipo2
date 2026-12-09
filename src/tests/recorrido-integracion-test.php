@@ -41,11 +41,15 @@ $suite->caso('Orden de captura y conservación del histórico al reasignar', fun
     requerirDatos(['cuentas', 'parques', 'tokens', 'medicion'], $contexto);
     ejecutarCaso(__DIR__ . '/casos/integracion/orden-historico.php', $contexto);
 });
+$suite->caso('Recorridos: sincronización HTTP y acceso exclusivo al parque', function () use (&$contexto): void {
+    requerirDatos(['cuentas', 'parques', 'tokens'], $contexto);
+    ejecutarCaso(__DIR__ . '/casos/paneles/rutas-http.php', $contexto);
+});
 $suite->caso('Alta de trabajadores: validación, duplicados y catálogo de roles', function () use (&$contexto): void {
     requerirDatos(['cuentas', 'parques', 'tokens'], $contexto);
     ejecutarCaso(__DIR__ . '/casos/integracion/alta-trabajador.php', $contexto);
 });
-$suite->caso('Primer acceso: cambiar contraseña y revocar sesiones', function () use (&$contexto): void {
+$suite->caso('Alta por enlace y compatibilidad: cambiar contraseña y revocar sesiones', function () use (&$contexto): void {
     requerirDatos(['cuentas', 'parques', 'tokens', 'medicion', 'correoAlta'], $contexto);
     ejecutarCaso(__DIR__ . '/casos/integracion/primer-acceso.php', $contexto);
 });

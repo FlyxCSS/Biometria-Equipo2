@@ -1,202 +1,92 @@
 /*
- * Nombre: inicio.js (organización)
- * Descripción: Arranque del panel de la organización.
+ * Nombre: inicio.js
+ * Descripción: Compone las pantallas de la organización y conserva el aislamiento entre parques.
  * Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
- * Fecha: 04/12/2026
+ * Fecha: 09/12/2026
  * Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
- * Aportación: Comprueba la sesión y el rol y carga soporte técnico y asistente.
+ * Aportación: Paneles de parques, responsables, guardabosques y estadísticas con acceso por organización.
  */
 'use strict';
 
-(async () => {
-    const usuario = await exigirPanel(['organizacion']);
-    if (!usuario) return;
-    prepararCabecera(usuario, 'Panel de la organización');
-    elemento('nombre-cuenta').textContent = usuario.nombre;
-    elemento('panel-organizacion').hidden = false;
-    Asistente.montar(usuario);
-    prepararFormularios();
-
-    const dialogo = elemento('dialogo-organizacion');
-    const formulario = elemento('form-organizacion');
-    const enviar = elemento('dialogo-enviar');
-    const cancelar = elemento('dialogo-cancelar');
-    const aviso = elemento('dialogo-error');
-    const saludo = elemento('saludo').textContent;
-    const titulos = { inicio: saludo, parques: 'Parques naturales', llaveros: 'Distribución de llaveros',
-        'jefes-parque': 'Jefes de parque', mediciones: 'Estadísticas', soporte: 'Soporte técnico' };
-    const vista = document.body.dataset.vista;
-    const llamar = (metodo, datos) => conSesion(() => logica[metodo](Sesion.token(), datos));
-    let resumen;
-    let jefes = [];
-    let operacion;
-    let soporteCargado = false;
-
-    function fila(valores, accion, etiqueta, ejecutar) {
-        const fila = document.createElement('tr');
-        for (const valor of valores) {
-            const celda = fila.insertCell();
-            celda.textContent = valor;
+const PanelOrganizacion = {
+    resumen:null, personas:[],vista:document.body.dataset.vista,
+    /** Entrada: ninguna. Salida: promesa con recursos propios y actualización de la vista. */
+    async cargar() {
+        PanelOrganizacion.resumen=await conSesion(()=>logica.parquesOrganizacion(Sesion.token()));
+        elemento('organizacion-nombre').textContent=PanelOrganizacion.resumen.organizacion;
+        if(['jefes-parque','guardabosques'].includes(PanelOrganizacion.vista)){
+            const d=await conSesion(()=>PanelOrganizacion.vista==='jefes-parque'?logica.jefesParqueOrganizacion(Sesion.token()):logica.guardabosquesOrganizacion(Sesion.token()));
+            PanelOrganizacion.personas=d.jefes||d.trabajadores;
         }
-        if (accion) {
-            const celda = fila.insertCell();
-            if (ejecutar) {
-                const boton = document.createElement('button');
-                boton.type = 'button';
-                boton.className = 'secundario';
-                boton.textContent = accion;
-                boton.setAttribute('aria-label', etiqueta);
-                boton.addEventListener('click', ejecutar);
-                celda.append(boton);
-            } else {
-                celda.textContent = '—';
+        PanelOrganizacion.mostrar();
+    },
+    /** Entrada: ninguna. Salida: tabla filtrada por nombre y, en guardabosques, parque. */
+    mostrar() {
+        const filas=elemento('filas-organizacion');if(!filas)return;filas.replaceChildren();
+        const parques=PanelOrganizacion.vista==='parques',q=elemento('buscar-organizacion').value;
+        const datos=parques?PanelOrganizacion.resumen.parques:PanelOrganizacion.personas;
+        for(const d of datos.filter(d=>coincidePanel(q,d.nombre)&&(!elemento('filtrar-parque')?.value||String(d.id_parque)===elemento('filtrar-parque').value))){
+            const valores=parques?[d.nombre,d.ubicacion,d.cupo_llaveros,d.asignados]:[d.nombre,d.email,d.parque,(()=>{const estado=document.createElement('span');estado.className='parque-badge'+(Number(d.activo)?'':' inactivo');estado.textContent=Number(d.activo)?'Activo':'Inactivo';return estado;})()];
+            if(PanelOrganizacion.vista!=='guardabosques'){
+                const acciones=document.createElement('div');acciones.className='acciones';
+                acciones.append(botonPanel('Editar',()=>parques?PanelOrganizacion.editarParque(d):PanelOrganizacion.editarJefe(d)),botonPanel('Eliminar',()=>confirmarPanel('¿Eliminar '+(parques?'parque':'jefe de parque')+'?',`¿Quieres eliminar ${d.nombre}? ${parques?'Si tiene recursos o histórico asociado, el servidor impedirá eliminarlo.':'Se retirará del listado y perderá el acceso; se conservará su histórico.'}`,async()=>{
+                    const r=await conSesion(()=>parques?logica.eliminarParqueOrganizacion(Sesion.token(),{id_parque:Number(d.id_parque)}):logica.eliminarJefeParqueOrganizacion(Sesion.token(),{id_usuario:Number(d.id_usuario)}));await PanelOrganizacion.cargar();mensaje(r.mensaje);
+                }),'peligro'));valores.push(acciones);
             }
+            filas.append(filaPanel(valores));
         }
-        return fila;
-    }
-
-    function mostrarParques() {
-        const consulta = elemento('buscar-parque').value.trim().toLocaleLowerCase('es');
-        const parques = (resumen?.parques || []).filter(p =>
-            [p.nombre, p.ubicacion].some(texto => (texto || '').toLocaleLowerCase('es').includes(consulta)));
-        elemento('filas-parques').replaceChildren(...parques.map(p => {
-            const registro = fila([p.nombre, p.ubicacion || '—', p.cupo_llaveros]);
-            if (vista === 'parques') {
-                const acciones = registro.insertCell();
-                for (const [texto, ejecutar] of [['Editar', () => editarParque(p)], ['Eliminar', () => abrir('', 'Eliminar parque',
-                    '¿Quieres eliminar ' + p.nombre + '? Se liberará su cupo.', 'Eliminar parque',
-                    () => llamar('eliminarParqueOrganizacion', { id_parque: p.id_parque }))]]) {
-                    const boton = document.createElement('button');
-                    boton.type = 'button';
-                    boton.className = 'secundario';
-                    boton.textContent = texto;
-                    boton.setAttribute('aria-label', texto + ' ' + p.nombre);
-                    boton.addEventListener('click', ejecutar);
-                    acciones.append(boton);
-                }
-            }
-            return registro;
-        }));
-        const vacio = elemento('sin-parques');
-        vacio.hidden = parques.length !== 0 || !resumen;
-        vacio.textContent = consulta ? 'No hay parques que coincidan con la búsqueda.' : 'Todavía no hay parques registrados.';
-    }
-
-    function abrir(campos, titulo, detalle, accion, guardar) {
-        formulario.reset();
-        for (const grupo of formulario.querySelectorAll('fieldset')) {
-            grupo.hidden = grupo.id !== 'campos-' + campos;
-            grupo.disabled = grupo.hidden;
+        elemento('aviso-organizacion').textContent=filas.childElementCount?`${filas.childElementCount} registros`:'No hay registros con estos filtros.';
+    },
+    /** Entrada: parque opcional. Salida: formulario de nombre, ubicación y cupo entero libre. */
+    editarParque(p=null) {
+        formularioPanel(p?'Editar parque':'Crear parque',[{nombre:'nombre',etiqueta:'Nombre'},{nombre:'ubicacion',etiqueta:'Ubicación'},{nombre:'cupo_llaveros',etiqueta:'Número máximo de llaveros',tipo:'number'}],async datos=>{
+            datos.cupo_llaveros=Number(datos.cupo_llaveros);if(p)datos.id_parque=Number(p.id_parque);
+            const r=await conSesion(()=>p?logica.actualizarParqueOrganizacion(Sesion.token(),datos):logica.crearParqueOrganizacion(Sesion.token(),datos));await PanelOrganizacion.cargar();mensaje(r.mensaje);
+        },p||{cupo_llaveros:0},`Disponibles para distribuir: ${PanelOrganizacion.resumen.disponibles}. El cupo no puede ser inferior a los llaveros ya asignados.`);
+    },
+    /** Entrada: jefe opcional. Salida: formulario de alta por correo o edición y reasignación autorizada. */
+    editarJefe(j=null) {
+        const campos=[{nombre:'nombre',etiqueta:'Nombre'},{nombre:'correo',etiqueta:'Correo electrónico',tipo:'email'},{nombre:'id_parque',etiqueta:'Parque',opciones:PanelOrganizacion.resumen.parques.map(p=>({valor:p.id_parque,texto:p.nombre}))}];
+        if(j)campos.push({nombre:'activo',etiqueta:'Estado de la cuenta',opciones:[{valor:'1',texto:'Activa'},{valor:'0',texto:'Inactiva'}]});
+        if(!PanelOrganizacion.resumen.parques.length){mensaje('Crea un parque antes de registrar un jefe.',true);return;}
+        formularioPanel(j?'Editar jefe de parque':'Crear jefe de parque',campos,async datos=>{
+            datos.id_parque=Number(datos.id_parque);if(j){datos.id_usuario=Number(j.id_usuario);datos.activo=datos.activo==='1';}
+            const r=await conSesion(()=>j?logica.actualizarJefeParqueOrganizacion(Sesion.token(),datos):logica.crearJefeParqueOrganizacion(Sesion.token(),datos));await PanelOrganizacion.cargar();mensaje(r.mensaje);
+        },j?{...j,correo:j.email,activo:Number(j.activo)?'1':'0'}:{id_parque:PanelOrganizacion.resumen.parques[0].id_parque},j?'Puedes cambiar su parque o activar y desactivar la cuenta.':'Recibirá un enlace para establecer su contraseña.');
+    },
+    /** Entrada: ninguna. Salida: resumen real, medias por parque y gráficos de evolución. */
+    async inicio() {
+        const r=PanelOrganizacion.resumen;
+        const [guardas,ambiental,total]=await Promise.all([
+            conSesion(()=>logica.guardabosquesOrganizacion(Sesion.token())),conSesion(()=>logica.resumenOrganizacion(Sesion.token())),
+            conSesion(()=>logica.historialDelParque(Sesion.token(),{tipo:'O3',desde:fechaInicioMapa(),hasta:fechaLocalMapa()}))
+        ]);
+        elemento('total-parques').textContent=r.parques.length;elemento('contrato').textContent=r.distribuidos+' / '+r.contratados;elemento('total-guardabosques').textContent=guardas.trabajadores.length;
+        dibujarGraficoPanel(elemento('grafico-organizacion'),total.serie,'ppb');
+        const orden=ambiental.parques.filter(p=>p.media!==null).sort((a,b)=>Number(a.media)-Number(b.media));
+        const media=orden.length?orden.reduce((n,p)=>n+Number(p.media),0)/orden.length:null;
+        dibujarCalidadPanel(elemento('calidad-organizacion'),media,'Media de los parques · últimos tres meses');
+        for(const [id,p] of [['mejor-parque',orden[0]],['peor-parque',orden.at(-1)]]) {
+            const n=elemento(id);n.replaceChildren();if(!p){n.textContent='Sin datos';continue;}
+            const titulo=document.createElement('strong');titulo.textContent=p.nombre;
+            const valor=document.createElement('span');valor.textContent=Number(p.media).toLocaleString('es-ES',{maximumFractionDigits:2})+' ppb · Media';
+            const estado=document.createElement('strong'),nivel=nivelOzono(Number(p.media));estado.textContent=nivel==='buena'?'Buena':nivel==='moderada'?'Media':'Mala';estado.className='calidad-'+nivel;
+            n.append(titulo,valor,estado);
         }
-        elemento('dialogo-titulo').textContent = titulo;
-        elemento('dialogo-detalle').textContent = detalle;
-        elemento('dialogo-detalle').hidden = !detalle;
-        aviso.hidden = true;
-        enviar.textContent = accion;
-        operacion = guardar;
-        dialogo.showModal();
-        formulario.querySelector('fieldset:not([hidden]) input, fieldset:not([hidden]) select')?.focus();
+        const dias=[];for(let i=6;i>=0;i--){const d=new Date();d.setUTCDate(d.getUTCDate()-i);const dia=d.toISOString().slice(0,10);dias.push({dia,media:ambiental.semana.find(p=>p.dia===dia)?.media??null});}
+        dibujarGraficoPanel(elemento('grafico-semana'),dias,'ppb',true);
     }
-
-    function editarCupo(parque) {
-        abrir('cupo', 'Editar cupo · ' + parque.nombre,
-            'Llaveros asignados al parque: ' + parque.asignados + '. Disponibles para distribuir: ' + resumen.disponibles + '.',
-            'Guardar cupo', campos => llamar('cambiarCupoOrganizacion', {
-                id_parque: parque.id_parque, cupo_llaveros: Number(campos.cupo_llaveros)
-            }));
-        elemento('campos-cupo').querySelector('input').value = parque.cupo_llaveros;
-    }
-
-    function editarParque(parque = null) {
-        abrir('parque', parque ? 'Editar parque' : 'Crear parque', '', parque ? 'Guardar cambios' : 'Crear parque', datos => {
-            const campos = { ...datos, cupo_llaveros: Number(datos.cupo_llaveros) };
-            return parque ? llamar('actualizarParqueOrganizacion', { ...campos, id_parque: parque.id_parque })
-                : llamar('crearParqueOrganizacion', campos);
-        });
-        const campos = elemento('campos-parque');
-        campos.querySelector('[name="nombre"]').value = parque?.nombre ?? '';
-        campos.querySelector('[name="ubicacion"]').value = parque?.ubicacion ?? '';
-        campos.querySelector('[name="cupo_llaveros"]').value = parque?.cupo_llaveros ?? 0;
-        elemento('disponibles-alta').textContent = resumen.disponibles;
-    }
-
-    function mostrarDatos() {
-        mostrarParques();
-        elemento('parque').textContent = resumen.organizacion;
-        for (const campo of ['contratados', 'distribuidos', 'disponibles']) elemento(campo).textContent = resumen[campo];
-        elemento('filas-llaveros').replaceChildren(...resumen.parques.map(p =>
-            fila([p.nombre, p.cupo_llaveros, p.asignados, p.disponibles], 'Editar cupo', 'Editar cupo de ' + p.nombre, () => editarCupo(p))));
-        elemento('sin-llaveros').hidden = resumen.parques.length !== 0;
-        elemento('filas-jefes').replaceChildren(...jefes.map(j => fila(
-            [j.nombre, j.email, j.parque, Number(j.activo) ? 'Activa' : 'Inactiva'], 'Desactivar', 'Desactivar cuenta de ' + j.nombre,
-            Number(j.activo) ? () => abrir('', 'Desactivar cuenta', '¿Quieres desactivar la cuenta de ' + j.nombre + '?',
-                'Desactivar cuenta', () => llamar('desactivarJefeParqueOrganizacion', { id_usuario: Number(j.id_usuario) })) : null)));
-        elemento('sin-jefes').hidden = jefes.length !== 0;
-        elemento('crear-jefe').disabled = resumen.parques.length === 0;
-        const selector = formulario.querySelector('select');
-        selector.replaceChildren(new Option('Selecciona un parque', ''),
-            ...resumen.parques.map(p => new Option(p.nombre, p.id_parque)));
-    }
-
-    async function cargar() {
-        const carga = elemento('carga-organizacion');
-        carga.hidden = false;
-        try {
-            const [parques, responsables] = await Promise.all([llamar('parquesOrganizacion'), llamar('jefesParqueOrganizacion')]);
-            resumen = parques;
-            jefes = responsables.jefes;
-            mostrarDatos();
-            if (vista === 'mediciones') montarComparacion(resumen.parques);
-        } catch (error) {
-            mensaje(error.message, true);
-        } finally {
-            carga.hidden = true;
-            navegar();
-        }
-    }
-
-    function navegar() {
-        elemento('saludo').textContent = titulos[vista];
-        elemento('contadores').hidden = !resumen || !['inicio', 'llaveros'].includes(vista);
-        elemento('lista-parques').hidden = !resumen || !['inicio', 'parques'].includes(vista);
-        elemento('lista-llaveros').hidden = !resumen || vista !== 'llaveros';
-        elemento('lista-jefes').hidden = !resumen || vista !== 'jefes-parque';
-        elemento('crear-parque').hidden = !resumen || !['inicio', 'parques'].includes(vista);
-        elemento('crear-jefe').hidden = !resumen || vista !== 'jefes-parque';
-        elemento('soporte').hidden = vista !== 'soporte';
-        if (vista === 'soporte' && !soporteCargado) {
-            soporteCargado = true;
-            Soporte.montar(elemento('soporte'), false).catch(error => {
-                soporteCargado = false;
-                mensaje(error.message, true);
-            });
-        }
-    }
-
-    elemento('buscar-parque').addEventListener('input', mostrarParques);
-    elemento('crear-parque').addEventListener('click', () => editarParque());
-    elemento('crear-jefe').addEventListener('click', () =>
-        abrir('jefe', 'Crear jefe de parque', 'La persona recibirá un enlace para configurar su contraseña.', 'Crear cuenta',
-            datos => llamar('crearJefeParqueOrganizacion', { ...datos, id_parque: Number(datos.id_parque) })));
-    cancelar.addEventListener('click', () => dialogo.close());
-    dialogo.addEventListener('cancel', evento => { if (enviar.disabled) evento.preventDefault(); });
-    formulario.addEventListener('submit', async evento => {
-        evento.preventDefault();
-        if (enviar.disabled || !formulario.reportValidity()) return;
-        const campos = Object.fromEntries(new FormData(formulario));
-        aviso.hidden = true;
-        enviar.disabled = cancelar.disabled = true;
-        try {
-            const resultado = await operacion(campos);
-            dialogo.close();
-            mensaje(resultado.mensaje);
-            await cargar();
-        } catch (error) {
-            aviso.textContent = [error.message, ...Object.values(error.campos || {})].join(' ');
-            aviso.hidden = false;
-        } finally {
-            enviar.disabled = cancelar.disabled = false;
-        }
-    });
-    await cargar();
+};
+(async()=>{
+    const u=await exigirPanel(['organizacion']);if(!u)return;elemento('nombre-cuenta').textContent=u.nombre;elemento('salir').addEventListener('click',cerrarSesion);elemento('cargando-organizacion').hidden=true;elemento('panel-organizacion').hidden=false;
+    if(PanelOrganizacion.vista==='inicio')elemento('saludo').textContent='Hola, '+u.nombre;
+    try{
+        if(PanelOrganizacion.vista==='soporte'){await Soporte.montar(elemento('soporte'),false);return;}
+        await PanelOrganizacion.cargar();
+        if(PanelOrganizacion.vista==='inicio')await PanelOrganizacion.inicio();
+        if(PanelOrganizacion.vista==='mediciones')new EstadisticasPanel(elemento('seccion-estadisticas'),PanelOrganizacion.resumen.parques,true);
+        elemento('buscar-organizacion')?.addEventListener('input',PanelOrganizacion.mostrar);elemento('buscar-registros')?.addEventListener('click',PanelOrganizacion.mostrar);
+        elemento('crear-registro')?.addEventListener('click',()=>PanelOrganizacion.vista==='parques'?PanelOrganizacion.editarParque():PanelOrganizacion.editarJefe());
+        const filtro=elemento('filtrar-parque');if(filtro){for(const p of PanelOrganizacion.resumen.parques)filtro.append(new Option(p.nombre,p.id_parque));filtro.addEventListener('change',PanelOrganizacion.mostrar);}
+    }catch(e){mensaje(e.message,true);}
 })();

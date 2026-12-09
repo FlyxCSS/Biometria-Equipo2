@@ -1,0 +1,27 @@
+<?php
+/*
+ * Nombre: cabecera.php
+ * Descripción: Carga estilos y componentes comunes de los paneles privados.
+ * Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
+ * Fecha: 09/12/2026
+ * Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
+ * Aportación: Carga común de estilos y componentes compartidos de los paneles.
+ */
+?>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SENDA · <?= htmlspecialchars($titulo, ENT_QUOTES, 'UTF-8') ?></title>
+<link rel="stylesheet" href="/panel/compartido/estilos.css?v=20261209-6">
+<link rel="stylesheet" href="/panel/compartido/panel.css?v=20261209-6">
+<link rel="stylesheet" href="/panel/compartido/mediciones/mapa.css?v=20261209-6">
+<link rel="stylesheet" href="/panel/compartido/estructura.css?v=20261209-6">
+<?php if($cargarMapas ?? false): ?>
+<link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
+<script src="/vendor/leaflet/leaflet.js" defer></script>
+<script src="/panel/compartido/mediciones/mediciones.js?v=20261209-6" defer></script>
+<script src="/panel/compartido/estadisticas.js?v=20261209-6" defer></script>
+<?php endif; ?>
+<script src="/js/LogicaFake.js?v=20261209-6" defer></script>
+<script src="/panel/compartido/comun.js?v=20261209-6" defer></script>
+<script src="/panel/compartido/navegacion/sesion.js?v=20261209-6" defer></script>
+<script src="/panel/compartido/soporte/soporte.js?v=20261209-6" defer></script>
+<script src="/panel/compartido/asistente/asistente.js?v=20261209-6" defer></script>

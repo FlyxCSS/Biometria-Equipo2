@@ -12,7 +12,25 @@
 class LogicaFake {
     #base;
 
+    /** Entrada: token y datos. Salida: resultado de la operación autorizada del servidor. */
+    actualizarOrganizacion(token,datos) { return this.#pedir('/admin/organizaciones/editar','POST',token,datos); }
+    /** Entrada: token y datos. Salida: resultado de la operación autorizada del servidor. */
+    eliminarOrganizacion(token,datos) { return this.#pedir('/admin/organizaciones/eliminar','POST',token,datos); }
+    /** Entrada: token y datos. Salida: resultado de la operación autorizada del servidor. */
+    actualizarJefeParqueOrganizacion(token,datos) { return this.#pedir('/organizacion/jefes-parque/editar','POST',token,datos); }
+    /** Entrada: token y datos. Salida: resultado de la operación autorizada del servidor. */
+    eliminarJefeParqueOrganizacion(token,datos) { return this.#pedir('/organizacion/jefes-parque/eliminar','POST',token,datos); }
+    /** Entrada: token y datos. Salida: resultado de la operación autorizada del servidor. */
+    guardabosquesOrganizacion(token,datos) { return this.#pedir('/organizacion/guardabosques','GET',token); }
+    /** Entrada: token y datos. Salida: resultado de la operación autorizada del servidor. */
+    guardarRecorrido(token,datos) { return this.#pedir('/recorridos','POST',token,datos); }
+    /** Entrada: token y datos. Salida: resultado de la operación autorizada del servidor. */
+    recorridosDelParque(token,datos) { return this.#pedir('/parque/rutas?'+new URLSearchParams(datos||{}),'GET',token); }
+    /** Entrada: token e id. Salida: promesa con recorrido autorizado. */
+    verRecorrido(token,id) { if(!Number.isSafeInteger(id)||id<1) return Promise.reject(new Error('Ruta inválida.')); return this.#pedir('/parque/rutas/'+id,'GET',token); }
     /** Administración: contexto autenticado proveedor; datos y validación en el negocio. */
+    /** Entrada: token. Salida: resumen ambiental autorizado de la organización. */
+    resumenOrganizacion(token) { return this.#pedir('/organizacion/resumen','GET',token); }
     organizacionesAdmin(token) { return this.#pedir('/admin/organizaciones', 'GET', token); }
     registrarOrganizacion(token, datos) { return this.#pedir('/admin/organizaciones', 'POST', token, datos); }
     llaverosAdmin(token) { return this.#pedir('/admin/llaveros', 'GET', token); }

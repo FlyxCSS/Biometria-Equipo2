@@ -104,6 +104,7 @@ public final class RutaService extends Service implements CapturaLlaveroControll
      * -------------------- */
     public static void finalizar(Context context, RouteManager routes, long id) {
         routes.finalizar(id);
+        MeasurementSync.sincronizarRecorridos(context);
         if (actual == id) {
             actual = 0;
             context.stopService(new Intent(context, RutaService.class));

@@ -8,7 +8,7 @@
  *             jefes y organizaciones abren consultas y siguen solo las suyas.
  */
 'use strict';
-const ESTADOS_HILO = { abierto: 'Pendiente', respondido: 'Respondida', cerrado: 'Cerrada' };
+const ESTADOS_HILO = { abierto: 'Pendiente', respondido: 'Respondida', cerrado: 'Resuelta' };
 
 const Soporte = {
     tecnico: false,
@@ -22,9 +22,9 @@ const Soporte = {
         Soporte.tecnico = tecnico;
         contenedor.classList.add('soporte');
         contenedor.innerHTML = `
-          <div class="fila titulo-soporte"><div><p class="ceja">Soporte técnico</p><h2 id="titulo-soporte"></h2></div>
-            <div class="acciones-soporte"><label class="filtro" id="filtro-soporte" hidden>Estado <select id="estado-soporte"><option value="">Todas</option><option value="abierto">Pendientes</option><option value="respondido">Respondidas</option><option value="cerrado">Cerradas</option></select></label><button id="recargar-soporte" class="secundario" type="button">Actualizar</button></div></div>
-          <p id="explicacion-soporte" class="nota"></p>
+          <div class="fila titulo-soporte">
+            <div class="acciones-soporte"><label class="filtro" id="filtro-soporte" hidden>Estado <select id="estado-soporte"><option value="">Todas</option><option value="abierto">Pendientes</option><option value="respondido">Respondidas</option><option value="cerrado">Resueltas</option></select></label><button id="recargar-soporte" class="secundario" type="button">Actualizar</button></div></div>
+          <div id="buscador-consultas" class="filtro-consultas"><label>Organización<input id="buscar-consulta" type="search" list="organizaciones-consulta" placeholder="Buscar por organización"></label><datalist id="organizaciones-consulta"></datalist></div><p id="explicacion-soporte" class="nota"></p>
           <div class="columnas-soporte">
             <div class="tarjeta lista-soporte">
               <form id="form-consulta" hidden><h3>Nueva consulta</h3><label for="asunto-consulta">Asunto</label><input id="asunto-consulta" name="asunto" minlength="4" maxlength="150" required placeholder="Ej.: El llavero no envía mediciones"><label for="mensaje-consulta">Describe el problema</label><textarea id="mensaje-consulta" name="mensaje" rows="4" minlength="10" maxlength="4000" required placeholder="Qué ha pasado, cuándo y en qué dispositivo…"></textarea><button type="submit">Enviar consulta</button></form>
@@ -32,17 +32,22 @@ const Soporte = {
             </div>
             <article id="detalle-hilo" class="tarjeta detalle-hilo" aria-live="polite"></article>
           </div>`;
-        elemento('titulo-soporte').textContent = tecnico ? 'Bandeja de consultas' : 'Consultas y respuestas';
+        const filtros=elemento('buscador-consultas');
+        filtros.prepend(elemento('buscar-consulta').closest('label'));
+        filtros.append(elemento('filtro-soporte'),elemento('recargar-soporte'));
+        if(!tecnico){filtros.hidden=false;filtros.querySelector('label').hidden=true;}
         elemento('explicacion-soporte').textContent = tecnico
             ? 'Aquí llegan las solicitudes del formulario de contacto y las consultas de jefes de parque y organizaciones. Al responder, la persona recibe también un correo.'
             : '¿Algo no funciona o tienes una duda? Abre una consulta: el equipo técnico de OZORA te responderá aquí y por correo.';
         elemento('filtro-soporte').hidden = !tecnico;
+        elemento('buscador-consultas').hidden=false;
+        elemento('buscar-consulta').addEventListener('input',()=>Soporte.cargar());
         elemento('form-consulta').hidden = tecnico;
         elemento('detalle-hilo').replaceChildren(parrafo('Selecciona una consulta para ver la conversación.', 'nota'));
         elemento('form-consulta').addEventListener('submit', Soporte.crearConsulta);
         elemento('recargar-soporte').addEventListener('click', Soporte.cargar);
         elemento('estado-soporte').addEventListener('change', Soporte.cargar);
-        return Soporte.cargar();
+        return Soporte.cargar().then(()=>{const id=Number(new URLSearchParams(location.search).get('consulta'));if(Number.isSafeInteger(id)&&id>0)return Soporte.abrir(id);});
     },
 
     fechaCorta(iso) {
@@ -71,7 +76,10 @@ const Soporte = {
                 vacio.textContent = Soporte.tecnico ? 'No hay consultas con este filtro.' : 'Aún no has abierto ninguna consulta.';
                 lista.append(vacio);
             }
-            for (const hilo of hilos) {
+            const recomendaciones=elemento('organizaciones-consulta');recomendaciones.replaceChildren(...[...new Set(hilos.map(h=>h.organizacion_contacto).filter(Boolean))].sort().map(nombre=>new Option(nombre,nombre)));
+            const filtrados=Soporte.tecnico?hilos.filter(h=>coincidePanel(elemento('buscar-consulta').value,h.organizacion_contacto)):hilos;
+            if(hilos.length && !filtrados.length)lista.append(parrafo('No hay consultas que coincidan con esta organización.'));
+            for (const hilo of filtrados) {
                 const item = document.createElement('li');
                 const boton = document.createElement('button');
                 boton.type = 'button';

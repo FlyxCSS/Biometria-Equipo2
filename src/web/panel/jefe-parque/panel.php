@@ -10,14 +10,15 @@ $enlacePanel = '/panel/jefe-parque';
 $rolSidebar = 'Jefe de parque';
 $menuSidebar = [
     'inicio' => ['Inicio', $enlacePanel],
-    'mapa' => ['Mapa de calor', "$enlacePanel/mapa"],
-    'historial' => ['Historial', "$enlacePanel/historial"],
+    'mapa' => ['Estadísticas', "$enlacePanel/estadisticas"],
+    'historial' => ['Rutas', "$enlacePanel/rutas"],
     'trabajadores' => ['Trabajadores', "$enlacePanel/trabajadores"],
     'llaveros' => ['Llaveros', "$enlacePanel/llaveros"],
+    'soporte'=>['Consultas',"$enlacePanel/soporte"],
 ];
-$seccionSidebar = $vistaParque === 'actividad' ? 'llaveros' : $vistaParque;
+$seccionSidebar = $vistaParque === 'actividad' ? 'llaveros' : ($vistaParque==='rutas'?'historial':$vistaParque);
 $tituloParque = [
-    'inicio' => 'Panel del parque', 'mapa' => 'Mapa de calor', 'historial' => 'Historial de mediciones',
+    'inicio' => 'Panel del parque', 'mapa' => 'Estadísticas', 'rutas'=>'Rutas', 'historial' => 'Historial de mediciones',
     'trabajadores' => 'Trabajadores', 'llaveros' => 'Llaveros', 'actividad' => 'Llaveros', 'soporte' => 'Soporte técnico',
 ][$vistaParque];
 $metricasParque = [
@@ -33,23 +34,25 @@ $metricasParque = [
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SENDA · <?= $tituloParque ?></title>
-  <link rel="stylesheet" href="/panel/compartido/estilos.css?v=20261204">
-  <link rel="stylesheet" href="/panel/jefe-parque/panel.css?v=20261207b">
-  <?php if (in_array($vistaParque, ['inicio', 'mapa'], true)): ?>
+  <link rel="stylesheet" href="/panel/compartido/estilos.css?v=20261210-1">
+  <link rel="stylesheet" href="/panel/jefe-parque/panel.css?v=20261210-1">
+  <?php if (in_array($vistaParque, ['inicio', 'mapa', 'rutas'], true)): ?>
   <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="/panel/compartido/mediciones/mapa.css?v=20261207b">
+  <link rel="stylesheet" href="/panel/compartido/mediciones/mapa.css?v=20261210-1">
   <script src="/vendor/leaflet/leaflet.js" defer></script>
   <?php endif; ?>
-  <script src="/js/LogicaFake.js?v=20261207b" defer></script>
-  <script src="/panel/compartido/comun.js?v=20261204" defer></script>
-  <script src="/panel/compartido/navegacion/sesion.js?v=20261204" defer></script>
-  <script src="/panel/compartido/mediciones/mediciones.js?v=capas-1" defer></script>
-  <script src="/panel/compartido/soporte/soporte.js?v=20261204" defer></script>
-  <script src="/panel/compartido/asistente/asistente.js?v=20261204" defer></script>
-  <script src="/panel/jefe-parque/mediciones/mediciones.js?v=20261207b" defer></script>
-  <script src="/panel/jefe-parque/trabajadores/trabajadores.js?v=20261207b" defer></script>
-  <script src="/panel/jefe-parque/llaveros/llaveros.js?v=20261207b" defer></script>
-  <script src="/panel/jefe-parque/inicio.js?v=20261207b" defer></script>
+  <script src="/js/LogicaFake.js?v=20261210-1" defer></script>
+  <script src="/panel/compartido/comun.js?v=20261210-1" defer></script>
+  <script src="/panel/compartido/navegacion/sesion.js?v=20261210-1" defer></script>
+  <script src="/panel/compartido/mediciones/mediciones.js?v=20261210-1" defer></script>
+  <script src="/panel/compartido/soporte/soporte.js?v=20261210-1" defer></script>
+  <script src="/panel/compartido/asistente/asistente.js?v=20261210-1" defer></script>
+  <script src="/panel/jefe-parque/mediciones/mediciones.js?v=20261210-1" defer></script>
+  <script src="/panel/jefe-parque/trabajadores/trabajadores.js?v=20261210-1" defer></script>
+  <script src="/panel/jefe-parque/llaveros/llaveros.js?v=20261210-1" defer></script>
+  <script src="/panel/jefe-parque/inicio.js?v=20261210-1" defer></script>
+  <link rel="stylesheet" href="/panel/compartido/estructura.css?v=20261210-1">
+<script src="/panel/compartido/estadisticas.js?v=20261210-1" defer></script><script src="/panel/compartido/exportaciones.js?v=20261210-1" defer></script><script src="/panel/jefe-parque/rutas/rutas.js?v=20261210-1" defer></script>
 </head>
 <body class="panel-abierto parque" data-vista="<?= $vistaParque ?>">
   <p id="cargando-parque" role="status">Comprobando la sesión…</p>
@@ -58,9 +61,7 @@ $metricasParque = [
   <main>
     <header class="parque-titulo">
       <div><h1 id="saludo"><?= $tituloParque ?></h1><p id="parque"></p></div>
-      <?php if ($vistaParque === 'trabajadores'): ?>
-      <button type="button" data-abrir="alta-trabajador">+ Registrar trabajador</button>
-      <?php endif; ?>
+
     </header>
     <div id="mensaje" role="status" aria-live="polite" tabindex="-1" hidden></div>
     <?php if (in_array($vistaParque, ['llaveros', 'actividad'], true)): ?>
@@ -69,6 +70,16 @@ $metricasParque = [
       <a class="parque-boton" href="/panel/jefe-parque/llaveros/actividad"<?= $vistaParque === 'actividad' ? ' aria-current="page"' : '' ?>>Estado y actividad</a>
     </nav>
     <?php endif; ?>
+    <?php if ($vistaParque==='inicio'): ?>
+  <div id="calidad-ozono" class="calidad-ozono" role="status" aria-live="polite">
+    <strong class="titulo-calidad">Calidad del aire: <span data-nivel>Sin datos</span></strong><span data-valor></span>
+    <input data-indicador type="range" min="0" max="120" step="any" value="0" disabled hidden aria-label="Nivel orientativo de ozono en ppb">
+    <p data-periodo class="periodo-mapa"></p><details class="detalle-ambiental"><summary>Sobre los datos</summary>
+    <small>Indicador orientativo de O₃: buena &lt;45, moderada 45–&lt;75, mala ≥75 ppb. No equivale al índice oficial de calidad del aire.</small></details>
+  </div>
+<?php endif; ?>
+    <?php if ($vistaParque==='mapa'): ?><section id="seccion-estadisticas"></section><?php endif; ?>
+    <?php if ($vistaParque==='rutas'): ?><section id="panel-rutas"></section><?php endif; ?>
     <?php if ($metricasParque): ?>
     <dl class="parque-metricas">
       <?php foreach ($metricasParque as [$clave, $etiqueta]): ?>
@@ -77,7 +88,7 @@ $metricasParque = [
     </dl>
     <?php endif; ?>
 
-    <?php if (in_array($vistaParque, ['mapa', 'historial'], true)): ?>
+    <?php if ($vistaParque === 'historial'): ?>
     <section class="tarjeta">
       <?php if ($vistaParque === 'historial'): ?><h2>Filtrar mediciones</h2><?php endif; ?>
       <form id="form-historial" class="filtro-historial">
@@ -95,7 +106,7 @@ $metricasParque = [
     <?php endif; ?>
 
     <?php if ($vistaParque === 'inicio'): ?><div class="parque-inicio-grid"><?php endif; ?>
-    <?php if (in_array($vistaParque, ['inicio', 'mapa'], true)): ?>
+    <?php if ($vistaParque === 'inicio'): ?>
     <section class="tarjeta">
       <div class="fila parque-fila">
         <h2 id="titulo-mapa"><?= $vistaParque === 'inicio' ? 'Mapa de calidad del aire' : 'Distribución de ozono' ?></h2>
@@ -107,13 +118,13 @@ $metricasParque = [
           </div>
         <?php endif; ?>
       </div>
-      <?php require dirname(__DIR__) . '/compartido/mediciones/mapa.php'; ?>
+      <?php $calidadFuera=true;require dirname(__DIR__) . '/compartido/mediciones/mapa.php'; ?>
     </section>
     <?php endif; ?>
     <?php if ($vistaParque === 'inicio'): ?>
     <section class="tarjeta parque-recientes">
-      <h2>Últimas mediciones</h2><ul id="ultimas-mediciones"></ul><p id="aviso-recientes" role="status"></p>
-      <a class="parque-boton" href="/panel/jefe-parque/historial">Ver historial →</a>
+      <h2>Evolución del parque · media diaria de O₃ (ppb)</h2><div id="grafico-parque" class="panel-grafico"></div><p id="aviso-recientes" role="status"></p>
+
     </section>
     </div>
     <?php endif; ?>
@@ -163,7 +174,7 @@ $metricasParque = [
     <section class="tarjeta">
       <div class="fila parque-fila">
         <h2>Trabajadores del parque</h2>
-        <input class="parque-buscar" id="buscar-trabajadores" type="search" placeholder="Buscar por nombre o correo" aria-label="Buscar por nombre o correo">
+        <div class="toolbar"><input class="parque-buscar" id="buscar-trabajadores" type="search" placeholder="Buscar por nombre o correo" aria-label="Buscar por nombre o correo"><button class="secundario" id="buscar-equipo" type="button" aria-label="Buscar trabajador">Buscar</button><button type="button" data-abrir="alta-trabajador">+ Crear usuario</button></div>
       </div>
       <div class="tabla-parque"><table aria-label="Trabajadores del parque">
         <thead><tr><th scope="col">Trabajador</th><th scope="col">Correo electrónico</th><th scope="col">Llavero</th><th scope="col">Estado</th><th scope="col">Acción</th></tr></thead>
@@ -176,8 +187,7 @@ $metricasParque = [
       <form id="form-alta">
         <label for="nombre-trabajador">Nombre y apellidos</label><input id="nombre-trabajador" name="nombre" maxlength="100" autocomplete="name" required>
         <label for="correo-trabajador">Correo electrónico</label><input id="correo-trabajador" name="correo" type="email" maxlength="100" autocomplete="email" required>
-        <label for="contrasena-trabajador">Contraseña inicial</label><input id="contrasena-trabajador" name="contrasena_inicial" type="password" minlength="12" autocomplete="new-password" required>
-        <p class="parque-nota">Mínimo 12 caracteres, con mayúscula, minúscula, número y símbolo. El trabajador deberá cambiarla en su primer acceso.</p>
+        <p class="parque-nota">Recibirá un enlace por correo para establecer su contraseña y entrar en la aplicación móvil.</p>
         <div id="aviso-form-alta" class="aviso-formulario" role="status" tabindex="-1" hidden></div>
         <div class="parque-acciones"><button class="secundario" type="button" data-cerrar>Cancelar</button><button type="submit">Registrar trabajador</button></div>
       </form>

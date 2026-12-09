@@ -84,8 +84,9 @@ const LlaverosParque = {
             const celdas = [llave, trabajador, chapaParque(estado, sensor.activo ? '' : 'inactivo'),
                 vistaParque === 'inicio' && recepcion ? valor + ' · ' + fecha : fecha];
             if (vistaParque === 'llaveros') {
-                celdas.push(asignado ? accionParque('Liberar', () => LlaverosParque.liberar(sensor, llave))
-                    : sensor.activo ? accionParque('Asignar', () => LlaverosParque.asignar(sensor, llave)) : '—');
+                const accion=asignado ? accionParque('Liberar',()=>LlaverosParque.liberar(sensor,llave)) : accionParque('Asignar',()=>LlaverosParque.asignar(sensor,llave));
+                if(!asignado && !sensor.activo){accion.disabled=true;accion.title='Este llavero está inactivo y no se puede asignar.';}
+                celdas.push(accion);
             }
             filas.append(filaTabla(celdas));
         }

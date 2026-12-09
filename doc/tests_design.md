@@ -133,3 +133,11 @@ La regresión comprueba correos inexistentes (también con dominio no entregable
 ### Documentación Android
 
 El README explica cómo abrir `src/android`, sincronizar Gradle, localizar `app/src/test/java`, ejecutar `QrLlaveroParserTest` o una carpeta mediante clic derecho y Run, y consultar los resultados en la ventana Run. Distingue los tests instrumentados de `app/src/androidTest/java`, que requieren seleccionar el Xiaomi conectado. No se inició un emulador ni se ejecutaron pruebas instrumentadas para esta corrección PHP.
+
+## Ampliación de pruebas de paneles (09/12/2026)
+
+`php src/tests/paneles-test.php` añade comprobaciones directas de edición y baja de organizaciones, reasignación y estado de jefes, guardabosques por organización, GPS, distancia, idempotencia y autorización de recorridos. Usa MySQL local (40 comprobaciones en 4 escenarios).
+
+`casos/paneles/rutas-http.php`, incluido en la integración completa, comprueba POST /recorridos, reintentos, detalle y denegación de acceso de otro parque o rol. El test completo de integración alcanza 396 comprobaciones en 17 escenarios, todas correctas.
+
+La ejecución completa incorpora 10 suites y los 8 tests JavaScript. Android ejecuta 42 tests JVM Debug y 42 Release. No se ejecutan pruebas instrumentadas ni de hardware; no se inicia emulador. La revisión de navegador en Plesk y sus límites se documentan en `web_design.md`.

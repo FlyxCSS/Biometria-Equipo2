@@ -11,9 +11,12 @@
 
 declare(strict_types=1);
 require_once __DIR__ . '/Apoyo.php';
+require_once __DIR__ . '/GestionPaneles.php';
+require_once __DIR__ . '/Recorridos.php';
 
 final class LogicaNegocio
 {
+    use GestionPaneles, Recorridos;
     private function idOrganizacionDelResponsable(array $usuario): int
     {
         $this->exigirRol($usuario, 'organizacion');
@@ -54,6 +57,7 @@ final class LogicaNegocio
             $this->consulta('INSERT INTO PARQUES (nombre, ubicacion, id_organizacion, cupo_llaveros) VALUES (?, ?, ?, ?)',
                 [$nombre, $ubicacion, $id, $cupo]);
             $parque = (int)$this->db->lastInsertId();
+            $this->distribuirInventario($id,$parque,$cupo);
             $this->db->commit();
         } catch (Throwable $error) {
             $this->db->rollBack();
@@ -118,6 +122,7 @@ final class LogicaNegocio
             $this->validarReparto($id, $parque, $cupo, $limite);
             $this->consulta('UPDATE PARQUES SET cupo_llaveros = ?, nombre = COALESCE(?, nombre),
                 ubicacion = COALESCE(?, ubicacion) WHERE id_organizacion = ? AND id_parque = ?', [$cupo, $nombre, $ubicacion, $id, $parque]);
+            $this->distribuirInventario($id,$parque,$cupo);
             $this->db->commit();
         } catch (Throwable $error) {
             $this->db->rollBack();
@@ -145,10 +150,10 @@ final class LogicaNegocio
     public function jefesParqueOrganizacion(array $usuario): array
     {
         $id = $this->idOrganizacionDelResponsable($usuario);
-        return ['jefes' => $this->consulta("SELECT u.id_usuario, u.nombre, u.email, u.activo, p.nombre AS parque
+        return ['jefes' => $this->consulta("SELECT u.id_usuario, u.nombre, u.email, u.activo, p.id_parque, p.nombre AS parque
             FROM USUARIOS u JOIN ROLES r ON r.id_rol = u.id_rol
             JOIN PARQUES p ON p.id_parque = u.id_parque AND p.id_organizacion = u.id_organizacion
-            WHERE u.id_organizacion = ? AND r.codigo = 'jefe_parque' ORDER BY u.nombre, u.id_usuario", [$id])->fetchAll()];
+            WHERE u.id_organizacion = ? AND r.codigo = 'jefe_parque' AND u.eliminado_en IS NULL ORDER BY u.nombre, u.id_usuario", [$id])->fetchAll()];
     }
 
     public function crearJefeParqueOrganizacion(array $usuario, array $datos): array
@@ -200,7 +205,7 @@ final class LogicaNegocio
         $this->exigirRol($usuario, 'proveedor');
         $filas = $this->consulta('SELECT o.*, COUNT(l.id_llavero) AS llaveros_registrados
             FROM ORGANIZACIONES o LEFT JOIN LLAVEROS l ON l.id_organizacion = o.id_organizacion
-            GROUP BY o.id_organizacion ORDER BY o.nombre, o.id_organizacion')->fetchAll();
+            WHERE o.estado <> \'eliminado\' GROUP BY o.id_organizacion ORDER BY o.nombre, o.id_organizacion')->fetchAll();
         $resumen = ['organizaciones' => count($filas), 'activas' => 0, 'contratados' => 0, 'registrados' => 0];
         foreach ($filas as &$fila) {
             foreach (['id_organizacion', 'llaveros_contratados', 'llaveros_registrados'] as $campo) $fila[$campo] = (int)$fila[$campo];
@@ -229,44 +234,29 @@ final class LogicaNegocio
     }
 
     /** Proveedor + datos --> organización y responsable; alta y buzón en una transacción.
-     * Conserva el flujo actual: contraseña inicial, hash bcrypt y cambio obligatorio al entrar. */
-    public function registrarOrganizacion(array $usuario, array $datos): array
-    {
+     * Crea la cuenta sin contraseña y prepara su enlace de activación de un solo uso. */
+    public function registrarOrganizacion(array $usuario, array $datos): array {
         $this->exigirRol($usuario, 'proveedor');
-        exigirCampos($datos, ['nombre', 'email_contacto', 'llaveros_contratados', 'nombre_responsable', 'correo_responsable', 'contrasena_inicial']);
-        $nombre = $this->textoAdmin($datos['nombre'], 'nombre');
-        $responsable = $this->textoAdmin($datos['nombre_responsable'], 'nombre_responsable');
-        $contacto = $this->correoAdmin($datos['email_contacto'], 'email_contacto');
-        $correo = $this->correoAdmin($datos['correo_responsable'], 'correo_responsable');
-        if (!is_int($datos['llaveros_contratados']) || $datos['llaveros_contratados'] < 0 || $datos['llaveros_contratados'] > 2147483647) {
-            throw new ErrorDominio('DATOS_INVALIDOS', 'El límite contratado debe ser un entero no negativo.', ['llaveros_contratados' => 'Introduce un entero entre 0 y 2147483647.']);
-        }
-        try { $clave = validarContrasena($datos['contrasena_inicial'], $correo); }
-        catch (ErrorDominio $e) { throw new ErrorDominio($e->codigo, $e->getMessage(), ['contrasena_inicial' => $e->getMessage()]); }
-        try { validarCorreoEntregable($correo); }
-        catch (ErrorDominio $e) { throw new ErrorDominio($e->codigo, $e->getMessage(), ['correo_responsable' => $e->getMessage()]); }
+        exigirCampos($datos, array_merge(['nombre','email_contacto','llaveros_contratados'], array_values(array_intersect(['nombre_responsable','correo_responsable'], array_keys($datos)))));
+        $nombre=$this->textoAdmin($datos['nombre'],'nombre');
+        $contacto=$this->correoAdmin($datos['email_contacto'],'email_contacto');
+        $responsable=$this->textoAdmin($datos['nombre_responsable'] ?? $nombre,'nombre_responsable');
+        $correo=$this->correoAdmin($datos['correo_responsable'] ?? $contacto,'correo_responsable');
+        try { $limite=$this->validarPackOrganizacion($datos['llaveros_contratados']); }
+        catch(ErrorDominio $e) { throw new ErrorDominio($e->codigo,$e->getMessage(),['llaveros_contratados'=>'Selecciona un pack de 10, 25 o 50 llaveros.']); }
         $this->db->beginTransaction();
         try {
-            $this->consulta('INSERT INTO ORGANIZACIONES (nombre, email_contacto, llaveros_contratados) VALUES (?, ?, ?)',
-                [$nombre, $contacto, $datos['llaveros_contratados']]);
-            $id = (int)$this->db->lastInsertId();
-            $this->consulta('INSERT INTO USUARIOS (nombre, email, password_hash, debe_cambiar_contrasena, id_rol, id_organizacion)
-                VALUES (?, ?, ?, 1, (SELECT id_rol FROM ROLES WHERE codigo = ?), ?)',
-                [$responsable, $correo, password_hash($clave, PASSWORD_BCRYPT), 'organizacion', $id]);
-            $idUsuario = (int)$this->db->lastInsertId();
-            $acceso = rtrim($this->config['app_url'], '/') . '/acceso';
-            $this->consulta('INSERT INTO CORREOS_PENDIENTES (destinatario, asunto, cuerpo) VALUES (?, ?, ?)',
-                [$correo, 'SENDA: tu cuenta está lista', "Hola, $responsable. El administrador te ha dado acceso a $nombre en SENDA.\n\n"
-                    . "Correo: $correo\nContraseña inicial: $clave\n\nDeberás cambiar la contraseña en tu primer acceso.\n\n$acceso\n\n"
-                    . 'Si no esperabas este correo, contacta con el administrador de SENDA.']);
+            $this->consulta('INSERT INTO ORGANIZACIONES(nombre,email_contacto,llaveros_contratados) VALUES (?,?,?)',[$nombre,$contacto,$limite]);
+            $id=(int)$this->db->lastInsertId();
+            $this->completarInventario($id,$limite);
+            $this->consulta("INSERT INTO USUARIOS(nombre,email,id_rol,id_organizacion) VALUES (?,?,(SELECT id_rol FROM ROLES WHERE codigo='organizacion'),?)",[$responsable,$correo,$id]);
+            $idUsuario=(int)$this->db->lastInsertId();
+            $this->prepararEnlace(['id_usuario'=>$idUsuario,'email'=>$correo],'alta');
             $this->db->commit();
-            return ['id_organizacion' => $id, 'id_usuario' => $idUsuario, 'requiere_cambiar_contrasena' => true,
-                'mensaje' => 'Organización y responsable registrados. El correo de acceso queda preparado para su envío.'];
-        } catch (Throwable $e) {
-            if ($this->db->inTransaction()) $this->db->rollBack();
-            if ($e instanceof PDOException && (int)($e->errorInfo[1] ?? 0) === 1062) {
-                throw new ErrorDominio('ALTA_NO_DISPONIBLE', 'Ya existe una cuenta con ese correo electrónico.', ['correo_responsable' => 'Este correo ya está registrado.']);
-            }
+            return ['id_organizacion'=>$id,'id_usuario'=>$idUsuario,'requiere_cambiar_contrasena'=>false,'mensaje'=>'Organización creada. El responsable recibirá un enlace para establecer su contraseña.'];
+        } catch(Throwable $e) {
+            $this->db->rollBack();
+            if($e instanceof PDOException && ($e->errorInfo[1] ?? 0)===1062) throw new ErrorDominio('ALTA_NO_DISPONIBLE','Ya existe una cuenta con ese correo.',['correo_responsable'=>'Este correo ya está registrado.']);
             throw $e;
         }
     }
@@ -278,7 +268,7 @@ final class LogicaNegocio
         $filas = $this->consulta('SELECT l.id_llavero, l.identificador_ble, l.id_organizacion, l.id_parque, l.estado,
             o.nombre AS organizacion, p.nombre AS parque FROM LLAVEROS l
             JOIN ORGANIZACIONES o ON o.id_organizacion = l.id_organizacion
-            JOIN PARQUES p ON p.id_parque = l.id_parque AND p.id_organizacion = l.id_organizacion
+            LEFT JOIN PARQUES p ON p.id_parque = l.id_parque AND p.id_organizacion = l.id_organizacion
             ORDER BY l.id_llavero')->fetchAll();
         foreach ($filas as &$fila) {
             $fila['id_organizacion'] = (int)$fila['id_organizacion'];
@@ -308,8 +298,9 @@ final class LogicaNegocio
             if ($cantidad >= (int)$org['llaveros_contratados']) {
                 throw new ErrorDominio('LIMITE_CONTRATADO', 'Se ha alcanzado el límite de llaveros contratado.', ['id_organizacion' => 'No quedan llaveros pendientes de registrar.']);
             }
-            throw new ErrorDominio('ESQUEMA_PARQUE_REQUERIDO',
-                'El registro está bloqueado: la base de datos exige un parque y esta historia solo asigna el llavero a una organización.');
+            $this->consulta('INSERT INTO LLAVEROS(id_llavero,identificador_ble,id_organizacion,id_parque) VALUES (?,?,?,NULL)',[$id,$ble,$datos['id_organizacion']]);
+            $this->db->commit();
+            return ['mensaje'=>'Llavero registrado en la organización.'];
         } catch (Throwable $e) {
             if ($this->db->inTransaction()) $this->db->rollBack();
             throw $e;
@@ -977,47 +968,23 @@ final class LogicaNegocio
      * [Dato] <--
      * Descripción: Guarda el hash inicial y exige al trabajador cambiarlo antes de operar
      * -------------------- */
-    public function registrarTrabajador(array $usuario, array $datos): array
-    {
-        $this->exigirRol($usuario, 'jefe_parque');
-        exigirCampos($datos, ['nombre', 'correo', 'contrasena_inicial']);
-        $correo = validarCorreo($datos['correo']);
-        $contrasena = validarContrasena($datos['contrasena_inicial'], $correo);
-        validarCorreoEntregable($correo);
-        if (!is_string($datos['nombre']) || trim($datos['nombre']) === '' || mb_strlen(trim($datos['nombre']), 'UTF-8') > 100) {
-            throw new ErrorDominio('DATOS_INVALIDOS', 'Introduce un nombre de hasta 100 caracteres.');
-        }
+    public function registrarTrabajador(array $usuario, array $datos): array {
+        $this->exigirRol($usuario,'jefe_parque');
+        exigirCampos($datos,['nombre','correo']);
+        $nombre=$this->textoAdmin($datos['nombre'],'nombre'); $correo=validarCorreo($datos['correo']);
         $this->db->beginTransaction();
         try {
-            $this->consulta('INSERT INTO USUARIOS (nombre, email, password_hash, debe_cambiar_contrasena, id_rol, id_parque, id_organizacion)
-                VALUES (?, ?, ?, 1, (SELECT id_rol FROM ROLES WHERE codigo = ?), ?, ?)', [trim($datos['nombre']), $correo, password_hash($contrasena, PASSWORD_BCRYPT),
-                    'trabajador', $usuario['id_parque'], $usuario['id_organizacion']]);
-            $nuevo = ['id_usuario' => (int)$this->db->lastInsertId(), 'nombre' => trim($datos['nombre']),
-                'email' => $correo, 'rol' => 'trabajador', 'id_parque' => $usuario['id_parque'], 'debe_cambiar_contrasena' => true];
-            // Correo de bienvenida con la contraseña inicial: el trabajador debe cambiarla en su primer acceso.
-            // El cuerpo se borra de CORREOS_PENDIENTES en cuanto se entrega.
-            $acceso = rtrim((string)($this->config['app_url'] ?? ''), '/') . '/acceso';
-            $this->consulta('INSERT INTO CORREOS_PENDIENTES (destinatario, asunto, cuerpo) VALUES (?, ?, ?)',
-                [$correo, 'SENDA: tu cuenta está lista',
-                    'Hola, ' . trim($datos['nombre']) . ". El responsable de tu parque te ha dado acceso a SENDA.\n\n"
-                    . "Correo: $correo\nContraseña inicial: $contrasena\n\n"
-                    . "Inicia sesión en la app SENDA con estos datos. Por seguridad, la primera vez te pediremos que cambies esta contraseña por una propia.\n\n"
-                    . "$acceso\n\n"
-                    . 'Si no esperabas este correo, avisa al responsable de tu parque.']);
+            $this->consulta("INSERT INTO USUARIOS(nombre,email,id_rol,id_parque,id_organizacion) VALUES (?,?,(SELECT id_rol FROM ROLES WHERE codigo='trabajador'),?,?)",[$nombre,$correo,$usuario['id_parque'],$usuario['id_organizacion']]);
+            $id=(int)$this->db->lastInsertId();
+            $this->prepararEnlace(['id_usuario'=>$id,'email'=>$correo],'alta');
             $this->db->commit();
-            return ['usuario' => $this->usuarioPublico($nuevo), 'requiere_cambiar_contrasena' => true,
-                'mensaje' => 'Cuenta creada. Hemos enviado a ' . $correo . ' un correo con su contraseña inicial; deberá cambiarla en su primer acceso.'];
-        } catch (Throwable $error) {
+            return ['usuario'=>['id_usuario'=>$id,'nombre'=>$nombre,'email'=>$correo,'rol'=>'trabajador','id_parque'=>$usuario['id_parque'],'debe_cambiar_contrasena'=>false], 'requiere_cambiar_contrasena'=>false,'mensaje'=>'Guardabosques registrado. Recibirá un enlace para establecer su contraseña.'];
+        } catch(Throwable $e) {
             $this->db->rollBack();
-            if ($error instanceof PDOException && ($error->errorInfo[1] ?? 0) === 1062) {
-                throw new ErrorDominio('ALTA_NO_DISPONIBLE', 'Ya existe una cuenta con ese correo electrónico. Utiliza otro.',
-                    ['correo' => 'Este correo ya está registrado.']);
-            }
-            throw $error;
+            if($e instanceof PDOException && ($e->errorInfo[1] ?? 0)===1062) throw new ErrorDominio('ALTA_NO_DISPONIBLE','Ya existe una cuenta con ese correo.',['correo'=>'Este correo ya está registrado.']);
+            throw $e;
         }
     }
-
-
 
     /** --------------------
      * Diseño lógico: usuario: [Dato], datos: [Dato] --> cambiarContrasena() -->
@@ -1155,7 +1122,7 @@ final class LogicaNegocio
                 [$usuario['id_usuario']]);
             $this->consulta('DELETE FROM SESIONES WHERE id_usuario = ?', [$usuario['id_usuario']]);
             $this->db->commit();
-            return ['actualizada' => true];
+            return ['actualizada' => true, 'rol' => $this->consulta('SELECT codigo FROM ROLES WHERE id_rol=?', [$usuario['id_rol']])->fetchColumn()];
         } catch (Throwable $error) {
             $this->db->rollBack();
             throw $error;
@@ -1226,8 +1193,8 @@ final class LogicaNegocio
         if ($estado !== null && in_array($estado, ['abierto', 'respondido', 'cerrado'], true)) {
             $condiciones[] = 'h.estado = ?'; $parametros[] = $estado;
         }
-        $filas = $this->consulta('SELECT h.*, (SELECT COUNT(*) FROM SOPORTE_MENSAJES m WHERE m.id_hilo = h.id_hilo) AS mensajes
-            FROM SOPORTE_HILOS h' . ($condiciones ? ' WHERE ' . implode(' AND ', $condiciones) : '')
+        $filas = $this->consulta('SELECT h.*, COALESCE(o.nombre,h.organizacion_contacto) AS organizacion_contacto, (SELECT COUNT(*) FROM SOPORTE_MENSAJES m WHERE m.id_hilo = h.id_hilo) AS mensajes
+            FROM SOPORTE_HILOS h LEFT JOIN USUARIOS autor ON autor.id_usuario=h.id_autor LEFT JOIN ORGANIZACIONES o ON o.id_organizacion=autor.id_organizacion' . ($condiciones ? ' WHERE ' . implode(' AND ', $condiciones) : '')
             . " ORDER BY FIELD(h.estado, 'abierto', 'respondido', 'cerrado'), h.actualizado_en DESC LIMIT 200", $parametros)->fetchAll();
         return ['hilos' => array_map(fn(array $h): array => $this->hiloPublico($h), $filas)];
     }

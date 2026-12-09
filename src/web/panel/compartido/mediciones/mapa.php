@@ -8,12 +8,14 @@
  */
 ?>
 <div class="senda-ambiental">
+<?php if(!($calidadFuera??false)): ?>
   <div id="calidad-ozono" class="calidad-ozono" role="status" aria-live="polite">
     <strong class="titulo-calidad">Calidad del aire: <span data-nivel>Sin datos</span></strong><span data-valor></span>
     <input data-indicador type="range" min="0" max="120" step="any" value="0" disabled hidden aria-label="Nivel orientativo de ozono en ppb">
     <p data-periodo class="periodo-mapa"></p><details class="detalle-ambiental"><summary>Sobre los datos</summary>
     <small>Indicador orientativo de O₃: buena &lt;45, moderada 45–&lt;75, mala ≥75 ppb. No equivale al índice oficial de calidad del aire.</small></details>
   </div>
+<?php endif; ?>
   <div class="parque-mapa">
     <div id="mapa-historial" aria-label="Mediciones geolocalizadas e interpolación estimada" hidden></div>
     <div id="leyenda-mapa" class="parque-leyenda" hidden>

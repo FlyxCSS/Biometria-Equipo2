@@ -64,8 +64,8 @@ async function restablecerContrasena(token, evento) {
         if (nueva !== elemento('repetir').value) throw new Error('Las contraseñas no coinciden.');
         const problema = problemaContrasena(nueva, '');
         if (problema) throw new Error(problema);
-        await logica.restablecerContrasena({ token, contrasena_nueva: nueva });
-        irAlAcceso('Contraseña actualizada. Ya puedes iniciar sesión con ella.');
+        const resultado=await logica.restablecerContrasena({ token, contrasena_nueva: nueva });
+        mostrarContrasenaEstablecida(resultado.rol);
     });
 }
 
@@ -102,6 +102,7 @@ if (elemento('form-login')) {
         location.replace(url('/acceso/recuperar-contrasena') + location.hash);
     } else {
         elemento('form-login').addEventListener('submit', iniciarSesion);
+        elemento('form-login').addEventListener('invalid',()=>mensaje('Completa el correo y la contraseña con un formato válido.',true,'aviso-form-login'),true);
         // Con una sesión válida abierta en esta pestaña, se entra directamente en el panel.
         if (Sesion.token()) {
             logica.consultarSesion(Sesion.token()).then(d => { Sesion.guardar(Sesion.token(), d.usuario); return entrarEnPanel(d.usuario); })
@@ -128,4 +129,14 @@ if (elemento('form-cambio-inicial')) {
     if (!Sesion.token()) irAlAcceso();
     elemento('form-cambio-inicial').addEventListener('submit', cambiarContrasenaInicial);
     elemento('salir-cambio').addEventListener('click', cerrarSesion);
+}
+
+/** Entrada: rol de la cuenta. Salida: pantalla de confirmación y acceso apropiado tras consumir el enlace. */
+function mostrarContrasenaEstablecida(rol) {
+    Sesion.borrar();
+    const destino=elemento('restablecer');destino.replaceChildren();
+    const titulo=document.createElement('h1');titulo.textContent='Contraseña establecida';
+    const texto=parrafo(rol==='trabajador'?'Ya puedes iniciar sesión en la aplicación móvil SENDA con tu correo y la contraseña que acabas de establecer.':'Ya puedes volver al inicio de sesión y acceder con tu nueva contraseña.');
+    const enlace=document.createElement('a');enlace.href=url('/acceso');enlace.className='parque-boton';enlace.textContent='Ir al inicio de sesión';
+    destino.append(titulo,texto,enlace);mensaje('La contraseña se ha establecido correctamente.');
 }

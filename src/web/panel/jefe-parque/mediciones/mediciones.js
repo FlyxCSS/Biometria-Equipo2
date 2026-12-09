@@ -50,27 +50,13 @@ const MedicionesParque = {
         const aviso = elemento('aviso-recientes');
         MedicionesParque.filtros = { desde: fechaInicioMapa(), hasta: fechaLocalMapa() };
         try {
-            const [ozono, recientes] = await Promise.all([
-                MedicionesParque.consultar({ tipo: 'O3', ...MedicionesParque.filtros }),
-                MedicionesParque.consultar({ tipo: 'todos' }),
-            ]);
+            const ozono=await MedicionesParque.consultar({tipo:'O3',...MedicionesParque.filtros});
             const ultima = ozono.mediciones[0];
             metricaParque('ozono', ultima ? valorParque(ultima.valor, ultima.unidad) : '—',
                 ultima ? fechaParque.format(new Date(ultima.fecha_hora)) + (ultima.simulada ? ' · Simulada' : '') : 'Sin mediciones');
             MedicionesParque.mostrarMapa(ozono, 'O3');
-            const lista = elemento('ultimas-mediciones');
-            for (const medicion of recientes.mediciones.slice(0, 3)) {
-                const fila = document.createElement('li');
-                const texto = document.createElement('div');
-                const hora = document.createElement('strong');
-                hora.textContent = horaParque.format(new Date(medicion.fecha_hora));
-                const llave = document.createElement('small');
-                llave.textContent = 'Llavero ' + medicion.llavero + (medicion.simulada ? ' · Simulada' : '');
-                texto.append(hora, llave);
-                fila.append(texto, chapaParque(valorParque(medicion.valor, medicion.unidad)));
-                lista.append(fila);
-            }
-            aviso.textContent = lista.childElementCount ? '' : 'Todavía no hay mediciones.';
+            dibujarGraficoPanel(elemento('grafico-parque'),ozono.serie,'ppb');
+            aviso.textContent=ozono.simuladas?'Incluye mediciones simuladas.':'';
         } catch (error) {
             aviso.textContent = error.message;
             elemento('aviso-mapa-historial').textContent = error.message;
@@ -165,19 +151,3 @@ const MedicionesParque = {
         elemento('historial-siguiente').disabled = datos.pagina >= datos.paginas;
     },
 };
-/** Entrada: ninguna. Salida: YYYY-MM-DD de hoy en Europe/Madrid para filtros coherentes con el servidor. */
-function fechaLocalMapa() {
-    const partes=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
-    const p=Object.fromEntries(partes.map(p=>[p.type,p.value])); return `${p.year}-${p.month}-${p.day}`;
-}
-
-/** Entrada: ninguna. Salida: fecha de hace tres meses naturales, ajustada al último día válido del mes. */
-function fechaInicioMapa() {
-    const fecha = new Date(fechaLocalMapa() + 'T00:00:00Z');
-    const dia = fecha.getUTCDate();
-    fecha.setUTCDate(1);
-    fecha.setUTCMonth(fecha.getUTCMonth() - 3);
-    const ultimo = new Date(Date.UTC(fecha.getUTCFullYear(), fecha.getUTCMonth() + 1, 0)).getUTCDate();
-    fecha.setUTCDate(Math.min(dia, ultimo));
-    return fecha.toISOString().slice(0, 10);
-}

@@ -35,15 +35,15 @@ function elemento(id) { return document.getElementById(id); }
  * Descripción: Informa del resultado con texto seguro y aviso accesible
  * -------------------- */
 function mensaje(texto, error = false, destino = 'mensaje') {
-    const aviso = elemento(destino);
-    if (!aviso) return;
-    aviso.textContent = texto;
-    aviso.classList.toggle('error', error);
-    aviso.hidden = texto === '';
-    if (texto && destino !== 'mensaje') {
-        aviso.focus({ preventScroll: true });
-        aviso.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-    }
+    let aviso = elemento(destino) || elemento('mensaje');
+    if (!aviso) { aviso=document.createElement('div');aviso.id='mensaje';aviso.setAttribute('role','status');aviso.setAttribute('aria-live','polite');document.body.append(aviso); }
+    if(texto && !aviso.hidden && aviso.textContent===texto) return;
+    clearTimeout(aviso.temporizador);
+    aviso.textContent=texto;
+    aviso.classList.add('senda-toast');aviso.classList.toggle('error',error);aviso.hidden=!texto;
+    const acceso=document.querySelector('.tarjeta.estrecha:not([hidden])');
+    if(acceso) { const boton=acceso.querySelector('button[type=submit]'); if(boton)boton.after(aviso);else acceso.append(aviso); }
+    if(texto) aviso.temporizador=setTimeout(()=>{aviso.hidden=true;},error?4500:3500);
 }
 
 
@@ -184,3 +184,39 @@ function prepararFormularios() {
         formulario.querySelector('button[type="submit"]').before(aviso);
     }
 }
+
+/** Entrada: texto, acción y clase. Salida: botón accesible con la acción asociada. */
+function botonPanel(texto, accion, clase='secundario') {
+    const b=document.createElement('button');b.type='button';b.textContent=texto;b.className=clase;b.addEventListener('click',accion);return b;
+}
+
+/** Entrada: valores de las celdas. Salida: fila sin interpretar HTML del servidor. */
+function filaPanel(valores) {
+    const tr=document.createElement('tr');for(const valor of valores){const td=tr.insertCell();if(valor instanceof Node)td.append(valor);else td.textContent=valor??'—';}return tr;
+}
+
+/** Entrada: título, descripción y acción. Salida: diálogo; solo ejecuta tras la confirmación explícita. */
+function confirmarPanel(titulo, texto, accion) {
+    return formularioPanel(titulo,[],async()=>{await accion();}, {}, texto, 'Confirmar');
+}
+
+/** Entrada: título, campos, operación y valores iniciales. Salida: diálogo de formulario reutilizable. */
+function formularioPanel(titulo, campos, guardar, inicial={}, descripcion='', enviarTexto='Guardar') {
+    const d=document.createElement('dialog'),f=document.createElement('form'),h=document.createElement('h2');h.textContent=titulo;f.append(h);
+    if(descripcion)f.append(parrafo(descripcion));
+    for(const c of campos){
+        const l=document.createElement('label');l.textContent=c.etiqueta;
+        const i=document.createElement(c.opciones?'select':'input');i.name=c.nombre;i.id='campo-panel-'+c.nombre;
+        if(c.opciones)for(const o of c.opciones){const opt=document.createElement('option');opt.value=o.valor;opt.textContent=o.texto;i.append(opt);}
+        else{i.type=c.tipo||'text';if(i.type==='number'){i.min='0';i.max='2147483647';i.step='1';}else i.maxLength=100;}
+        i.required=true;i.value=inicial[c.nombre]??c.valor??'';l.append(i);f.append(l);
+    }
+    const pie=document.createElement('div');pie.className='parque-acciones';
+    const cancelar=botonPanel('Cancelar',()=>d.close());const enviar=document.createElement('button');enviar.type='submit';enviar.textContent=enviarTexto;pie.append(cancelar,enviar);f.append(pie);d.append(f);document.body.append(d);
+    f.addEventListener('submit',async e=>{e.preventDefault();if(enviar.disabled||!f.reportValidity())return;enviar.disabled=cancelar.disabled=true;
+        try{await guardar(Object.fromEntries(new FormData(f)));d.close();}catch(error){mensaje(error.message,true);}finally{enviar.disabled=cancelar.disabled=false;}});
+    d.addEventListener('cancel',e=>{if(enviar.disabled)e.preventDefault();});d.addEventListener('close',()=>d.remove(),{once:true});d.showModal();return d;
+}
+
+/** Entrada: consulta y texto. Salida: booleano; búsqueda por nombre sin diferencias de acentos o mayúsculas. */
+function coincidePanel(consulta,texto) { const normalizar=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();return normalizar(texto).includes(normalizar(consulta)); }

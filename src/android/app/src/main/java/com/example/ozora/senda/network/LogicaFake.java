@@ -253,4 +253,8 @@ public final class LogicaFake {
         datos.put("simulada", false);
         return datos;
     }
+    /** Entrada: token y recorrido cerrado. Salida: confirmación del negocio real; ejecutar fuera del hilo de interfaz. */
+    public JSONObject guardarRecorrido(String token, JSONObject datos) throws Exception {
+        return transporte.pedir("POST", "/recorridos", token, datos);
+    }
 }

@@ -26,6 +26,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 public final class MeasurementSync {
     private static final ExecutorService RED = Executors.newSingleThreadExecutor();
     private static final AtomicBoolean EN_CURSO = new AtomicBoolean();
+    private static final AtomicBoolean REPETIR_RUTAS = new AtomicBoolean();
     public static volatile String estado = "Sincronización pendiente.";
     private static volatile SessionManager owner;
 
@@ -82,6 +83,12 @@ public final class MeasurementSync {
      * -------------------- */
     public static void sincronizar(Context contexto) {
         comenzar(contexto, false);
+    }
+
+    /** Entrada: contexto. Salida: ninguna; garantiza otra pasada si se finaliza una ruta durante un envío. */
+    public static void sincronizarRecorridos(Context contexto) {
+        REPETIR_RUTAS.set(true);
+        comenzar(contexto,false);
     }
 
     /** Sesión cuyos recorridos ya se descargaron del servidor. */
@@ -154,6 +161,10 @@ public final class MeasurementSync {
             if (!enviarTabla(db, logica, sesion, true, recuento)) return;
             estado = recuento.sent == 0 && recuento.rejected == 0 ? "No hay lecturas pendientes de envío."
                     : recuento.sent + " enviadas · " + recuento.rejected + " rechazadas. Las lecturas se conservan en el móvil.";
+            try {
+                int exportadas=RouteSync.enviar(contexto,db,logica,sesion);
+                if(exportadas>0) estado += "\n"+exportadas+" recorridos sincronizados con el parque.";
+            } catch(Exception error) { estado += "\nNo se pudo sincronizar el recorrido: "+error.getMessage(); }
             // Con la cola vacía, trae los recorridos de la cuenta (una vez por sesión o al reintentar).
             if (retry || descargada != sesion) {
                 String resultado = descargarCuenta(rutas, logica, sesion);
@@ -161,7 +172,7 @@ public final class MeasurementSync {
             }
         } catch(Exception error) {
             estado="No se pudo abrir la cola local. Vuelve a entrar para reintentar.";
-        } finally { EN_CURSO.set(false); }
+        } finally { EN_CURSO.set(false); if(REPETIR_RUTAS.getAndSet(false)) comenzar(contexto,false); }
     }
 
     /** Recorre por lotes de 50 hasta el último id existente al empezar, sin quedarse en bucle con lecturas nuevas. */

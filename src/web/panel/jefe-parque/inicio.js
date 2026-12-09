@@ -78,7 +78,10 @@ async function cargarEquipoParque() {
         elemento('parque').textContent = datos.parque;
         metricaParque('trabajadores', datos.trabajadores.length, 'Equipo del parque');
         metricaParque('cuentas', datos.trabajadores.filter(persona => persona.activo).length, 'Con acceso a la app');
-        if (vistaParque === 'trabajadores') TrabajadoresParque.mostrar(datos.trabajadores);
+        if (vistaParque === 'trabajadores') {
+            TrabajadoresParque.mostrar(datos.trabajadores);
+            metricaParque('asignacion', datos.trabajadores.filter(persona => persona.llavero).length, 'A trabajadores');
+        }
         return datos;
     } catch (error) {
         const aviso = elemento('aviso-trabajadores');
@@ -98,7 +101,7 @@ async function cargarEquipoParque() {
     elemento('parque').textContent = usuario.id_parque ? 'Parque ' + usuario.id_parque : '';
     if (vistaParque === 'inicio') {
         const hora = Number(new Intl.DateTimeFormat('es-ES', { hour: 'numeric', hourCycle: 'h23', timeZone: 'Europe/Madrid' }).format(new Date()));
-        elemento('saludo').textContent = (hora < 12 ? 'Buenos días' : hora < 20 ? 'Buenas tardes' : 'Buenas noches') + ', ' + usuario.nombre.split(' ')[0];
+        elemento('saludo').textContent = 'Hola, ' + usuario.nombre.split(' ')[0];
     }
     elemento('salir').addEventListener('click', cerrarSesion);
     for (const boton of document.querySelectorAll('[data-abrir]')) {
@@ -119,6 +122,8 @@ async function cargarEquipoParque() {
         TrabajadoresParque.iniciar();
     }
     const equipo = cargarEquipoParque();
-    if (['inicio', 'historial', 'mapa'].includes(vistaParque)) MedicionesParque.iniciar();
+    if (['inicio', 'historial'].includes(vistaParque)) MedicionesParque.iniciar();
+    if(vistaParque==='mapa'){const datos=await equipo;new EstadisticasPanel(elemento('seccion-estadisticas'),[{id_parque:usuario.id_parque,nombre:datos?.parque||'Mi parque'}]);}
+    if(vistaParque==='rutas') RutasPanel.iniciar();
     if (['inicio', 'llaveros', 'actividad', 'trabajadores'].includes(vistaParque)) LlaverosParque.iniciar(usuario, equipo);
 })();

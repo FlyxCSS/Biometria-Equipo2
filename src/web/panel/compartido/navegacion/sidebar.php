@@ -1,31 +1,27 @@
 <?php
-/** Menú compartido. La página proporciona las rutas del rol y la sección activa. */
-$iconosSidebar = [
-    'inicio' => '<path d="m3 10 9-7 9 7v9a2 2 0 0 1-2 2h-4v-7H9v7H5a2 2 0 0 1-2-2z"/>',
-    'mapa' => '<path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/>',
-    'historial' => '<path d="M3 11a9 9 0 1 1 2 7M3 4v7h7m2-4v5l3 2"/>',
-    'trabajadores' => '<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2m1-15a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 4v2"/>',
-    'llaveros' => '<path d="M14 3a6 6 0 0 0-5.8 7.5L3 16v5h5v-3h3v-3l1-1a6 6 0 1 0 2-11z"/><circle cx="16" cy="8" r="1"/>',
-];
+/*
+ * Nombre: sidebar.php
+ * Descripción: Compone el menú por rol y la identificación de la cuenta sin recargar la sección activa.
+ * Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
+ * Fecha: 09/12/2026
+ * Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
+ * Aportación: Reorganización de los paneles, gestión autorizada y conservación del histórico.
+ */
+
+$iconosSidebar = ['inicio' => '<path d="m3 10 9-7 9 7v11h-7v-7h-4v7H3z"/>', 'organizaciones' => '<path d="M4 21V5h11v16M15 10h5v11M8 9h3M8 13h3M8 17h3"/>', 'parques' => '<path d="m3 20 7-13 5 8 3-5 4 10zM15 4h.01"/>', 'mapa' => '<path d="M4 20V10m6 10V4m6 16v-7m6 7H2"/>', 'historial' => '<path d="m3 17 4-9 5 9 5-12 4 9"/><circle cx="3" cy="17" r="2"/><circle cx="21" cy="14" r="2"/>', 'trabajadores' => '<circle cx="9" cy="8" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3m2-16a3 3 0 0 1 0 6m2 3a5 5 0 0 1 2 4v3"/>', 'llaveros' => '<circle cx="15" cy="8" r="5"/><path d="m11 12-8 8h5v-3h3v-3"/>', 'soporte' => '<path d="M4 4h16v13H9l-5 4zM8 8h8M8 12h5"/>'];
 ?>
 <aside class="parque-sidebar">
-  <a class="parque-marca" href="<?= $enlacePanel ?>">SENDA</a>
-  <p><?= htmlspecialchars($rolSidebar, ENT_QUOTES, 'UTF-8') ?></p>
+  <a class="parque-marca" href="<?= $enlacePanel ?>"><img src="/assets/texto-senda-blanco.svg" alt="SENDA" width="155" height="30"></a>
   <nav id="navegacion-privada" aria-label="Navegación del panel">
-    <?php foreach ($menuSidebar as $seccion => [$etiqueta, $destino]): ?>
-    <a href="<?= $destino ?>"<?= $seccion === $seccionSidebar ? ' aria-current="page"' : '' ?>>
-      <?php if (isset($imagenesSidebar[$seccion])): ?>
-      <span class="admin-icono admin-icono-<?= $seccion ?>"><img src="<?= $imagenesSidebar[$seccion] ?>" alt=""></span>
-      <?php else: ?>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><?= $iconosSidebar[$seccion] ?? '' ?></svg>
-      <?php endif; ?>
-      <?= htmlspecialchars($etiqueta, ENT_QUOTES, 'UTF-8') ?>
+  <?php foreach($menuSidebar as $seccion=>[$etiqueta,$destino]): $actual=$seccion===$seccionSidebar; ?>
+    <a <?= $actual ? 'role="link" aria-current="page" aria-disabled="true" tabindex="-1"' : 'href="'.htmlspecialchars($destino,ENT_QUOTES,'UTF-8').'"' ?>>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><?= $iconosSidebar[$seccion] ?? $iconosSidebar['trabajadores'] ?></svg>
+      <span><?= htmlspecialchars($etiqueta,ENT_QUOTES,'UTF-8') ?></span>
     </a>
-    <?php endforeach; ?>
+  <?php endforeach; ?>
   </nav>
-  <details class="parque-cuenta">
-    <summary><?php if (isset($imagenCuenta)): ?><img class="admin-cuenta-icono" src="<?= $imagenCuenta ?>" alt=""><?php endif; ?><strong id="nombre-cuenta">Mi cuenta</strong><small><?= htmlspecialchars($rolSidebar, ENT_QUOTES, 'UTF-8') ?></small></summary>
-    <a href="<?= $enlacePanel ?>/soporte">Soporte técnico</a>
-    <button id="salir" class="secundario" type="button">Cerrar sesión</button>
-  </details>
+  <div class="sidebar-pie">
+    <div class="parque-cuenta"><img src="/assets/usuario.svg" alt="" width="32" height="40"><div><strong id="nombre-cuenta">Mi cuenta</strong><small><?= htmlspecialchars($rolSidebar,ENT_QUOTES,'UTF-8') ?></small></div></div>
+    <button id="salir" class="cerrar-sesion" type="button">Cerrar sesión</button>
+  </div>
 </aside>

@@ -54,9 +54,11 @@ function estimarMancha(x,y,puntos,sigma) {
 }
 /** Mapa reutilizable: un objeto por contenedor; puntos registrados y superficie estimada separadas. */
 class MapaMediciones {
-    #contenedor; #mapa=null; #capa=null; #superficie=null; #calor=null; #puntos=[]; #tipo='O3'; #lecturas=[];
+    #contenedor; #mapa=null; #capa=null; #superficie=null; #calor=null; #puntos=[]; #tipo='O3'; #lecturas=[]; #leyenda=null; #salirPantalla=null;
     /** Entrada: elemento HTML. Salida: instancia independiente; no consulta el servidor. */
     constructor(contenedor) { this.#contenedor=contenedor; }
+    /** Entrada: ninguna. Salida: ninguna; libera el mapa al cambiar filtros o pantalla. */
+    destruir() { if(this.#salirPantalla)document.removeEventListener('keydown',this.#salirPantalla); this.#mapa?.remove(); this.#mapa=null; }
     /** Entrada: puntos agregados, tipo, calor. Salida: booleano de cobertura; representa datos y ajusta encuadre. */
     dibujar(puntos,tipo='O3',calor=false) {
         this.#capa?.clearLayers();
@@ -76,6 +78,14 @@ class MapaMediciones {
             }).addTo(this.#mapa);
             calles.on('tileerror',()=>{ this.#contenedor.setAttribute('aria-description','No se ha podido cargar parte del mapa base. Puede cambiar de capa.'); });
             this.#capa=L.featureGroup();
+            const pantalla=L.control({position:'topleft'});pantalla.onAdd=()=>{const boton=L.DomUtil.create('button','boton-mapa');boton.type='button';boton.textContent='⛶';boton.title='Maximizar mapa';boton.setAttribute('aria-label','Maximizar mapa');L.DomEvent.disableClickPropagation(boton);L.DomEvent.on(boton,'click',()=>{const expandido=this.#contenedor.classList.toggle('mapa-expandido');boton.title=expandido?'Minimizar mapa':'Maximizar mapa';boton.setAttribute('aria-label',boton.title);boton.setAttribute('aria-pressed',String(expandido));requestAnimationFrame(()=>this.#mapa.invalidateSize());});return boton;};pantalla.addTo(this.#mapa);
+            this.#salirPantalla=e=>{if(e.key==='Escape'&&this.#contenedor.classList.contains('mapa-expandido')){this.#contenedor.querySelector('.boton-mapa').click();}};
+            document.addEventListener('keydown',this.#salirPantalla);
+            if(!this.#contenedor.closest('.senda-ambiental')) {
+                const leyenda=L.control({position:'bottomleft'});
+                leyenda.onAdd=()=>{this.#leyenda=L.DomUtil.create('div','leyenda-estadistica');return this.#leyenda;};
+                leyenda.addTo(this.#mapa);
+            }
             this.#capa.on('add',()=>this.#dibujarMarcadores());
             this.#capa.on('remove',()=>this.#capa.clearLayers());
             this.#superficie=L.layerGroup().addTo(this.#mapa);
@@ -97,6 +107,7 @@ class MapaMediciones {
             }
         }
         this.#tipo=tipo;
+        if(this.#leyenda){this.#leyenda.classList.toggle('temperatura',tipo!=='O3');this.#leyenda.replaceChildren();const titulo=document.createElement('strong');titulo.textContent=tipo==='O3'?'Concentración de ozono · ppb':'Temperatura · °C';const escala=document.createElement('div');escala.className='escala-estadistica';const valores=document.createElement('span');valores.textContent=tipo==='O3'?'0 · 45 · 75 · 120+':'<0 · 15 · 30+';this.#leyenda.append(titulo,escala,valores);}
         this.#mapa.invalidateSize();
         this.#mapa.fitBounds(limites,{padding:[24,24],maxZoom:17});
         if(this.#mapa.hasLayer(this.#capa)) this.#dibujarMarcadores();
@@ -147,7 +158,7 @@ class MapaMediciones {
 /** Entrada: componente, respuesta API o null, tipo y filtros. Salida: ninguna; representa nivel, resumen y gráfico accesible. */
 function actualizarResumenAmbiental(contenedor,datos,tipo,filtros={}) {
     if(!contenedor) return;
-    const calidad=contenedor.querySelector('#calidad-ozono'), resumen=datos?.resumen;
+    const calidad=(contenedor.querySelector('#calidad-ozono')||document.getElementById('calidad-ozono')), resumen=datos?.resumen;
     calidad.hidden=tipo!=='O3';
     const valor=resumen?.media ?? null, nivel=nivelOzono(valor);
     calidad.dataset.nivel=nivel;
@@ -165,4 +176,21 @@ function actualizarResumenAmbiental(contenedor,datos,tipo,filtros={}) {
         const p=document.createElement('p'), strong=document.createElement('strong');
         strong.textContent=Number(resumen[clave]).toLocaleString('es-ES',{maximumFractionDigits:2})+' '+unidad; p.append(etiqueta,strong); stats.append(p);
     }
+}
+
+/** Entrada: ninguna. Salida: YYYY-MM-DD de hoy en Europe/Madrid para filtros coherentes con el servidor. */
+function fechaLocalMapa() {
+    const partes=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+    const p=Object.fromEntries(partes.map(p=>[p.type,p.value])); return `${p.year}-${p.month}-${p.day}`;
+}
+
+/** Entrada: ninguna. Salida: fecha de hace tres meses naturales, ajustada al último día válido del mes. */
+function fechaInicioMapa() {
+    const fecha = new Date(fechaLocalMapa() + 'T00:00:00Z');
+    const dia = fecha.getUTCDate();
+    fecha.setUTCDate(1);
+    fecha.setUTCMonth(fecha.getUTCMonth() - 3);
+    const ultimo = new Date(Date.UTC(fecha.getUTCFullYear(), fecha.getUTCMonth() + 1, 0)).getUTCDate();
+    fecha.setUTCDate(Math.min(dia, ultimo));
+    return fecha.toISOString().slice(0, 10);
 }

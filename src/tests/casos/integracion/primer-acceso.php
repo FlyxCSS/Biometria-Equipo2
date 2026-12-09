@@ -8,6 +8,15 @@
  * Aportación: Casos breves, configuración aislada y diagnóstico por escenario.
  */
 
+// La cuenta nueva activa su contraseña mediante el enlace, sin una clave impuesta por su jefe.
+pedir('POST','/sesiones',['correo'=>$correoAlta,'contrasena'=>$password],'',401);
+$enlaceAlta=tokenDelCorreo($correoAlta);
+$activada=pedir('POST','/recuperaciones/confirmacion',['token'=>$enlaceAlta,'contrasena_nueva'=>$password],'',200);
+comprobar($activada['data']['rol']==='trabajador','El enlace identifica el destino de acceso móvil.');
+comprobar((int)sql('SELECT debe_cambiar_contrasena FROM USUARIOS WHERE email=?',[$correoAlta])->fetchColumn()===0,'La contraseña del enlace ya es definitiva.');
+pedir('POST','/recuperaciones/confirmacion',['token'=>$enlaceAlta,'contrasena_nueva'=>$password],'',422);
+// Fixture legado: conservamos además la prueba del cambio obligatorio de cuentas antiguas.
+sql('UPDATE USUARIOS SET debe_cambiar_contrasena=1 WHERE email=?',[$correoAlta]);
 $primerLogin = pedir('POST', '/sesiones', ['correo' => $correoAlta, 'contrasena' => $password], '', 200);
 comprobar($primerLogin['data']['usuario']['debe_cambiar_contrasena'] === true, 'Android recibe el indicador de primer acceso.');
 $tokenInicial = $primerLogin['data']['token'];

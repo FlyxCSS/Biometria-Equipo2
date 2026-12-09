@@ -2420,3 +2420,11 @@ Dato = Text | Z | R | B | Nulo | [Dato]. Datos = [(clave:Text, valor:Dato)]. Los
 - Proteger el estado mutable por confinamiento, transacciones o sincronización explícita según el componente.
 - Generar y ejecutar pruebas automatizadas de operaciones críticas, errores, límites, aislamiento y concurrencia cuando el entorno lo permita. No acceder a campos privados para afirmar resultados.
 - No introducir secretos, autenticación maestra, respuestas ficticias de éxito, commits ni despliegues automáticos.
+
+## Sincronización de recorridos con la web (09/12/2026)
+
+`RutaService.finalizar` solicita a `MeasurementSync` enviar el recorrido. `RouteSync` consulta rutas locales finalizadas de la cuenta y parque actuales (`servidor=0`), empaqueta puntos GPS y llama a `LogicaFake.guardarRecorrido` (POST /recorridos). La cola de mediciones conserva su flujo existente.
+
+Una identidad local UUID y el identificador de ruta forman la clave de reintento. La tabla SQLite `ruta_exportada` solo registra confirmaciones del servidor; un fallo conserva el recorrido para reintentar. No se modifica la versión de la base ni se exportan rutas reconstruidas. El servidor calcula la distancia, valida fechas/posiciones y restringe el acceso a su parque. Se limita cada recorrido a 20 000 posiciones y 4 MB de petición; al superar el límite se mantiene en el móvil y se informa del fallo.
+
+Se han compilado Debug y Release y ejecutado sus tests JVM sin emulador. La prueba GPS/BLE y la sincronización de un recorrido en el Xiaomi quedan pendientes de instalar el APK actualizado. No se han modificado las credenciales de las cuentas existentes ni la autenticación real.

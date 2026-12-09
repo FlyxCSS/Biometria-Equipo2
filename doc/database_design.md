@@ -321,3 +321,22 @@ Dato = Text | Z | R | B | Nulo | [Dato]. Datos = [(clave:Text, valor:Dato)]. Los
 - Proteger el estado mutable por confinamiento, transacciones o sincronización explícita según el componente.
 - Generar y ejecutar pruebas automatizadas de operaciones críticas, errores, límites, aislamiento y concurrencia cuando el entorno lo permita. No acceder a campos privados para afirmar resultados.
 - No introducir secretos, autenticación maestra, respuestas ficticias de éxito, commits ni despliegues automáticos.
+
+## Extensión de paneles y recorridos (09/12/2026)
+
+`USUARIOS.eliminado_en DATETIME(3) NULL` permite retirar jefes del listado sin perder referencias históricas. La baja de una organización usa `estado=eliminado`, desactiva cuentas y revoca credenciales.
+
+`RUTAS` guarda `id_ruta BIGINT UNSIGNED`, usuario y parque (FK), `clave_cliente VARCHAR(64)`, inicio/fin UTC con milisegundos, sensor opcional, distancia en metros y puntos JSON. La clave única `(id_usuario,clave_cliente)` hace idempotentes los reintentos. Cada punto contiene latitud, longitud, fecha en milisegundos y segmento. No se conectan segmentos separados para calcular kilómetros.
+
+Para actualizar un entorno existente, con SENDA_CONFIG apuntando a ese entorno:
+
+```powershell
+php src/tools/gestionar.php actualizar-paneles
+```
+
+El comando comprueba el campo antes de añadirlo y aplica `008_paneles_rutas.sql` con CREATE TABLE IF NOT EXISTS. No elimina tablas ni datos. En Plesk se han aplicado el campo y la tabla desde phpMyAdmin sobre la base SENDA correspondiente, con confirmación de ejecución correcta.
+
+
+### Inventario contratado (009)
+
+LLAVEROS.id_parque admite NULL para los dispositivos que pertenecen a una organización y todavía no se han repartido. El alta crea el pack en una transacción. La numeración global S- se serializa con bloqueo de la fila proveedor del catálogo ROLES; el reparto se serializa con el contrato de organización y asigna las filas libres en orden numérico. No se toca el histórico de mediciones ni se reutilizan identificadores existentes.

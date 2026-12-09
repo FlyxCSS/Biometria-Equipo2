@@ -69,6 +69,14 @@ function atenderApi(): never
         $ruta = rutaPeticionAplicacion();
         $metodo = $_SERVER['REQUEST_METHOD'];
         $rutas = [
+            '/api/v1/admin/organizaciones/editar' => ['POST'],
+            '/api/v1/admin/organizaciones/eliminar' => ['POST'],
+            '/api/v1/organizacion/jefes-parque/editar' => ['POST'],
+            '/api/v1/organizacion/jefes-parque/eliminar' => ['POST'],
+            '/api/v1/organizacion/resumen' => ['GET'],
+            '/api/v1/organizacion/guardabosques' => ['GET'],
+            '/api/v1/recorridos' => ['POST'],
+            '/api/v1/parque/rutas' => ['GET'],
             '/api/v1/admin/organizaciones' => ['GET', 'POST'],
             '/api/v1/admin/llaveros' => ['GET', 'POST'],
             '/api/v1/organizacion/parques' => ['GET', 'POST'],
@@ -96,6 +104,8 @@ function atenderApi(): never
             '/api/v1/solicitudes' => ['POST'],
             '/api/v1/asistente' => ['POST'],
         ];
+        $rutaDetalle=null;
+        if(preg_match('~^/api/v1/parque/rutas/([1-9][0-9]{0,17})$~D',$ruta,$mRuta)) { $rutaDetalle=(int)$mRuta[1];$rutas[$ruta]=['GET']; }
         $parque = null;
         if (preg_match('~^/api/v1/parques/([1-9][0-9]{0,8})/mediciones/ultima$~D', $ruta, $coincidencias)) {
             $parque = (int)$coincidencias[1];
@@ -122,7 +132,7 @@ function atenderApi(): never
         }
         $db = conectar($config);
         $logica = new LogicaNegocio($db, $config);
-        $datos = $metodo === 'POST' ? leerJson($ruta === '/api/v1/usuarios/actual/foto' ? 150000 : 16384) : [];
+        $datos = $metodo === 'POST' ? leerJson($ruta === '/api/v1/recorridos' ? 4000000 : ($ruta === '/api/v1/usuarios/actual/foto' ? 150000 : 16384)) : [];
         $estado = 200;
         if ($ruta === '/api/v1/solicitudes') {
             $correo = validarCorreo($datos['correo'] ?? null);
@@ -159,7 +169,26 @@ function atenderApi(): never
                 && !in_array($ruta, ['/api/v1/sesiones/actual', '/api/v1/usuarios/actual/contrasena'], true)) {
                 throw new ErrorApi(403, 'CAMBIO_CONTRASENA_REQUERIDO', 'Debes cambiar la contraseña inicial antes de continuar.');
             }
-            if ($ruta === '/api/v1/admin/organizaciones') {
+            if ($ruta === '/api/v1/admin/organizaciones/editar') {
+                $resultado=$logica->actualizarOrganizacion($usuario, $datos);
+            } elseif ($ruta === '/api/v1/admin/organizaciones/eliminar') {
+                $resultado=$logica->eliminarOrganizacion($usuario, $datos);
+            } elseif ($ruta === '/api/v1/organizacion/jefes-parque/editar') {
+                $resultado=$logica->actualizarJefeParqueOrganizacion($usuario, $datos);
+                try { entregarCorreos($db,$config); } catch(Throwable $e) { error_log('SENDA: enlace de cuenta pendiente de entrega.'); }
+            } elseif ($ruta === '/api/v1/organizacion/jefes-parque/eliminar') {
+                $resultado=$logica->eliminarJefeParqueOrganizacion($usuario, $datos);
+            } elseif ($ruta === '/api/v1/organizacion/resumen') {
+                $resultado=$logica->resumenOrganizacion($usuario);
+            } elseif ($ruta === '/api/v1/organizacion/guardabosques') {
+                $resultado=$logica->guardabosquesOrganizacion($usuario);
+            } elseif ($ruta === '/api/v1/recorridos') {
+                $resultado=$logica->guardarRecorrido($usuario, $datos);
+            } elseif ($ruta === '/api/v1/parque/rutas') {
+                $resultado=$logica->recorridosDelParque($usuario, $_GET);
+            } elseif ($rutaDetalle !== null) {
+                $resultado=$logica->verRecorrido($usuario,$rutaDetalle);
+            } elseif ($ruta === '/api/v1/admin/organizaciones') {
                 $resultado = $metodo === 'GET' ? $logica->organizacionesAdmin($usuario) : $logica->registrarOrganizacion($usuario, $datos);
                 if ($metodo === 'POST') {
                     $estado = 201;

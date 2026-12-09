@@ -1,155 +1,64 @@
-/* HU-01/02. Panel admin: datos reales, estados y diálogos. */
+/*
+ * Nombre: inicio.js
+ * Descripción: Carga el resumen administrativo y gestiona organizaciones y consultas autorizadas.
+ * Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
+ * Fecha: 04/12/2026
+ * Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
+ * Aportación: Avisos accesibles, formularios sin envíos dobles, contraseñas seguras y rutas con la base de Plesk.
+ */
 'use strict';
-const Admin = {
-    organizaciones: [], llaveros: [], resumen: {},
-    vista: document.body.dataset.vista,
+
+const PanelAdmin = {
+    organizaciones: [],
+    /** Entrada: ninguna. Salida: promesa; actualiza listado y contadores con datos del servidor. */
     async cargar() {
-        const boton = elemento('actualizar-admin');
-        if (boton.disabled) return;
-        boton.disabled = true;
-        elemento('listado-admin').setAttribute('aria-busy', 'true');
-        elemento('aviso-listado').textContent = 'Cargando datos…';
-        try {
-            const [datos, inventario] = await Promise.all([
-                conSesion(() => logica.organizacionesAdmin(Sesion.token())),
-                Admin.vista === 'llaveros' ? conSesion(() => logica.llaverosAdmin(Sesion.token())) : Promise.resolve({llaveros: []}),
-            ]);
-            Object.assign(Admin, datos, inventario);
-            if (Admin.vista === 'llaveros') LlaverosAdmin.actualizarSelectores();
-            Admin.mostrar();
-            elemento('nuevo-registro').disabled = false;
-            mensaje('');
-        } catch (error) {
-            elemento('aviso-listado').textContent = 'No se pudieron actualizar los datos. Pulsa Actualizar para reintentar.';
-            mensaje(error.message, true);
-        } finally {
-            boton.disabled = false;
-            elemento('listado-admin').setAttribute('aria-busy', 'false');
+        const d=await conSesion(()=>logica.organizacionesAdmin(Sesion.token()));PanelAdmin.organizaciones=d.organizaciones;
+        if(elemento('total-organizaciones'))elemento('total-organizaciones').textContent=d.resumen.organizaciones;
+        if(elemento('organizaciones-activas'))elemento('organizaciones-activas').textContent=d.resumen.activas+' / '+d.resumen.organizaciones;
+        if(elemento('llaveros-contratados'))elemento('llaveros-contratados').textContent=d.resumen.contratados;
+        PanelAdmin.mostrar();
+    },
+    /** Entrada: ninguna. Salida: filas del resumen o del listado filtradas por nombre. */
+    mostrar() {
+        const resumen=elemento('organizaciones-resumen'),lista=elemento('filas-admin');
+        if(resumen){resumen.replaceChildren(...PanelAdmin.organizaciones.slice(0,7).map(o=>filaPanel([o.nombre,o.llaveros_contratados])));return;}
+        if(!lista)return;lista.replaceChildren();
+        for(const o of PanelAdmin.organizaciones.filter(o=>coincidePanel(elemento('buscar-admin').value,o.nombre))){
+            const acciones=document.createElement('div');acciones.className='acciones';
+            acciones.append(botonPanel('Editar',()=>PanelAdmin.editar(o)),botonPanel('Eliminar',()=>confirmarPanel('¿Eliminar organización?',`¿Quieres retirar ${o.nombre}? Sus cuentas perderán el acceso y se conservará su histórico.`,async()=>{
+                const r=await conSesion(()=>logica.eliminarOrganizacion(Sesion.token(),{id_organizacion:o.id_organizacion}));await PanelAdmin.cargar();mensaje(r.mensaje);
+            }),'peligro'));
+            lista.append(filaPanel([o.nombre,o.email_contacto,o.llaveros_contratados,o.estado==='activo'?'Activa':'Inactiva',acciones]));
         }
+        elemento('aviso-listado').textContent=lista.childElementCount?`${lista.childElementCount} organizaciones`:'No hay organizaciones que coincidan con la búsqueda.';
     },
-    mostrar() { Admin.vista === 'llaveros' ? LlaverosAdmin.mostrar() : OrganizacionesAdmin.mostrar(); },
-    metrica(clave, valor, nota = '') {
-        if (elemento('metrica-' + clave)) elemento('metrica-' + clave).textContent = String(valor);
-        if (elemento('nota-' + clave)) elemento('nota-' + clave).textContent = nota;
+    /** Entrada: organización opcional. Salida: diálogo para crear o editar nombre, correo y contrato. */
+    editar(org=null) {
+        formularioPanel(org?'Editar organización':'Crear organización',[
+            {nombre:'nombre',etiqueta:'Nombre de la organización'}, {nombre:'email_contacto',etiqueta:'Correo del responsable',tipo:'email'},
+            {nombre:'llaveros_contratados',etiqueta:'Pack de llaveros contratados',opciones:[10,25,50].map(n=>({valor:n,texto:'Pack de '+n+' llaveros'}))}
+        ],async campos=>{
+            const datos={...campos,llaveros_contratados:Number(campos.llaveros_contratados)};
+            const r=await conSesion(()=>org?logica.actualizarOrganizacion(Sesion.token(),{...datos,id_organizacion:org.id_organizacion}):logica.registrarOrganizacion(Sesion.token(),datos));
+            await PanelAdmin.cargar();mensaje(r.mensaje);
+        },org||{},org?'Cambiar el correo de contacto no cambia la cuenta de acceso ya existente.':'El responsable recibirá un enlace para establecer su contraseña.');
     },
-    fila(valores) {
-        const tr = document.createElement('tr');
-        for (const valor of valores) { const td = document.createElement('td'); valor instanceof Node ? td.append(valor) : td.textContent = String(valor); tr.append(td); }
-        return tr;
-    },
-    estado(activo) { const s = document.createElement('span'); s.className = 'parque-badge' + (activo ? '' : ' inactivo'); s.textContent = activo ? 'Activo' : 'Inactivo'; return s; },
-    ficha(titulo, valores) {
-        const b = document.createElement('button'); b.type = 'button'; b.className = 'parque-texto-boton'; b.textContent = 'Ver ficha →';
-        b.setAttribute('aria-label', 'Ver ficha de ' + titulo);
-        b.addEventListener('click', () => {
-            elemento('titulo-detalle').textContent = titulo;
-            const dl = document.createElement('dl');
-            for (const [etiqueta, valor] of Object.entries(valores)) { const dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = etiqueta; dd.textContent = String(valor); dl.append(dt, dd); }
-            elemento('contenido-detalle').replaceChildren(dl); elemento('detalle-admin').showModal();
-        }); return b;
-    },
-    exito(titulo, texto) { elemento('titulo-exito').textContent = titulo; elemento('texto-exito').textContent = texto; elemento('exito-admin').showModal(); },
-    /** Cierra el alta antes de refrescar: un fallo de lectura no invita a repetirla. */
-    async registrar(evento, operacion) {
-        evento.preventDefault();
-        const formulario = evento.currentTarget, dialogo = formulario.closest('dialog');
-        if (formulario.dataset.enviando) return;
-        await ejecutarFormularioAdmin(evento, async () => {
-            validarFormularioAdmin(formulario);
-            formulario.dataset.enviando = 'true';
-            dialogo.querySelectorAll('[data-cerrar]').forEach(b => b.disabled = true);
-            try {
-                const resultado = await operacion(new FormData(formulario));
-                dialogo.close(); formulario.reset(); ocultarContrasenas(formulario);
-                Admin.exito('Registro completado', resultado.mensaje);
-                await Admin.cargar();
-            } finally {
-                delete formulario.dataset.enviando;
-                dialogo.querySelectorAll('[data-cerrar]').forEach(b => b.disabled = false);
-            }
-        });
-    },
+    /** Entrada: ninguna. Salida: resumen de pendientes y últimos mensajes sin duplicar la bandeja completa. */
+    async consultas() {
+        const {hilos}=await conSesion(()=>logica.listarHilos(Sesion.token()));
+        for(const [id,datos] of [['consultas-pendientes',hilos.filter(h=>h.estado==='abierto').slice(0,3)],['consultas-ultimas',[...hilos].sort((a,b)=>b.actualizado_en.localeCompare(a.actualizado_en)).slice(0,3)]]){
+            const ul=elemento(id);ul.replaceChildren();for(const h of datos){const li=document.createElement('li'),a=document.createElement('a');a.href=url('/panel/admin/consultas')+'?consulta='+h.id_hilo;a.textContent=h.asunto;a.append(parrafo(h.organizacion_contacto,'subtitulo'));li.append(a);ul.append(li);}if(!datos.length)ul.append(parrafo('No hay consultas.','subtitulo'));
+        }
+    }
 };
-
-function limpiarErroresAdmin(formulario) {
-    for (const campo of formulario.querySelectorAll('[aria-invalid]')) {
-        campo.removeAttribute('aria-invalid');
-        campo.removeAttribute('aria-describedby');
-    }
-    for (const aviso of formulario.querySelectorAll('[data-error-campo]')) { aviso.textContent = ''; aviso.hidden = true; }
-    mensaje('', false, `aviso-${formulario.id}`);
-}
-
-async function ejecutarFormularioAdmin(evento, operacion) {
-    evento.preventDefault();
-    const formulario = evento.currentTarget, boton = formulario.querySelector('button[type="submit"]');
-    if (boton.disabled) return;
-    boton.disabled = true;
-    limpiarErroresAdmin(formulario);
-    try { await operacion(); }
-    catch (error) {
-        for (const campo of formulario.querySelectorAll('input, select')) {
-            const texto = error.campos?.[campo.name];
-            if (!texto) continue;
-            campo.setAttribute('aria-invalid', 'true');
-            const detalle = formulario.querySelector(`[data-error-campo="${campo.name}"]`);
-            if (detalle) { detalle.textContent = texto; detalle.hidden = false; campo.setAttribute('aria-describedby', detalle.id); }
-        }
-        mensaje(error.message, true, `aviso-${formulario.id}`);
-    } finally { boton.disabled = false; }
-}
-
-function validarFormularioAdmin(formulario) {
-    const campos = {};
-    for (const campo of formulario.querySelectorAll('input, select')) {
-        if (!campo.value.trim()) campos[campo.name] = 'Este campo es obligatorio.';
-        else if (!campo.checkValidity()) campos[campo.name] = campo.type === 'email' ? 'Introduce un correo electrónico válido.' : campo.type === 'number' ? 'Introduce un entero entre 0 y 2147483647.' : 'Revisa el formato y la longitud de este campo.';
-    }
-    const clave = formulario.elements.namedItem('contrasena_inicial');
-    if (clave) { const problema = problemaContrasena(clave.value, formulario.elements.namedItem('correo_responsable').value); if (problema) campos.contrasena_inicial = problema; }
-    if (Object.keys(campos).length) { const e = new Error('Revisa los campos indicados.'); e.campos = campos; throw e; }
-}
-
-function prepararRequisitosAdmin() {
-    const campo = document.querySelector('#form-organizacion [data-requisitos-contrasena]');
-    if (!campo || campo.dataset.requisitosPreparados) return;
-    campo.dataset.requisitosPreparados = 'true';
-    const lista = document.createElement('ul'); lista.id = campo.id + '-requisitos'; lista.className = 'requisitos-contrasena';
-    campo.setAttribute('aria-describedby', lista.id);
-    const reglas = [
-        ['Al menos 12 caracteres', v => Array.from(v).length >= 12],
-        ['Una letra mayúscula', v => /\p{Lu}/u.test(v)], ['Una letra minúscula', v => /\p{Ll}/u.test(v)],
-        ['Un número', v => /\d/.test(v)], ['Un carácter especial', v => /[^\p{L}\p{N}\s\p{C}]/u.test(v)],
-        ['Hasta 72 bytes, sin caracteres nulos', v => new TextEncoder().encode(v).length <= 72 && !v.includes('\0')],
-    ];
-    const nodos = reglas.map(() => { const li = document.createElement('li'); lista.append(li); return li; });
-    const actualizar = () => reglas.forEach(([texto, cumple], i) => { const ok = cumple(campo.value); nodos[i].textContent = (ok ? '✓ ' : '○ ') + texto; nodos[i].classList.toggle('cumple', ok); });
-    campo.closest('.campo-contrasena').after(lista); campo.addEventListener('input', actualizar); actualizar();
-}
-
-(async () => {
-    elemento('reintentar-sesion').addEventListener('click', () => location.reload());
-    const usuario = await exigirPanel(['proveedor']);
-    if (!usuario) { elemento('cargando-admin').textContent = 'No se ha podido comprobar la sesión.'; elemento('reintentar-sesion').hidden = false; return; }
-    elemento('cargando-admin').hidden = true; elemento('panel-admin').hidden = false;
-    elemento('nombre-cuenta').textContent = usuario.nombre;
-    if (Admin.vista === 'inicio') elemento('saludo').textContent = `Hola, ${usuario.nombre}`;
-    elemento('salir').addEventListener('click', cerrarSesion);
-    Asistente.montar(usuario);
-    for (const boton of document.querySelectorAll('[data-abrir]')) boton.addEventListener('click', () => {
-        if (Admin.vista === 'llaveros') LlaverosAdmin.prepararAlta();
-        elemento(boton.dataset.abrir).showModal();
-    });
-    for (const boton of document.querySelectorAll('[data-cerrar]')) boton.addEventListener('click', () => boton.closest('dialog').close());
-    for (const dialogo of document.querySelectorAll('dialog')) {
-        dialogo.addEventListener('cancel', e => { if (dialogo.querySelector('[data-enviando]')) e.preventDefault(); });
-        dialogo.addEventListener('close', () => { const f = dialogo.querySelector('form'); if (f) { f.reset(); ocultarContrasenas(f); limpiarErroresAdmin(f); } });
-    }
-    if (Admin.vista === 'soporte') { await Soporte.montar(elemento('soporte'), true); prepararFormularios(); return; }
-    prepararFormularios();
-    prepararRequisitosAdmin();
-    elemento('buscar-admin').addEventListener('input', Admin.mostrar);
-    elemento('actualizar-admin').addEventListener('click', Admin.cargar);
-    if (Admin.vista === 'llaveros') LlaverosAdmin.iniciar(); else OrganizacionesAdmin.iniciar();
-    await Admin.cargar();
+(async()=>{
+    const u=await exigirPanel(['proveedor']);if(!u)return;
+    elemento('nombre-cuenta').textContent=u.nombre;elemento('salir').addEventListener('click',cerrarSesion);
+    elemento('cargando-admin').hidden=true;elemento('panel-admin').hidden=false;
+    const vista=document.body.dataset.vista;
+    if(vista==='inicio')elemento('saludo').textContent='Hola, '+u.nombre;
+    if(vista==='soporte'){await Soporte.montar(elemento('soporte'),true);return;}
+    elemento('crear-organizacion')?.addEventListener('click',()=>PanelAdmin.editar());
+    elemento('buscar-admin')?.addEventListener('input',PanelAdmin.mostrar);elemento('buscar-organizacion')?.addEventListener('click',PanelAdmin.mostrar);
+    try{await PanelAdmin.cargar();if(vista==='inicio')await PanelAdmin.consultas();}catch(e){mensaje(e.message,true);}
 })();

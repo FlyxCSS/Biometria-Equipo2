@@ -1,0 +1,133 @@
+<?php
+/*
+ * Nombre: GestionPaneles.php
+ * Descripción: Operaciones administrativas de edición, archivo y consulta por organización.
+ * Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
+ * Fecha: 09/12/2026
+ * Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
+ * Aportación: Reorganización de los paneles, gestión autorizada y conservación del histórico.
+ */
+
+trait GestionPaneles {
+    /** Entrada: pack contratado. Salida: 10, 25 o 50; rechaza cantidades libres en las altas y ediciones. */
+    private function validarPackOrganizacion(mixed $pack): int {
+        if (!is_int($pack) || !in_array($pack, [10,25,50], true)) throw new ErrorDominio('DATOS_INVALIDOS','Selecciona un pack de 10, 25 o 50 llaveros.',['llaveros_contratados'=>'Selecciona un pack disponible.']);
+        return $pack;
+    }
+
+    /** Entrada: organización y cantidad. Salida: inventario consecutivo sin parque; requiere transacción del llamador. */
+    private function completarInventario(int $org,int $cantidad): void {
+        $this->consulta("SELECT id_rol FROM ROLES WHERE codigo='proveedor' FOR UPDATE")->fetch();
+        $actual=(int)$this->consulta('SELECT COUNT(*) FROM LLAVEROS WHERE id_organizacion=?',[$org])->fetchColumn();
+        $max=(int)$this->consulta("SELECT COALESCE(MAX(CAST(SUBSTRING(identificador_ble,3) AS UNSIGNED)),0) FROM LLAVEROS WHERE identificador_ble REGEXP '^S-[0-9]+$'")->fetchColumn();
+        for($n=$actual;$n<$cantidad;$n++) { $codigo='S-'.str_pad((string)++$max,3,'0',STR_PAD_LEFT);$this->consulta('INSERT INTO LLAVEROS(id_llavero,identificador_ble,id_organizacion,id_parque) VALUES (?,?,?,NULL)',[$codigo,$codigo,$org]); }
+    }
+
+    /** Entrada: organización, parque y cupo. Salida: asigna por orden los dispositivos libres de la organización. */
+    private function distribuirInventario(int $org,int $parque,int $cupo): void {
+        $actual=(int)$this->consulta('SELECT COUNT(*) FROM LLAVEROS WHERE id_organizacion=? AND id_parque=?',[$org,$parque])->fetchColumn();
+        $libres=$this->consulta("SELECT id_llavero FROM LLAVEROS WHERE id_organizacion=? AND id_parque IS NULL AND estado=1 ORDER BY CAST(SUBSTRING(identificador_ble,3) AS UNSIGNED),id_llavero FOR UPDATE",[$org])->fetchAll();
+        foreach(array_slice($libres,0,max(0,$cupo-$actual)) as $l)$this->consulta('UPDATE LLAVEROS SET id_parque=? WHERE id_llavero=?',[$parque,$l['id_llavero']]);
+    }
+
+    /** Entrada: proveedor y organización. Salida: confirmación; limita el contrato a los recursos ya distribuidos. */
+    public function actualizarOrganizacion(array $usuario, array $datos): array {
+        $this->exigirRol($usuario, 'proveedor');
+        $id = $this->idPanel($datos['id_organizacion'] ?? null);
+        $nombre = $this->textoAdmin($datos['nombre'] ?? null, 'nombre');
+        $correo = $this->correoAdmin($datos['email_contacto'] ?? null, 'email_contacto');
+        $cupo = $this->validarPackOrganizacion($datos['llaveros_contratados'] ?? null);
+        $this->db->beginTransaction();
+        try {
+            $org = $this->consulta("SELECT * FROM ORGANIZACIONES WHERE id_organizacion=? AND estado<>'eliminado' FOR UPDATE", [$id])->fetch();
+            if (!$org) throw new ErrorDominio('ORGANIZACION_NO_EXISTE', 'La organización no está disponible.');
+            $distribuidos = (int)$this->consulta('SELECT COALESCE(SUM(cupo_llaveros),0) FROM PARQUES WHERE id_organizacion=?', [$id])->fetchColumn();
+            $registrados = (int)$this->consulta('SELECT COUNT(*) FROM LLAVEROS WHERE id_organizacion=?', [$id])->fetchColumn();
+            if ($cupo < max($distribuidos,$registrados)) throw new ErrorDominio('LIMITE_CONTRATADO', 'El contrato no puede ser inferior a los cupos distribuidos o llaveros registrados.');
+            $this->consulta('UPDATE ORGANIZACIONES SET nombre=?,email_contacto=?,llaveros_contratados=? WHERE id_organizacion=?', [$nombre,$correo,$cupo,$id]);
+            $this->completarInventario($id,$cupo);
+            $this->db->commit();
+        } catch (Throwable $e) { $this->db->rollBack(); throw $e; }
+        return ['mensaje'=>'Organización actualizada.'];
+    }
+
+    /** Entrada: proveedor e identificador. Salida: confirmación; archiva sin destruir mediciones ni rutas. */
+    public function eliminarOrganizacion(array $usuario, array $datos): array {
+        $this->exigirRol($usuario, 'proveedor');
+        $id = $this->idPanel($datos['id_organizacion'] ?? null);
+        $this->db->beginTransaction();
+        try {
+            $org=$this->consulta("SELECT id_organizacion FROM ORGANIZACIONES WHERE id_organizacion=? AND estado<>'eliminado' FOR UPDATE",[$id])->fetch();
+            if (!$org) throw new ErrorDominio('ORGANIZACION_NO_EXISTE','La organización no está disponible.');
+            $this->consulta("UPDATE ORGANIZACIONES SET estado='eliminado' WHERE id_organizacion=?",[$id]);
+            $this->consulta('DELETE s FROM SESIONES s JOIN USUARIOS u USING(id_usuario) WHERE u.id_organizacion=?',[$id]);
+            $this->consulta('DELETE t FROM TOKENS_ACCESO t JOIN USUARIOS u USING(id_usuario) WHERE u.id_organizacion=? AND t.usado_en IS NULL',[$id]);
+            $this->consulta('UPDATE USUARIOS SET activo=0 WHERE id_organizacion=?',[$id]);
+            $this->db->commit();
+        } catch(Throwable $e) { $this->db->rollBack(); throw $e; }
+        return ['mensaje'=>'Organización eliminada del listado. Se conserva su histórico.'];
+    }
+
+    /** Entrada: identificador. Salida: entero válido; rechaza valores ajenos al esquema. */
+    private function idPanel(mixed $id): int {
+        if(!is_int($id) || $id<1 || $id>2147483647) throw new ErrorDominio('DATOS_INVALIDOS','Selecciona un registro válido.');
+        return $id;
+    }
+
+    /** Entrada: responsable y datos del jefe. Salida: confirmación; reasigna solo entre parques propios. */
+    public function actualizarJefeParqueOrganizacion(array $usuario, array $datos): array {
+        $org=$this->idOrganizacionDelResponsable($usuario);
+        $id=$this->idPanel($datos['id_usuario'] ?? null);
+        $nombre=$this->textoAdmin($datos['nombre'] ?? null,'nombre');
+        $correo=$this->correoAdmin($datos['correo'] ?? null,'correo');
+        $parque=$this->parqueDeOrganizacion($org,$datos['id_parque'] ?? null);
+        if(!is_bool($datos['activo'] ?? null)) throw new ErrorDominio('DATOS_INVALIDOS','El estado debe ser verdadero o falso.');
+        $this->db->beginTransaction();
+        try {
+            $anterior=$this->consulta("SELECT u.* FROM USUARIOS u JOIN ROLES r USING(id_rol) WHERE u.id_usuario=? AND u.id_organizacion=? AND r.codigo='jefe_parque' AND u.eliminado_en IS NULL FOR UPDATE",[$id,$org])->fetch();
+            if(!$anterior) throw new ErrorDominio('CUENTA_NO_EXISTE','La cuenta no pertenece a esta organización.');
+            $this->consulta('UPDATE USUARIOS SET nombre=?,email=?,id_parque=?,activo=? WHERE id_usuario=?',[$nombre,$correo,$parque,(int)$datos['activo'],$id]);
+            if(!$datos['activo'] || $parque!==(int)$anterior['id_parque'] || $correo!==$anterior['email']) {
+                $this->consulta('DELETE FROM SESIONES WHERE id_usuario=?',[$id]);
+                $this->consulta('DELETE FROM TOKENS_ACCESO WHERE id_usuario=? AND usado_en IS NULL',[$id]);
+            }
+            if($datos['activo'] && !$anterior['password_hash'] && (!(bool)$anterior['activo'] || $parque!==(int)$anterior['id_parque'] || $correo!==$anterior['email'])) $this->prepararEnlace(['id_usuario'=>$id,'email'=>$correo],'alta');
+            $this->db->commit();
+        } catch(Throwable $e) {
+            $this->db->rollBack();
+            if($e instanceof PDOException && ($e->errorInfo[1] ?? 0)===1062) throw new ErrorDominio('ALTA_NO_DISPONIBLE','El correo ya está registrado.');
+            throw $e;
+        }
+        return ['mensaje'=>'Jefe de parque actualizado.'];
+    }
+
+    /** Entrada: organización e id. Salida: confirmación; baja lógica de la cuenta y revocación del acceso. */
+    public function eliminarJefeParqueOrganizacion(array $usuario, array $datos): array {
+        $org=$this->idOrganizacionDelResponsable($usuario); $id=$this->idPanel($datos['id_usuario'] ?? null);
+        $this->db->beginTransaction();
+        try {
+            $u=$this->consulta("SELECT u.id_usuario FROM USUARIOS u JOIN ROLES r USING(id_rol) WHERE u.id_usuario=? AND u.id_organizacion=? AND r.codigo='jefe_parque' AND u.eliminado_en IS NULL FOR UPDATE",[$id,$org])->fetch();
+            if(!$u) throw new ErrorDominio('CUENTA_NO_EXISTE','La cuenta no está disponible.');
+            $this->consulta('UPDATE USUARIOS SET activo=0,eliminado_en=UTC_TIMESTAMP(3) WHERE id_usuario=?',[$id]);
+            $this->consulta('DELETE FROM SESIONES WHERE id_usuario=?',[$id]);
+            $this->consulta('DELETE FROM TOKENS_ACCESO WHERE id_usuario=? AND usado_en IS NULL',[$id]);
+            $this->db->commit();
+        } catch(Throwable $e) { $this->db->rollBack(); throw $e; }
+        return ['mensaje'=>'Jefe de parque eliminado del listado. Su histórico se conserva.'];
+    }
+
+    /** Entrada: organización. Salida: guardabosques y parque de la propia organización, sin permisos de escritura. */
+    public function guardabosquesOrganizacion(array $usuario): array {
+        $org=$this->idOrganizacionDelResponsable($usuario);
+        $filas=$this->consulta("SELECT u.id_usuario,u.nombre,u.email,u.activo,p.id_parque,p.nombre AS parque FROM USUARIOS u JOIN ROLES r USING(id_rol) JOIN PARQUES p ON p.id_parque=u.id_parque AND p.id_organizacion=u.id_organizacion WHERE u.id_organizacion=? AND r.codigo='trabajador' AND u.eliminado_en IS NULL ORDER BY u.nombre,u.id_usuario",[$org])->fetchAll();
+        return ['trabajadores'=>$filas];
+    }
+
+    /** Entrada: responsable. Salida: medias reales por parque y evolución de los últimos siete días. */
+    public function resumenOrganizacion(array $usuario): array {
+        $org=$this->idOrganizacionDelResponsable($usuario);
+        $parques=$this->consulta("SELECT p.id_parque,p.nombre,AVG(m.valor) AS media FROM PARQUES p LEFT JOIN MEDICIONES m ON m.id_parque=p.id_parque AND m.tipo='O3' AND m.fecha_hora>=UTC_TIMESTAMP()-INTERVAL 3 MONTH WHERE p.id_organizacion=? GROUP BY p.id_parque ORDER BY p.nombre",[$org])->fetchAll();
+        $serie=$this->consulta("SELECT dia,AVG(media) AS media FROM (SELECT DATE(m.fecha_hora) AS dia,m.id_parque,AVG(m.valor) AS media FROM MEDICIONES m JOIN PARQUES p ON p.id_parque=m.id_parque WHERE p.id_organizacion=? AND m.tipo='O3' AND m.fecha_hora>=UTC_DATE()-INTERVAL 6 DAY GROUP BY DATE(m.fecha_hora),m.id_parque) d GROUP BY dia ORDER BY dia",[$org])->fetchAll();
+        return ['parques'=>$parques,'semana'=>$serie];
+    }
+}

@@ -57,6 +57,7 @@ CREATE TABLE USUARIOS (
     id_rol TINYINT UNSIGNED NOT NULL,
     id_parque INT,
     activo BOOLEAN NOT NULL DEFAULT TRUE,
+    eliminado_en DATETIME(3) NULL,
     id_organizacion INT,
     UNIQUE KEY usuario_parque (id_usuario, id_parque),
     CONSTRAINT fk_usuario_rol FOREIGN KEY (id_rol) REFERENCES ROLES(id_rol),
@@ -69,7 +70,7 @@ CREATE TABLE USUARIOS (
 CREATE TABLE LLAVEROS (
     id_llavero VARCHAR(100) PRIMARY KEY,
     identificador_ble VARCHAR(100) NOT NULL UNIQUE,
-    id_parque INT NOT NULL,
+    id_parque INT NULL,
     id_organizacion INT NOT NULL,
     estado BOOLEAN NOT NULL DEFAULT TRUE,
     codigo_activacion_hash VARCHAR(255),

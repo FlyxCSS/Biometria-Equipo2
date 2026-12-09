@@ -9,17 +9,17 @@
  */
 
 $correoAlta = "alta-$sufijo@example.org";
-$datosAlta = ['nombre' => 'Nueva persona', 'correo' => $correoAlta, 'contrasena_inicial' => $password];
+$datosAlta = ['nombre' => 'Nueva persona', 'correo' => $correoAlta];
 pedir('POST', '/trabajadores', $datosAlta, $tokens['trabajador'], 403);
-pedir('POST', '/trabajadores', ['nombre' => 'Sin contraseña', 'correo' => $correoAlta], $tokens['jefe'], 422);
+pedir('POST', '/trabajadores', ['nombre' => '', 'correo' => $correoAlta], $tokens['jefe'], 422);
 $altaCorta = $datosAlta;
 $altaCorta['contrasena_inicial'] = 'corta';
 pedir('POST', '/trabajadores', $altaCorta, $tokens['jefe'], 422);
 $alta = pedir('POST', '/trabajadores', $datosAlta, $tokens['jefe'], 201);
 comprobar($alta['data']['usuario']['id_parque'] === $parques[0], 'Alta vinculada al parque de sesión.');
-comprobar($alta['data']['requiere_cambiar_contrasena'] === true, 'Se exige cambiar la contraseña inicial.');
+comprobar($alta['data']['requiere_cambiar_contrasena'] === false, 'La cuenta establecerá su contraseña mediante el enlace del correo.');
 $hashAlta = sql('SELECT password_hash FROM USUARIOS WHERE email = ?', [$correoAlta])->fetchColumn();
-comprobar($hashAlta !== $password && password_verify($password, $hashAlta), 'La contraseña inicial se guarda como hash válido.');
+comprobar($hashAlta === null, 'No se genera ni se almacena una contraseña inicial.');
 comprobar(!str_contains(json_encode($alta), $password), 'La respuesta no devuelve la contraseña.');
 pedir('POST', '/sesiones', ['correo' => $correoAlta, 'contrasena' => ''], '', 401);
 $duplicada = $datosAlta;

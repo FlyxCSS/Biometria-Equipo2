@@ -12,6 +12,7 @@ const TrabajadoresParque = {
     iniciar() {
         elemento('form-alta').addEventListener('submit', TrabajadoresParque.registrar);
         elemento('buscar-trabajadores').addEventListener('input', () => TrabajadoresParque.mostrar());
+        elemento('buscar-equipo').addEventListener('click', () => TrabajadoresParque.mostrar());
         elemento('alta-trabajador').addEventListener('close', () => {
             elemento('form-alta').reset();
             ocultarContrasenas(elemento('form-alta'));
@@ -43,11 +44,8 @@ const TrabajadoresParque = {
         try {
             await ejecutarFormulario(evento, async () => {
                 const correo = elemento('correo-trabajador').value;
-                const contrasena = elemento('contrasena-trabajador').value;
-                const problema = problemaContrasena(contrasena, correo);
-                if (problema) throw new Error(problema);
                 const datos = await conSesion(() => logica.registrarTrabajador(Sesion.token(), {
-                    nombre: elemento('nombre-trabajador').value, correo, contrasena_inicial: contrasena,
+                    nombre: elemento('nombre-trabajador').value, correo,
                 }));
                 dialogo.close();
                 mensaje(datos.mensaje || 'Trabajador registrado.');

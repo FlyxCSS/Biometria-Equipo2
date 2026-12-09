@@ -235,6 +235,12 @@ php src/tests/soporte-test.php
 Comprueba consultas privadas, respuestas, cierre/reapertura y avisos de correo del soporte.
 
 ```powershell
+php src/tests/paneles-test.php
+```
+
+Comprueba la edición y baja de organizaciones y jefes, la separación entre parques y el guardado de recorridos con GPS. Necesita MySQL local; usa datos ficticios.
+
+```powershell
 php src/tests/ejecutar-tests.php --integracion --web
 ```
 

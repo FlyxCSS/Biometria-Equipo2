@@ -19,4 +19,4 @@ pedir('GET','/admin/llaveros',null,$token,200);
 $altaRest=pedir('POST','/admin/organizaciones',array_replace($alta,['correo_responsable'=>"rest-$sufijo@example.org"]),$token,201);
 verificar(isset($altaRest['data']['id_organizacion']),'REST devuelve ID de organización');
 $bloqueo=pedir('POST','/admin/llaveros',array_replace($ll,['id_llavero'=>'REST-'.$sufijo,'identificador_ble'=>'RESTBLE-'.$sufijo,'id_organizacion'=>$altaRest['data']['id_organizacion']]),$token,409);
-verificar(($bloqueo['error']['codigo']??'')==='ESQUEMA_PARQUE_REQUERIDO','REST informa el bloqueo del esquema');
+verificar(($bloqueo['error']['codigo']??'')==='LIMITE_CONTRATADO','REST impide superar un pack ya registrado');

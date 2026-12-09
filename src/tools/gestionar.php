@@ -34,6 +34,7 @@ function instalarEsquema(PDO $db): void
     actualizarContrasenas($db);
     actualizarRoles($db);
     actualizarSoporte($db);
+    actualizarPaneles($db);
     echo "Esquema instalado.\n";
 }
 
@@ -43,6 +44,14 @@ function instalarEsquema(PDO $db): void
  * Diseño lógico: db: Deposito --> actualizarContacto() -->
  * Descripción: Añade la tabla de contacto a una instalación anterior sin borrar ni alterar datos
  * -------------------- */
+/** Entrada: conexión. Salida: ninguna; añade soporte de bajas lógicas y rutas sin borrar registros. */
+function actualizarPaneles(PDO $db): void {
+    $db->exec('ALTER TABLE LLAVEROS MODIFY id_parque INT NULL');
+    if (!$db->query("SHOW COLUMNS FROM USUARIOS LIKE 'eliminado_en'")->fetch()) $db->exec('ALTER TABLE USUARIOS ADD COLUMN eliminado_en DATETIME(3) NULL');
+    $db->exec(file_get_contents(dirname(__DIR__) . '/database/migrations/008_paneles_rutas.sql'));
+    echo "Paneles y rutas preparados.\n";
+}
+
 function actualizarSoporte(PDO $db): void
 {
     // Tablas del soporte técnico tipo foro. Idempotente: no toca datos existentes.
@@ -185,6 +194,7 @@ try {
         case 'correo': echo entregarCorreos($db, $config) . " correos entregados.\n"; break;
         case 'actualizar-contacto': actualizarContacto($db); break;
         case 'actualizar-contrasenas': actualizarContrasenas($db); break;
+        case 'actualizar-paneles': actualizarPaneles($db); break;
         case 'actualizar-soporte': actualizarSoporte($db); break;
         case 'crear-tecnico': crearTecnico($db, $argv[2] ?? '', $argv[3] ?? ''); break;
         case 'solicitudes':
