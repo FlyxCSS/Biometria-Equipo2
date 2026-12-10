@@ -15,8 +15,10 @@ const Soporte = {
     hiloAbierto: null,
 
     /** --------------------
-     * Diseño lógico: contenedor: Dato, tecnico: B --> montar() -->
-     * Descripción: Crea la sección de soporte dentro del contenedor y carga las consultas
+     * Diseño lógico: contenedor, tecnico --> montar() --> Promesa de carga de consultas y apertura de la seleccionada.
+     * Entrada: contenedor, tecnico.
+     * Salida: Promesa de carga de consultas y apertura de la seleccionada.
+     * Descripción: Crea la sección de soporte dentro del contenedor y carga las consultas.
      * -------------------- */
     montar(contenedor, tecnico) {
         Soporte.tecnico = tecnico;
@@ -56,10 +58,22 @@ const Soporte = {
         return Soporte.cargar().then(()=>{const id=Number(new URLSearchParams(location.search).get('consulta'));if(Number.isSafeInteger(id)&&id>0)return Soporte.abrir(id);});
     },
 
+    /** --------------------
+     * Diseño lógico: iso --> fechaCorta() --> Text: fecha y hora locales o texto vacío.
+     * Entrada: iso.
+     * Salida: Text: fecha y hora locales o texto vacío.
+     * Descripción: Formatea una fecha ISO con fecha y hora locales de España, o devuelve texto vacío si falta.
+     * -------------------- */
     fechaCorta(iso) {
         return iso ? new Date(iso).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' }) : '';
     },
 
+    /** --------------------
+     * Diseño lógico: estado --> chipEstado() --> HTMLSpanElement con estado y clase de color.
+     * Entrada: estado.
+     * Salida: HTMLSpanElement con estado y clase de color.
+     * Descripción: Crea una etiqueta visual con el nombre y clase de color del estado de consulta.
+     * -------------------- */
     chipEstado(estado) {
         const chip = document.createElement('span');
         chip.className = `chip-estado estado-${estado}`;
@@ -67,7 +81,12 @@ const Soporte = {
         return chip;
     },
 
-    /** Carga la lista de consultas (con filtro de estado para el técnico). */
+    /** --------------------
+     * Diseño lógico: ninguna --> cargar() --> Promesa sin valor de retorno.
+     * Entrada: ninguna.
+     * Salida: Promesa sin valor de retorno.
+     * Descripción: Carga la lista de consultas (con filtro de estado para el técnico).
+     * -------------------- */
     async cargar() {
         const lista = elemento('lista-hilos');
         const boton = elemento('recargar-soporte');
@@ -112,7 +131,12 @@ const Soporte = {
         } finally { boton.disabled = false; }
     },
 
-    /** Abre una consulta y muestra la conversación con el formulario de respuesta. */
+    /** --------------------
+     * Diseño lógico: id --> abrir() --> Promesa sin valor de retorno.
+     * Entrada: id.
+     * Salida: Promesa sin valor de retorno.
+     * Descripción: Abre una consulta y muestra la conversación con el formulario de respuesta.
+     * -------------------- */
     async abrir(id) {
         const detalle = elemento('detalle-hilo');
         Soporte.hiloAbierto = id;
@@ -167,7 +191,12 @@ const Soporte = {
         }
     },
 
-    /** Formulario para responder a una consulta. */
+    /** --------------------
+     * Diseño lógico: hilo --> formularioRespuesta() --> HTMLFormElement de respuesta con validación y aviso.
+     * Entrada: hilo.
+     * Salida: HTMLFormElement de respuesta con validación y aviso.
+     * Descripción: Formulario para responder a una consulta.
+     * -------------------- */
     formularioRespuesta(hilo) {
         const tecnico = Soporte.tecnico;
         const formulario = document.createElement('form');
@@ -203,7 +232,12 @@ const Soporte = {
         return formulario;
     },
 
-    /** Jefe u organización abre una consulta nueva. */
+    /** --------------------
+     * Diseño lógico: evento --> crearConsulta() --> Promesa sin valor de retorno.
+     * Entrada: evento.
+     * Salida: Promesa sin valor de retorno.
+     * Descripción: Jefe u organización abre una consulta nueva.
+     * -------------------- */
     async crearConsulta(evento) {
         await ejecutarFormulario(evento, async () => {
             const datos = await conSesion(() => logica.crearHilo(Sesion.token(), {

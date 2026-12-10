@@ -31,39 +31,44 @@ public final class MeasurementSync {
     private static volatile SessionManager owner;
 
     /** --------------------
-     * Diseño lógico: MeasurementSync() -->
-     * MeasurementSync <--
-     * Descripción: Construye MeasurementSync. Envía la cola local por cuenta y conserva las lecturas no confirmadas
+     * Diseño lógico: ninguna --> MeasurementSync() --> MeasurementSync.
+     * Entrada: ninguna.
+     * Salida: MeasurementSync.
+     * Descripción: Impide instanciar directamente esta clase de utilidades.
      * -------------------- */
     private MeasurementSync() {}
 
     /** --------------------
-     * Diseño lógico: enCurso() --x
-     * B <--
-     * Descripción: En Curso. Envía la cola local por cuenta y conserva las lecturas no confirmadas
+     * Diseño lógico: ninguna --> enCurso() --> boolean.
+     * Entrada: ninguna.
+     * Salida: boolean.
+     * Descripción: Consulta el indicador atómico que impide sincronizaciones simultáneas.
      * -------------------- */
     public static boolean enCurso() { return EN_CURSO.get(); }
 
     /** --------------------
-     * Diseño lógico: session: SessionManager --> estado() --x
-     * Text <--
-     * Descripción: Estado. Envía la cola local por cuenta y conserva las lecturas no confirmadas
+     * Diseño lógico: SessionManager session --> estado() --> String.
+     * Entrada: SessionManager session.
+     * Salida: String.
+     * Descripción: Devuelve el mensaje de sincronización solo a la sesión que lo originó.
      * -------------------- */
     public static String estado(SessionManager session) {
         return owner == session ? estado : "Sincronización pendiente.";
     }
 
     /** --------------------
-     * Diseño lógico: context: Entorno --> reintentar() --x
-     * B <--
-     * Descripción: Reintentar. Envía la cola local por cuenta y conserva las lecturas no confirmadas
+     * Diseño lógico: Context context --> reintentar() --> boolean.
+     * Entrada: Context context.
+     * Salida: boolean.
+     * Descripción: Solicita otro intento de envío de la cola y de los recorridos pendientes.
      * -------------------- */
     public static boolean reintentar(Context context) { return comenzar(context, true); }
 
     /** --------------------
-     * Diseño lógico: context: Entorno, retry: B --> comenzar() --x
-     * B <--
-     * Descripción: Comenzar. Envía la cola local por cuenta y conserva las lecturas no confirmadas
+     * Diseño lógico: Context context, boolean retry --> comenzar() --> boolean.
+     * Entrada: Context context, boolean retry.
+     * Salida: boolean.
+     * Descripción: Programa la sincronización en el ejecutor único si no hay otra en curso.
      * -------------------- */
     private static boolean comenzar(Context context, boolean retry) {
         SessionManager session = SessionManager.current();
@@ -78,14 +83,21 @@ public final class MeasurementSync {
 
 
     /** --------------------
-     * Diseño lógico: contexto: Entorno --> sincronizar() --x
-     * Descripción: Reintenta un lote de la cuenta actual
+     * Diseño lógico: Context contexto --> sincronizar() --> Ninguna (sin retorno).
+     * Entrada: Context contexto.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Descarga el historial de la cuenta y envía la cola local sin mezclar otra sesión.
      * -------------------- */
     public static void sincronizar(Context contexto) {
         comenzar(contexto, false);
     }
 
-    /** Entrada: contexto. Salida: ninguna; garantiza otra pasada si se finaliza una ruta durante un envío. */
+    /** --------------------
+     * Diseño lógico: Context contexto --> sincronizarRecorridos() --> Ninguna (sin retorno).
+     * Entrada: Context contexto.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Envía las rutas finalizadas de la cuenta y conserva las no confirmadas.
+     * -------------------- */
     public static void sincronizarRecorridos(Context contexto) {
         REPETIR_RUTAS.set(true);
         comenzar(contexto,false);
@@ -98,10 +110,10 @@ public final class MeasurementSync {
     private static final int PAGINAS_MAXIMAS = 250;
 
     /** --------------------
-     * Diseño lógico: rutas: RouteManager, logica: LogicaFake, sesion: SessionManager --> descargarCuenta() --x
-     * Text <--
-     * Descripción: Descarga las lecturas O3 y de temperatura de la cuenta y rehace sus recorridos en este
-     * móvil. Así las mediciones van con la cuenta y no con el dispositivo. Devuelve null si no se pudo.
+     * Diseño lógico: RouteManager rutas, LogicaFake logica, SessionManager sesion --> descargarCuenta() --> String.
+     * Entrada: RouteManager rutas, LogicaFake logica, SessionManager sesion.
+     * Salida: String.
+     * Descripción: Importa las lecturas remotas de la sesión actual en su historial local.
      * -------------------- */
     private static String descargarCuenta(RouteManager rutas, LogicaFake logica, SessionManager sesion) {
         try {
@@ -118,9 +130,10 @@ public final class MeasurementSync {
     }
 
     /** --------------------
-     * Diseño lógico: logica: LogicaFake, sesion: SessionManager, tipo: Text --> descargarTipo() --x
-     * [LecturaServidor] <--
-     * Descripción: Recorre todas las páginas del historial de una magnitud; null si cambia la sesión
+     * Diseño lógico: LogicaFake logica, SessionManager sesion, String tipo --> descargarTipo() --> List<RouteManager.LecturaServidor>.
+     * Entrada: LogicaFake logica, SessionManager sesion, String tipo.
+     * Salida: List<RouteManager.LecturaServidor>.
+     * Descripción: Pagina la descarga de un tipo de medida y conserva la identidad de la cuenta.
      * -------------------- */
     private static List<RouteManager.LecturaServidor> descargarTipo(LogicaFake logica, SessionManager sesion,
                                                                     String tipo) throws Exception {
@@ -147,8 +160,10 @@ public final class MeasurementSync {
 
 
     /** --------------------
-     * Diseño lógico: contexto: Entorno, sesion: SessionManager, retry: B --> enviarPendientes() --x
-     * Descripción: Marca enviada solo tras confirmación; conserva la lectura incluso si se rechaza
+     * Diseño lógico: Context contexto, SessionManager sesion, boolean retry --> enviarPendientes() --> Ninguna (sin retorno).
+     * Entrada: Context contexto, SessionManager sesion, boolean retry.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Recorre los lotes pendientes de ozono y temperatura del trabajador.
      * -------------------- */
     private static void enviarPendientes(Context contexto, SessionManager sesion, boolean retry) {
         try(RouteManager rutas = new RouteManager(contexto,"recorridos.db")) {
@@ -178,9 +193,10 @@ public final class MeasurementSync {
     /** Recorre por lotes de 50 hasta el último id existente al empezar, sin quedarse en bucle con lecturas nuevas. */
 
     /** --------------------
-     * Diseño lógico: db: DepositoLocal, logica: LogicaFake, sesion: SessionManager, temperatura: B, recuento: Recuento --> enviarTabla() --x
-     * B <--
-     * Descripción: Enviar Tabla. Envía la cola local por cuenta y conserva las lecturas no confirmadas
+     * Diseño lógico: SQLiteDatabase db, LogicaFake logica, SessionManager sesion, boolean temperatura, Recuento recuento --> enviarTabla() --> boolean.
+     * Entrada: SQLiteDatabase db, LogicaFake logica, SessionManager sesion, boolean temperatura, Recuento recuento.
+     * Salida: boolean.
+     * Descripción: Envía las filas de la tabla indicada y las marca enviadas solo tras confirmación del servidor.
      * -------------------- */
     private static boolean enviarTabla(SQLiteDatabase db, LogicaFake logica, SessionManager sesion,
                                        boolean temperatura, Recuento recuento) throws Exception {

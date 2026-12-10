@@ -35,9 +35,10 @@ public final class SessionManager {
 
 
     /** --------------------
-     * Diseño lógico: worker: Worker, expiresAt: Z, token: Text --> SessionManager() -->
-     * SessionManager <--
-     * Descripción: Construye SessionManager. Restaura y protege la sesión persistente con caducidad
+     * Diseño lógico: Worker worker, long expiresAt, String token --> SessionManager() --> SessionManager.
+     * Entrada: Worker worker, long expiresAt, String token.
+     * Salida: SessionManager.
+     * Descripción: Inicializa worker, expiresAt, token con las dependencias y valores recibidos.
      * -------------------- */
     private SessionManager(Worker worker, long expiresAt, String token) {
         this.worker = worker;
@@ -46,8 +47,10 @@ public final class SessionManager {
     }
 
     /** --------------------
-     * Diseño lógico: worker: Worker, expiresAt: Z, token: Text --> open() --x
-     * Descripción: Open. Restaura y protege la sesión persistente con caducidad
+     * Diseño lógico: Worker worker, long expiresAt, String token --> open() --> Ninguna (sin retorno).
+     * Entrada: Worker worker, long expiresAt, String token.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Exige token, trabajador y parque válidos antes de publicar y guardar la sesión cifrada.
      * -------------------- */
     public static synchronized void open(Worker worker, long expiresAt, String token) {
         if (token == null || token.trim().isEmpty() || worker.id <= 0 || worker.parkId <= 0)
@@ -57,9 +60,10 @@ public final class SessionManager {
     }
 
     /** --------------------
-     * Diseño lógico: current() --x
-     * SessionManager <--
-     * Descripción: Current. Restaura y protege la sesión persistente con caducidad
+     * Diseño lógico: ninguna --> current() --> SessionManager.
+     * Entrada: ninguna.
+     * Salida: SessionManager.
+     * Descripción: Devuelve session != null && System.currentTimeMillis() < session.expiresAt ? session : null calculado a partir del estado y parámetros actuales.
      * -------------------- */
     public static SessionManager current() {
         SessionManager session = current;
@@ -67,8 +71,10 @@ public final class SessionManager {
     }
 
     /** --------------------
-     * Diseño lógico: clear() --x
-     * Descripción: Clear. Restaura y protege la sesión persistente con caducidad
+     * Diseño lógico: ninguna --> clear() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Borra la sesión en memoria y su copia persistente privada.
      * -------------------- */
     public static synchronized void clear() {
         current = null;
@@ -77,8 +83,10 @@ public final class SessionManager {
 
 
     /** --------------------
-     * Diseño lógico: context: Entorno --> initialize() --x
-     * Descripción: Initialize. Restaura y protege la sesión persistente con caducidad
+     * Diseño lógico: Context context --> initialize() --> Ninguna (sin retorno).
+     * Entrada: Context context.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Descifra y restaura la sesión persistente si su contenido y caducidad siguen siendo válidos.
      * -------------------- */
     public static synchronized void initialize(Context context) {
         preferences = context.getSharedPreferences("sesion_cifrada", Context.MODE_PRIVATE);
@@ -100,16 +108,19 @@ public final class SessionManager {
 
 
     /** --------------------
-     * Diseño lógico: cipher() --x
-     * Cipher <--
-     * Descripción: Cipher. Restaura y protege la sesión persistente con caducidad
+     * Diseño lógico: ninguna --> cipher() --> Cipher.
+     * Entrada: ninguna.
+     * Salida: Cipher.
+     * Descripción: Devuelve Cipher.getInstance("AES/GCM/NoPadding") calculado a partir del estado y parámetros actuales.
      * -------------------- */
     private static Cipher cipher() throws Exception { return Cipher.getInstance("AES/GCM/NoPadding"); }
 
 
     /** --------------------
-     * Diseño lógico: guardar() --x
-     * Descripción: Guardar. Restaura y protege la sesión persistente con caducidad
+     * Diseño lógico: ninguna --> guardar() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Persiste la sesión cifrada y su fecha de caducidad en el almacenamiento privado.
      * -------------------- */
     private static void guardar() {
         if (preferences == null) return; // Las pruebas JVM no inicializan Android.
@@ -138,9 +149,10 @@ public final class SessionManager {
     }
 
     /** --------------------
-     * Diseño lógico: iso: Text --> instante() --x
-     * Z <--
-     * Descripción: Instante. Restaura y protege la sesión persistente con caducidad
+     * Diseño lógico: String iso --> instante() --> long.
+     * Entrada: String iso.
+     * Salida: long.
+     * Descripción: Devuelve f.parse(iso).getTime() calculado a partir del estado y parámetros actuales.
      * -------------------- */
     public static long instante(String iso) throws ParseException {
         SimpleDateFormat f=new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",Locale.ROOT);

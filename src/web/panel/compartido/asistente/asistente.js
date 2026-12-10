@@ -18,8 +18,10 @@ const Asistente = {
     historial: [],
 
     /** --------------------
-     * Diseño lógico: usuario: Dato --> montar() -->
-     * Descripción: Añade el botón y el panel del chat a la página y saluda al usuario
+     * Diseño lógico: usuario --> montar() --> Ninguna (sin valor de retorno).
+     * Entrada: usuario.
+     * Salida: Ninguna (sin valor de retorno).
+     * Descripción: Añade el botón y el panel del chat a la página y saluda al usuario.
      * -------------------- */
     montar(usuario) {
         const lanzador = document.createElement('button');
@@ -64,16 +66,26 @@ const Asistente = {
         }
     },
 
-    /** Abre o cierra el panel del chat y lleva el foco donde corresponde. */
+    /** --------------------
+     * Diseño lógico: abrir --> alternar() --> Ninguna (sin valor de retorno).
+     * Entrada: abrir.
+     * Salida: Ninguna (sin valor de retorno).
+     * Descripción: Abre o cierra el panel del chat y lleva el foco donde corresponde.
+     * -------------------- */
     alternar(abrir) {
         elemento('asistente').hidden = !abrir;
         elemento('abrir-asistente').setAttribute('aria-expanded', String(abrir));
         (abrir ? elemento('pregunta-asistente') : elemento('abrir-asistente')).focus();
     },
 
-    /** Convierte el texto de la respuesta en párrafos y listas sin interpretar HTML. */
+    /** --------------------
+     * Diseño lógico: contenedor, texto --> conFormato() --> Ninguna (sin valor de retorno).
+     * Entrada: contenedor, texto.
+     * Salida: Ninguna (sin valor de retorno).
+     * Descripción: Convierte el texto de la respuesta en párrafos y listas sin interpretar HTML.
+     * -------------------- */
     conFormato(contenedor, texto) {
-        const enLinea = (destino, linea) => {
+        const enLinea = /** Entrada: contenido, clase. Salida: Nodo DOM. Descripción: Construye la línea de contenido del mensaje del asistente. */ (destino, linea) => {
             for (const trozo of linea.split(/(\*\*[^*]+\*\*|_[^_]+_)/g)) {
                 if (!trozo) continue;
                 const marca = trozo.startsWith('**') && trozo.endsWith('**') ? 'strong' : trozo.length > 2 && trozo.startsWith('_') && trozo.endsWith('_') ? 'em' : '';
@@ -98,7 +110,12 @@ const Asistente = {
         }
     },
 
-    /** Añade una burbuja al chat. tipo: usuario | respuesta | error | escribiendo. */
+    /** --------------------
+     * Diseño lógico: tipo, texto = '', extra = {} --> burbuja() --> Valor devuelto: burbuja.
+     * Entrada: tipo, texto = '', extra = {}.
+     * Salida: Valor devuelto: burbuja.
+     * Descripción: Añade una burbuja al chat. tipo: usuario | respuesta | error | escribiendo.
+     * -------------------- */
     burbuja(tipo, texto = '', extra = {}) {
         const burbuja = document.createElement('div');
         burbuja.className = 'burbuja-asistente ' + (tipo === 'escribiendo' ? 'respuesta' : tipo);
@@ -140,7 +157,12 @@ const Asistente = {
         return burbuja;
     },
 
-    /** Envía la pregunta con el historial reciente y pinta la respuesta. */
+    /** --------------------
+     * Diseño lógico: evento --> preguntar() --> Promesa sin valor de retorno.
+     * Entrada: evento.
+     * Salida: Promesa sin valor de retorno.
+     * Descripción: Envía la pregunta con el historial reciente y pinta la respuesta.
+     * -------------------- */
     async preguntar(evento) {
         evento.preventDefault();
         const campo = elemento('pregunta-asistente');

@@ -11,7 +11,13 @@
 
 /* ---------- Álgebra mínima (matrices 4×4 en columnas, como WebGL y glTF) ---------- */
 const M4 = {
-    identidad: () => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
+    identidad: /** Entrada: ninguna. Salida: Matriz 4×4. Descripción: Construye la transformación identidad para el visor WebGL. */ () => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
+    /** --------------------
+     * Diseño lógico: a, b --> multiplicar() --> Matriz 4×4 de transformación.
+     * Entrada: a, b.
+     * Salida: Matriz 4×4 de transformación.
+     * Descripción: Devuelve r calculado a partir del estado y parámetros actuales.
+     * -------------------- */
     multiplicar(a, b) {
         const r = new Array(16);
         for (let c = 0; c < 4; c++) for (let f = 0; f < 4; f++) {
@@ -19,18 +25,36 @@ const M4 = {
         }
         return r;
     },
+    /** --------------------
+     * Diseño lógico: fov, aspecto, cerca, lejos --> perspectiva() --> Matriz 4×4 de transformación.
+     * Entrada: fov, aspecto, cerca, lejos.
+     * Salida: Matriz 4×4 de transformación.
+     * Descripción: Devuelve [f / aspecto, 0, 0, 0, 0, f, 0, 0, 0, 0, (cerca + lejos) * i, -1, 0, 0, 2 * cerca * lejos * i, 0] calculado a partir del estado y parámetros actuales.
+     * -------------------- */
     perspectiva(fov, aspecto, cerca, lejos) {
         const f = 1 / Math.tan(fov / 2), i = 1 / (cerca - lejos);
         return [f / aspecto, 0, 0, 0, 0, f, 0, 0, 0, 0, (cerca + lejos) * i, -1, 0, 0, 2 * cerca * lejos * i, 0];
     },
+    /** --------------------
+     * Diseño lógico: ojo, centro --> mirar() --> Matriz 4×4 de transformación.
+     * Entrada: ojo, centro.
+     * Salida: Matriz 4×4 de transformación.
+     * Descripción: Calcula la matriz de vista desde el ojo hacia el objetivo con el vector vertical recibido.
+     * -------------------- */
     mirar(ojo, centro) {
-        const resta = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-        const norm = v => { const l = Math.hypot(...v) || 1; return v.map(x => x / l); };
-        const cruz = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+        const resta = /** Entrada: dos vectores. Salida: Vector. Descripción: Resta las componentes de dos vectores del visor. */ (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+        const norm = /** Entrada: vector. Salida: Vector. Descripción: Normaliza el vector usando su longitud euclídea. */ v => { const l = Math.hypot(...v) || 1; return v.map(x => x / l); };
+        const cruz = /** Entrada: dos vectores. Salida: Vector. Descripción: Calcula el producto vectorial para orientar la cámara. */ (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
         const z = norm(resta(ojo, centro)), x = norm(cruz([0, 1, 0], z)), y = cruz(z, x);
-        const punto = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+        const punto = /** Entrada: dos vectores. Salida: R. Descripción: Calcula el producto escalar para la matriz de vista. */ (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
         return [x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -punto(x, ojo), -punto(y, ojo), -punto(z, ojo), 1];
     },
+    /** --------------------
+     * Diseño lógico: t = [0, 0, 0], q = [0, 0, 0, 1], s = [1, 1, 1] --> trs() --> Matriz 4×4 de transformación.
+     * Entrada: t = [0, 0, 0], q = [0, 0, 0, 1], s = [1, 1, 1].
+     * Salida: Matriz 4×4 de transformación.
+     * Descripción: Devuelve [ calculado a partir del estado y parámetros actuales.
+     * -------------------- */
     trs(t = [0, 0, 0], q = [0, 0, 0, 1], s = [1, 1, 1]) {
         const [x, y, z, w] = q;
         return [
@@ -39,7 +63,7 @@ const M4 = {
             2 * (x * z + y * w) * s[2], 2 * (y * z - x * w) * s[2], (1 - 2 * (x * x + y * y)) * s[2], 0,
             t[0], t[1], t[2], 1];
     },
-    traslacion: (x, y, z) => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1],
+    traslacion: /** Entrada: vector de desplazamiento. Salida: Matriz 4×4. Descripción: Construye la matriz de traslación del modelo. */ (x, y, z) => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1],
 };
 
 const SOMBREADOR_VERTICES = `
@@ -73,7 +97,9 @@ void main() {
 }`;
 
 /** --------------------
- * Diseño lógico: datos: ArrayBuffer --> leerGlb() --> {json, binario} <--
+ * Diseño lógico: datos --> leerGlb() --> Diseño lógico: datos: ArrayBuffer --> leerGlb() --> {json, binario}.
+ * Entrada: datos.
+ * Salida: Diseño lógico: datos: ArrayBuffer --> leerGlb() --> {json, binario}.
  * Descripción: Separa los bloques JSON y binario de un archivo glTF binario (.glb, versión 2).
  * -------------------- */
 function leerGlb(datos) {
@@ -91,7 +117,9 @@ function leerGlb(datos) {
 }
 
 /** --------------------
- * Diseño lógico: gltf, binario, índice: N --> accesor() --> TypedArray <--
+ * Diseño lógico: gltf, binario, indice --> accesor() --> Diseño lógico: gltf, binario, índice: N --> accesor() --> TypedArray.
+ * Entrada: gltf, binario, indice.
+ * Salida: Diseño lógico: gltf, binario, índice: N --> accesor() --> TypedArray.
  * Descripción: Devuelve los datos de un accesor glTF (posiciones, normales o índices).
  * -------------------- */
 function accesor(gltf, binario, indice) {
@@ -102,6 +130,12 @@ function accesor(gltf, binario, indice) {
 }
 
 class VisorLlavero {
+    /** --------------------
+     * Diseño lógico: contenedor --> constructor() --> Ninguna (sin valor de retorno).
+     * Entrada: contenedor.
+     * Salida: Ninguna (sin valor de retorno).
+     * Descripción: Inicializa contenedor, lienzo, reducido, giro, inclinacion, velocidad, tapa, tapaObjetivo, visible, piezas, distancia con las dependencias y valores recibidos.
+     * -------------------- */
     constructor(contenedor) {
         this.contenedor = contenedor;
         this.lienzo = document.createElement('canvas');
@@ -112,6 +146,12 @@ class VisorLlavero {
         this.distancia = Number(contenedor.dataset.distancia || 1);
     }
 
+    /** --------------------
+     * Diseño lógico: ninguna --> iniciar() --> Promesa sin valor de retorno.
+     * Entrada: ninguna.
+     * Salida: Promesa sin valor de retorno.
+     * Descripción: Obtiene WebGL, descarga el modelo GLB y prepara programa, escena y primer fotograma.
+     * -------------------- */
     async iniciar() {
         const gl = this.lienzo.getContext('webgl', { antialias: true, alpha: true, premultipliedAlpha: true });
         if (!gl) throw new Error('WebGL no disponible');
@@ -128,6 +168,12 @@ class VisorLlavero {
         requestAnimationFrame(t => this.dibujar(t));
     }
 
+    /** --------------------
+     * Diseño lógico: ninguna --> compilar() --> WebGLProgram enlazado; lanza error si falla un shader o el enlace.
+     * Entrada: ninguna.
+     * Salida: WebGLProgram enlazado; lanza error si falla un shader o el enlace.
+     * Descripción: Devuelve programa calculado a partir del estado y parámetros actuales.
+     * -------------------- */
     compilar() {
         const gl = this.gl, programa = gl.createProgram();
         for (const [tipo, fuente] of [[gl.VERTEX_SHADER, SOMBREADOR_VERTICES], [gl.FRAGMENT_SHADER, SOMBREADOR_FRAGMENTOS]]) {
@@ -145,11 +191,16 @@ class VisorLlavero {
         return programa;
     }
 
-    /** Crea los búferes de cada primitiva y calcula el centro y el radio del conjunto. */
+    /** --------------------
+     * Diseño lógico: gltf, binario --> cargarEscena() --> Ninguna (sin valor de retorno).
+     * Entrada: gltf, binario.
+     * Salida: Ninguna (sin valor de retorno).
+     * Descripción: Crea los búferes de cada primitiva y calcula el centro y el radio del conjunto.
+     * -------------------- */
     cargarEscena(gltf, binario) {
         const gl = this.gl, minimo = [Infinity, Infinity, Infinity], maximo = [-Infinity, -Infinity, -Infinity];
         if (!gl.getExtension('OES_element_index_uint')) console.warn('Sin índices de 32 bits');
-        const recorrer = (indiceNodo, padre) => {
+        const recorrer = /** Entrada: nodo, transformación. Salida: Ninguna. Descripción: Recorre la jerarquía GLB acumulando transformaciones y mallas. */ (indiceNodo, padre) => {
             const nodo = gltf.nodes[indiceNodo];
             const matriz = M4.multiplicar(padre, nodo.matrix || M4.trs(nodo.translation, nodo.rotation, nodo.scale));
             if (nodo.mesh !== undefined) for (const p of gltf.meshes[nodo.mesh].primitives) {
@@ -181,12 +232,24 @@ class VisorLlavero {
         this.largo = maximo[0] - minimo[0];
     }
 
+    /** --------------------
+     * Diseño lógico: tipo, datos --> bufer() --> WebGLBuffer con los datos cargados.
+     * Entrada: tipo, datos.
+     * Salida: WebGLBuffer con los datos cargados.
+     * Descripción: Devuelve b calculado a partir del estado y parámetros actuales.
+     * -------------------- */
     bufer(tipo, datos) {
         const b = this.gl.createBuffer();
         this.gl.bindBuffer(tipo, b); this.gl.bufferData(tipo, datos, this.gl.STATIC_DRAW);
         return b;
     }
 
+    /** --------------------
+     * Diseño lógico: ninguna --> instalarEventos() --> Ninguna (sin valor de retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin valor de retorno).
+     * Descripción: Conecta gestos de puntero y rueda para girar y ampliar el modelo con límites.
+     * -------------------- */
     instalarEventos() {
         let arrastre = null;
         this.lienzo.addEventListener('pointerdown', e => {
@@ -199,7 +262,7 @@ class VisorLlavero {
             this.giro = arrastre.giro + (e.clientX - arrastre.x) * 0.01;
             this.inclinacion = Math.max(-0.2, Math.min(1.35, arrastre.inclinacion + (e.clientY - arrastre.y) * 0.008));
         });
-        const soltar = () => { arrastre = null; this.contenedor.classList.remove('arrastrando'); };
+        const soltar = /** Entrada: evento de puntero. Salida: Ninguna. Descripción: Finaliza el gesto y libera el estado de arrastre del visor. */ () => { arrastre = null; this.contenedor.classList.remove('arrastrando'); };
         this.lienzo.addEventListener('pointerup', soltar);
         this.lienzo.addEventListener('pointercancel', soltar);
         new ResizeObserver(() => this.redimensionar()).observe(this.contenedor);
@@ -210,19 +273,36 @@ class VisorLlavero {
         }).observe(this.contenedor);
     }
 
+    /** --------------------
+     * Diseño lógico: ninguna --> redimensionar() --> Ninguna (sin valor de retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin valor de retorno).
+     * Descripción: Ajusta el búfer del lienzo a su tamaño CSS y a la densidad de píxeles limitada.
+     * -------------------- */
     redimensionar() {
         const r = this.contenedor.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
         this.lienzo.width = Math.max(1, Math.round(r.width * dpr));
         this.lienzo.height = Math.max(1, Math.round(r.height * dpr));
     }
 
-    /** Abre o cierra la tapa deslizante (la tapa sale por el lado contrario a la anilla). */
+    /** --------------------
+     * Diseño lógico: abrir = this.tapaObjetivo === 0 --> alternarTapa() --> Valor devuelto: abrir.
+     * Entrada: abrir = this.tapaObjetivo === 0.
+     * Salida: Valor devuelto: abrir.
+     * Descripción: Abre o cierra la tapa deslizante (la tapa sale por el lado contrario a la anilla).
+     * -------------------- */
     alternarTapa(abrir = this.tapaObjetivo === 0) {
         this.tapaObjetivo = abrir ? 1 : 0;
         if (this.reducido) this.tapa = this.tapaObjetivo;
         return abrir;
     }
 
+    /** --------------------
+     * Diseño lógico: tiempo --> dibujar() --> Ninguna (sin valor de retorno).
+     * Entrada: tiempo.
+     * Salida: Ninguna (sin valor de retorno).
+     * Descripción: Actualiza cámara y transformaciones, limpia WebGL y representa las mallas del modelo.
+     * -------------------- */
     dibujar(tiempo) {
         if (!this.visible) return;
         const gl = this.gl;

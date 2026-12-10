@@ -32,16 +32,18 @@ public final class RutaService extends Service implements CapturaLlaveroControll
     private final Handler handler=new Handler(Looper.getMainLooper());
 
     /** --------------------
-     * Diseño lógico: i: Navegacion --> onBind() -->
-     * IBinder <--
-     * Descripción: On Bind. Mantiene captura BLE/GPS y notificación durante el recorrido
+     * Diseño lógico: Intent i --> onBind() --> IBinder.
+     * Entrada: Intent i.
+     * Salida: IBinder.
+     * Descripción: Devuelve null calculado a partir del estado y parámetros actuales.
      * -------------------- */
     @Override public IBinder onBind(Intent i) { return null; }
 
     /** --------------------
-     * Diseño lógico: i: Navegacion, flags: Z, startId: Z --> onStartCommand() -->
-     * Z <--
-     * Descripción: On Start Command. Mantiene captura BLE/GPS y notificación durante el recorrido
+     * Diseño lógico: Intent i,int flags,int startId --> onStartCommand() --> int.
+     * Entrada: Intent i,int flags,int startId.
+     * Salida: int.
+     * Descripción: Exige sesión y acción válidas, recupera el recorrido y mantiene la captura en primer plano.
      * -------------------- */
     @Override public int onStartCommand(Intent i,int flags,int startId) {
         com.example.ozora.senda.auth.SessionManager sesion=com.example.ozora.senda.auth.SessionManager.current();
@@ -99,8 +101,10 @@ public final class RutaService extends Service implements CapturaLlaveroControll
     }
 
     /** --------------------
-     * Diseño lógico: context: Entorno, routes: RouteManager, id: Z --> finalizar() --x
-     * Descripción: Finalizar. Mantiene captura BLE/GPS y notificación durante el recorrido
+     * Diseño lógico: Context context, RouteManager routes, long id --> finalizar() --> Ninguna (sin retorno).
+     * Entrada: Context context, RouteManager routes, long id.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Cierra el recorrido, solicita su sincronización y detiene el servicio si corresponde al activo.
      * -------------------- */
     public static void finalizar(Context context, RouteManager routes, long id) {
         routes.finalizar(id);
@@ -113,9 +117,10 @@ public final class RutaService extends Service implements CapturaLlaveroControll
 
 
     /** --------------------
-     * Diseño lógico: caducada() -->
-     * B <--
-     * Descripción: Caducada. Mantiene captura BLE/GPS y notificación durante el recorrido
+     * Diseño lógico: ninguna --> caducada() --> boolean.
+     * Entrada: ninguna.
+     * Salida: boolean.
+     * Descripción: Comprueba la caducidad de sesión y finaliza el recorrido antes de detener la captura vencida.
      * -------------------- */
     private boolean caducada() {
         if(actual==0) return true;
@@ -124,32 +129,42 @@ public final class RutaService extends Service implements CapturaLlaveroControll
     }
 
     /** --------------------
-     * Diseño lógico: s: Text --> alCambiarEstado() -->
-     * Descripción: Al Cambiar Estado. Mantiene captura BLE/GPS y notificación durante el recorrido
+     * Diseño lógico: String s --> alCambiarEstado() --> Ninguna (sin retorno).
+     * Entrada: String s.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Publica el nuevo estado de captura y el diagnóstico de permisos o recepción.
      * -------------------- */
     @Override public void alCambiarEstado(String s) { if(actual!=0) estado=s; }
 
     /** --------------------
-     * Diseño lógico: s: Text --> alOcurrirError() -->
-     * Descripción: Al Ocurrir Error. Mantiene captura BLE/GPS y notificación durante el recorrido
+     * Diseño lógico: String s --> alOcurrirError() --> Ninguna (sin retorno).
+     * Entrada: String s.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Notifica el error de captura al consumidor para mostrar o registrar su causa.
      * -------------------- */
     @Override public void alOcurrirError(String s) { alCambiarEstado(s); }
 
     /** --------------------
-     * Diseño lógico: s: Text --> alDescartarMedicion() -->
-     * Descripción: Al Descartar Medicion. Mantiene captura BLE/GPS y notificación durante el recorrido
+     * Diseño lógico: String s --> alDescartarMedicion() --> Ninguna (sin retorno).
+     * Entrada: String s.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Informa del motivo por el que una lectura no supera la validación de captura.
      * -------------------- */
     @Override public void alDescartarMedicion(String s) { alCambiarEstado(s); }
 
     /** --------------------
-     * Diseño lógico: alRecibirAnuncio() -->
-     * Descripción: Al Recibir Anuncio. Mantiene captura BLE/GPS y notificación durante el recorrido
+     * Diseño lógico: ninguna --> alRecibirAnuncio() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Filtra el anuncio por identidad del llavero y lo dirige al preparador del tipo de medida.
      * -------------------- */
     @Override public void alRecibirAnuncio() { if(actual!=0) ultimoAnuncio=SystemClock.elapsedRealtime(); }
 
     /** --------------------
-     * Diseño lógico: p: Posicion --> alRecibirUbicacion() -->
-     * Descripción: Al Recibir Ubicacion. Mantiene captura BLE/GPS y notificación durante el recorrido
+     * Diseño lógico: Location p --> alRecibirUbicacion() --> Ninguna (sin retorno).
+     * Entrada: Location p.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Entrega o procesa una posición GPS recibida sin crear coordenadas ficticias.
      * -------------------- */
     @Override public void alRecibirUbicacion(Location p) {
         if(caducada() || !RouteManager.util(p)) return;
@@ -179,8 +194,10 @@ public final class RutaService extends Service implements CapturaLlaveroControll
     private long ultimoGps;
 
     /** --------------------
-     * Diseño lógico: m: MedicionAmbiental, rssi: Z --> alPrepararMedicion() -->
-     * Descripción: Al Preparar Medicion. Mantiene captura BLE/GPS y notificación durante el recorrido
+     * Diseño lógico: MedicionAmbiental m,int rssi --> alPrepararMedicion() --> Ninguna (sin retorno).
+     * Entrada: MedicionAmbiental m,int rssi.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Recibe una lectura de ozono validada para guardarla en la ruta y actualizar su estado.
      * -------------------- */
     @Override public void alPrepararMedicion(MedicionAmbiental m,int rssi) {
         if(!caducada()) {
@@ -191,8 +208,10 @@ public final class RutaService extends Service implements CapturaLlaveroControll
     }
 
     /** --------------------
-     * Diseño lógico: medicion: MedicionTemperatura --> alPrepararTemperatura() -->
-     * Descripción: Al Preparar Temperatura. Mantiene captura BLE/GPS y notificación durante el recorrido
+     * Diseño lógico: MedicionTemperatura medicion --> alPrepararTemperatura() --> Ninguna (sin retorno).
+     * Entrada: MedicionTemperatura medicion.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Recibe una temperatura validada para guardarla de forma independiente al ozono.
      * -------------------- */
     @Override public void alPrepararTemperatura(MedicionTemperatura medicion) {
         if (!caducada()) {
@@ -202,8 +221,10 @@ public final class RutaService extends Service implements CapturaLlaveroControll
     }
 
     /** --------------------
-     * Diseño lógico: detenerSensores() -->
-     * Descripción: Detener Sensores. Mantiene captura BLE/GPS y notificación durante el recorrido
+     * Diseño lógico: ninguna --> detenerSensores() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Cancela callbacks y escuchas BLE/GPS y descarta la posición transitoria.
      * -------------------- */
     private void detenerSensores() {
         handler.removeCallbacksAndMessages(null);
@@ -213,8 +234,10 @@ public final class RutaService extends Service implements CapturaLlaveroControll
     }
 
     /** --------------------
-     * Diseño lógico: onDestroy() -->
-     * Descripción: On Destroy. Mantiene captura BLE/GPS y notificación durante el recorrido
+     * Diseño lógico: ninguna --> onDestroy() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Libera los recursos y callbacks de la pantalla antes de destruirla.
      * -------------------- */
     @Override public void onDestroy() {
         detenerSensores();

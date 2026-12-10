@@ -11,10 +11,15 @@ const vistaParque = document.body.dataset.vista;
 const fechaParque = new Intl.DateTimeFormat('es-ES', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Europe/Madrid' });
 const horaParque = new Intl.DateTimeFormat('es-ES', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' });
 const numeroParque = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 2 });
-const unidadParque = unidad => unidad === 'C' ? '°C' : unidad;
-const valorParque = (valor, unidad) => numeroParque.format(valor) + ' ' + unidadParque(unidad);
+const unidadParque = /** Entrada: unidad. Salida: Text. Descripción: Traduce C a °C y conserva las demás unidades. */ unidad => unidad === 'C' ? '°C' : unidad;
+const valorParque = /** Entrada: valor, unidad. Salida: Text. Descripción: Compone el valor localizado y la unidad de la medición. */ (valor, unidad) => numeroParque.format(valor) + ' ' + unidadParque(unidad);
 
-/** Entrada: clave, valor y nota. Salida: ninguna; actualiza la tarjeta si existe. */
+/** --------------------
+ * Diseño lógico: clave, valor, nota = '' --> metricaParque() --> Ninguna (sin valor de retorno).
+ * Entrada: clave, valor, nota = ''.
+ * Salida: Ninguna (sin valor de retorno).
+ * Descripción: Ninguna; actualiza la tarjeta si existe.
+ * -------------------- */
 function metricaParque(clave, valor, nota = '') {
     const nodo = elemento('metrica-' + clave);
     if (!nodo) return;
@@ -22,7 +27,12 @@ function metricaParque(clave, valor, nota = '') {
     elemento('nota-' + clave).textContent = nota;
 }
 
-/** Entrada: texto y clase opcional. Salida: span con la etiqueta de estado. */
+/** --------------------
+ * Diseño lógico: texto, estilo = '' --> chapaParque() --> span con la etiqueta de estado.
+ * Entrada: texto, estilo = ''.
+ * Salida: span con la etiqueta de estado.
+ * Descripción: Devuelve chapa calculado a partir del estado y parámetros actuales.
+ * -------------------- */
 function chapaParque(texto, estilo = '') {
     const chapa = document.createElement('span');
     chapa.className = 'parque-badge ' + estilo;
@@ -30,7 +40,12 @@ function chapaParque(texto, estilo = '') {
     return chapa;
 }
 
-/** Entrada: etiqueta y función de clic. Salida: botón con su acción asociada. */
+/** --------------------
+ * Diseño lógico: texto, accion --> accionParque() --> botón con su acción asociada.
+ * Entrada: texto, accion.
+ * Salida: botón con su acción asociada.
+ * Descripción: Devuelve boton calculado a partir del estado y parámetros actuales.
+ * -------------------- */
 function accionParque(texto, accion) {
     const boton = document.createElement('button');
     boton.type = 'button';
@@ -40,7 +55,12 @@ function accionParque(texto, accion) {
     return boton;
 }
 
-/** Entrada: título, nodos, etiqueta y confirmación opcional. Salida: ninguna; abre el diálogo y gestiona su confirmación. */
+/** --------------------
+ * Diseño lógico: titulo, contenido, etiqueta = 'Aceptar', confirmar = null --> dialogoParque() --> Ninguna (sin valor de retorno).
+ * Entrada: titulo, contenido, etiqueta = 'Aceptar', confirmar = null.
+ * Salida: Ninguna (sin valor de retorno).
+ * Descripción: Ninguna; abre el diálogo y gestiona su confirmación.
+ * -------------------- */
 function dialogoParque(titulo, contenido, etiqueta = 'Aceptar', confirmar = null) {
     const dialogo = elemento('detalle-parque');
     const aviso = elemento('aviso-detalle');
@@ -71,7 +91,12 @@ function dialogoParque(titulo, contenido, etiqueta = 'Aceptar', confirmar = null
     dialogo.showModal();
 }
 
-/** Entrada: ninguna. Salida: promesa del equipo; actualiza nombre del parque y contadores. */
+/** --------------------
+ * Diseño lógico: ninguna --> cargarEquipoParque() --> promesa del equipo; actualiza nombre del parque y contadores.
+ * Entrada: ninguna.
+ * Salida: promesa del equipo; actualiza nombre del parque y contadores.
+ * Descripción: Promesa del equipo; actualiza nombre del parque y contadores.
+ * -------------------- */
 async function cargarEquipoParque() {
     try {
         const datos = await conSesion(() => logica.trabajadoresDelParque(Sesion.token()));

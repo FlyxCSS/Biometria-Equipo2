@@ -1,6 +1,6 @@
 /*
  * Nombre: logica-fake.test.cjs
- * Descripción: Comprobación automática de contratos, límites y aislamiento.
+ * Descripción: Comprueba método HTTP, token, JSON y propagación de errores del proxy web LogicaFake sin un servidor remoto.
  * Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
  * Fecha: 19/11/2026
  * Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
@@ -14,16 +14,17 @@ const { resolve } = require('node:path');
 
 
 /** --------------------
- * Diseño lógico: responder: Dato --> cliente() -->
- * Dato <--
- * Descripción: Cliente. Comprobación automática de contratos, límites y aislamiento
+ * Diseño lógico: responder --> cliente() --> Dato.
+ * Entrada: responder.
+ * Salida: Dato.
+ * Descripción: Construye un proxy con fetch controlado y registra las peticiones para comprobar método, credencial y cuerpo.
  * -------------------- */
 function cliente(responder) {
     const peticiones = [];
     const LogicaFake = runInNewContext(readFileSync(resolve(__dirname,
         '../../../frontend_business_logic/LogicaFake.js'), 'utf8') + '\nLogicaFake;', {
         AbortSignal,
-        fetch: async (url, opciones) => {
+        fetch: /** Entrada: URL, opciones. Salida: Promesa de respuesta controlada. Descripción: Registra la petición del proxy y devuelve la respuesta ficticia del caso de prueba. */ async (url, opciones) => {
             peticiones.push({ url, ...opciones });
             return responder();
         },
@@ -33,7 +34,7 @@ function cliente(responder) {
 
 test('operaciones con nombres de la lógica real envían método, token y JSON', async () => {
     const { logica, peticiones } = cliente(() => ({
-        ok: true, status: 200, json: async () => ({ ok: true, data: { aceptada: true } }),
+        ok: true, status: 200, json: /** Entrada: ninguna. Salida: Promesa de objeto JSON. Descripción: Devuelve el cuerpo JSON controlado por este escenario de prueba. */ async () => ({ ok: true, data: { aceptada: true } }),
     }));
     const datos = { correo: 'test@example.org' };
     const casos = [
@@ -64,14 +65,14 @@ test('operaciones con nombres de la lógica real envían método, token y JSON',
 
 test('GET de última medición conserva el estado vacío', async () => {
     const { logica } = cliente(() => ({
-        ok: true, status: 200, json: async () => ({ ok: true, data: { medicion: null } }),
+        ok: true, status: 200, json: /** Entrada: ninguna. Salida: Promesa de objeto JSON. Descripción: Devuelve el cuerpo JSON controlado por este escenario de prueba. */ async () => ({ ok: true, data: { medicion: null } }),
     }));
     assert.equal((await logica.ultimaMedicion('test', 3)).medicion, null);
 });
 
 test('errores conservan el estado HTTP y los campos para la interfaz', async () => {
     const { logica } = cliente(() => ({
-        ok: false, status: 401, json: async () => ({
+        ok: false, status: 401, json: /** Entrada: ninguna. Salida: Promesa de objeto JSON. Descripción: Devuelve el cuerpo JSON controlado por este escenario de prueba. */ async () => ({
             ok: false, error: { mensaje: 'Sesión caducada', campos: { correo: 'Inválido' } },
         }),
     }));
@@ -80,7 +81,7 @@ test('errores conservan el estado HTTP y los campos para la interfaz', async () 
 });
 
 test('JSON inválido y fallo de red se propagan como error', async () => {
-    const invalido = cliente(() => ({ json: async () => { throw new Error('HTML'); } }));
+    const invalido = cliente(() => ({ json: /** Entrada: ninguna. Salida: Promesa de objeto JSON. Descripción: Devuelve el cuerpo JSON controlado por este escenario de prueba. */ async () => { throw new Error('HTML'); } }));
     await assert.rejects(invalido.logica.iniciarSesion({}), /respuesta válida/);
     const sinRed = cliente(() => { throw new Error('Sin red'); });
     await assert.rejects(sinRed.logica.iniciarSesion({}), /contactar con el servidor/);

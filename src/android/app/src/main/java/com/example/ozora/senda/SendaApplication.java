@@ -1,10 +1,10 @@
 /*
  * Nombre: SendaApplication.java
- * Descripción: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Descripción: Inicializa el contexto de aplicación y la restauración de la sesión cifrada antes de abrir pantallas.
  * Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
  * Fecha: 19/11/2026
  * Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
- * Aportación: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Aportación: Integración de SendaApplication con sus consumidores de SENDA y documentación de sus entradas, resultados y errores.
  */
 package com.example.ozora.senda;
 
@@ -15,8 +15,10 @@ import com.example.ozora.senda.auth.SessionManager;
 public final class SendaApplication extends Application {
 
     /** --------------------
-     * Diseño lógico: onCreate() -->
-     * Descripción: On Create. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> onCreate() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Inicializa la pantalla o componente, recupera su estado y conecta sus controles y dependencias.
      * -------------------- */
     @Override public void onCreate() {
         super.onCreate();

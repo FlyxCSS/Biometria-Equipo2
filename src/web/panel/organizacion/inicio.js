@@ -10,7 +10,12 @@
 
 const PanelOrganizacion = {
     resumen:null, personas:[],vista:document.body.dataset.vista,
-    /** Entrada: ninguna. Salida: promesa con recursos propios y actualización de la vista. */
+    /** --------------------
+     * Diseño lógico: ninguna --> cargar() --> Promesa sin valor de retorno.
+     * Entrada: ninguna.
+     * Salida: Promesa sin valor de retorno.
+     * Descripción: Promesa con recursos propios y actualización de la vista.
+     * -------------------- */
     async cargar() {
         PanelOrganizacion.resumen=await conSesion(()=>logica.parquesOrganizacion(Sesion.token()));
         elemento('organizacion-nombre').textContent=PanelOrganizacion.resumen.organizacion;
@@ -20,7 +25,12 @@ const PanelOrganizacion = {
         }
         PanelOrganizacion.mostrar();
     },
-    /** Entrada: ninguna. Salida: tabla filtrada por nombre y, en guardabosques, parque. */
+    /** --------------------
+     * Diseño lógico: ninguna --> mostrar() --> tabla filtrada por nombre y, en guardabosques, parque.
+     * Entrada: ninguna.
+     * Salida: tabla filtrada por nombre y, en guardabosques, parque.
+     * Descripción: Devuelve estado calculado a partir del estado y parámetros actuales.
+     * -------------------- */
     mostrar() {
         const filas=elemento('filas-organizacion');if(!filas)return;filas.replaceChildren();
         const parques=PanelOrganizacion.vista==='parques',q=elemento('buscar-organizacion').value;
@@ -38,14 +48,24 @@ const PanelOrganizacion = {
         }
         elemento('aviso-organizacion').textContent=filas.childElementCount?`${filas.childElementCount} registros`:'No hay registros con estos filtros.';
     },
-    /** Entrada: parque opcional. Salida: formulario de nombre, ubicación y cupo entero libre. */
+    /** --------------------
+     * Diseño lógico: p=null --> editarParque() --> Ninguna (sin valor de retorno).
+     * Entrada: p=null.
+     * Salida: Ninguna (sin valor de retorno).
+     * Descripción: Formulario de nombre, ubicación y cupo entero libre.
+     * -------------------- */
     editarParque(p=null) {
         formularioPanel(p?'Editar parque':'Crear parque',[{nombre:'nombre',etiqueta:'Nombre'},{nombre:'ubicacion',etiqueta:'Ubicación'},{nombre:'cupo_llaveros',etiqueta:'Número máximo de llaveros',tipo:'number'}],async datos=>{
             datos.cupo_llaveros=Number(datos.cupo_llaveros);if(p)datos.id_parque=Number(p.id_parque);
             const r=await conSesion(()=>p?logica.actualizarParqueOrganizacion(Sesion.token(),datos):logica.crearParqueOrganizacion(Sesion.token(),datos));await PanelOrganizacion.cargar();mensaje(r.mensaje);
         },p||{cupo_llaveros:0},`Disponibles para distribuir: ${PanelOrganizacion.resumen.disponibles}. El cupo no puede ser inferior a los llaveros ya asignados.`);
     },
-    /** Entrada: jefe opcional. Salida: formulario de alta por correo o edición y reasignación autorizada. */
+    /** --------------------
+     * Diseño lógico: j=null --> editarJefe() --> Ninguna (sin valor de retorno).
+     * Entrada: j=null.
+     * Salida: Ninguna (sin valor de retorno).
+     * Descripción: Formulario de alta por correo o edición y reasignación autorizada.
+     * -------------------- */
     editarJefe(j=null) {
         const campos=[{nombre:'nombre',etiqueta:'Nombre'},{nombre:'correo',etiqueta:'Correo electrónico',tipo:'email'},{nombre:'id_parque',etiqueta:'Parque',opciones:PanelOrganizacion.resumen.parques.map(p=>({valor:p.id_parque,texto:p.nombre}))}];
         if(j)campos.push({nombre:'activo',etiqueta:'Estado de la cuenta',opciones:[{valor:'1',texto:'Activa'},{valor:'0',texto:'Inactiva'}]});
@@ -55,7 +75,12 @@ const PanelOrganizacion = {
             const r=await conSesion(()=>j?logica.actualizarJefeParqueOrganizacion(Sesion.token(),datos):logica.crearJefeParqueOrganizacion(Sesion.token(),datos));await PanelOrganizacion.cargar();mensaje(r.mensaje);
         },j?{...j,correo:j.email,activo:Number(j.activo)?'1':'0'}:{id_parque:PanelOrganizacion.resumen.parques[0].id_parque},j?'Puedes cambiar su parque o activar y desactivar la cuenta.':'Recibirá un enlace para establecer su contraseña.');
     },
-    /** Entrada: ninguna. Salida: resumen real, medias por parque y gráficos de evolución. */
+    /** --------------------
+     * Diseño lógico: ninguna --> inicio() --> Promesa sin valor de retorno.
+     * Entrada: ninguna.
+     * Salida: Promesa sin valor de retorno.
+     * Descripción: Resumen real, medias por parque y gráficos de evolución.
+     * -------------------- */
     async inicio() {
         const r=PanelOrganizacion.resumen;
         const [guardas,ambiental,total]=await Promise.all([

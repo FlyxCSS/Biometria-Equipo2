@@ -16,15 +16,16 @@ const VERSION_PROTOCOLO = '2025-06-18';
 class ErrorHerramienta extends Error {}
 
 /** --------------------
- * Diseño lógico: nombre: Text, version: Text, herramientas: [Herramienta] --> servirMcp() -->
+ * Diseño lógico: nombre, version, herramientas --> servirMcp() --> Resultado de la operación descrita; conserva sus errores y valores de ausencia.
+ * Entrada: nombre, version, herramientas.
+ * Salida: Resultado de la operación descrita; conserva sus errores y valores de ausencia.
  * Descripción: Atiende el protocolo MCP por stdin/stdout. Cada herramienta: { name, description, inputSchema, ejecutar(args) }.
- * stdout solo transporta mensajes del protocolo; los registros van a stderr.
  * -------------------- */
 function servirMcp(nombre, version, herramientas) {
     const porNombre = new Map(herramientas.map((h) => [h.name, h]));
-    const enviar = (mensaje) => process.stdout.write(JSON.stringify(mensaje) + '\n');
-    const responder = (id, result) => enviar({ jsonrpc: '2.0', id, result });
-    const fallar = (id, code, message) => enviar({ jsonrpc: '2.0', id, error: { code, message } });
+    const enviar = /** Entrada: mensaje JSON-RPC. Salida: Ninguna. Descripción: Serializa y escribe un mensaje JSON-RPC por stdout. */ (mensaje) => process.stdout.write(JSON.stringify(mensaje) + '\n');
+    const responder = /** Entrada: id, result. Salida: Ninguna. Descripción: Envía el resultado JSON-RPC asociado a la petición. */ (id, result) => enviar({ jsonrpc: '2.0', id, result });
+    const fallar = /** Entrada: id, código, mensaje. Salida: Ninguna. Descripción: Envía un error JSON-RPC sin presentarlo como resultado válido. */ (id, code, message) => enviar({ jsonrpc: '2.0', id, error: { code, message } });
 
     const entrada = readline.createInterface({ input: process.stdin, crlfDelay: Infinity });
     entrada.on('line', async (linea) => {
@@ -69,8 +70,9 @@ function servirMcp(nombre, version, herramientas) {
 }
 
 /** --------------------
- * Diseño lógico: url: Text, opciones: Dato --> pedirJson() -->
- * Dato <--
+ * Diseño lógico: url, opciones = {} --> pedirJson() --> Dato.
+ * Entrada: url, opciones = {}.
+ * Salida: Dato.
  * Descripción: GET con tiempo límite; traduce fallos de red a ErrorHerramienta legible para el modelo.
  * -------------------- */
 async function pedirJson(url, opciones = {}) {
@@ -85,7 +87,12 @@ async function pedirJson(url, opciones = {}) {
     return { estado: respuesta.status, ok: respuesta.ok, cuerpo };
 }
 
-/** Valida un número dentro de un rango o usa el valor por defecto. */
+/** --------------------
+ * Diseño lógico: valor, minimo, maximo, porDefecto, nombre --> numero() --> Resultado de la operación descrita; conserva sus errores y valores de ausencia.
+ * Entrada: valor, minimo, maximo, porDefecto, nombre.
+ * Salida: Resultado de la operación descrita; conserva sus errores y valores de ausencia.
+ * Descripción: Valida un número dentro de un rango o usa el valor por defecto.
+ * -------------------- */
 function numero(valor, minimo, maximo, porDefecto, nombre) {
     if (valor === undefined || valor === null) return porDefecto;
     const n = Number(valor);

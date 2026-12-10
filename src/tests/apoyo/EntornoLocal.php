@@ -9,7 +9,9 @@
  */
 
 /** --------------------
- * Diseño lógico: ninguna --> prepararEntornoLocal() --> entorno de pruebas preparado.
+ * Diseño lógico: ninguna --> prepararEntornoLocal() --> Ninguna (sin retorno).
+ * Entrada: ninguna.
+ * Salida: Ninguna (sin retorno).
  * Descripción: Detecta la instalación local y reinicia PHP con su INI si hace falta; conserva argumentos y código de salida.
  * -------------------- */
 function prepararEntornoLocal(): void {

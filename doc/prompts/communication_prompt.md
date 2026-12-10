@@ -10,9 +10,11 @@ Implementa de forma completa `src/communication/` a partir de `doc/communication
 - Consulta `doc/business_logic_design.md` para sus contratos y límites.
 - Consulta `doc/config_design.md` para sus contratos y límites.
 
-## /specify · Criterios de aceptación
+## /specify · Criterios de aceptación del Sprint 3
 
-Mantener ServidorRest, ContextoWeb y el wrapper Plesk. Resolver la credencial a identidad, invocar negocio y adaptar errores sin cambiar el contrato observable. ContextoWeb no contiene reglas de autorización ni consultas de dominio.
+Validar método, ruta, Bearer, tamaño y objeto JSON. Mantener el contrato ok/data/error y traducir errores sin trasladar reglas del dominio al adaptador. Incluir rutas de organizaciones/cuentas, parques/cupos, jefes, vínculos, consultas, datos y recorridos.
+
+Distinguir las HU de gestión del Sprint 3 de los adelantos HU-06/08/12/13 del Sprint 4 según README.md. Las reglas vigentes están en el diseño actualizado; no reproducir restricciones obsoletas de Sprint 0/2.
 
 ## /plan · Estrategia
 

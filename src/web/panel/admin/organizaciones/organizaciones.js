@@ -1,6 +1,21 @@
+
+/*
+ * Nombre: organizaciones.js
+ * Descripción: Conecta el formulario y listado administrativos de organizaciones del panel heredado.
+ * Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
+ * Fecha: 10/12/2026
+ * Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
+ * Aportación: Integración de organizaciones con sus consumidores de SENDA y documentación de sus entradas, resultados y errores.
+ */
 /* HU-01. Listado, indicadores, ficha y alta mediante LogicaFake. */
 'use strict';
 const OrganizacionesAdmin = {
+    /** --------------------
+     * Diseño lógico: ninguna --> iniciar() --> Ninguna (sin valor de retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin valor de retorno).
+     * Descripción: Conecta formularios y filtros y carga los datos de organizaciones.
+     * -------------------- */
     iniciar() {
         elemento('form-organizacion').addEventListener('submit', evento => Admin.registrar(evento, datos =>
             conSesion(() => logica.registrarOrganizacion(Sesion.token(), {
@@ -10,6 +25,12 @@ const OrganizacionesAdmin = {
                 contrasena_inicial: datos.get('contrasena_inicial'),
             }))));
     },
+    /** --------------------
+     * Diseño lógico: ninguna --> mostrar() --> Ninguna (sin valor de retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin valor de retorno).
+     * Descripción: Aplica la búsqueda y construye las filas y acciones de organizaciones.
+     * -------------------- */
     mostrar() {
         const r = Admin.resumen;
         Admin.metrica('organizaciones', r.organizaciones, `${r.activas} activas · Con acceso`);

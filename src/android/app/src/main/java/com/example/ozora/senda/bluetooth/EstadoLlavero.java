@@ -1,10 +1,10 @@
 /*
  * Nombre: EstadoLlavero.java
- * Descripción: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Descripción: Conserva por dispositivo la última telemetría y determina su vigencia sin inventar batería o temperatura.
  * Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
  * Fecha: 19/11/2026
  * Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
- * Aportación: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Aportación: Integración de EstadoLlavero con sus consumidores de SENDA y documentación de sus entradas, resultados y errores.
  */
 package com.example.ozora.senda.bluetooth;
 
@@ -18,8 +18,10 @@ public final class EstadoLlavero {
     private long instanteTemperatura = -1, instanteBateria = -1;
 
     /** --------------------
-     * Diseño lógico: reiniciar() -->
-     * Descripción: Reiniciar. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> reiniciar() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Descarta dispositivo, valores y marcas de tiempo de la telemetría compartida.
      * -------------------- */
     public synchronized void reiniciar() {
         sensor = null; temperatura = null; bateria = null;
@@ -27,8 +29,10 @@ public final class EstadoLlavero {
     }
 
     /** --------------------
-     * Diseño lógico: trama: IBeaconParserResultado, ahora: Z --> actualizar() -->
-     * Descripción: Actualizar. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: IBeaconParser.Resultado trama, long ahora --> actualizar() --> Ninguna (sin retorno).
+     * Entrada: IBeaconParser.Resultado trama, long ahora.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Cambia de dispositivo cuando es necesario y conserva temperatura o batería con su instante de recepción.
      * -------------------- */
     public synchronized void actualizar(IBeaconParser.Resultado trama, long ahora) {
         if (trama == null || trama.nombreBle == null || ahora < 0) return;
@@ -38,9 +42,10 @@ public final class EstadoLlavero {
     }
 
     /** --------------------
-     * Diseño lógico: seleccionado: Text, instante: Z, ahora: Z --> vigente() -->
-     * B <--
-     * Descripción: Vigente. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: String seleccionado, long instante, long ahora --> vigente() --> boolean.
+     * Entrada: String seleccionado, long instante, long ahora.
+     * Salida: boolean.
+     * Descripción: Devuelve seleccionado != null && seleccionado.equalsIgnoreCase(sensor) calculado a partir del estado y parámetros actuales.
      * -------------------- */
     private boolean vigente(String seleccionado, long instante, long ahora) {
         return seleccionado != null && seleccionado.equalsIgnoreCase(sensor)
@@ -48,18 +53,20 @@ public final class EstadoLlavero {
     }
 
     /** --------------------
-     * Diseño lógico: seleccionado: Text, ahora: Z --> temperatura() -->
-     * R <--
-     * Descripción: Temperatura. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: String seleccionado, long ahora --> temperatura() --> Double.
+     * Entrada: String seleccionado, long ahora.
+     * Salida: Double.
+     * Descripción: Devuelve vigente(seleccionado, instanteTemperatura, ahora) ? temperatura : null calculado a partir del estado y parámetros actuales.
      * -------------------- */
     public synchronized Double temperatura(String seleccionado, long ahora) {
         return vigente(seleccionado, instanteTemperatura, ahora) ? temperatura : null;
     }
 
     /** --------------------
-     * Diseño lógico: seleccionado: Text, ahora: Z --> bateria() -->
-     * Z <--
-     * Descripción: Bateria. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: String seleccionado, long ahora --> bateria() --> Integer.
+     * Entrada: String seleccionado, long ahora.
+     * Salida: Integer.
+     * Descripción: Devuelve vigente(seleccionado, instanteBateria, ahora) ? bateria : null calculado a partir del estado y parámetros actuales.
      * -------------------- */
     public synchronized Integer bateria(String seleccionado, long ahora) {
         return vigente(seleccionado, instanteBateria, ahora) ? bateria : null;

@@ -44,8 +44,10 @@ public final class AccountActivity extends FieldScreen {
 
 
     /** --------------------
-     * Diseño lógico: abrirCamara() -->
-     * Descripción: Abrir Camara. Edita datos locales y sincroniza la fotografía de la cuenta
+     * Diseño lógico: ninguna --> abrirCamara() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Prepara la captura de una fotografía y solicita el permiso de cámara cuando es necesario.
      * -------------------- */
     private void abrirCamara() {
         if (busy) return;
@@ -63,8 +65,10 @@ public final class AccountActivity extends FieldScreen {
 
 
     /** --------------------
-     * Diseño lógico: elegirFoto() -->
-     * Descripción: Elegir Foto. Edita datos locales y sincroniza la fotografía de la cuenta
+     * Diseño lógico: ninguna --> elegirFoto() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Abre el selector de imágenes para usar una fotografía existente como perfil.
      * -------------------- */
     private void elegirFoto() {
         if (busy) return;
@@ -77,9 +81,10 @@ public final class AccountActivity extends FieldScreen {
     /** Rotación EXIF de las fotos de cámara, para que el avatar no salga girado. */
 
     /** --------------------
-     * Diseño lógico: uri: Uri --> rotacion() -->
-     * Z <--
-     * Descripción: Rotacion. Edita datos locales y sincroniza la fotografía de la cuenta
+     * Diseño lógico: Uri uri --> rotacion() --> int.
+     * Entrada: Uri uri.
+     * Salida: int.
+     * Descripción: Lee la orientación EXIF de la fotografía para corregir su presentación.
      * -------------------- */
     private int rotacion(Uri uri) {
         try (java.io.InputStream input = getContentResolver().openInputStream(uri)) {
@@ -94,8 +99,10 @@ public final class AccountActivity extends FieldScreen {
 
 
     /** --------------------
-     * Diseño lógico: uri: Uri --> procesarFoto() -->
-     * Descripción: Procesar Foto. Edita datos locales y sincroniza la fotografía de la cuenta
+     * Diseño lógico: Uri uri --> procesarFoto() --> Ninguna (sin retorno).
+     * Entrada: Uri uri.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Decodifica, orienta y reduce la imagen seleccionada antes de preparar su vista previa.
      * -------------------- */
     private void procesarFoto(Uri uri) {
                 if (uri == null || session == null || busy) return;
@@ -151,8 +158,10 @@ public final class AccountActivity extends FieldScreen {
     /** Sube la foto al servidor (USUARIOS.foto_perfil) en cuanto se elige; solo se da por guardada si responde OK. */
 
     /** --------------------
-     * Diseño lógico: encoded: Text --> subirFoto() -->
-     * Descripción: Subir Foto. Edita datos locales y sincroniza la fotografía de la cuenta
+     * Diseño lógico: String encoded --> subirFoto() --> Ninguna (sin retorno).
+     * Entrada: String encoded.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Envía la fotografía preparada al perfil remoto y muestra el resultado de la operación.
      * -------------------- */
     private void subirFoto(String encoded) {
         try {
@@ -186,11 +195,15 @@ public final class AccountActivity extends FieldScreen {
 
 
     /** --------------------
-     * Diseño lógico: context: androidcontentContext, session: SessionManager --> preferences() --x
-     * Preferencias <--
+     * Diseño lógico: context: androidcontentContext, session: SessionManager --> preferences() --x  * Preferencias <--
      * Descripción: Preferences. Edita datos locales y sincroniza la fotografía de la cuenta
      * -------------------- */
-    /** El lápiz pone el cursor al final del campo y abre el teclado. */
+    /** --------------------
+     * Diseño lógico: int lapiz, int campo --> editarConLapiz() --> Ninguna (sin retorno).
+     * Entrada: int lapiz, int campo.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: El lápiz pone el cursor al final del campo y abre el teclado.
+     * -------------------- */
     private void editarConLapiz(int lapiz, int campo) {
         findViewById(lapiz).setOnClickListener(v -> {
             EditText field = findViewById(campo);
@@ -201,14 +214,22 @@ public final class AccountActivity extends FieldScreen {
         });
     }
 
+    /** --------------------
+     * Diseño lógico: android.content.Context context, SessionManager session --> preferences() --> SharedPreferences.
+     * Entrada: android.content.Context context, SessionManager session.
+     * Salida: SharedPreferences.
+     * Descripción: Abre las preferencias locales separadas por trabajador y parque.
+     * -------------------- */
     public static SharedPreferences preferences(android.content.Context context, SessionManager session) {
         return context.getSharedPreferences("campo-" + session.worker.id + "-" + session.worker.parkId,
                 MODE_PRIVATE);
     }
 
     /** --------------------
-     * Diseño lógico: state: EstadoVista --> onCreate() -->
-     * Descripción: On Create. Edita datos locales y sincroniza la fotografía de la cuenta
+     * Diseño lógico: Bundle state --> onCreate() --> Ninguna (sin retorno).
+     * Entrada: Bundle state.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Inicializa la pantalla o componente, recupera su estado y conecta sus controles y dependencias.
      * -------------------- */
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -249,8 +270,10 @@ public final class AccountActivity extends FieldScreen {
     }
 
     /** --------------------
-     * Diseño lógico: onStart() -->
-     * Descripción: On Start. Edita datos locales y sincroniza la fotografía de la cuenta
+     * Diseño lógico: ninguna --> onStart() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Reanuda las escuchas o refrescos que deben ejecutarse mientras la pantalla está visible.
      * -------------------- */
     @Override protected void onStart() {
         super.onStart();
@@ -258,8 +281,10 @@ public final class AccountActivity extends FieldScreen {
     }
 
     /** --------------------
-     * Diseño lógico: state: EstadoVista --> onSaveInstanceState() -->
-     * Descripción: On Save Instance State. Edita datos locales y sincroniza la fotografía de la cuenta
+     * Diseño lógico: Bundle state --> onSaveInstanceState() --> Ninguna (sin retorno).
+     * Entrada: Bundle state.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Guarda los campos de estado de esta pantalla para recuperarlos tras una recreación.
      * -------------------- */
     @Override protected void onSaveInstanceState(Bundle state) {
         super.onSaveInstanceState(state);
@@ -267,8 +292,10 @@ public final class AccountActivity extends FieldScreen {
     }
 
     /** --------------------
-     * Diseño lógico: showPhoto() -->
-     * Descripción: Show Photo. Edita datos locales y sincroniza la fotografía de la cuenta
+     * Diseño lógico: ninguna --> showPhoto() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Carga la fotografía de perfil recibida o muestra la alternativa sin imagen.
      * -------------------- */
     private void showPhoto() {
         ImageView view = findViewById(R.id.profile_photo);
@@ -287,8 +314,10 @@ public final class AccountActivity extends FieldScreen {
 
 
     /** --------------------
-     * Diseño lógico: view: ImageView, foto: Text --> mostrarFoto() --x
-     * Descripción: Mostrar Foto. Edita datos locales y sincroniza la fotografía de la cuenta
+     * Diseño lógico: ImageView view, String foto --> mostrarFoto() --> Ninguna (sin retorno).
+     * Entrada: ImageView view, String foto.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Actualiza la imagen visible de la cuenta con la fotografía preparada.
      * -------------------- */
     public static void mostrarFoto(ImageView view, String foto) {
         view.setImageResource(R.drawable.account_avatar);
@@ -302,8 +331,10 @@ public final class AccountActivity extends FieldScreen {
     }
 
     /** --------------------
-     * Diseño lógico: save() -->
-     * Descripción: Save. Edita datos locales y sincroniza la fotografía de la cuenta
+     * Diseño lógico: ninguna --> save() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Guarda los ajustes locales de la cuenta y conserva separados los cambios de fotografía remota.
      * -------------------- */
     private void save() {
         if (SessionManager.current() != session) { finish(); return; }
@@ -350,8 +381,10 @@ public final class AccountActivity extends FieldScreen {
 
 
     /** --------------------
-     * Diseño lógico: security() -->
-     * Descripción: Security. Edita datos locales y sincroniza la fotografía de la cuenta
+     * Diseño lógico: ninguna --> security() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Presenta las opciones de contraseña, permisos y seguridad de la cuenta.
      * -------------------- */
     private void security() {
         setContentView(R.layout.activity_security);
@@ -367,8 +400,10 @@ public final class AccountActivity extends FieldScreen {
     }
 
     /** --------------------
-     * Diseño lógico: current: Text, next: Text, confirm: Text --> changePassword() -->
-     * Descripción: Change Password. Edita datos locales y sincroniza la fotografía de la cuenta
+     * Diseño lógico: EditText current, EditText next, EditText confirm --> changePassword() --> Ninguna (sin retorno).
+     * Entrada: EditText current, EditText next, EditText confirm.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Valida los campos de contraseña y solicita al servidor el cambio autenticado.
      * -------------------- */
     private void changePassword(EditText current, EditText next, EditText confirm) {
         if (busy) return;

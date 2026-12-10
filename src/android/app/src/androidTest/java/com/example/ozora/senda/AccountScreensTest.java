@@ -1,10 +1,10 @@
 /*
  * Nombre: AccountScreensTest.java
- * Descripción: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Descripción: Verifica prefs, open, section, llaveroSinVincularDesvinculacionYAjustesDelPerfil, unRecorridoActivoImpideDesvincularYLaRecepcionCaduca con fixtures de instrumentación Android.
  * Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
  * Fecha: 19/11/2026
  * Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
- * Aportación: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Aportación: Casos de regresión de AccountScreens y comprobación de sus errores y límites.
  */
 package com.example.ozora.senda;
 
@@ -35,28 +35,34 @@ public class AccountScreensTest {
     private final Worker worker = new Worker(2147478000, 2147478000, "Trabajadora de prueba");
 
     /** --------------------
-     * Diseño lógico: prefs() -->
-     * Preferencias <--
-     * Descripción: Prefs. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> prefs() --> SharedPreferences.
+     * Entrada: ninguna.
+     * Salida: SharedPreferences.
+     * Descripción: Comprueba el escenario «prefs» mediante las aserciones y fixtures de esta prueba.
      * -------------------- */
     private SharedPreferences prefs() { return context.getSharedPreferences("campo-" + worker.id + "-" + worker.parkId, Context.MODE_PRIVATE); }
 
     /** --------------------
-     * Diseño lógico: open() -->
-     * Descripción: Open. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> open() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Prepara el entorno y las dependencias aisladas requeridas por las comprobaciones de esta suite.
      * -------------------- */
     private void open() { SessionManager.open(worker, Long.MAX_VALUE, "solo-prueba-local"); }
 
     /** --------------------
-     * Diseño lógico: tab: Z --> section() -->
-     * Navegacion <--
-     * Descripción: Section. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: int tab --> section() --> Intent.
+     * Entrada: int tab.
+     * Salida: Intent.
+     * Descripción: Comprueba el escenario «section» mediante las aserciones y fixtures de esta prueba.
      * -------------------- */
     private Intent section(int tab) { return new Intent(context, MainActivity.class).putExtra(MainActivity.EXTRA_SECTION, tab); }
 
     /** --------------------
-     * Diseño lógico: llaveroSinVincularDesvinculacionYAjustesDelPerfil() -->
-     * Descripción: Llavero Sin Vincular Desvinculacion YAjustes Del Perfil. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> llaveroSinVincularDesvinculacionYAjustesDelPerfil() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Comprueba el escenario «llavero sin vincular desvinculacion yajustes del perfil» mediante las aserciones y fixtures de esta prueba.
      * -------------------- */
     @Test public void llaveroSinVincularDesvinculacionYAjustesDelPerfil() throws Exception {
         prefs().edit().clear().commit();
@@ -99,8 +105,10 @@ public class AccountScreensTest {
     }
 
     /** --------------------
-     * Diseño lógico: unRecorridoActivoImpideDesvincularYLaRecepcionCaduca() -->
-     * Descripción: Un Recorrido Activo Impide Desvincular YLa Recepcion Caduca. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> unRecorridoActivoImpideDesvincularYLaRecepcionCaduca() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Comprueba el escenario «un recorrido activo impide desvincular yla recepcion caduca» mediante las aserciones y fixtures de esta prueba.
      * -------------------- */
     @Test public void unRecorridoActivoImpideDesvincularYLaRecepcionCaduca() throws Exception {
         open();
@@ -125,8 +133,10 @@ public class AccountScreensTest {
     }
 
     /** --------------------
-     * Diseño lógico: name: Text --> capture() -->
-     * Descripción: Capture. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: String name --> capture() --> Ninguna (sin retorno).
+     * Entrada: String name.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Guarda una captura de la pantalla de prueba con el nombre recibido para inspección visual.
      * -------------------- */
     private void capture(String name) throws Exception {
         android.app.Instrumentation i = InstrumentationRegistry.getInstrumentation();

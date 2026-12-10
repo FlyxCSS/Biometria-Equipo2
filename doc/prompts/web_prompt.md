@@ -9,9 +9,11 @@ Implementa de forma completa `src/web/` a partir de `doc/web_design.md`. Respons
 - Lee `doc/web_design.md` y `doc/materiales/referencias/plantilla-sdd.md`.
 - Consulta `doc/frontend_business_logic_design.md` para sus contratos y límites.
 
-## /specify · Criterios de aceptación
+## /specify · Criterios de aceptación del Sprint 3
 
-Separar markup/estilos/eventos y proxy. Mantener OZORA pública, acceso SENDA, recuperación, primer cambio, panel y alta de trabajadores. No añadir una pantalla web de temperatura que no esté diseñada ni alterar las unidades de la lectura O3.
+Conservar paneles de administrador, organización y jefe, acceso por rol, estadísticas, comparación, rutas y formularios. Consultas con modal de creación y chat propio a la derecha por id_autor. Cupos y vinculados distintos; estado de la cuenta en organizaciones. Inputs coherentes, panel interno desplazable y colores de estado.
+
+Distinguir las HU de gestión del Sprint 3 de los adelantos HU-06/08/12/13 del Sprint 4 según README.md. Las reglas vigentes están en el diseño actualizado; no reproducir restricciones obsoletas de Sprint 0/2.
 
 ## /plan · Estrategia
 

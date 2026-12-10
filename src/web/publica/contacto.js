@@ -23,13 +23,14 @@ const PACKS = {
     50: { nombre: 'Red', precio: '5.750 €/año', unidad: '115 € por llavero y año',
         incluye: ['50 llaveros SENDA REV07', 'Todo lo del pack Parque', 'Soporte prioritario', 'Formación presencial', 'Sustitución de llaveros averiados'] },
 };
-const lineaPack = cupo => `Nos interesa el pack ${PACKS[cupo].nombre} de ${cupo} llaveros (${PACKS[cupo].precio}).`;
+const lineaPack = /** Entrada: pack. Salida: Text. Descripción: Compone la línea del interés comercial del pack en el formulario de contacto. */ cupo => `Nos interesa el pack ${PACKS[cupo].nombre} de ${cupo} llaveros (${PACKS[cupo].precio}).`;
 const LINEA_GENERADA = /^Nos interesa el pack \S+ de \d+ llaveros \([^)]*\)\.\n?/;
 
 /** --------------------
- * Diseño lógico: cupo: Text --> elegirPack() -->
+ * Diseño lógico: cupo --> elegirPack() --> Ninguna (sin valor de retorno).
+ * Entrada: cupo.
+ * Salida: Ninguna (sin valor de retorno).
  * Descripción: Muestra el resumen del pack y pone su línea al principio del mensaje, sustituyendo la anterior.
- *              «Sin decidir» ('') quita la línea y el resumen.
  * -------------------- */
 function elegirPack(cupo) {
     const pack = PACKS[cupo];
@@ -65,9 +66,10 @@ if (PACKS[packInicial]) {
 }
 
 /** --------------------
- * Diseño lógico: evento: Dato --> solicitarInformacion() -->
- * Dato <--
- * Descripción: Guarda la solicitud en el servidor y solo confirma cuando este la acepta
+ * Diseño lógico: evento --> solicitarInformacion() --> Dato.
+ * Entrada: evento.
+ * Salida: Dato.
+ * Descripción: Guarda la solicitud en el servidor y solo confirma cuando este la acepta.
  * -------------------- */
 async function solicitarInformacion(evento) {
     evento.preventDefault();

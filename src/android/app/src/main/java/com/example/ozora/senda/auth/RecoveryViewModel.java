@@ -1,10 +1,10 @@
 /*
  * Nombre: RecoveryViewModel.java
- * Descripción: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Descripción: Mantiene el paso, espera y mensajes de recuperación durante cambios de configuración y ejecuta la red fuera de la interfaz.
  * Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
  * Fecha: 19/11/2026
  * Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
- * Aportación: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Aportación: Integración de RecoveryViewModel con sus consumidores de SENDA y documentación de sus entradas, resultados y errores.
  */
 package com.example.ozora.senda.auth;
 
@@ -28,9 +28,10 @@ public final class RecoveryViewModel extends AndroidViewModel {
         final String message;
 
         /** --------------------
-         * Diseño lógico: step: Step, busy: B, message: Text --> State() -->
-         * State <--
-         * Descripción: Construye State. Aplicación de campo: acceso, captura, recorridos y presentación Android
+         * Diseño lógico: Step step, boolean busy, String message --> State() --> State.
+         * Entrada: Step step, boolean busy, String message.
+         * Salida: State.
+         * Descripción: Inicializa step, busy, message con las dependencias y valores recibidos.
          * -------------------- */
         State(Step step, boolean busy, String message) {
             this.step = step; this.busy = busy; this.message = message;
@@ -40,34 +41,42 @@ public final class RecoveryViewModel extends AndroidViewModel {
     private final ExecutorService network = Executors.newSingleThreadExecutor();
 
     /** --------------------
-     * Diseño lógico: application: Application --> RecoveryViewModel() -->
-     * RecoveryViewModel <--
-     * Descripción: Construye RecoveryViewModel. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: Application application --> RecoveryViewModel() --> RecoveryViewModel.
+     * Entrada: Application application.
+     * Salida: RecoveryViewModel.
+     * Descripción: Construye la instancia con las dependencias recibidas y prepara su estado inicial.
      * -------------------- */
     public RecoveryViewModel(Application application) { super(application); }
 
     /** --------------------
-     * Diseño lógico: observe() -->
-     * LiveDataState <--
-     * Descripción: Observe. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> observe() --> LiveData<State>.
+     * Entrada: ninguna.
+     * Salida: LiveData<State>.
+     * Descripción: Expone el estado observable de recuperación sin iniciar una petición.
      * -------------------- */
     LiveData<State> observe() { return state; }
 
     /** --------------------
-     * Diseño lógico: showLink() -->
-     * Descripción: Show Link. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> showLink() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Cambia al paso de enlace cuando no hay una operación en curso.
      * -------------------- */
     void showLink() { if (!state.getValue().busy) state.setValue(new State(Step.LINK, false, "")); }
 
     /** --------------------
-     * Diseño lógico: showEmail() -->
-     * Descripción: Show Email. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> showEmail() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Cambia al paso de solicitud por correo cuando no hay una operación en curso.
      * -------------------- */
     void showEmail() { if (!state.getValue().busy) state.setValue(new State(Step.EMAIL, false, "")); }
 
     /** --------------------
-     * Diseño lógico: email: Text --> request() -->
-     * Descripción: Request. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: String email --> request() --> Ninguna (sin retorno).
+     * Entrada: String email.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Solicita el enlace de recuperación fuera del hilo principal y publica espera o error.
      * -------------------- */
     void request(String email) {
         if (state.getValue().busy) return;
@@ -86,8 +95,10 @@ public final class RecoveryViewModel extends AndroidViewModel {
     }
 
     /** --------------------
-     * Diseño lógico: token: Text, password: Text --> reset() -->
-     * Descripción: Reset. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: String token, String password --> reset() --> Ninguna (sin retorno).
+     * Entrada: String token, String password.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Consume el token con la nueva contraseña y publica el resultado del restablecimiento.
      * -------------------- */
     void reset(String token, String password) {
         if (state.getValue().busy) return;
@@ -105,8 +116,10 @@ public final class RecoveryViewModel extends AndroidViewModel {
     }
 
     /** --------------------
-     * Diseño lógico: onCleared() -->
-     * Descripción: On Cleared. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> onCleared() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Cierra el ejecutor de red al destruirse el modelo de la pantalla.
      * -------------------- */
     @Override protected void onCleared() { network.shutdown(); }
 }

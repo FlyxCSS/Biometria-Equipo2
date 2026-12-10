@@ -1,10 +1,10 @@
 /*
  * Nombre: HistoryScreen.java
- * Descripción: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Descripción: Consulta y pagina el historial remoto del trabajador, filtra la medida y dibuja su evolución.
  * Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
  * Fecha: 19/11/2026
  * Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
- * Aportación: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Aportación: Integración de HistoryScreen con sus consumidores de SENDA y documentación de sus entradas, resultados y errores.
  */
 package com.example.ozora.senda.ui;
 
@@ -40,9 +40,10 @@ public final class HistoryScreen {
     private String next;
 
     /** --------------------
-     * Diseño lógico: activity: Activity, root: Vista, session: SessionManager --> HistoryScreen() -->
-     * HistoryScreen <--
-     * Descripción: Construye HistoryScreen. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: Activity activity, View root, SessionManager session --> HistoryScreen() --> HistoryScreen.
+     * Entrada: Activity activity, View root, SessionManager session.
+     * Salida: HistoryScreen.
+     * Descripción: Inicializa activity, root, session con las dependencias y valores recibidos.
      * -------------------- */
     public HistoryScreen(Activity activity, View root, SessionManager session) {
         this.activity=activity; this.root=root; this.session=session;
@@ -70,16 +71,20 @@ public final class HistoryScreen {
     }
 
     /** --------------------
-     * Diseño lógico: close() -->
-     * Descripción: Close. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> close() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Invalida las peticiones pendientes para que no actualicen una pantalla cerrada.
      * -------------------- */
     public void close() { closed=true; generation++; chartGeneration++; }
 
     /** Agrupa las lecturas locales por hora, día, semana o mes; sin datos inventados. */
 
     /** --------------------
-     * Diseño lógico: chart() -->
-     * Descripción: Chart. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> chart() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Consulta muestras del periodo en segundo plano y actualiza barras y media si la petición sigue vigente.
      * -------------------- */
     private void chart() {
         int request=++chartGeneration;
@@ -163,10 +168,10 @@ public final class HistoryScreen {
     private static final int PAGINAS_GRAFICO = 300;
 
     /** --------------------
-     * Diseño lógico: app: Entorno, temp: B, desde: Z --> muestras() --x
-     * [[instante, valor]] <--
+     * Diseño lógico: android.content.Context app, boolean temp, long desde --> muestras() --> List<double[]>.
+     * Entrada: android.content.Context app, boolean temp, long desde.
+     * Salida: List<double[]>.
      * Descripción: Lecturas de la cuenta en el periodo, pedidas al servidor (iguales en cualquier móvil).
-     * Temperatura en C, ozono en ppb
      * -------------------- */
     private List<double[]> muestras(android.content.Context app, boolean temp, long desde) throws Exception {
         List<double[]> salida=new ArrayList<>();
@@ -190,30 +195,36 @@ public final class HistoryScreen {
     }
 
     /** --------------------
-     * Diseño lógico: reset() -->
-     * Descripción: Reset. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> reset() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Limpia los cursores de paginación y carga de nuevo la primera página.
      * -------------------- */
     private void reset() { cursors.clear(); cursors.add(null); load(0); }
 
     /** --------------------
-     * Diseño lógico: id: Z --> text() -->
-     * Text <--
-     * Descripción: Text. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: int id --> text() --> TextView.
+     * Entrada: int id.
+     * Salida: TextView.
+     * Descripción: Obtiene el TextView identificado dentro de la raíz del historial.
      * -------------------- */
     private TextView text(int id) { return root.findViewById(id); }
 
     /** --------------------
-     * Diseño lógico: request: Z --> valid() -->
-     * B <--
-     * Descripción: Valid. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: int request --> valid() --> boolean.
+     * Entrada: int request.
+     * Salida: boolean.
+     * Descripción: Comprueba generación de petición, pantalla abierta y coincidencia con la sesión actual.
      * -------------------- */
     private boolean valid(int request) {
         return !closed && request==generation && !activity.isDestroyed() && SessionManager.current()==session;
     }
 
     /** --------------------
-     * Diseño lógico: targetPage: Z --> load() -->
-     * Descripción: Load. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: int targetPage --> load() --> Ninguna (sin retorno).
+     * Entrada: int targetPage.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Solicita la página remota indicada y conserva su cursor, carga y errores.
      * -------------------- */
     private void load(int targetPage) {
         int request=++generation;
@@ -276,8 +287,10 @@ public final class HistoryScreen {
     }
 
     /** --------------------
-     * Diseño lógico: finishLoading() -->
-     * Descripción: Finish Loading. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> finishLoading() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Oculta la espera y vuelve a habilitar refresco y navegación del historial.
      * -------------------- */
     private void finishLoading() {
         busy=false;
@@ -288,15 +301,18 @@ public final class HistoryScreen {
     }
 
     /** --------------------
-     * Diseño lógico: value: Z --> dp() -->
-     * Z <--
-     * Descripción: Dp. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: int value --> dp() --> int.
+     * Entrada: int value.
+     * Salida: int.
+     * Descripción: Convierte la longitud en dp a píxeles según la densidad de la pantalla.
      * -------------------- */
     private int dp(int value) { return Math.round(value*activity.getResources().getDisplayMetrics().density); }
 
     /** --------------------
-     * Diseño lógico: list: LinearLayout, reading: Reading --> card() -->
-     * Descripción: Card. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: LinearLayout list, Reading reading --> card() --> Ninguna (sin retorno).
+     * Entrada: LinearLayout list, Reading reading.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Añade una lectura con fecha, sensor y estado a la lista visible.
      * -------------------- */
     private void card(LinearLayout list, Reading reading) {
         if (list.getChildCount()>0) {
@@ -334,9 +350,10 @@ public final class HistoryScreen {
     }
 
     /** --------------------
-     * Diseño lógico: card: LinearLayout, value: Text, size: Z, bold: B --> label() -->
-     * Text <--
-     * Descripción: Label. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: LinearLayout card,String value,int size,boolean bold --> label() --> TextView.
+     * Entrada: LinearLayout card,String value,int size,boolean bold.
+     * Salida: TextView.
+     * Descripción: Crea el texto de una tarjeta con tamaño, color y peso indicados.
      * -------------------- */
     private TextView label(LinearLayout card,String value,int size,boolean bold) {
         TextView text=new TextView(activity); text.setText(value); text.setTextColor(0xff1d4032); text.setTextSize(size);
@@ -346,9 +363,10 @@ public final class HistoryScreen {
         final String valor,date,sensor,status,error;
 
         /** --------------------
-         * Diseño lógico: valor: Text, date: Text, sensor: Text, status: Text, error: Text --> Reading() -->
-         * Reading <--
-         * Descripción: Lectura ya formateada con su unidad (ppb o °C)
+         * Diseño lógico: String valor,String date,String sensor,String status,String error --> Reading() --> Reading.
+         * Entrada: String valor,String date,String sensor,String status,String error.
+         * Salida: Reading.
+         * Descripción: Lectura ya formateada con su unidad (ppb o °C).
          * -------------------- */
         Reading(String valor,String date,String sensor,String status,String error) {
             this.valor=valor;this.date=date;this.sensor=sensor;this.status=status;this.error=error;

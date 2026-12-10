@@ -12,9 +12,11 @@ Implementa de forma completa `src/android/` a partir de `doc/android_design.md`.
 - Consulta `doc/database_design.md` para sus contratos y límites.
 - Consulta `doc/microprocesador_design.md` para sus contratos y límites.
 
-## /specify · Criterios de aceptación
+## /specify · Criterios de aceptación del Sprint 3
 
-Conservar Login en auth, MainActivity raíz y cinco secciones. Preservar sesión cifrada, huella opcional, QR Google/manual, asignación confirmada, notificación y permisos, O3/temperatura/GPS, cola aislada, mapas y estadísticas. Separar red (LogicaFake, ApiClient, MeasurementSync), SQLite (RouteManager), BLE y vistas. Avisos únicos 3 s, perfil con borrado y confirmaciones. Mantener assets y licencias.
+Conservar acceso, QR/BLE/GPS, cola por cuenta, recorridos y huella. Verificar caducidad, GPS de medición frente a filtro de trazado, retorno de red y descarte de respuestas de otra sesión. No certificar ensayos físicos desde tests JVM.
+
+Distinguir las HU de gestión del Sprint 3 de los adelantos HU-06/08/12/13 del Sprint 4 según README.md. Las reglas vigentes están en el diseño actualizado; no reproducir restricciones obsoletas de Sprint 0/2.
 
 ## /plan · Estrategia
 

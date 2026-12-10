@@ -19,9 +19,20 @@ import org.json.JSONObject;
 import java.util.UUID;
 
 final class RouteSync {
+    /** --------------------
+     * Diseño lógico: ninguna --> RouteSync() --> Instancia de RouteSync.
+     * Entrada: ninguna.
+     * Salida: Instancia de RouteSync.
+     * Descripción: Impide instanciar directamente esta clase de utilidades.
+     * -------------------- */
     private RouteSync() {}
 
-    /** Entrada: contexto, base local, proxy y sesión. Salida: rutas confirmadas; no envía rutas reconstruidas ni de otra cuenta. */
+    /** --------------------
+     * Diseño lógico: Context contexto, SQLiteDatabase db, LogicaFake logica, SessionManager sesion --> enviar() --> int.
+     * Entrada: Context contexto, SQLiteDatabase db, LogicaFake logica, SessionManager sesion.
+     * Salida: int.
+     * Descripción: Rutas confirmadas; no envía rutas reconstruidas ni de otra cuenta.
+     * -------------------- */
     static int enviar(Context contexto, SQLiteDatabase db, LogicaFake logica, SessionManager sesion) throws Exception {
         db.execSQL("CREATE TABLE IF NOT EXISTS ruta_exportada(ruta INTEGER PRIMARY KEY)");
         SharedPreferences preferencias=contexto.getSharedPreferences("senda-rutas-sync",Context.MODE_PRIVATE);

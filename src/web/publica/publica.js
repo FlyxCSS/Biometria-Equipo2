@@ -17,6 +17,12 @@ const RUTA_BASE = document.documentElement.dataset.basePath || '';
  * -------------------- */
 const pestanas = [...document.querySelectorAll('.pestanas [role="tab"]')];
 const puntos = [...document.querySelectorAll('.puntos i')];
+/** --------------------
+ * Diseño lógico: pestana, enfocar --> seleccionarPestana() --> Ninguna (sin valor de retorno).
+ * Entrada: pestana, enfocar.
+ * Salida: Ninguna (sin valor de retorno).
+ * Descripción: Activa la pestaña elegida y actualiza selección, accesibilidad y panel visible de la portada.
+ * -------------------- */
 function seleccionarPestana(pestana, enfocar) {
     pestanas.forEach((otra, indice) => {
         const activa = otra === pestana;

@@ -14,7 +14,12 @@ const { spawn } = require('node:child_process');
 const path = require('node:path');
 const readline = require('node:readline');
 
-/** Cliente MCP mínimo por stdio para la prueba. */
+/** --------------------
+ * Diseño lógico: servidor, entorno = {} --> conectar() --> Resultado de la operación descrita; conserva sus errores y valores de ausencia.
+ * Entrada: servidor, entorno = {}.
+ * Salida: Resultado de la operación descrita; conserva sus errores y valores de ausencia.
+ * Descripción: Cliente MCP mínimo por stdio para la prueba.
+ * -------------------- */
 function conectar(servidor, entorno = {}) {
     const hijo = spawn(process.execPath, [path.join(__dirname, servidor)], {
         env: { ...process.env, ...entorno }, stdio: ['pipe', 'pipe', 'inherit'],
@@ -26,30 +31,48 @@ function conectar(servidor, entorno = {}) {
         pendientes.get(mensaje.id)?.(mensaje);
         pendientes.delete(mensaje.id);
     });
-    const pedir = (method, params) => new Promise((resolver, rechazar) => {
+    const pedir = /** Entrada: método, parámetros. Salida: Promesa de respuesta MCP. Descripción: Asigna identificador, registra espera y envía la petición al proceso hijo. */ (method, params) => new Promise((resolver, rechazar) => {
         const id = siguiente++;
         const reloj = setTimeout(() => rechazar(new Error(`${servidor}: sin respuesta a ${method}`)), 20000);
         pendientes.set(id, (m) => { clearTimeout(reloj); resolver(m); });
         hijo.stdin.write(JSON.stringify({ jsonrpc: '2.0', id, method, params }) + '\n');
     });
-    const notificar = (method) => hijo.stdin.write(JSON.stringify({ jsonrpc: '2.0', method }) + '\n');
-    return { pedir, notificar, cerrar: () => hijo.kill() };
+    const notificar = /** Entrada: método. Salida: Ninguna. Descripción: Envía una notificación MCP que no espera respuesta. */ (method) => hijo.stdin.write(JSON.stringify({ jsonrpc: '2.0', method }) + '\n');
+    return { pedir, notificar, cerrar: /** Entrada: ninguna. Salida: B. Descripción: Termina el proceso hijo de la prueba MCP. */ () => hijo.kill() };
 }
 
 let fallos = 0;
+/** --------------------
+ * Diseño lógico: condicion, mensaje --> comprobar() --> Ninguna (sin valor de retorno).
+ * Entrada: condicion, mensaje.
+ * Salida: Ninguna (sin valor de retorno).
+ * Descripción: Imprime el resultado de la comprobación e incrementa el contador de fallos si no se cumple.
+ * -------------------- */
 function comprobar(condicion, mensaje) {
     console.log((condicion ? '  ok   ' : '  FALLO ') + mensaje);
     if (!condicion) fallos++;
 }
 
+/** --------------------
+ * Diseño lógico: cliente --> iniciar() --> Promesa con el resultado de la operación.
+ * Entrada: cliente.
+ * Salida: Promesa con el resultado de la operación.
+ * Descripción: Devuelve r.result calculado a partir del estado y parámetros actuales.
+ * -------------------- */
 async function iniciar(cliente) {
     const r = await cliente.pedir('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'probar', version: '1' } });
     cliente.notificar('notifications/initialized');
     return r.result;
 }
 
-const texto = (r) => r.result?.content?.[0]?.text ?? '';
+const texto = /** Entrada: resultado de herramienta. Salida: Text. Descripción: Extrae el texto del contenido de la respuesta MCP para comprobarlo. */ (r) => r.result?.content?.[0]?.text ?? '';
 
+/** --------------------
+ * Diseño lógico: ninguna --> main() --> Promesa sin valor de retorno.
+ * Entrada: ninguna.
+ * Salida: Promesa sin valor de retorno.
+ * Descripción: Arranca los MCP, comprueba protocolo y herramientas y cierra sus procesos con el resultado agregado.
+ * -------------------- */
 async function main() {
     console.log('medio-ambiente');
     const ambiente = conectar('medio-ambiente/servidor.js');

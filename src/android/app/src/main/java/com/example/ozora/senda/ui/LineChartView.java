@@ -1,3 +1,11 @@
+/*
+ * Nombre: LineChartView.java
+ * Descripción: Dibuja una serie de lecturas con sus ejes, valores y unidades en Canvas.
+ * Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
+ * Fecha: 10/12/2026
+ * Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
+ * Aportación: Integración de LineChartView con sus consumidores de SENDA y documentación de sus entradas, resultados y errores.
+ */
 package com.example.ozora.senda.ui;
 
 import android.content.Context;
@@ -27,6 +35,12 @@ public final class LineChartView extends View {
     private float umbral = Float.NaN;
     private boolean decimales;
 
+    /** --------------------
+     * Diseño lógico: Context context, AttributeSet attrs --> LineChartView() --> Instancia de LineChartView.
+     * Entrada: Context context, AttributeSet attrs.
+     * Salida: Instancia de LineChartView.
+     * Descripción: Construye la instancia con las dependencias recibidas y prepara su estado inicial.
+     * -------------------- */
     public LineChartView(Context context, AttributeSet attrs) {
         super(context, attrs);
         float d = getResources().getDisplayMetrics().density;
@@ -41,10 +55,12 @@ public final class LineChartView extends View {
         punto.setColor(0xff1f3d2f);
     }
 
-    /**
-     * @param datos valores en orden temporal; @param umbralOzono línea de aviso (NaN para no dibujarla);
-     * @param conDecimales temperatura con un decimal.
-     */
+    /** --------------------
+     * Diseño lógico: List<Float> datos, String horaInicio, String horaFin, String unidadDatos, float umbralOzono, boolean conDecimales, String mensajeVacio --> setDatos() --> Ninguna (sin retorno).
+     * Entrada: List<Float> datos, String horaInicio, String horaFin, String unidadDatos, float umbralOzono, boolean conDecimales, String mensajeVacio.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: @param datos valores en orden temporal; @param umbralOzono línea de aviso (NaN para no dibujarla); @param conDecimales temperatura con un decimal.
+     * -------------------- */
     public void setDatos(List<Float> datos, String horaInicio, String horaFin, String unidadDatos,
                          float umbralOzono, boolean conDecimales, String mensajeVacio) {
         valores.clear(); valores.addAll(datos);
@@ -55,10 +71,22 @@ public final class LineChartView extends View {
         invalidate();
     }
 
+    /** --------------------
+     * Diseño lógico: float v --> formato() --> String.
+     * Entrada: float v.
+     * Salida: String.
+     * Descripción: Formatea el valor del eje para mantener etiquetas legibles en el gráfico.
+     * -------------------- */
     private String formato(float v) {
         return decimales ? String.format(Locale.getDefault(), "%.1f", v) : String.valueOf(Math.round(v));
     }
 
+    /** --------------------
+     * Diseño lógico: Canvas canvas --> onDraw() --> Ninguna (sin retorno).
+     * Entrada: Canvas canvas.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Dibuja en el Canvas los datos actuales del componente y sus etiquetas.
+     * -------------------- */
     @Override protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
         float d = getResources().getDisplayMetrics().density;

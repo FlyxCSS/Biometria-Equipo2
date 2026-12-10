@@ -1,9 +1,9 @@
 -- Nombre: database.sql
--- Descripción: Esquema relacional, integridad y evolución de datos.
+-- Descripción: Define el esquema canónico de organizaciones, parques, cuentas, llaveros, mediciones, credenciales y correo transaccional.
 -- Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
 -- Fecha: 19/11/2026
 -- Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
--- Aportación: Recursos y configuración del componente database.
+-- Aportación: Evolución y validación del esquema para database sin introducir credenciales.
 -- Importar en una BD vacía elegida previamente. No elimina tablas existentes.
 SET NAMES utf8mb4;
 SET time_zone = '+00:00';

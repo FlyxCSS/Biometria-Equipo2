@@ -28,13 +28,24 @@ const ubicacion = {
     longitud: { type: 'number', minimum: -180, maximum: 180, description: 'Longitud aproximada (por defecto, el parque de Gandia).' },
 };
 
-/** Redondea a 2 decimales (~1 km): las fuentes externas no reciben posiciones exactas. */
+/** --------------------
+ * Diseño lógico: args --> punto() --> Resultado de la operación descrita; conserva sus errores y valores de ausencia.
+ * Entrada: args.
+ * Salida: Resultado de la operación descrita; conserva sus errores y valores de ausencia.
+ * Descripción: Redondea a 2 decimales (~1 km): las fuentes externas no reciben posiciones exactas.
+ * -------------------- */
 function punto(args) {
     const lat = numero(args.latitud, -90, 90, LAT, 'latitud');
     const lon = numero(args.longitud, -180, 180, LON, 'longitud');
     return { lat: lat.toFixed(2), lon: lon.toFixed(2) };
 }
 
+/** --------------------
+ * Diseño lógico: host, parametros --> openMeteo() --> Promesa con el resultado de la operación.
+ * Entrada: host, parametros.
+ * Salida: Promesa con el resultado de la operación.
+ * Descripción: Devuelve cuerpo calculado a partir del estado y parámetros actuales.
+ * -------------------- */
 async function openMeteo(host, parametros) {
     const url = `https://${host}/v1/${host.startsWith('air') ? 'air-quality' : 'forecast'}?` + new URLSearchParams({ ...parametros, timezone: 'Europe/Madrid' });
     const { ok, cuerpo } = await pedirJson(url, { headers: { Accept: 'application/json' } });
@@ -47,6 +58,12 @@ servirMcp('medio-ambiente', '0.1.0', [
         name: 'calidad_aire_actual',
         description: 'Calidad del aire actual modelizada por CAMS (Copernicus) en un punto: ozono (µg/m³ y ppb aprox.), NO2, PM10, PM2,5 e índice europeo EAQI, con los umbrales de la UE y la OMS para el ozono. Es un modelo, no una estación.',
         inputSchema: { type: 'object', properties: ubicacion, additionalProperties: false },
+        /** --------------------
+         * Diseño lógico: args --> ejecutar() --> Promesa con el resultado de la operación.
+         * Entrada: args.
+         * Salida: Promesa con el resultado de la operación.
+         * Descripción: Devuelve { calculado a partir del estado y parámetros actuales.
+         * -------------------- */
         async ejecutar(args) {
             const { lat, lon } = punto(args);
             const d = await openMeteo('air-quality-api.open-meteo.com', {
@@ -73,6 +90,12 @@ servirMcp('medio-ambiente', '0.1.0', [
             properties: { ...ubicacion, dias_atras: { type: 'integer', minimum: 0, maximum: 3, description: 'Días anteriores a incluir (por defecto 1).' } },
             additionalProperties: false,
         },
+        /** --------------------
+         * Diseño lógico: args --> ejecutar() --> Promesa con el resultado de la operación.
+         * Entrada: args.
+         * Salida: Promesa con el resultado de la operación.
+         * Descripción: Devuelve { calculado a partir del estado y parámetros actuales.
+         * -------------------- */
         async ejecutar(args) {
             const { lat, lon } = punto(args);
             const dias = numero(args.dias_atras, 0, 3, 1, 'dias_atras');
@@ -99,6 +122,12 @@ servirMcp('medio-ambiente', '0.1.0', [
         name: 'tiempo_actual',
         description: 'Tiempo actual en un punto: temperatura, humedad, viento y radiación solar (el ozono sube con sol y calor).',
         inputSchema: { type: 'object', properties: ubicacion, additionalProperties: false },
+        /** --------------------
+         * Diseño lógico: args --> ejecutar() --> Promesa con el resultado de la operación.
+         * Entrada: args.
+         * Salida: Promesa con el resultado de la operación.
+         * Descripción: Devuelve { calculado a partir del estado y parámetros actuales.
+         * -------------------- */
         async ejecutar(args) {
             const { lat, lon } = punto(args);
             const d = await openMeteo('api.open-meteo.com', {

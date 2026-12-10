@@ -1,10 +1,10 @@
 /*
  * Nombre: RouteActivity.java
- * Descripción: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Descripción: Muestra el recorrido activo, actualiza sus métricas y solicita confirmación para finalizarlo.
  * Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
  * Fecha: 19/11/2026
  * Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
- * Aportación: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Aportación: Integración de RouteActivity con sus consumidores de SENDA y documentación de sus entradas, resultados y errores.
  */
 package com.example.ozora.senda.routes;
 
@@ -43,8 +43,10 @@ public final class RouteActivity extends RouteScreen {
     private final Runnable tick = new Runnable() {
 
         /** --------------------
-         * Diseño lógico: run() -->
-         * Descripción: Run. Aplicación de campo: acceso, captura, recorridos y presentación Android
+         * Diseño lógico: ninguna --> run() --> Ninguna (sin retorno).
+         * Entrada: ninguna.
+         * Salida: Ninguna (sin retorno).
+         * Descripción: Refresca las métricas y vuelve a programar el reloj mientras la ruta siga visible.
          * -------------------- */
         @Override public void run() {
             if (refresh()) clock.postDelayed(this, 1000);
@@ -60,7 +62,12 @@ public final class RouteActivity extends RouteScreen {
     private com.example.ozora.senda.ui.CalidadAire calidadAvisada;
     private int conteoAvisado = -1;
 
-    /** Vibración corta al entrar en una zona de mala calidad (si el móvil lo permite). */
+    /** --------------------
+     * Diseño lógico: ninguna --> vibrarAviso() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Vibración corta al entrar en una zona de mala calidad (si el móvil lo permite).
+     * -------------------- */
     private void vibrarAviso() {
         android.os.Vibrator vibrador = (android.os.Vibrator) getSystemService(VIBRATOR_SERVICE);
         if (vibrador == null || !vibrador.hasVibrator()) return;
@@ -72,8 +79,10 @@ public final class RouteActivity extends RouteScreen {
 
 
     /** --------------------
-     * Diseño lógico: state: EstadoVista --> onCreate() -->
-     * Descripción: On Create. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: Bundle state --> onCreate() --> Ninguna (sin retorno).
+     * Entrada: Bundle state.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Inicializa la pantalla o componente, recupera su estado y conecta sus controles y dependencias.
      * -------------------- */
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -91,8 +100,10 @@ public final class RouteActivity extends RouteScreen {
 
 
     /** --------------------
-     * Diseño lógico: route: Route --> buildScreen() -->
-     * Descripción: Build Screen. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: Route route --> buildScreen() --> Ninguna (sin retorno).
+     * Entrada: Route route.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Construye mapa, cabecera y tarjetas de métricas del recorrido recibido.
      * -------------------- */
     private void buildScreen(Route route) {
         FrameLayout root = new FrameLayout(this);
@@ -184,9 +195,10 @@ public final class RouteActivity extends RouteScreen {
 
 
     /** --------------------
-     * Diseño lógico: parent: LinearLayout, name: Z, margin: Z --> metric() -->
-     * Text <--
-     * Descripción: Metric. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: LinearLayout parent, int name, int margin --> metric() --> TextView.
+     * Entrada: LinearLayout parent, int name, int margin.
+     * Salida: TextView.
+     * Descripción: Añade al contenedor una tarjeta de métrica con su título y separación.
      * -------------------- */
     private TextView metric(LinearLayout parent, int name, int margin) {
         LinearLayout card = column();
@@ -208,9 +220,10 @@ public final class RouteActivity extends RouteScreen {
 
 
     /** --------------------
-     * Diseño lógico: refresh() -->
-     * B <--
-     * Descripción: Refresh. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> refresh() --> boolean.
+     * Entrada: ninguna.
+     * Salida: boolean.
+     * Descripción: Comprueba la sesión y la ruta antes de actualizar tiempo, distancia, lecturas y mapa.
      * -------------------- */
     private boolean refresh() {
         if (map == null || isFinishing()) return false;
@@ -273,8 +286,10 @@ public final class RouteActivity extends RouteScreen {
 
 
     /** --------------------
-     * Diseño lógico: confirmFinish() -->
-     * Descripción: Confirm Finish. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> confirmFinish() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Pide confirmación, finaliza el servicio de captura y abre el resumen del recorrido.
      * -------------------- */
     private void confirmFinish() {
         new AlertDialog.Builder(this).setTitle(R.string.route_confirm_finish)
@@ -289,8 +304,10 @@ public final class RouteActivity extends RouteScreen {
 
 
     /** --------------------
-     * Diseño lógico: showSummary() -->
-     * Descripción: Show Summary. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> showSummary() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Abre SummaryActivity con el identificador de esta ruta y cierra la vista activa.
      * -------------------- */
     private void showSummary() {
         startActivity(new Intent(this, SummaryActivity.class).putExtra(MainActivity.EXTRA_ROUTE_ID, id));
@@ -299,8 +316,10 @@ public final class RouteActivity extends RouteScreen {
 
 
     /** --------------------
-     * Diseño lógico: onStart() -->
-     * Descripción: On Start. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> onStart() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Reanuda las escuchas o refrescos que deben ejecutarse mientras la pantalla está visible.
      * -------------------- */
     @Override protected void onStart() {
         super.onStart();
@@ -309,8 +328,10 @@ public final class RouteActivity extends RouteScreen {
 
 
     /** --------------------
-     * Diseño lógico: onStop() -->
-     * Descripción: On Stop. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> onStop() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Detiene las escuchas o refrescos asociados a la pantalla al dejar de estar visible.
      * -------------------- */
     @Override protected void onStop() {
         if (header != null) header.removeCallbacks(tick);
@@ -320,8 +341,10 @@ public final class RouteActivity extends RouteScreen {
 
 
     /** --------------------
-     * Diseño lógico: onDestroy() -->
-     * Descripción: On Destroy. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> onDestroy() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Libera los recursos y callbacks de la pantalla antes de destruirla.
      * -------------------- */
     @Override protected void onDestroy() {
         if (map != null) map.destroy();

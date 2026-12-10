@@ -15,9 +15,10 @@ public final class ControlLecturasSinContador {
     private int secuencia;
 
     /** --------------------
-     * Diseño lógico: seleccionado: Text, ahora: Z --> aceptar() -->
-     * Z <--
-     * Descripción: Aceptar. Limita duplicados cuando la trama no aporta contador
+     * Diseño lógico: String seleccionado, long ahora --> aceptar() --> int.
+     * Entrada: String seleccionado, long ahora.
+     * Salida: int.
+     * Descripción: Descarta anuncios de la misma identidad dentro de la ventana y genera una secuencia local para los aceptados.
      * -------------------- */
     public int aceptar(String seleccionado, long ahora) {
         if (seleccionado == null || ahora < 0) return -1;
@@ -31,8 +32,10 @@ public final class ControlLecturasSinContador {
     }
 
     /** --------------------
-     * Diseño lógico: reiniciar() -->
-     * Descripción: Reiniciar. Limita duplicados cuando la trama no aporta contador
+     * Diseño lógico: ninguna --> reiniciar() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Reinicia identidad, instante y secuencia local de anuncios sin contador.
      * -------------------- */
     public void reiniciar() { sensor = null; instante = -1; secuencia = 0; }
 }

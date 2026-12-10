@@ -24,7 +24,9 @@ final class Pruebas {
     private float $inicio;
 
     /** --------------------
-     * Diseño lógico: título --> __construct() --> suite.
+     * Diseño lógico: string $titulo --> __construct() --> Ninguna (sin valor de retorno).
+     * Entrada: string $titulo.
+     * Salida: Ninguna (sin valor de retorno).
      * Descripción: Inicia el cronómetro y la cabecera de terminal.
      * -------------------- */
     public function __construct(string $titulo) {
@@ -33,7 +35,9 @@ final class Pruebas {
     }
 
     /** --------------------
-     * Diseño lógico: nombre y operación --> caso() --> ninguna.
+     * Diseño lógico: string $nombre, callable $operacion --> caso() --> Ninguna (sin retorno).
+     * Entrada: string $nombre, callable $operacion.
+     * Salida: Ninguna (sin retorno).
      * Descripción: Registra el fallo y permite continuar otros casos.
      * -------------------- */
     public function caso(string $nombre, callable $operacion): void {
@@ -55,7 +59,9 @@ final class Pruebas {
     }
 
     /** --------------------
-     * Diseño lógico: ninguna --> terminar() --> código de proceso.
+     * Diseño lógico: ninguna --> terminar() --> No retorna; termina el proceso con su código de salida.
+     * Entrada: ninguna.
+     * Salida: No retorna; termina el proceso con su código de salida.
      * Descripción: Una suite con fallos nunca devuelve éxito.
      * -------------------- */
     public function terminar(): never {
@@ -68,7 +74,9 @@ final class Pruebas {
 }
 
 /** --------------------
- * Diseño lógico: condición y explicación --> comprobar() --> ninguna.
+ * Diseño lógico: bool $condicion, string $descripcion = 'El resultado no coincide con lo esperado.' --> comprobar() --> Ninguna (sin retorno).
+ * Entrada: bool $condicion, string $descripcion = 'El resultado no coincide con lo esperado.'.
+ * Salida: Ninguna (sin retorno).
  * Descripción: Identifica también el archivo y línea del caso.
  * -------------------- */
 function comprobar(bool $condicion, string $descripcion = 'El resultado no coincide con lo esperado.'): void {
@@ -82,7 +90,9 @@ function comprobar(bool $condicion, string $descripcion = 'El resultado no coinc
 }
 
 /** --------------------
- * Diseño lógico: condición y descripción opcional --> verificar() --> ninguna.
+ * Diseño lógico: bool $condicion, string $descripcion = 'El estado almacenado no es el esperado.' --> verificar() --> Ninguna (sin retorno).
+ * Entrada: bool $condicion, string $descripcion = 'El estado almacenado no es el esperado.'.
+ * Salida: Ninguna (sin retorno).
  * Descripción: Alias para casos de dominio.
  * -------------------- */
 function verificar(bool $condicion, string $descripcion = 'El estado almacenado no es el esperado.'): void {
@@ -90,7 +100,9 @@ function verificar(bool $condicion, string $descripcion = 'El estado almacenado 
 }
 
 /** --------------------
- * Diseño lógico: operación y estado HTTP de dominio esperado --> rechazo() --> ninguna.
+ * Diseño lógico: Closure $operacion, int $estado --> rechazo() --> Ninguna (sin retorno).
+ * Entrada: Closure $operacion, int $estado.
+ * Salida: Ninguna (sin retorno).
  * Descripción: Rechaza falsos positivos.
  * -------------------- */
 function rechazo(Closure $operacion, int $estado): void {
@@ -103,7 +115,9 @@ function rechazo(Closure $operacion, int $estado): void {
 }
 
 /** --------------------
- * Diseño lógico: operación, código de dominio y campo opcional --> rechazar() --> ninguna.
+ * Diseño lógico: Closure $operacion, string $codigo, ?string $campo = null --> rechazar() --> Ninguna (sin retorno).
+ * Entrada: Closure $operacion, string $codigo, ?string $campo = null.
+ * Salida: Ninguna (sin retorno).
  * Descripción: Comprueba el motivo exacto.
  * -------------------- */
 function rechazar(Closure $operacion, string $codigo, ?string $campo = null): void {
@@ -119,13 +133,17 @@ function rechazar(Closure $operacion, string $codigo, ?string $campo = null): vo
 }
 
 /** --------------------
- * Diseño lógico: código de dominio y operación --> rechaza() --> ninguna.
+ * Diseño lógico: string $codigo, callable $operacion --> rechaza() --> Ninguna (sin retorno).
+ * Entrada: string $codigo, callable $operacion.
+ * Salida: Ninguna (sin retorno).
  * Descripción: Adaptador de lectura para organización.
  * -------------------- */
 function rechaza(string $codigo, callable $operacion): void { rechazar(Closure::fromCallable($operacion), $codigo); }
 
 /** --------------------
- * Diseño lógico: fichero de caso y contexto compartido --> ejecutarCaso() --> contexto actualizado, incluso ante fallos parciales.
+ * Diseño lógico: string $archivo, array &$contexto --> ejecutarCaso() --> Ninguna (sin retorno).
+ * Entrada: string $archivo, array &$contexto.
+ * Salida: Ninguna (sin retorno).
  * Descripción: Carga un escenario y conserva su contexto para los siguientes casos, incluso ante fallos parciales.
  * -------------------- */
 function ejecutarCaso(string $archivo, array &$contexto): void {
@@ -135,7 +153,9 @@ function ejecutarCaso(string $archivo, array &$contexto): void {
 }
 
 /** --------------------
- * Diseño lógico: lista de claves y contexto --> requerirDatos() --> ninguna.
+ * Diseño lógico: array $claves, array $contexto --> requerirDatos() --> Ninguna (sin retorno).
+ * Entrada: array $claves, array $contexto.
+ * Salida: Ninguna (sin retorno).
  * Descripción: Omite dependencias no preparadas, sin cascadas de errores.
  * -------------------- */
 function requerirDatos(array $claves, array $contexto): void {

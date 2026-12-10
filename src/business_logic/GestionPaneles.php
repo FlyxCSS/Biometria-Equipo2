@@ -9,13 +9,23 @@
  */
 
 trait GestionPaneles {
-    /** Entrada: pack contratado. Salida: 10, 25 o 50; rechaza cantidades libres en las altas y ediciones. */
+    /** --------------------
+     * Diseño lógico: mixed $pack --> validarPackOrganizacion() --> int.
+     * Entrada: mixed $pack.
+     * Salida: int.
+     * Descripción: Devuelve $pack calculado a partir del estado y parámetros actuales.
+     * -------------------- */
     private function validarPackOrganizacion(mixed $pack): int {
         if (!is_int($pack) || !in_array($pack, [10,25,50], true)) throw new ErrorDominio('DATOS_INVALIDOS','Selecciona un pack de 10, 25 o 50 llaveros.',['llaveros_contratados'=>'Selecciona un pack disponible.']);
         return $pack;
     }
 
-    /** Entrada: organización y cantidad. Salida: inventario consecutivo sin parque; requiere transacción del llamador. */
+    /** --------------------
+     * Diseño lógico: int $org,int $cantidad --> completarInventario() --> Ninguna (sin retorno).
+     * Entrada: int $org,int $cantidad.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Inventario consecutivo sin parque; requiere transacción del llamador.
+     * -------------------- */
     private function completarInventario(int $org,int $cantidad): void {
         $this->consulta("SELECT id_rol FROM ROLES WHERE codigo='proveedor' FOR UPDATE")->fetch();
         $actual=(int)$this->consulta('SELECT COUNT(*) FROM LLAVEROS WHERE id_organizacion=?',[$org])->fetchColumn();
@@ -23,7 +33,12 @@ trait GestionPaneles {
         for($n=$actual;$n<$cantidad;$n++) { $codigo='S-'.str_pad((string)++$max,3,'0',STR_PAD_LEFT);$this->consulta('INSERT INTO LLAVEROS(id_llavero,identificador_ble,id_organizacion,id_parque) VALUES (?,?,?,NULL)',[$codigo,$codigo,$org]); }
     }
 
-    /** Entrada: organización, parque y cupo. Salida: asigna por orden los dispositivos libres de la organización. */
+    /** --------------------
+     * Diseño lógico: int $org,int $parque,int $cupo --> distribuirInventario() --> Ninguna (sin retorno).
+     * Entrada: int $org,int $parque,int $cupo.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Asigna por orden los dispositivos libres de la organización.
+     * -------------------- */
     private function distribuirInventario(int $org,int $parque,int $cupo): void {
         $actual=(int)$this->consulta('SELECT COUNT(*) FROM LLAVEROS WHERE id_organizacion=? AND id_parque=?',[$org,$parque])->fetchColumn();
         $total=(int)$this->consulta('SELECT COUNT(*) FROM LLAVEROS WHERE id_organizacion=?',[$org])->fetchColumn();
@@ -33,7 +48,12 @@ trait GestionPaneles {
         foreach(array_slice($libres,0,max(0,$cupo-$actual)) as $l)$this->consulta('UPDATE LLAVEROS SET id_parque=? WHERE id_llavero=?',[$parque,$l['id_llavero']]);
     }
 
-    /** Entrada: proveedor y organización. Salida: confirmación; limita el contrato a los recursos ya distribuidos. */
+    /** --------------------
+     * Diseño lógico: array $usuario, array $datos --> actualizarOrganizacion() --> array.
+     * Entrada: array $usuario, array $datos.
+     * Salida: array.
+     * Descripción: Devuelve ['mensaje'=>'Organización actualizada.'] calculado a partir del estado y parámetros actuales.
+     * -------------------- */
     public function actualizarOrganizacion(array $usuario, array $datos): array {
         $this->exigirRol($usuario, 'proveedor');
         $id = $this->idPanel($datos['id_organizacion'] ?? null);
@@ -54,7 +74,12 @@ trait GestionPaneles {
         return ['mensaje'=>'Organización actualizada.'];
     }
 
-    /** Entrada: proveedor e identificador. Salida: confirmación; elimina definitivamente la organización y sus dependencias. */
+    /** --------------------
+     * Diseño lógico: array $usuario, array $datos --> eliminarOrganizacion() --> array.
+     * Entrada: array $usuario, array $datos.
+     * Salida: array.
+     * Descripción: Devuelve ['mensaje'=>'Organización, cuentas y datos asociados eliminados definitivamente.'] calculado a partir del estado y parámetros actuales.
+     * -------------------- */
     public function eliminarOrganizacion(array $usuario, array $datos): array {
         $this->exigirRol($usuario, 'proveedor');
         $id = $this->idPanel($datos['id_organizacion'] ?? null);
@@ -77,7 +102,12 @@ trait GestionPaneles {
         return ['mensaje'=>'Organización, cuentas y datos asociados eliminados definitivamente.'];
     }
 
-    /** Entrada: id autorizado. Salida: borra cuenta y dependencias; exige transacción exterior. */
+    /** --------------------
+     * Diseño lógico: int $id --> borrarCuentaDefinitiva() --> Ninguna (sin retorno).
+     * Entrada: int $id.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Borra cuenta y dependencias; exige transacción exterior.
+     * -------------------- */
     private function borrarCuentaDefinitiva(int $id): void {
         $correo=$this->consulta('SELECT email FROM USUARIOS WHERE id_usuario=?',[$id])->fetchColumn();
         $this->consulta('DELETE FROM CORREOS_PENDIENTES WHERE destinatario=?',[$correo]);
@@ -91,7 +121,12 @@ trait GestionPaneles {
         $this->consulta('DELETE FROM USUARIOS WHERE id_usuario=?',[$id]);
     }
 
-    /** Entrada: proveedor, organización y estado booleano. Salida: activa/desactiva sus cuentas de responsable. */
+    /** --------------------
+     * Diseño lógico: array $usuario,array $datos --> cambiarCuentaOrganizacion() --> array.
+     * Entrada: array $usuario,array $datos.
+     * Salida: array.
+     * Descripción: Devuelve ['mensaje'=>$datos['activo']?'Cuenta reactivada.':'Cuenta desactivada.'] calculado a partir del estado y parámetros actuales.
+     * -------------------- */
     public function cambiarCuentaOrganizacion(array $usuario,array $datos): array {
         $this->exigirRol($usuario,'proveedor');$id=$this->idPanel($datos['id_organizacion']??null);
         if(!is_bool($datos['activo']??null))throw new ErrorDominio('DATOS_INVALIDOS','Selecciona un estado válido.');
@@ -110,13 +145,23 @@ trait GestionPaneles {
         return ['mensaje'=>$datos['activo']?'Cuenta reactivada.':'Cuenta desactivada.'];
     }
 
-    /** Entrada: identificador. Salida: entero válido; rechaza valores ajenos al esquema. */
+    /** --------------------
+     * Diseño lógico: mixed $id --> idPanel() --> int.
+     * Entrada: mixed $id.
+     * Salida: int.
+     * Descripción: Devuelve $id calculado a partir del estado y parámetros actuales.
+     * -------------------- */
     private function idPanel(mixed $id): int {
         if(!is_int($id) || $id<1 || $id>2147483647) throw new ErrorDominio('DATOS_INVALIDOS','Selecciona un registro válido.');
         return $id;
     }
 
-    /** Entrada: responsable y datos del jefe. Salida: confirmación; reasigna solo entre parques propios. */
+    /** --------------------
+     * Diseño lógico: array $usuario, array $datos --> actualizarJefeParqueOrganizacion() --> array.
+     * Entrada: array $usuario, array $datos.
+     * Salida: array.
+     * Descripción: Devuelve ['mensaje'=>'Jefe de parque actualizado.'] calculado a partir del estado y parámetros actuales.
+     * -------------------- */
     public function actualizarJefeParqueOrganizacion(array $usuario, array $datos): array {
         $org=$this->idOrganizacionDelResponsable($usuario);
         $id=$this->idPanel($datos['id_usuario'] ?? null);
@@ -143,7 +188,12 @@ trait GestionPaneles {
         return ['mensaje'=>'Jefe de parque actualizado.'];
     }
 
-    /** Entrada: organización e id. Salida: confirmación; borrado definitivo de la cuenta y sus dependencias. */
+    /** --------------------
+     * Diseño lógico: array $usuario, array $datos --> eliminarJefeParqueOrganizacion() --> array.
+     * Entrada: array $usuario, array $datos.
+     * Salida: array.
+     * Descripción: Devuelve ['mensaje'=>'Cuenta eliminada definitivamente.'] calculado a partir del estado y parámetros actuales.
+     * -------------------- */
     public function eliminarJefeParqueOrganizacion(array $usuario, array $datos): array {
         $org=$this->idOrganizacionDelResponsable($usuario); $id=$this->idPanel($datos['id_usuario'] ?? null);
         $this->db->beginTransaction();
@@ -158,14 +208,24 @@ trait GestionPaneles {
         return ['mensaje'=>'Cuenta eliminada definitivamente.'];
     }
 
-    /** Entrada: organización. Salida: guardabosques y parque de la propia organización, sin permisos de escritura. */
+    /** --------------------
+     * Diseño lógico: array $usuario --> guardabosquesOrganizacion() --> array.
+     * Entrada: array $usuario.
+     * Salida: array.
+     * Descripción: Devuelve ['trabajadores'=>$filas] calculado a partir del estado y parámetros actuales.
+     * -------------------- */
     public function guardabosquesOrganizacion(array $usuario): array {
         $org=$this->idOrganizacionDelResponsable($usuario);
         $filas=$this->consulta("SELECT u.id_usuario,u.nombre,u.email,u.activo,p.id_parque,p.nombre AS parque FROM USUARIOS u JOIN ROLES r USING(id_rol) JOIN PARQUES p ON p.id_parque=u.id_parque AND p.id_organizacion=u.id_organizacion WHERE u.id_organizacion=? AND r.codigo='trabajador' AND u.eliminado_en IS NULL ORDER BY u.nombre,u.id_usuario",[$org])->fetchAll();
         return ['trabajadores'=>$filas];
     }
 
-    /** Entrada: responsable. Salida: medias reales por parque y evolución de los últimos siete días. */
+    /** --------------------
+     * Diseño lógico: array $usuario --> resumenOrganizacion() --> array.
+     * Entrada: array $usuario.
+     * Salida: array.
+     * Descripción: Devuelve ['parques'=>$parques,'semana'=>$serie] calculado a partir del estado y parámetros actuales.
+     * -------------------- */
     public function resumenOrganizacion(array $usuario): array {
         $org=$this->idOrganizacionDelResponsable($usuario);
         $parques=$this->consulta("SELECT p.id_parque,p.nombre,AVG(m.valor) AS media FROM PARQUES p LEFT JOIN MEDICIONES m ON m.id_parque=p.id_parque AND m.tipo='O3' AND m.fecha_hora>=UTC_TIMESTAMP()-INTERVAL 3 MONTH WHERE p.id_organizacion=? GROUP BY p.id_parque ORDER BY p.nombre",[$org])->fetchAll();

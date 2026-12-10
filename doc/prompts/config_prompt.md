@@ -8,9 +8,11 @@ Implementa de forma completa `src/config/` a partir de `doc/config_design.md`. R
 
 - Lee `doc/config_design.md` y `doc/materiales/referencias/plantilla-sdd.md`.
 
-## /specify · Criterios de aceptación
+## /specify · Criterios de aceptación del Sprint 3
 
-Crear solo example.php con placeholders explícitos. La configuración efectiva se aporta externamente y se excluye de Git; no generar contraseñas utilizables.
+Mantener example.php sin secretos; cargar la configuración efectiva por SENDA_CONFIG o local.php privado. Distinguir correo file de pruebas y SMTP de producción, HTTPS y límites.
+
+Distinguir las HU de gestión del Sprint 3 de los adelantos HU-06/08/12/13 del Sprint 4 según README.md. Las reglas vigentes están en el diseño actualizado; no reproducir restricciones obsoletas de Sprint 0/2.
 
 ## /plan · Estrategia
 

@@ -10,7 +10,12 @@
 
 const PanelAdmin = {
     organizaciones: [],
-    /** Entrada: ninguna. Salida: promesa; actualiza listado y contadores con datos del servidor. */
+    /** --------------------
+     * Diseño lógico: ninguna --> cargar() --> Promesa sin valor de retorno.
+     * Entrada: ninguna.
+     * Salida: Promesa sin valor de retorno.
+     * Descripción: Promesa; actualiza listado y contadores con datos del servidor.
+     * -------------------- */
     async cargar() {
         const d=await conSesion(()=>logica.organizacionesAdmin(Sesion.token()));PanelAdmin.organizaciones=d.organizaciones;
         if(elemento('total-organizaciones'))elemento('total-organizaciones').textContent=d.resumen.organizaciones;
@@ -18,7 +23,12 @@ const PanelAdmin = {
         if(elemento('llaveros-contratados'))elemento('llaveros-contratados').textContent=d.resumen.contratados;
         PanelAdmin.mostrar();
     },
-    /** Entrada: ninguna. Salida: filas del resumen o del listado filtradas por nombre. */
+    /** --------------------
+     * Diseño lógico: ninguna --> mostrar() --> Ninguna (sin valor de retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin valor de retorno).
+     * Descripción: Filas del resumen o del listado filtradas por nombre.
+     * -------------------- */
     mostrar() {
         const resumen=elemento('organizaciones-resumen'),lista=elemento('filas-admin');
         if(resumen){resumen.replaceChildren(...PanelAdmin.organizaciones.slice(0,7).map(o=>filaPanel([o.nombre,o.llaveros_contratados])));return;}
@@ -34,7 +44,12 @@ const PanelAdmin = {
         }
         elemento('aviso-listado').textContent=lista.childElementCount?`${lista.childElementCount} organizaciones`:'No hay organizaciones que coincidan con la búsqueda.';
     },
-    /** Entrada: organización opcional. Salida: diálogo para crear o editar nombre, correo y contrato. */
+    /** --------------------
+     * Diseño lógico: org=null --> editar() --> Ninguna (sin valor de retorno).
+     * Entrada: org=null.
+     * Salida: Ninguna (sin valor de retorno).
+     * Descripción: Diálogo para crear o editar nombre, correo y contrato.
+     * -------------------- */
     editar(org=null) {
         formularioPanel(org?'Editar organización':'Crear organización',[
             {nombre:'nombre',etiqueta:'Nombre de la organización'}, {nombre:'email_contacto',etiqueta:'Correo del responsable',tipo:'email'},
@@ -45,7 +60,12 @@ const PanelAdmin = {
             await PanelAdmin.cargar();mensaje(r.mensaje);
         },org||{},org?'Cambiar el correo de contacto no cambia la cuenta de acceso ya existente.':'El responsable recibirá un enlace para establecer su contraseña.');
     },
-    /** Entrada: ninguna. Salida: resumen de pendientes y últimos mensajes sin duplicar la bandeja completa. */
+    /** --------------------
+     * Diseño lógico: ninguna --> consultas() --> Promesa sin valor de retorno.
+     * Entrada: ninguna.
+     * Salida: Promesa sin valor de retorno.
+     * Descripción: Resumen de pendientes y últimos mensajes sin duplicar la bandeja completa.
+     * -------------------- */
     async consultas() {
         const {hilos}=await conSesion(()=>logica.listarHilos(Sesion.token()));
         for(const [id,datos] of [['consultas-pendientes',hilos.filter(h=>h.estado==='abierto').slice(0,3)],['consultas-ultimas',[...hilos].sort((a,b)=>b.actualizado_en.localeCompare(a.actualizado_en)).slice(0,3)]]){

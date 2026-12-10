@@ -1,3 +1,11 @@
+/*
+ * Nombre: CalidadAire.java
+ * Descripción: Clasifica el ozono según el umbral del trabajador y proporciona textos y colores orientativos.
+ * Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
+ * Fecha: 10/12/2026
+ * Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
+ * Aportación: Integración de CalidadAire con sus consumidores de SENDA y documentación de sus entradas, resultados y errores.
+ */
 package com.example.ozora.senda.ui;
 
 import android.content.Context;
@@ -15,23 +23,45 @@ public enum CalidadAire {
     public final String etiqueta, corta;
     public final int texto, fondo, punto;
 
+    /** --------------------
+     * Diseño lógico: String etiqueta, String corta, int texto, int fondo, int punto --> CalidadAire() --> Instancia de CalidadAire.
+     * Entrada: String etiqueta, String corta, int texto, int fondo, int punto.
+     * Salida: Instancia de CalidadAire.
+     * Descripción: Inicializa etiqueta, corta, texto, fondo, punto con las dependencias y valores recibidos.
+     * -------------------- */
     CalidadAire(String etiqueta, String corta, int texto, int fondo, int punto) {
         this.etiqueta = etiqueta; this.corta = corta; this.texto = texto; this.fondo = fondo; this.punto = punto;
     }
 
+    /** --------------------
+     * Diseño lógico: double ppb, int umbral --> de() --> CalidadAire.
+     * Entrada: double ppb, int umbral.
+     * Salida: CalidadAire.
+     * Descripción: Clasifica la concentración como buena, moderada o mala respecto al umbral indicado.
+     * -------------------- */
     public static CalidadAire de(double ppb, int umbral) {
         if (ppb >= umbral * 1.25) return MALA;
         if (ppb >= umbral * 0.75) return MODERADA;
         return BUENA;
     }
 
-    /** Umbral guardado en los ajustes de campo del trabajador. */
+    /** --------------------
+     * Diseño lógico: Context context, SessionManager session --> umbral() --> int.
+     * Entrada: Context context, SessionManager session.
+     * Salida: int.
+     * Descripción: Umbral guardado en los ajustes de campo del trabajador.
+     * -------------------- */
     public static int umbral(Context context, SessionManager session) {
         return context.getSharedPreferences("campo-" + session.worker.id + "-" + session.worker.parkId, Context.MODE_PRIVATE)
                 .getInt("umbral", 60);
     }
 
-    /** Consejo breve para el aviso durante el recorrido. */
+    /** --------------------
+     * Diseño lógico: ninguna --> consejo() --> String.
+     * Entrada: ninguna.
+     * Salida: String.
+     * Descripción: Consejo breve para el aviso durante el recorrido.
+     * -------------------- */
     public String consejo() {
         switch (this) {
             case MALA: return "Ozono alto en esta zona. Limita el esfuerzo intenso y avisa si notas molestias.";

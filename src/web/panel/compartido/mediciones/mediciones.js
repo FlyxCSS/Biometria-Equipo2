@@ -11,9 +11,10 @@
 
 
 /** --------------------
- * Diseño lógico: valores: [Dato] --> filaTabla() -->
- * Dato <--
- * Descripción: Fila de tabla con texto seguro o nodos (botones) por celda
+ * Diseño lógico: valores --> filaTabla() --> Dato.
+ * Entrada: valores.
+ * Salida: Dato.
+ * Descripción: Fila de tabla con texto seguro o nodos (botones) por celda.
  * -------------------- */
 function filaTabla(valores) {
     const fila = document.createElement('tr');
@@ -29,6 +30,12 @@ function filaTabla(valores) {
 
 /** Entrada: ppb finitos. Salida: color CSS. Interpola la escala orientativa SENDA, no un ICA oficial. */
 const ESCALA_OZONO = [[0,[76,175,96]],[45,[107,180,110]],[60,[226,181,74]],[75,[230,120,45]],[120,[210,50,45]]];
+/** --------------------
+ * Diseño lógico: ppb --> colorOzono() --> Valor devuelto: `rgb(${ca.map((v,k)=>Math.round(v+(cb[k]-v)*Math.max(0,(ppb-a)/(b-a)))).join(',')})`.
+ * Entrada: ppb.
+ * Salida: Valor devuelto: `rgb(${ca.map((v,k)=>Math.round(v+(cb[k]-v)*Math.max(0,(ppb-a)/(b-a)))).join(',')})`.
+ * Descripción: Interpola el color RGB de la concentración sobre los cortes de la escala de ozono.
+ * -------------------- */
 function colorOzono(ppb) {
     for (let i=1;i<ESCALA_OZONO.length;i++) {
         const [b,cb]=ESCALA_OZONO[i], [a,ca]=ESCALA_OZONO[i-1];
@@ -36,11 +43,21 @@ function colorOzono(ppb) {
     }
     return 'rgb(210,50,45)';
 }
-/** Entrada: concentración o null. Salida: nivel orientativo, sin clasificar ausencias como buena calidad. */
+/** --------------------
+ * Diseño lógico: valor --> nivelOzono() --> nivel orientativo, sin clasificar ausencias como buena calidad.
+ * Entrada: valor.
+ * Salida: nivel orientativo, sin clasificar ausencias como buena calidad.
+ * Descripción: Nivel orientativo, sin clasificar ausencias como buena calidad.
+ * -------------------- */
 function nivelOzono(valor) {
     return valor === null || !Number.isFinite(Number(valor)) ? 'sin datos' : Number(valor)<45 ? 'buena' : Number(valor)<75 ? 'moderada' : 'mala';
 }
-/** Entrada: posición y muestras en metros, sigma positivo. Salida: concentración suavizada y opacidad, o null fuera del alcance local. */
+/** --------------------
+ * Diseño lógico: x,y,puntos,sigma --> estimarMancha() --> concentración suavizada y opacidad, o null fuera del alcance local.
+ * Entrada: x,y,puntos,sigma.
+ * Salida: concentración suavizada y opacidad, o null fuera del alcance local.
+ * Descripción: Devuelve pesos>0 && cercania>.025 ? {valor:suma/pesos,opacidad:Math.min(.95,cercania*1.5)} : null calculado a partir del estado y parámetros actuales.
+ * -------------------- */
 function estimarMancha(x,y,puntos,sigma) {
     let suma=0,pesos=0,cercania=0;
     for(const p of puntos) {
@@ -55,11 +72,26 @@ function estimarMancha(x,y,puntos,sigma) {
 /** Mapa reutilizable: un objeto por contenedor; puntos registrados y superficie estimada separadas. */
 class MapaMediciones {
     #contenedor; #mapa=null; #capa=null; #superficie=null; #calor=null; #puntos=[]; #tipo='O3'; #lecturas=[]; #leyenda=null; #salirPantalla=null;
-    /** Entrada: elemento HTML. Salida: instancia independiente; no consulta el servidor. */
+    /** --------------------
+     * Diseño lógico: contenedor --> constructor() --> Ninguna (sin valor de retorno).
+     * Entrada: contenedor.
+     * Salida: Ninguna (sin valor de retorno).
+     * Descripción: Construye la instancia con las dependencias recibidas y prepara su estado inicial.
+     * -------------------- */
     constructor(contenedor) { this.#contenedor=contenedor; }
-    /** Entrada: ninguna. Salida: ninguna; libera el mapa al cambiar filtros o pantalla. */
+    /** --------------------
+     * Diseño lógico: ninguna --> destruir() --> Ninguna (sin valor de retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin valor de retorno).
+     * Descripción: Ninguna; libera el mapa al cambiar filtros o pantalla.
+     * -------------------- */
     destruir() { if(this.#salirPantalla)document.removeEventListener('keydown',this.#salirPantalla); this.#mapa?.remove(); this.#mapa=null; }
-    /** Entrada: puntos agregados, tipo, calor. Salida: booleano de cobertura; representa datos y ajusta encuadre. */
+    /** --------------------
+     * Diseño lógico: puntos,tipo='O3',calor=false --> dibujar() --> booleano de cobertura; representa datos y ajusta encuadre.
+     * Entrada: puntos,tipo='O3',calor=false.
+     * Salida: booleano de cobertura; representa datos y ajusta encuadre.
+     * Descripción: Booleano de cobertura; representa datos y ajusta encuadre.
+     * -------------------- */
     dibujar(puntos,tipo='O3',calor=false) {
         this.#capa?.clearLayers();
         this.#superficie?.clearLayers(); this.#calor=null;
@@ -115,6 +147,12 @@ class MapaMediciones {
         return this.#calor !== null;
     }
 
+    /** --------------------
+     * Diseño lógico: ninguna --> #dibujarMarcadores() --> Ninguna (sin valor de retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin valor de retorno).
+     * Descripción: Añade marcadores Leaflet con valor, unidad y fecha y construye su contenido sin interpretar HTML del usuario.
+     * -------------------- */
     #dibujarMarcadores() {
         const tipo=this.#tipo;
         for(const p of this.#lecturas) {
@@ -128,9 +166,19 @@ class MapaMediciones {
             }).bindPopup(detalle).addTo(this.#capa);
         }
     }
-    /** Entrada: valor numérico. Salida: color CSS según la magnitud seleccionada. */
+    /** --------------------
+     * Diseño lógico: valor --> #color() --> color CSS según la magnitud seleccionada.
+     * Entrada: valor.
+     * Salida: color CSS según la magnitud seleccionada.
+     * Descripción: Devuelve this.#tipo==='O3'?colorOzono(valor):valor<0?'#345bca':valor<15?'#71c2e0':valor<30?'#f8d774':'#c7392e' calculado a partir del estado y parámetros actuales.
+     * -------------------- */
     #color(valor) { return this.#tipo==='O3'?colorOzono(valor):valor<0?'#345bca':valor<15?'#71c2e0':valor<30?'#f8d774':'#c7392e'; }
-    /** Entrada: vista y muestras actuales. Salida: capa de imagen; mezcla gaussiana local de concentraciones en metros, sin bloquear los gestos. */
+    /** --------------------
+     * Diseño lógico: ninguna --> #interpolar() --> Ninguna (sin valor de retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin valor de retorno).
+     * Descripción: Capa de imagen; mezcla gaussiana local de concentraciones en metros, sin bloquear los gestos.
+     * -------------------- */
     #interpolar() {
         this.#superficie?.clearLayers(); this.#calor=null;
         if(!this.#puntos.length || !this.#mapa.hasLayer(this.#superficie)) return;
@@ -155,7 +203,12 @@ class MapaMediciones {
     }
 }
 
-/** Entrada: componente, respuesta API o null, tipo y filtros. Salida: ninguna; representa nivel, resumen y gráfico accesible. */
+/** --------------------
+ * Diseño lógico: contenedor,datos,tipo,filtros={} --> actualizarResumenAmbiental() --> Ninguna (sin valor de retorno).
+ * Entrada: contenedor,datos,tipo,filtros={}.
+ * Salida: Ninguna (sin valor de retorno).
+ * Descripción: Ninguna; representa nivel, resumen y gráfico accesible.
+ * -------------------- */
 function actualizarResumenAmbiental(contenedor,datos,tipo,filtros={}) {
     if(!contenedor) return;
     const calidad=(contenedor.querySelector('#calidad-ozono')||document.getElementById('calidad-ozono')), resumen=datos?.resumen;
@@ -166,7 +219,7 @@ function actualizarResumenAmbiental(contenedor,datos,tipo,filtros={}) {
     calidad.querySelector('[data-nivel]').textContent=etiqueta;
     calidad.querySelector('[data-valor]').textContent=valor===null?'':`${Number(valor).toLocaleString('es-ES',{maximumFractionDigits:2})} ppb · Media`;
     const meter=calidad.querySelector('[data-indicador]'); meter.hidden=valor===null; meter.value=Math.min(120,Math.max(0,Number(valor))); meter.setAttribute('aria-valuetext',`${valor} ppb, ${nivel}`);
-    const fechaVisible = texto => texto ? new Date(texto+'T12:00:00Z').toLocaleDateString('es-ES',{timeZone:'Europe/Madrid'}) : '';
+    const fechaVisible = /** Entrada: fecha. Salida: Text. Descripción: Formatea fecha y hora para la tabla de mediciones. */ texto => texto ? new Date(texto+'T12:00:00Z').toLocaleDateString('es-ES',{timeZone:'Europe/Madrid'}) : '';
     calidad.querySelector('[data-periodo]').textContent=datos ?
         `${fechaVisible(filtros.desde) || 'Todo el histórico'}${filtros.hasta?' — '+fechaVisible(filtros.hasta):''}${datos.simuladas?' · Incluye datos simulados':''}` : '';
     const stats=contenedor.querySelector('#estadisticas-mapa'); stats.replaceChildren();
@@ -178,13 +231,23 @@ function actualizarResumenAmbiental(contenedor,datos,tipo,filtros={}) {
     }
 }
 
-/** Entrada: ninguna. Salida: YYYY-MM-DD de hoy en Europe/Madrid para filtros coherentes con el servidor. */
+/** --------------------
+ * Diseño lógico: ninguna --> fechaLocalMapa() --> YYYY-MM-DD de hoy en Europe/Madrid para filtros coherentes con el servidor.
+ * Entrada: ninguna.
+ * Salida: YYYY-MM-DD de hoy en Europe/Madrid para filtros coherentes con el servidor.
+ * Descripción: Devuelve `${p.year}-${p.month}-${p.day}` calculado a partir del estado y parámetros actuales.
+ * -------------------- */
 function fechaLocalMapa() {
     const partes=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
     const p=Object.fromEntries(partes.map(p=>[p.type,p.value])); return `${p.year}-${p.month}-${p.day}`;
 }
 
-/** Entrada: ninguna. Salida: fecha de hace tres meses naturales, ajustada al último día válido del mes. */
+/** --------------------
+ * Diseño lógico: ninguna --> fechaInicioMapa() --> fecha de hace tres meses naturales, ajustada al último día válido del mes.
+ * Entrada: ninguna.
+ * Salida: fecha de hace tres meses naturales, ajustada al último día válido del mes.
+ * Descripción: Devuelve fecha.toISOString().slice(0, 10) calculado a partir del estado y parámetros actuales.
+ * -------------------- */
 function fechaInicioMapa() {
     const fecha = new Date(fechaLocalMapa() + 'T00:00:00Z');
     const dia = fecha.getUTCDate();

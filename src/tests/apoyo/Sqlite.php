@@ -10,7 +10,9 @@
 
 final class BasePrueba extends PDO {
     /** --------------------
-     * Diseño lógico: ninguna --> __construct() --> base en memoria.
+     * Diseño lógico: ninguna --> __construct() --> Ninguna (sin valor de retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin valor de retorno).
      * Descripción: Ninguna tabla de producción se toca.
      * -------------------- */
     public function __construct() {
@@ -18,7 +20,9 @@ final class BasePrueba extends PDO {
             [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);
     }
     /** --------------------
-     * Diseño lógico: SQL y opciones --> prepare() --> sentencia.
+     * Diseño lógico: string $query, array $options = [] --> prepare() --> PDOStatement|false.
+     * Entrada: string $query, array $options = [].
+     * Salida: PDOStatement|false.
      * Descripción: Adapta sólo el bloqueo FOR UPDATE que SQLite no soporta.
      * -------------------- */
     public function prepare(string $query, array $options = []): PDOStatement|false {

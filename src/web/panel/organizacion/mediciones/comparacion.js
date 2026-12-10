@@ -1,5 +1,20 @@
+
+/*
+ * Nombre: comparacion.js
+ * Descripción: Representa dos series de parques y sus mapas en la vista de comparación heredada de organización.
+ * Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
+ * Fecha: 10/12/2026
+ * Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
+ * Aportación: Integración de comparacion con sus consumidores de SENDA y documentación de sus entradas, resultados y errores.
+ */
 'use strict';
 
+/** --------------------
+ * Diseño lógico: parques --> montarComparacion() --> Ninguna (sin valor de retorno).
+ * Entrada: parques.
+ * Salida: Ninguna (sin valor de retorno).
+ * Descripción: Devuelve { selector, paneles, lienzo, mapa: new MapaMediciones(lienzo) } calculado a partir del estado y parámetros actuales.
+ * -------------------- */
 function montarComparacion(parques) {
     const formulario = elemento('form-comparacion');
     const aviso = elemento('aviso-comparacion');
@@ -21,6 +36,12 @@ function montarComparacion(parques) {
         return;
     }
 
+    /** --------------------
+     * Diseño lógico: { paneles, lienzo, mapa }, nombre, datos, escala --> representar() --> Ninguna (sin valor de retorno).
+     * Entrada: { paneles, lienzo, mapa }, nombre, datos, escala.
+     * Salida: Ninguna (sin valor de retorno).
+     * Descripción: Actualiza métricas, series y mapas con los datos recibidos de comparación de parques.
+     * -------------------- */
     function representar({ paneles, lienzo, mapa }, nombre, datos, escala) {
         for (const panel of paneles) {
             panel.hidden = false;
@@ -85,8 +106,14 @@ function montarComparacion(parques) {
     formulario.requestSubmit();
 }
 
+/** --------------------
+ * Diseño lógico: destino, serie, { inicio, fin, maximo }, formato --> dibujarSerieOrganizacion() --> Ninguna (sin valor de retorno).
+ * Entrada: destino, serie, { inicio, fin, maximo }, formato.
+ * Salida: Ninguna (sin valor de retorno).
+ * Descripción: Devuelve nodo calculado a partir del estado y parámetros actuales.
+ * -------------------- */
 function dibujarSerieOrganizacion(destino, serie, { inicio, fin, maximo }, formato) {
-    const crear = (nombre, atributos, contenido) => {
+    const crear = /** Entrada: etiqueta, atributos, contenido. Salida: Nodo SVG. Descripción: Crea el nodo SVG y aplica sus atributos y texto. */ (nombre, atributos, contenido) => {
         const nodo = document.createElementNS('http://www.w3.org/2000/svg', nombre);
         for (const [clave, valor] of Object.entries(atributos)) nodo.setAttribute(clave, valor);
         if (contenido !== undefined) nodo.textContent = contenido;
@@ -113,7 +140,7 @@ function dibujarSerieOrganizacion(destino, serie, { inicio, fin, maximo }, forma
         punto.append(crear('title', {}, serie[indice].dia + ' · ' + formato.format(serie[indice].media) + ' ppb'));
         grafico.append(punto);
     }
-    const dia = tiempo => new Date(tiempo).toISOString().slice(0, 10);
+    const dia = /** Entrada: fecha. Salida: Text. Descripción: Formatea el día para comparar las series de parques. */ tiempo => new Date(tiempo).toISOString().slice(0, 10);
     grafico.append(crear('text', { x: 8, y: 174 }, dia(inicio)));
     if (fin !== inicio) grafico.append(crear('text', { x: 306, y: 174, 'text-anchor': 'end' }, dia(fin)));
     destino.append(grafico);

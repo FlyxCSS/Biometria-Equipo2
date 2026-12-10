@@ -1,3 +1,12 @@
+
+/*
+ * Nombre: llaveros.js
+ * Descripción: Carga el inventario del parque, distingue vinculado/disponible/inactivo y permite vincular o liberar trabajadores autorizados.
+ * Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
+ * Fecha: 10/12/2026
+ * Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
+ * Aportación: Integración de llaveros con sus consumidores de SENDA y documentación de sus entradas, resultados y errores.
+ */
 'use strict';
 
 const LlaverosParque = {
@@ -6,6 +15,12 @@ const LlaverosParque = {
     horas: 24,
     clave: '',
 
+    /** --------------------
+     * Diseño lógico: usuario, equipo --> iniciar() --> Valor devuelto: LlaverosParque.cargar().
+     * Entrada: usuario, equipo.
+     * Salida: Valor devuelto: LlaverosParque.cargar().
+     * Descripción: Devuelve LlaverosParque.cargar() calculado a partir del estado y parámetros actuales.
+     * -------------------- */
     iniciar(usuario, equipo) {
         LlaverosParque.equipo = equipo;
         LlaverosParque.clave = 'senda.inactividad.' + usuario.id_usuario;
@@ -31,6 +46,12 @@ const LlaverosParque = {
         return LlaverosParque.cargar();
     },
 
+    /** --------------------
+     * Diseño lógico: ninguna --> cargar() --> Promesa sin valor de retorno.
+     * Entrada: ninguna.
+     * Salida: Promesa sin valor de retorno.
+     * Descripción: Consulta el servidor y actualiza el listado de llaveros del parque.
+     * -------------------- */
     async cargar() {
         const aviso = elemento('aviso-sensores');
         const boton = elemento('actualizar-sensores');
@@ -48,6 +69,12 @@ const LlaverosParque = {
         }
     },
 
+    /** --------------------
+     * Diseño lógico: ninguna --> mostrar() --> Ninguna (sin valor de retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin valor de retorno).
+     * Descripción: Aplica la búsqueda y construye las filas y acciones de llaveros del parque.
+     * -------------------- */
     mostrar() {
         const sensores = LlaverosParque.sensores;
         const asignados = sensores.filter(sensor => sensor.id_usuario !== null).length;
@@ -101,6 +128,12 @@ const LlaverosParque = {
         }
     },
 
+    /** --------------------
+     * Diseño lógico: sensor, llave --> liberar() --> Ninguna (sin valor de retorno).
+     * Entrada: sensor, llave.
+     * Salida: Ninguna (sin valor de retorno).
+     * Descripción: Confirma y solicita la liberación del llavero vinculado a un trabajador de llaveros del parque.
+     * -------------------- */
     liberar(sensor, llave) {
         dialogoParque('Liberar llavero · ' + llave, [
             parrafo('¿Liberar el llavero de ' + (sensor.trabajador || 'este trabajador') + '?'),
@@ -114,6 +147,12 @@ const LlaverosParque = {
         });
     },
 
+    /** --------------------
+     * Diseño lógico: sensor, llave --> asignar() --> Promesa sin valor de retorno.
+     * Entrada: sensor, llave.
+     * Salida: Promesa sin valor de retorno.
+     * Descripción: Ofrece trabajadores activos sin llavero y solicita la vinculación en llaveros del parque.
+     * -------------------- */
     async asignar(sensor, llave) {
         const equipo = await LlaverosParque.equipo;
         if (!equipo || elemento('detalle-parque').open) return;

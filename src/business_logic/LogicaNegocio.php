@@ -17,6 +17,12 @@ require_once __DIR__ . '/Recorridos.php';
 final class LogicaNegocio
 {
     use GestionPaneles, Recorridos;
+    /** --------------------
+     * Diseño lógico: array $usuario --> idOrganizacionDelResponsable() --> int.
+     * Entrada: array $usuario.
+     * Salida: int.
+     * Descripción: Exige rol de organización y devuelve su identificador autorizado.
+     * -------------------- */
     private function idOrganizacionDelResponsable(array $usuario): int
     {
         $this->exigirRol($usuario, 'organizacion');
@@ -25,6 +31,12 @@ final class LogicaNegocio
         return $id;
     }
 
+    /** --------------------
+     * Diseño lógico: array $usuario --> parquesOrganizacion() --> array.
+     * Entrada: array $usuario.
+     * Salida: array.
+     * Descripción: Lista parques propios con cupo, inventario y llaveros vinculados, y calcula el cupo contractual pendiente.
+     * -------------------- */
     public function parquesOrganizacion(array $usuario): array
     {
         $id = $this->idOrganizacionDelResponsable($usuario);
@@ -45,6 +57,12 @@ final class LogicaNegocio
             'distribuidos' => $distribuidos, 'disponibles' => $contratados - $distribuidos];
     }
 
+    /** --------------------
+     * Diseño lógico: array $usuario, array $datos --> crearParqueOrganizacion() --> array.
+     * Entrada: array $usuario, array $datos.
+     * Salida: array.
+     * Descripción: Crea un parque propio y completa su inventario dentro del contrato en una transacción.
+     * -------------------- */
     public function crearParqueOrganizacion(array $usuario, array $datos): array
     {
         $id = $this->idOrganizacionDelResponsable($usuario);
@@ -67,6 +85,12 @@ final class LogicaNegocio
         return ['id_parque' => $parque, 'mensaje' => 'Parque creado.'];
     }
 
+    /** --------------------
+     * Diseño lógico: int $id, mixed $parque --> parqueDeOrganizacion() --> int.
+     * Entrada: int $id, mixed $parque.
+     * Salida: int.
+     * Descripción: Valida el identificador y rechaza parques ajenos a la organización.
+     * -------------------- */
     private function parqueDeOrganizacion(int $id, mixed $parque): int
     {
         if (!is_int($parque) || $parque < 1 || $parque > 2147483647) {
@@ -78,6 +102,12 @@ final class LogicaNegocio
         return $parque;
     }
 
+    /** --------------------
+     * Diseño lógico: mixed $cupo --> validarCupo() --> int.
+     * Entrada: mixed $cupo.
+     * Salida: int.
+     * Descripción: Exige un entero no negativo que quepa en el identificador del esquema.
+     * -------------------- */
     private function validarCupo(mixed $cupo): int
     {
         if (!is_int($cupo) || $cupo < 0 || $cupo > 2147483647) {
@@ -86,11 +116,23 @@ final class LogicaNegocio
         return $cupo;
     }
 
+    /** --------------------
+     * Diseño lógico: int $id --> bloquearContrato() --> int.
+     * Entrada: int $id.
+     * Salida: int.
+     * Descripción: Lee el límite contratado bloqueando la organización hasta terminar la transacción.
+     * -------------------- */
     private function bloquearContrato(int $id): int
     {
         return (int)$this->consulta('SELECT llaveros_contratados FROM ORGANIZACIONES WHERE id_organizacion = ? FOR UPDATE', [$id])->fetchColumn();
     }
 
+    /** --------------------
+     * Diseño lógico: int $id, int $parque, int $cupo, int $limite --> validarReparto() --> Ninguna (sin retorno).
+     * Entrada: int $id, int $parque, int $cupo, int $limite.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Impide reducir el cupo por debajo del inventario o superar el contrato al sumar otros parques.
+     * -------------------- */
     private function validarReparto(int $id, int $parque, int $cupo, int $limite): void
     {
         $asignados = (int)$this->consulta('SELECT COUNT(*) FROM LLAVEROS WHERE id_organizacion = ? AND id_parque = ?', [$id, $parque])->fetchColumn();
@@ -105,11 +147,23 @@ final class LogicaNegocio
         }
     }
 
+    /** --------------------
+     * Diseño lógico: array $usuario, array $datos --> cambiarCupoOrganizacion() --> array.
+     * Entrada: array $usuario, array $datos.
+     * Salida: array.
+     * Descripción: Actualiza únicamente el cupo del parque mediante la misma validación y distribución transaccional.
+     * -------------------- */
     public function cambiarCupoOrganizacion(array $usuario, array $datos): array
     {
         return $this->actualizarParqueOrganizacion($usuario, $datos, false);
     }
 
+    /** --------------------
+     * Diseño lógico: array $usuario, array $datos, bool $editarParque = true --> actualizarParqueOrganizacion() --> array.
+     * Entrada: array $usuario, array $datos, bool $editarParque = true.
+     * Salida: array.
+     * Descripción: Edita el parque propio, conserva llaveros existentes y completa el déficit de inventario.
+     * -------------------- */
     public function actualizarParqueOrganizacion(array $usuario, array $datos, bool $editarParque = true): array
     {
         $id = $this->idOrganizacionDelResponsable($usuario);
@@ -132,6 +186,12 @@ final class LogicaNegocio
         return ['mensaje' => $editarParque ? 'Parque actualizado.' : 'Cupo actualizado.'];
     }
 
+    /** --------------------
+     * Diseño lógico: array $usuario, array $datos --> eliminarParqueOrganizacion() --> array.
+     * Entrada: array $usuario, array $datos.
+     * Salida: array.
+     * Descripción: Borra el parque propio solo si sus relaciones no impiden el borrado.
+     * -------------------- */
     public function eliminarParqueOrganizacion(array $usuario, array $datos): array
     {
         $id = $this->idOrganizacionDelResponsable($usuario);
@@ -148,6 +208,12 @@ final class LogicaNegocio
         return ['mensaje' => 'Parque eliminado.'];
     }
 
+    /** --------------------
+     * Diseño lógico: array $usuario --> jefesParqueOrganizacion() --> array.
+     * Entrada: array $usuario.
+     * Salida: array.
+     * Descripción: Lista las cuentas de jefes de los parques de esta organización.
+     * -------------------- */
     public function jefesParqueOrganizacion(array $usuario): array
     {
         $id = $this->idOrganizacionDelResponsable($usuario);
@@ -157,6 +223,12 @@ final class LogicaNegocio
             WHERE u.id_organizacion = ? AND r.codigo = 'jefe_parque' AND u.eliminado_en IS NULL ORDER BY u.nombre, u.id_usuario", [$id])->fetchAll()];
     }
 
+    /** --------------------
+     * Diseño lógico: array $usuario, array $datos --> crearJefeParqueOrganizacion() --> array.
+     * Entrada: array $usuario, array $datos.
+     * Salida: array.
+     * Descripción: Crea una cuenta de jefe en un parque propio y encola el enlace para establecer contraseña.
+     * -------------------- */
     public function crearJefeParqueOrganizacion(array $usuario, array $datos): array
     {
         $id = $this->idOrganizacionDelResponsable($usuario);
@@ -180,6 +252,12 @@ final class LogicaNegocio
         return ['id_usuario' => $nuevo, 'mensaje' => 'Cuenta creada. El enlace para configurar la contraseña está en la cola de correo.'];
     }
 
+    /** --------------------
+     * Diseño lógico: array $usuario, array $datos --> desactivarJefeParqueOrganizacion() --> array.
+     * Entrada: array $usuario, array $datos.
+     * Salida: array.
+     * Descripción: Desactiva la cuenta de jefe propia y revoca sus credenciales de acceso.
+     * -------------------- */
     public function desactivarJefeParqueOrganizacion(array $usuario, array $datos): array
     {
         $id = $this->idOrganizacionDelResponsable($usuario);
@@ -200,7 +278,12 @@ final class LogicaNegocio
         return ['mensaje' => 'Cuenta desactivada.'];
     }
 
-    /** HU-01/02. Contexto proveedor --> organizaciones, parques y contadores reales. */
+    /** --------------------
+     * Diseño lógico: array $usuario --> organizacionesAdmin() --> array.
+     * Entrada: array $usuario.
+     * Salida: array.
+     * Descripción: HU-01/02. Contexto proveedor --> organizaciones, parques y contadores reales.
+     * -------------------- */
     public function organizacionesAdmin(array $usuario): array
     {
         $this->exigirRol($usuario, 'proveedor');
@@ -217,7 +300,12 @@ final class LogicaNegocio
         return ['organizaciones' => $filas, 'resumen' => $resumen];
     }
 
-    /** Texto obligatorio limitado al esquema; errores asociados al campo de la GUI. */
+    /** --------------------
+     * Diseño lógico: mixed $valor, string $campo --> textoAdmin() --> string.
+     * Entrada: mixed $valor, string $campo.
+     * Salida: string.
+     * Descripción: Texto obligatorio limitado al esquema; errores asociados al campo de la GUI.
+     * -------------------- */
     private function textoAdmin(mixed $valor, string $campo): string
     {
         if (!is_string($valor) || trim($valor) === '' || !mb_check_encoding($valor, 'UTF-8')
@@ -227,14 +315,24 @@ final class LogicaNegocio
         return trim($valor);
     }
 
+    /** --------------------
+     * Diseño lógico: mixed $valor, string $campo --> correoAdmin() --> string.
+     * Entrada: mixed $valor, string $campo.
+     * Salida: string.
+     * Descripción: Normaliza y valida el correo del formulario administrativo.
+     * -------------------- */
     private function correoAdmin(mixed $valor, string $campo): string
     {
         try { return validarCorreo($valor); }
         catch (ErrorDominio $e) { throw new ErrorDominio($e->codigo, $e->getMessage(), [$campo => 'Introduce un correo electrónico válido.']); }
     }
 
-    /** Proveedor + datos --> organización y responsable; alta y buzón en una transacción.
-     * Crea la cuenta sin contraseña y prepara su enlace de activación de un solo uso. */
+    /** --------------------
+     * Diseño lógico: array $usuario, array $datos --> registrarOrganizacion() --> array.
+     * Entrada: array $usuario, array $datos.
+     * Salida: array.
+     * Descripción: Proveedor + datos --> organización y responsable; alta y buzón en una transacción. Crea la cuenta sin contraseña y prepara su enlace de activación de un solo uso. Crea la cuenta sin contraseña y prepara su enlace de activación de un solo uso.
+     * -------------------- */
     public function registrarOrganizacion(array $usuario, array $datos): array {
         $this->exigirRol($usuario, 'proveedor');
         exigirCampos($datos, array_merge(['nombre','email_contacto','llaveros_contratados'], array_values(array_intersect(['nombre_responsable','correo_responsable'], array_keys($datos)))));
@@ -261,7 +359,12 @@ final class LogicaNegocio
         }
     }
 
-    /** Proveedor --> inventario completo. Los filtros de visualización no conceden permisos. */
+    /** --------------------
+     * Diseño lógico: array $usuario --> llaverosAdmin() --> array.
+     * Entrada: array $usuario.
+     * Salida: array.
+     * Descripción: Proveedor --> inventario completo. Los filtros de visualización no conceden permisos.
+     * -------------------- */
     public function llaverosAdmin(array $usuario): array
     {
         $this->exigirRol($usuario, 'proveedor');
@@ -278,8 +381,12 @@ final class LogicaNegocio
         return ['llaveros' => $filas];
     }
 
-    /** HU-02: valida la solicitud, pero el esquema actual impide el alta sin asignar parque.
-     * Conserva el bloqueo de la organización para que las comprobaciones del cupo sean coherentes. */
+    /** --------------------
+     * Diseño lógico: array $usuario, array $datos --> registrarLlaveroAdmin() --> array.
+     * Entrada: array $usuario, array $datos.
+     * Salida: array.
+     * Descripción: HU-02: valida la solicitud, pero el esquema actual impide el alta sin asignar parque. Conserva el bloqueo de la organización para que las comprobaciones del cupo sean coherentes. Conserva el bloqueo de la organización para que las comprobaciones del cupo sean coherentes.
+     * -------------------- */
     public function registrarLlaveroAdmin(array $usuario, array $datos): array
     {
         $this->exigirRol($usuario, 'proveedor');
@@ -307,6 +414,12 @@ final class LogicaNegocio
         }
     }
 
+    /** --------------------
+     * Diseño lógico: string $id, string $ble --> comprobarDuplicadoLlavero() --> Ninguna (sin retorno).
+     * Entrada: string $id, string $ble.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Rechaza identificadores de dispositivo o BLE ya registrados.
+     * -------------------- */
     private function comprobarDuplicadoLlavero(string $id, string $ble): void
     {
         $campos = [];
@@ -317,9 +430,10 @@ final class LogicaNegocio
 
 
     /** --------------------
-     * Diseño lógico: db: Deposito, config: [Dato] --> __construct() -->
-     * Dato <--
-     * Descripción: Comparte una conexión y configuración entre operaciones
+     * Diseño lógico: private PDO $db, private array $config --> __construct() --> Dato.
+     * Entrada: private PDO $db, private array $config.
+     * Salida: Dato.
+     * Descripción: Comparte una conexión y configuración entre operaciones.
      * -------------------- */
     public function __construct(private PDO $db, private array $config)
     {
@@ -328,9 +442,10 @@ final class LogicaNegocio
 
 
     /** --------------------
-     * Diseño lógico: sql: Text, parametros: [Dato] --> consulta() -->
-     * Filas <--
-     * Descripción: Ejecuta consultas preparadas, sin concatenar datos del usuario
+     * Diseño lógico: string $sql, array $parametros = [] --> consulta() --> PDOStatement.
+     * Entrada: string $sql, array $parametros = [].
+     * Salida: PDOStatement.
+     * Descripción: Ejecuta consultas preparadas, sin concatenar datos del usuario.
      * -------------------- */
     private function consulta(string $sql, array $parametros = []): PDOStatement
     {
@@ -342,9 +457,10 @@ final class LogicaNegocio
 
 
     /** --------------------
-     * Diseño lógico: usuario: [Dato] --> usuarioPublico() -->
-     * [Dato] <--
-     * Descripción: Selecciona solo los campos que se pueden enviar al cliente
+     * Diseño lógico: array $usuario --> usuarioPublico() --> array.
+     * Entrada: array $usuario.
+     * Salida: array.
+     * Descripción: Selecciona solo los campos que se pueden enviar al cliente.
      * -------------------- */
     private function usuarioPublico(array $usuario): array
     {
@@ -359,8 +475,10 @@ final class LogicaNegocio
 
 
     /** --------------------
-     * Diseño lógico: operacion: Text, ip: Text, correo: Text --> limitar() -->
-     * Descripción: Cuenta intentos en una ventana de 15 minutos de forma atómica
+     * Diseño lógico: string $operacion, string $ip, string $correo = '' --> limitar() --> Ninguna (sin retorno).
+     * Entrada: string $operacion, string $ip, string $correo = ''.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Cuenta intentos en una ventana de 15 minutos de forma atómica.
      * -------------------- */
     public function limitar(string $operacion, string $ip, string $correo = ''): void
     {
@@ -384,9 +502,10 @@ final class LogicaNegocio
 
 
     /** --------------------
-     * Diseño lógico: datos: [Dato] --> iniciarSesion() -->
-     * [Dato] <--
-     * Descripción: Verifica la cuenta activa y crea una sesión opaca de duración limitada
+     * Diseño lógico: array $datos --> iniciarSesion() --> array.
+     * Entrada: array $datos.
+     * Salida: array.
+     * Descripción: Verifica la cuenta activa y crea una sesión opaca de duración limitada.
      * -------------------- */
     public function iniciarSesion(array $datos): array
     {
@@ -434,9 +553,10 @@ final class LogicaNegocio
 
 
     /** --------------------
-     * Diseño lógico: token: Text --> autenticar() -->
-     * [Dato] <--
-     * Descripción: Comprueba caducidad, cuenta y organización en cada petición
+     * Diseño lógico: string $token --> autenticar() --> array.
+     * Entrada: string $token.
+     * Salida: array.
+     * Descripción: Comprueba caducidad, cuenta y organización en cada petición.
      * -------------------- */
     public function autenticar(string $token): array
     {
@@ -458,9 +578,10 @@ final class LogicaNegocio
 
 
     /** --------------------
-     * Diseño lógico: usuario: [Dato] --> consultarSesion() -->
-     * [Dato] <--
-     * Descripción: Devuelve el perfil actual sin volver a publicar el token
+     * Diseño lógico: array $usuario --> consultarSesion() --> array.
+     * Entrada: array $usuario.
+     * Salida: array.
+     * Descripción: Devuelve el perfil actual sin volver a publicar el token.
      * -------------------- */
     public function consultarSesion(array $usuario): array
     {
@@ -470,9 +591,10 @@ final class LogicaNegocio
 
 
     /** --------------------
-     * Diseño lógico: usuario: [Dato] --> cerrarSesion() -->
-     * [Dato] <--
-     * Descripción: Elimina solo la sesión presentada por el cliente
+     * Diseño lógico: array $usuario --> cerrarSesion() --> array.
+     * Entrada: array $usuario.
+     * Salida: array.
+     * Descripción: Elimina solo la sesión presentada por el cliente.
      * -------------------- */
     public function cerrarSesion(array $usuario): array
     {
@@ -483,8 +605,10 @@ final class LogicaNegocio
 
 
     /** --------------------
-     * Diseño lógico: usuario: [Dato], rol: Text --> exigirRol() -->
-     * Descripción: Restringe operaciones de jefe o trabajador antes de consultar recursos
+     * Diseño lógico: array $usuario, string $rol --> exigirRol() --> Ninguna (sin retorno).
+     * Entrada: array $usuario, string $rol.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Restringe operaciones de jefe o trabajador antes de consultar recursos.
      * -------------------- */
     private function exigirRol(array $usuario, string $rol): void
     {
@@ -496,9 +620,10 @@ final class LogicaNegocio
     /** Foto JPEG normalizada por Android, validada y guardada en la cuenta autenticada. */
 
     /** --------------------
-     * Diseño lógico: usuario: [Dato], datos: [Dato] --> actualizarFotoPerfil() -->
-     * [Dato] <--
-     * Descripción: Actualizar Foto Perfil. Aplica reglas de cuentas, asignación, mediciones y recuperación
+     * Diseño lógico: array $usuario, array $datos --> actualizarFotoPerfil() --> array.
+     * Entrada: array $usuario, array $datos.
+     * Salida: array.
+     * Descripción: Devuelve ['foto_perfil' => $foto] calculado a partir del estado y parámetros actuales.
      * -------------------- */
     public function actualizarFotoPerfil(array $usuario, array $datos): array
     {
@@ -520,9 +645,10 @@ final class LogicaNegocio
     /** Serializa la asignación por trabajador y llavero para evitar dobles vinculaciones. */
 
     /** --------------------
-     * Diseño lógico: usuario: [Dato], datos: [Dato] --> vincularLlavero() -->
-     * [Dato] <--
-     * Descripción: Vincular Llavero. Aplica reglas de cuentas, asignación, mediciones y recuperación
+     * Diseño lógico: array $usuario, array $datos --> vincularLlavero() --> array.
+     * Entrada: array $usuario, array $datos.
+     * Salida: array.
+     * Descripción: Devuelve ['llavero' => $llavero['identificador_ble']] calculado a partir del estado y parámetros actuales.
      * -------------------- */
     public function vincularLlavero(array $usuario, array $datos): array
     {
@@ -556,9 +682,10 @@ final class LogicaNegocio
 
 
     /** --------------------
-     * Diseño lógico: usuario: [Dato] --> desvincularLlavero() -->
-     * [Dato] <--
-     * Descripción: Desvincular Llavero. Aplica reglas de cuentas, asignación, mediciones y recuperación
+     * Diseño lógico: array $usuario --> desvincularLlavero() --> array.
+     * Entrada: array $usuario.
+     * Salida: array.
+     * Descripción: Devuelve ['llavero' => null] calculado a partir del estado y parámetros actuales.
      * -------------------- */
     public function desvincularLlavero(array $usuario): array
     {
@@ -575,9 +702,10 @@ final class LogicaNegocio
 
 
     /** --------------------
-     * Diseño lógico: usuario: [Dato], datos: [Dato] --> guardarMedicion() -->
-     * [Dato] <--
-     * Descripción: Autoriza el llavero y guarda una sola vez la captura en su parque histórico
+     * Diseño lógico: array $usuario, array $datos --> guardarMedicion() --> array.
+     * Entrada: array $usuario, array $datos.
+     * Salida: array.
+     * Descripción: Autoriza el llavero y guarda una sola vez la captura en su parque histórico.
      * -------------------- */
     public function guardarMedicion(array $usuario, array $datos): array
     {
@@ -630,7 +758,12 @@ final class LogicaNegocio
         }
     }
 
-    /** Lista el inventario del jefe y el trabajador asociado a cada llavero. */
+    /** --------------------
+     * Diseño lógico: array $usuario --> llaverosDelParque() --> array.
+     * Entrada: array $usuario.
+     * Salida: array.
+     * Descripción: Lista el inventario del jefe y el trabajador asociado a cada llavero.
+     * -------------------- */
     public function llaverosDelParque(array $usuario): array
     {
         $this->exigirRol($usuario, 'jefe_parque');
@@ -657,7 +790,12 @@ final class LogicaNegocio
         ], $filas)];
     }
 
-    /** Devuelve el nombre del parque y las cuentas de trabajadores que administra el jefe. */
+    /** --------------------
+     * Diseño lógico: array $usuario --> trabajadoresDelParque() --> array.
+     * Entrada: array $usuario.
+     * Salida: array.
+     * Descripción: Devuelve el nombre del parque y las cuentas de trabajadores que administra el jefe.
+     * -------------------- */
     public function trabajadoresDelParque(array $usuario): array
     {
         $this->exigirRol($usuario, 'jefe_parque');
@@ -677,7 +815,12 @@ final class LogicaNegocio
             ], $trabajadores)];
     }
 
-    /** Asigna un llavero libre al trabajador activo, con la misma exclusividad que el alta por QR. */
+    /** --------------------
+     * Diseño lógico: array $usuario, array $datos --> asignarLlaveroDelParque() --> array.
+     * Entrada: array $usuario, array $datos.
+     * Salida: array.
+     * Descripción: Asigna un llavero libre al trabajador activo, con la misma exclusividad que el alta por QR.
+     * -------------------- */
     public function asignarLlaveroDelParque(array $usuario, array $datos): array
     {
         $this->exigirRol($usuario, 'jefe_parque');
@@ -708,7 +851,12 @@ final class LogicaNegocio
         return ['mensaje' => 'Llavero asignado.'];
     }
 
-    /** Desactiva una cuenta del parque y revoca sus sesiones conservando las mediciones. */
+    /** --------------------
+     * Diseño lógico: array $usuario, array $datos --> desactivarTrabajadorDelParque() --> array.
+     * Entrada: array $usuario, array $datos.
+     * Salida: array.
+     * Descripción: Desactiva una cuenta del parque y revoca sus sesiones conservando las mediciones.
+     * -------------------- */
     public function desactivarTrabajadorDelParque(array $usuario, array $datos): array
     {
         $this->exigirRol($usuario, 'jefe_parque');
@@ -747,7 +895,12 @@ final class LogicaNegocio
         return ['mensaje' => 'Trabajador desactivado.'];
     }
 
-    /** Libera únicamente la asignación que el jefe vio en pantalla. */
+    /** --------------------
+     * Diseño lógico: array $usuario, array $datos --> liberarLlaveroDelParque() --> array.
+     * Entrada: array $usuario, array $datos.
+     * Salida: array.
+     * Descripción: Libera únicamente la asignación que el jefe vio en pantalla.
+     * -------------------- */
     public function liberarLlaveroDelParque(array $usuario, array $datos): array
     {
         $this->exigirRol($usuario, 'jefe_parque');
@@ -767,7 +920,12 @@ final class LogicaNegocio
         return ['mensaje' => 'Sensor liberado.'];
     }
 
-    /** Interpreta las fechas del panel en horario peninsular y devuelve sus límites en UTC. */
+    /** --------------------
+     * Diseño lógico: mixed $valor --> fechaFiltroParque() --> ?DateTimeImmutable.
+     * Entrada: mixed $valor.
+     * Salida: ?DateTimeImmutable.
+     * Descripción: Interpreta las fechas del panel en horario peninsular y devuelve sus límites en UTC.
+     * -------------------- */
     private function fechaFiltroParque(mixed $valor): ?DateTimeImmutable
     {
         if ($valor === null || $valor === '') return null;
@@ -778,7 +936,12 @@ final class LogicaNegocio
         throw new ErrorDominio('DATOS_INVALIDOS', 'Introduce una fecha válida.');
     }
 
-    /** Entrada: usuario autenticado y filtros. Salida: lecturas, puntos y estadísticas; aísla el parque o la organización en todas las consultas. */
+    /** --------------------
+     * Diseño lógico: array $usuario, array $filtro --> historialDelParque() --> array.
+     * Entrada: array $usuario, array $filtro.
+     * Salida: array.
+     * Descripción: Devuelve [ calculado a partir del estado y parámetros actuales.
+     * -------------------- */
     public function historialDelParque(array $usuario, array $filtro): array
     {
         $rol = $usuario['rol'];
@@ -868,10 +1031,10 @@ final class LogicaNegocio
     /** Historial propio por clave estable: nuevas capturas no desplazan las páginas ya vistas. */
 
     /** --------------------
-     * Diseño lógico: usuario: [Dato], cursor: Dato, tipo: Dato --> historialMediciones() -->
-     * [Dato] <--
-     * Descripción: Historial Mediciones. Con tipo (O3 o TEMPERATURA) la clave fecha+llavero es única y
-     * la paginación no salta la otra magnitud capturada en el mismo instante
+     * Diseño lógico: array $usuario, mixed $cursor = null, mixed $tipo = null --> historialMediciones() --> array.
+     * Entrada: array $usuario, mixed $cursor = null, mixed $tipo = null.
+     * Salida: array.
+     * Descripción: Historial Mediciones. Con tipo (O3 o TEMPERATURA) la clave fecha+llavero es única y.
      * -------------------- */
     public function historialMediciones(array $usuario, mixed $cursor = null, mixed $tipo = null): array
     {
@@ -920,9 +1083,10 @@ final class LogicaNegocio
 
 
     /** --------------------
-     * Diseño lógico: usuario: [Dato], parque: Z --> ultimaMedicion() -->
-     * [Dato] <--
-     * Descripción: Consulta por fecha de captura entre todos los llaveros del parque autorizado
+     * Diseño lógico: array $usuario, int $parque --> ultimaMedicion() --> array.
+     * Entrada: array $usuario, int $parque.
+     * Salida: array.
+     * Descripción: Consulta por fecha de captura entre todos los llaveros del parque autorizado.
      * -------------------- */
     public function ultimaMedicion(array $usuario, int $parque): array
     {
@@ -945,8 +1109,10 @@ final class LogicaNegocio
 
 
     /** --------------------
-     * Diseño lógico: usuario: [Dato], finalidad: Text --> prepararEnlace() -->
-     * Descripción: Guarda el hash y encola un correo dentro de la transacción del llamador
+     * Diseño lógico: array $usuario, string $finalidad --> prepararEnlace() --> Ninguna (sin retorno).
+     * Entrada: array $usuario, string $finalidad.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Guarda el hash y encola un correo dentro de la transacción del llamador.
      * -------------------- */
     private function prepararEnlace(array $usuario, string $finalidad): void
     {
@@ -964,9 +1130,10 @@ final class LogicaNegocio
 
 
     /** --------------------
-     * Diseño lógico: usuario: [Dato], datos: [Dato] --> registrarTrabajador() -->
-     * [Dato] <--
-     * Descripción: Guarda el hash inicial y exige al trabajador cambiarlo antes de operar
+     * Diseño lógico: array $usuario, array $datos --> registrarTrabajador() --> array.
+     * Entrada: array $usuario, array $datos.
+     * Salida: array.
+     * Descripción: Guarda el hash inicial y exige al trabajador cambiarlo antes de operar.
      * -------------------- */
     public function registrarTrabajador(array $usuario, array $datos): array {
         $this->exigirRol($usuario,'jefe_parque');
@@ -987,9 +1154,10 @@ final class LogicaNegocio
     }
 
     /** --------------------
-     * Diseño lógico: usuario: [Dato], datos: [Dato] --> cambiarContrasena() -->
-     * [Dato] <--
-     * Descripción: Cambia la contraseña propia, elimina la obligación inicial y revoca sesiones y enlaces
+     * Diseño lógico: array $usuario, array $datos --> cambiarContrasena() --> array.
+     * Entrada: array $usuario, array $datos.
+     * Salida: array.
+     * Descripción: Cambia la contraseña propia, elimina la obligación inicial y revoca sesiones y enlaces.
      * -------------------- */
     public function cambiarContrasena(array $usuario, array $datos): array
     {
@@ -1026,9 +1194,10 @@ final class LogicaNegocio
 
 
     /** --------------------
-     * Diseño lógico: datos: [Dato] --> solicitarRecuperacion() -->
-     * [Dato] <--
-     * Descripción: Encola el correo solo para una cuenta activa sin revelar si existe
+     * Diseño lógico: array $datos --> solicitarRecuperacion() --> array.
+     * Entrada: array $datos.
+     * Salida: array.
+     * Descripción: Encola el correo solo para una cuenta activa sin revelar si existe.
      * -------------------- */
     public function solicitarRecuperacion(array $datos): array
     {
@@ -1055,9 +1224,10 @@ final class LogicaNegocio
 
 
     /** --------------------
-     * Diseño lógico: datos: [Dato] --> registrarSolicitud() -->
-     * [Dato] <--
-     * Descripción: Guarda una solicitud pública sin crear una cuenta ni enviar correos en su nombre
+     * Diseño lógico: array $datos --> registrarSolicitud() --> array.
+     * Entrada: array $datos.
+     * Salida: array.
+     * Descripción: Guarda una solicitud pública sin crear una cuenta ni enviar correos en su nombre.
      * -------------------- */
     public function registrarSolicitud(array $datos): array
     {
@@ -1090,9 +1260,10 @@ final class LogicaNegocio
 
 
     /** --------------------
-     * Diseño lógico: datos: [Dato] --> restablecerContrasena() -->
-     * [Dato] <--
-     * Descripción: Actualiza contraseña, consume enlaces y revoca sesiones de forma atómica
+     * Diseño lógico: array $datos --> restablecerContrasena() --> array.
+     * Entrada: array $datos.
+     * Salida: array.
+     * Descripción: Actualiza contraseña, consume enlaces y revoca sesiones de forma atómica.
      * -------------------- */
     public function restablecerContrasena(array $datos): array
     {
@@ -1137,7 +1308,12 @@ final class LogicaNegocio
      * organizaciones desde su panel (origen soporte). El técnico responde y cierra hilos.
      * ==================================================================================== */
 
-    /** Texto obligatorio, sin nulos y con longitud acotada. */
+    /** --------------------
+     * Diseño lógico: mixed $valor, string $campo, int $minimo, int $maximo --> textoSoporte() --> string.
+     * Entrada: mixed $valor, string $campo, int $minimo, int $maximo.
+     * Salida: string.
+     * Descripción: Texto obligatorio, sin nulos y con longitud acotada.
+     * -------------------- */
     private function textoSoporte(mixed $valor, string $campo, int $minimo, int $maximo): string
     {
         if (!is_string($valor) || str_contains($valor, "\0") || mb_strlen(trim($valor), 'UTF-8') < $minimo
@@ -1147,7 +1323,12 @@ final class LogicaNegocio
         return trim($valor);
     }
 
-    /** Hilo con permisos: el técnico ve todos; el resto, solo los suyos. */
+    /** --------------------
+     * Diseño lógico: array $usuario, int $id, bool $bloquear = false --> hiloAccesible() --> array.
+     * Entrada: array $usuario, int $id, bool $bloquear = false.
+     * Salida: array.
+     * Descripción: Hilo con permisos: el técnico ve todos; el resto, solo los suyos.
+     * -------------------- */
     private function hiloAccesible(array $usuario, int $id, bool $bloquear = false): array
     {
         $hilo = $this->consulta('SELECT * FROM SOPORTE_HILOS WHERE id_hilo = ?' . ($bloquear ? ' FOR UPDATE' : ''), [$id])->fetch();
@@ -1157,7 +1338,12 @@ final class LogicaNegocio
         return $hilo;
     }
 
-    /** Formato público de un hilo (fechas ISO, enteros). */
+    /** --------------------
+     * Diseño lógico: array $hilo --> hiloPublico() --> array.
+     * Entrada: array $hilo.
+     * Salida: array.
+     * Descripción: Formato público de un hilo (fechas ISO, enteros).
+     * -------------------- */
     private function hiloPublico(array $hilo): array
     {
         return ['id_hilo' => (int)$hilo['id_hilo'], 'asunto' => $hilo['asunto'], 'origen' => $hilo['origen'],
@@ -1167,7 +1353,12 @@ final class LogicaNegocio
             'mensajes' => isset($hilo['mensajes']) ? (int)$hilo['mensajes'] : null];
     }
 
-    /** Crea un hilo con su primer mensaje (sin transacción propia). */
+    /** --------------------
+     * Diseño lógico: ?array $autor, string $nombre, string $correo, string $organizacion, string $asunto, string $origen, string $texto --> insertarHilo() --> int.
+     * Entrada: ?array $autor, string $nombre, string $correo, string $organizacion, string $asunto, string $origen, string $texto.
+     * Salida: int.
+     * Descripción: Crea un hilo con su primer mensaje (sin transacción propia).
+     * -------------------- */
     private function insertarHilo(?array $autor, string $nombre, string $correo, string $organizacion,
                                   string $asunto, string $origen, string $texto): int
     {
@@ -1179,10 +1370,12 @@ final class LogicaNegocio
         return $id;
     }
 
-    /**
-     * Diseño lógico: usuario: [Dato], estado: Text --> listarHilos() --> [Dato]
+    /** --------------------
+     * Diseño lógico: array $usuario, ?string $estado = null --> listarHilos() --> array.
+     * Entrada: array $usuario, ?string $estado = null.
+     * Salida: array.
      * Descripción: Técnico: todas las consultas (filtrables por estado). Jefe/organización: las suyas.
-     */
+     * -------------------- */
     public function listarHilos(array $usuario, ?string $estado = null): array
     {
         if (!in_array($usuario['rol'], ['proveedor', 'jefe_parque', 'organizacion'], true)) {
@@ -1199,10 +1392,12 @@ final class LogicaNegocio
         return ['hilos' => array_map(fn(array $h): array => $this->hiloPublico($h), $filas)];
     }
 
-    /**
-     * Diseño lógico: usuario: [Dato], datos: [Dato] --> crearHilo() --> [Dato]
+    /** --------------------
+     * Diseño lógico: array $usuario, array $datos --> crearHilo() --> array.
+     * Entrada: array $usuario, array $datos.
+     * Salida: array.
      * Descripción: Jefe de parque u organización abre una consulta de soporte con su primer mensaje.
-     */
+     * -------------------- */
     public function crearHilo(array $usuario, array $datos): array
     {
         if (!in_array($usuario['rol'], ['jefe_parque', 'organizacion'], true)) {
@@ -1223,10 +1418,12 @@ final class LogicaNegocio
         return ['id_hilo' => $id, 'mensaje' => 'Consulta enviada. El equipo técnico te responderá aquí y por correo.'];
     }
 
-    /**
-     * Diseño lógico: usuario: [Dato], id: Z --> verHilo() --> [Dato]
+    /** --------------------
+     * Diseño lógico: array $usuario, int $id --> verHilo() --> array.
+     * Entrada: array $usuario, int $id.
+     * Salida: array.
      * Descripción: Hilo con toda la conversación, en orden.
-     */
+     * -------------------- */
     public function verHilo(array $usuario, int $id): array
     {
         $hilo = $this->hiloAccesible($usuario, $id);
@@ -1239,10 +1436,12 @@ final class LogicaNegocio
             'creado_en' => fechaJson($m['creado_en'])], $mensajes)];
     }
 
-    /**
-     * Diseño lógico: usuario: [Dato], id: Z, datos: [Dato] --> responderHilo() --> [Dato]
+    /** --------------------
+     * Diseño lógico: array $usuario, int $id, array $datos --> responderHilo() --> array.
+     * Entrada: array $usuario, int $id, array $datos.
+     * Salida: array.
      * Descripción: Añade una respuesta. Si responde el técnico, avisa por correo a quien preguntó.
-     */
+     * -------------------- */
     public function responderHilo(array $usuario, int $id, array $datos): array
     {
         exigirCampos($datos, ['texto']);
@@ -1275,10 +1474,12 @@ final class LogicaNegocio
         }
     }
 
-    /**
-     * Diseño lógico: usuario: [Dato], id: Z, datos: [Dato] --> cambiarEstadoHilo() --> [Dato]
+    /** --------------------
+     * Diseño lógico: array $usuario, int $id, array $datos --> cambiarEstadoHilo() --> array.
+     * Entrada: array $usuario, int $id, array $datos.
+     * Salida: array.
      * Descripción: El técnico cierra o reabre una consulta.
-     */
+     * -------------------- */
     public function cambiarEstadoHilo(array $usuario, int $id, array $datos): array
     {
         $this->exigirRol($usuario, 'proveedor');

@@ -9,7 +9,9 @@
  */
 
 /** --------------------
- * Diseño lógico: medición inválida --> esperarRechazo() --> ninguna.
+ * Diseño lógico: array $lectura --> esperarRechazo() --> Ninguna (sin retorno).
+ * Entrada: array $lectura.
+ * Salida: Ninguna (sin retorno).
  * Descripción: Exige un ErrorDominio de validación.
  * -------------------- */
 function esperarRechazo(array $lectura): void { rechazo(fn() => validarMedicion($lectura), 422); }

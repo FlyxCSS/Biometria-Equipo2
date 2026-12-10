@@ -24,23 +24,22 @@ public final class IBeaconParser {
     public static final String UUID_PROYECTO = "4F5A4F52-412D-4754-492D-33412D42494F";
     private static final int LONGITUD_IBEACON = 23;
 
-    // Diseño lógico: () -> IBeaconParser() -> (IBeaconParser)
-    // Descripción: Evita crear instancias de una clase de utilidades estáticas.
-
-    /** --------------------
-     * Diseño lógico: IBeaconParser() -->
-     * IBeaconParser <--
-     * Descripción: Construye IBeaconParser. Decodifica UUID, tipo, contador y unidades de los anuncios
-     * -------------------- */
+        /** --------------------
+         * Diseño lógico: ninguna --> IBeaconParser() --> IBeaconParser.
+         * Entrada: ninguna.
+         * Salida: IBeaconParser.
+         * Descripción: Evita crear instancias de una clase de utilidades estáticas.
+         * -------------------- */
     private IBeaconParser() {
     }
 
 
 
     /** --------------------
-     * Diseño lógico: datosFabricante: [Dato], nombreBle: Text, rssi: Z --> interpretar() --x
-     * Resultado <--
-     * Descripción: Decodifica un anuncio iBeacon y devuelve sus campos si el
+     * Diseño lógico: byte[] datosFabricante, String nombreBle, int rssi --> interpretar() --> Resultado.
+     * Entrada: byte[] datosFabricante, String nombreBle, int rssi.
+     * Salida: Resultado.
+     * Descripción: Evita crear instancias de una clase de utilidades estáticas.
      * -------------------- */
     public static Resultado interpretar(byte[] datosFabricante, String nombreBle, int rssi) {
         if (datosFabricante == null || datosFabricante.length < LONGITUD_IBEACON) {
@@ -71,9 +70,10 @@ public final class IBeaconParser {
 
 
     /** --------------------
-     * Diseño lógico: datos: [Dato], posicion: Z --> leerUint16() --x
-     * Z <--
-     * Descripción: Lee un entero de 16 bits sin signo en orden big-endian
+     * Diseño lógico: byte[] datos, int posicion --> leerUint16() --> int.
+     * Entrada: byte[] datos, int posicion.
+     * Salida: int.
+     * Descripción: Lee un entero de 16 bits sin signo en orden big-endian.
      * -------------------- */
     private static int leerUint16(byte[] datos, int posicion) {
         return ((datos[posicion] & 0xFF) << 8) | (datos[posicion + 1] & 0xFF);
@@ -82,9 +82,10 @@ public final class IBeaconParser {
 
 
     /** --------------------
-     * Diseño lógico: datos: [Dato], inicio: Z --> construirUuid() --x
-     * Text <--
-     * Descripción: Convierte los 16 bytes del UUID al formato estándar 8-4-4-4-12
+     * Diseño lógico: byte[] datos, int inicio --> construirUuid() --> String.
+     * Entrada: byte[] datos, int inicio.
+     * Salida: String.
+     * Descripción: Convierte los 16 bytes del UUID al formato estándar 8-4-4-4-12.
      * -------------------- */
     private static String construirUuid(byte[] datos, int inicio) {
         StringBuilder cadena = new StringBuilder(36);
@@ -113,9 +114,10 @@ public final class IBeaconParser {
         // Descripción: Guarda los campos decodificados de un anuncio.
 
         /** --------------------
-         * Diseño lógico: uuid: Text, nombreBle: Text, major: Z, minor: Z, tipo: Z, contador: Z, txPower: Z, rssi: Z --> Resultado() -->
-         * Resultado <--
-         * Descripción: Construye Resultado. Aplicación de campo: acceso, captura, recorridos y presentación Android
+         * Diseño lógico: String uuid, String nombreBle, int major, int minor, int tipo, int contador, int txPower, int rssi --> Resultado() --> Resultado.
+         * Entrada: String uuid, String nombreBle, int major, int minor, int tipo, int contador, int txPower, int rssi.
+         * Salida: Resultado.
+         * Descripción: Guarda los campos decodificados de un anuncio.
          * -------------------- */
         private Resultado(String uuid, String nombreBle, int major, int minor,
                           int tipo, int contador, int txPower, int rssi) {
@@ -132,23 +134,26 @@ public final class IBeaconParser {
 
 
         /** --------------------
-         * Diseño lógico: esTemperatura() -->
-         * B <--
-         * Descripción: Indica si la medición codificada corresponde al tipo O3
+         * Diseño lógico: ninguna --> esTemperatura() --> boolean.
+         * Entrada: ninguna.
+         * Salida: boolean.
+         * Descripción: Guarda los campos decodificados de un anuncio.
          * -------------------- */
         public boolean esTemperatura() { return tipo == TIPO_TEMPERATURA; }
 
         /** --------------------
-         * Diseño lógico: esBateria() -->
-         * B <--
-         * Descripción: Es Bateria. Aplicación de campo: acceso, captura, recorridos y presentación Android
+         * Diseño lógico: ninguna --> esBateria() --> boolean.
+         * Entrada: ninguna.
+         * Salida: boolean.
+         * Descripción: Comprueba si el tipo del anuncio corresponde a batería.
          * -------------------- */
         public boolean esBateria() { return tipo == TIPO_BATERIA; }
 
         /** --------------------
-         * Diseño lógico: obtenerTemperaturaC() -->
-         * R <--
-         * Descripción: Obtener Temperatura C. Aplicación de campo: acceso, captura, recorridos y presentación Android
+         * Diseño lógico: ninguna --> obtenerTemperaturaC() --> Double.
+         * Entrada: ninguna.
+         * Salida: Double.
+         * Descripción: Convierte la temperatura codificada en centésimas a grados Celsius.
          * -------------------- */
         public Double obtenerTemperaturaC() {
             if (!esTemperatura() || minor == 0x8000) return null;
@@ -157,18 +162,20 @@ public final class IBeaconParser {
         }
 
         /** --------------------
-         * Diseño lógico: obtenerBateriaPorcentaje() -->
-         * Z <--
-         * Descripción: Obtener Bateria Porcentaje. Aplicación de campo: acceso, captura, recorridos y presentación Android
+         * Diseño lógico: ninguna --> obtenerBateriaPorcentaje() --> Integer.
+         * Entrada: ninguna.
+         * Salida: Integer.
+         * Descripción: Devuelve el porcentaje de batería válido o su valor de ausencia.
          * -------------------- */
         public Integer obtenerBateriaPorcentaje() {
             return esBateria() && minor <= 100 ? minor : null;
         }
 
         /** --------------------
-         * Diseño lógico: esOzono() -->
-         * B <--
-         * Descripción: Es Ozono. Aplicación de campo: acceso, captura, recorridos y presentación Android
+         * Diseño lógico: ninguna --> esOzono() --> boolean.
+         * Entrada: ninguna.
+         * Salida: boolean.
+         * Descripción: Comprueba si el tipo del anuncio corresponde a ozono.
          * -------------------- */
         public boolean esOzono() {
             return tipo == TIPO_O3;
@@ -177,9 +184,10 @@ public final class IBeaconParser {
 
 
         /** --------------------
-         * Diseño lógico: obtenerOzonoPpb() -->
-         * Z <--
-         * Descripción: Devuelve Minor como ppb solo si la trama es de ozono
+         * Diseño lógico: ninguna --> obtenerOzonoPpb() --> Integer.
+         * Entrada: ninguna.
+         * Salida: Integer.
+         * Descripción: Devuelve Minor como ppb solo si la trama es de ozono.
          * -------------------- */
         public Integer obtenerOzonoPpb() {
             return esOzono() && minor != NO_DISPONIBLE ? minor : null;
@@ -188,9 +196,10 @@ public final class IBeaconParser {
 
 
         /** --------------------
-         * Diseño lógico: obtenerOzonoPpm() -->
-         * R <--
-         * Descripción: Convierte el valor de ozono de ppb a ppm
+         * Diseño lógico: ninguna --> obtenerOzonoPpm() --> Double.
+         * Entrada: ninguna.
+         * Salida: Double.
+         * Descripción: Convierte el valor de ozono de ppb a ppm.
          * -------------------- */
         public Double obtenerOzonoPpm() {
             Integer ppb = obtenerOzonoPpb();

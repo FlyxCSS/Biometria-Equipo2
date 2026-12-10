@@ -21,9 +21,10 @@ public final class ApiClient {
 
 
         /** --------------------
-         * Diseño lógico: status: Z, msg: Text --> Error() -->
-         * Error <--
-         * Descripción: Conserva el estado para decidir si reintentar o pedir acceso
+         * Diseño lógico: int status,String msg --> Error() --> Error.
+         * Entrada: int status,String msg.
+         * Salida: Error.
+         * Descripción: Conserva el estado para decidir si reintentar o pedir acceso.
          * -------------------- */
         public Error(int status,String msg) { super(msg); this.status=status; }
     }
@@ -32,9 +33,10 @@ public final class ApiClient {
 
 
     /** --------------------
-     * Diseño lógico: c: Entorno --> ApiClient() -->
-     * ApiClient <--
-     * Descripción: Lee la URL pública configurada sin incluir secretos en el APK
+     * Diseño lógico: Context c --> ApiClient() --> ApiClient.
+     * Entrada: Context c.
+     * Salida: ApiClient.
+     * Descripción: Lee la URL pública configurada sin incluir secretos en el APK.
      * -------------------- */
     public ApiClient(Context c) {
         base=c.getString(R.string.senda_api_base).trim().replaceAll("/+$","");
@@ -43,9 +45,10 @@ public final class ApiClient {
 
 
     /** --------------------
-     * Diseño lógico: direccion: Text, debug: B --> ApiClient() -->
-     * ApiClient <--
-     * Descripción: Permite comprobar el transporte Java contra PHP sin inicializar una pantalla
+     * Diseño lógico: String direccion,boolean debug --> ApiClient() --> ApiClient.
+     * Entrada: String direccion,boolean debug.
+     * Salida: ApiClient.
+     * Descripción: Permite comprobar el transporte Java contra PHP sin inicializar una pantalla.
      * -------------------- */
     ApiClient(String direccion,boolean debug) {
         base=direccion.trim().replaceAll("/+$","");
@@ -54,9 +57,10 @@ public final class ApiClient {
 
 
     /** --------------------
-     * Diseño lógico: metodo: Text, ruta: Text, token: Text, datos: Datos --> pedir() -->
-     * Datos <--
-     * Descripción: Usa HTTPS, límites de tiempo y mensajes JSON del servidor
+     * Diseño lógico: String metodo,String ruta,String token,JSONObject datos --> pedir() --> JSONObject.
+     * Entrada: String metodo,String ruta,String token,JSONObject datos.
+     * Salida: JSONObject.
+     * Descripción: Usa HTTPS, límites de tiempo y mensajes JSON del servidor.
      * -------------------- */
     public JSONObject pedir(String metodo,String ruta,String token,JSONObject datos) throws Exception {
         return pedir(metodo,ruta,token,datos,8000);
@@ -64,9 +68,10 @@ public final class ApiClient {
 
 
     /** --------------------
-     * Diseño lógico: metodo: Text, ruta: Text, token: Text, datos: Datos, espera: Z --> pedir() -->
-     * Datos <--
-     * Descripción: Igual que pedir(), con un tiempo de lectura propio para operaciones lentas (asistente)
+     * Diseño lógico: String metodo,String ruta,String token,JSONObject datos,int espera --> pedir() --> JSONObject.
+     * Entrada: String metodo,String ruta,String token,JSONObject datos,int espera.
+     * Salida: JSONObject.
+     * Descripción: Igual que pedir(), con un tiempo de lectura propio para operaciones lentas (asistente).
      * -------------------- */
     public JSONObject pedir(String metodo,String ruta,String token,JSONObject datos,int espera) throws Exception {
         if(base.isEmpty()) throw new Error(0,"Falta configurar SENDA_API_BASE con la dirección HTTPS del servidor.");
@@ -104,9 +109,10 @@ public final class ApiClient {
 
 
     /** --------------------
-     * Diseño lógico: flujo: InputStream --> leer() -->
-     * Text <--
-     * Descripción: Cierra el flujo y limita el tamaño de respuesta sin registrar cuerpos
+     * Diseño lógico: InputStream flujo --> leer() --> String.
+     * Entrada: InputStream flujo.
+     * Salida: String.
+     * Descripción: Cierra el flujo y limita el tamaño de respuesta sin registrar cuerpos.
      * -------------------- */
     private String leer(InputStream flujo) throws IOException {
         if(flujo==null) return "";

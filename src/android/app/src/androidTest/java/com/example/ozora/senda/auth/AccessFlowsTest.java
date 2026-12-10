@@ -1,10 +1,10 @@
 /*
  * Nombre: AccessFlowsTest.java
- * Descripción: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Descripción: Verifica capture, recuperacionValidaCamposYConservaPasoSinEnviarPeticiones, biometriaSePuedeOmitirSinGuardarUnaCredencial, entradaManualQrRechazaErroresYDevuelveCodigoNormalizado con fixtures de instrumentación Android.
  * Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
  * Fecha: 19/11/2026
  * Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
- * Aportación: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Aportación: Casos de regresión de AccessFlows y comprobación de sus errores y límites.
  */
 package com.example.ozora.senda.auth;
 
@@ -34,8 +34,10 @@ public class AccessFlowsTest {
     private final Worker worker = new Worker(2147477000, 2147477000, "Prueba de acceso");
 
     /** --------------------
-     * Diseño lógico: file: Text --> capture() -->
-     * Descripción: Capture. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: String file --> capture() --> Ninguna (sin retorno).
+     * Entrada: String file.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Guarda una captura de la pantalla de prueba con el nombre recibido para inspección visual.
      * -------------------- */
     private void capture(String file) throws Exception {
         InstrumentationRegistry.getInstrumentation().waitForIdleSync();
@@ -48,8 +50,10 @@ public class AccessFlowsTest {
     }
 
     /** --------------------
-     * Diseño lógico: recuperacionValidaCamposYConservaPasoSinEnviarPeticiones() -->
-     * Descripción: Recuperacion Valida Campos YConserva Paso Sin Enviar Peticiones. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> recuperacionValidaCamposYConservaPasoSinEnviarPeticiones() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Comprueba el escenario «recuperacion valida campos yconserva paso sin enviar peticiones» mediante las aserciones y fixtures de esta prueba.
      * -------------------- */
     @Test public void recuperacionValidaCamposYConservaPasoSinEnviarPeticiones() throws Exception {
         SessionManager.clear();
@@ -84,8 +88,10 @@ public class AccessFlowsTest {
     }
 
     /** --------------------
-     * Diseño lógico: biometriaSePuedeOmitirSinGuardarUnaCredencial() -->
-     * Descripción: Biometria Se Puede Omitir Sin Guardar Una Credencial. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> biometriaSePuedeOmitirSinGuardarUnaCredencial() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Comprueba el escenario «biometria se puede omitir sin guardar una credencial» mediante las aserciones y fixtures de esta prueba.
      * -------------------- */
     @Test public void biometriaSePuedeOmitirSinGuardarUnaCredencial() throws Exception {
         SessionManager.open(worker, Long.MAX_VALUE, "solo-prueba-local");
@@ -100,8 +106,10 @@ public class AccessFlowsTest {
     }
 
     /** --------------------
-     * Diseño lógico: entradaManualQrRechazaErroresYDevuelveCodigoNormalizado() -->
-     * Descripción: Entrada Manual Qr Rechaza Errores YDevuelve Codigo Normalizado. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> entradaManualQrRechazaErroresYDevuelveCodigoNormalizado() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Comprueba el escenario «entrada manual qr rechaza errores ydevuelve codigo normalizado» mediante las aserciones y fixtures de esta prueba.
      * -------------------- */
     @Test public void entradaManualQrRechazaErroresYDevuelveCodigoNormalizado() throws Exception {
         SessionManager.open(worker, Long.MAX_VALUE, "solo-prueba-local");

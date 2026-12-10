@@ -13,26 +13,30 @@ const logica = new LogicaFake(RUTA_BASE);
 
 
 /** --------------------
- * Diseño lógico: ruta: Text --> url() -->
- * Text <--
- * Descripción: Antepone la base de la aplicación (/senda en Plesk) a una ruta interna
+ * Diseño lógico: ruta --> url() --> Text.
+ * Entrada: ruta.
+ * Salida: Text.
+ * Descripción: Antepone la base de la aplicación (/senda en Plesk) a una ruta interna.
  * -------------------- */
 function url(ruta) { return RUTA_BASE + ruta; }
 
 
 
 /** --------------------
- * Diseño lógico: id: Text --> elemento() -->
- * Dato <--
- * Descripción: Localiza un control conocido de la página
+ * Diseño lógico: id --> elemento() --> Dato.
+ * Entrada: id.
+ * Salida: Dato.
+ * Descripción: Localiza un control conocido de la página.
  * -------------------- */
 function elemento(id) { return document.getElementById(id); }
 
 
 
 /** --------------------
- * Diseño lógico: texto: Text, error: B, destino: Text --> mensaje() -->
- * Descripción: Informa del resultado con texto seguro y aviso accesible
+ * Diseño lógico: texto, error = false, destino = 'mensaje' --> mensaje() --> Ninguna (sin valor de retorno).
+ * Entrada: texto, error = false, destino = 'mensaje'.
+ * Salida: Ninguna (sin valor de retorno).
+ * Descripción: Informa del resultado con texto seguro y aviso accesible.
  * -------------------- */
 function mensaje(texto, error = false, destino = 'mensaje') {
     let aviso = elemento(destino) || elemento('mensaje');
@@ -49,9 +53,10 @@ function mensaje(texto, error = false, destino = 'mensaje') {
 
 
 /** --------------------
- * Diseño lógico: texto: Text, clase: Text --> parrafo() -->
- * Dato <--
- * Descripción: Crea texto de lectura sin interpretar HTML procedente del servidor
+ * Diseño lógico: texto, clase = '' --> parrafo() --> Dato.
+ * Entrada: texto, clase = ''.
+ * Salida: Dato.
+ * Descripción: Crea texto de lectura sin interpretar HTML procedente del servidor.
  * -------------------- */
 function parrafo(texto, clase = '') {
     const nodo = document.createElement('p');
@@ -63,9 +68,10 @@ function parrafo(texto, clase = '') {
 
 
 /** --------------------
- * Diseño lógico: valor: Text, correo: Text --> problemaContrasena() -->
- * Text | null <--
- * Descripción: Mismas reglas de contraseña segura que el servidor (Apoyo.php::validarContrasena)
+ * Diseño lógico: valor, correo --> problemaContrasena() --> Text | null.
+ * Entrada: valor, correo.
+ * Salida: Text | null.
+ * Descripción: Mismas reglas de contraseña segura que el servidor (Apoyo.php::validarContrasena).
  * -------------------- */
 function problemaContrasena(valor, correo) {
     const bytes = new TextEncoder().encode(valor).length;
@@ -88,8 +94,10 @@ function problemaContrasena(valor, correo) {
 
 
 /** --------------------
- * Diseño lógico: contenedor: Dato --> ocultarContrasenas() -->
- * Descripción: Restablece la privacidad de los campos al terminar un formulario
+ * Diseño lógico: contenedor = document --> ocultarContrasenas() --> Ninguna (sin valor de retorno).
+ * Entrada: contenedor = document.
+ * Salida: Ninguna (sin valor de retorno).
+ * Descripción: Restablece la privacidad de los campos al terminar un formulario.
  * -------------------- */
 function ocultarContrasenas(contenedor = document) {
     for (const boton of contenedor.querySelectorAll('[data-ver-contrasena]')) {
@@ -103,8 +111,10 @@ function ocultarContrasenas(contenedor = document) {
 
 
 /** --------------------
- * Diseño lógico: evento: Dato, operacion: Dato --> ejecutarFormulario() -->
- * Descripción: Evita envíos repetidos y presenta errores junto al botón sin perder el formulario
+ * Diseño lógico: evento, operacion --> ejecutarFormulario() --> Promesa sin valor de retorno.
+ * Entrada: evento, operacion.
+ * Salida: Promesa sin valor de retorno.
+ * Descripción: Evita envíos repetidos y presenta errores junto al botón sin perder el formulario.
  * -------------------- */
 async function ejecutarFormulario(evento, operacion) {
     evento.preventDefault();
@@ -134,8 +144,10 @@ async function ejecutarFormulario(evento, operacion) {
 
 
 /** --------------------
- * Diseño lógico: evento: Dato --> alternarContrasena() -->
- * Descripción: Muestra u oculta exclusivamente el campo asociado al botón
+ * Diseño lógico: evento --> alternarContrasena() --> Ninguna (sin valor de retorno).
+ * Entrada: evento.
+ * Salida: Ninguna (sin valor de retorno).
+ * Descripción: Muestra u oculta exclusivamente el campo asociado al botón.
  * -------------------- */
 function alternarContrasena(evento) {
     const boton = evento.currentTarget;
@@ -151,8 +163,10 @@ function alternarContrasena(evento) {
 
 
 /** --------------------
- * Diseño lógico: prepararFormularios() -->
- * Descripción: Añade el botón de ver contraseña y un aviso junto al botón de cada formulario de la página
+ * Diseño lógico: ninguna --> prepararFormularios() --> Ninguna (sin valor de retorno).
+ * Entrada: ninguna.
+ * Salida: Ninguna (sin valor de retorno).
+ * Descripción: Añade el botón de ver contraseña y un aviso junto al botón de cada formulario de la página.
  * -------------------- */
 function prepararFormularios() {
     for (const campo of document.querySelectorAll('input[type="password"]')) {
@@ -185,22 +199,42 @@ function prepararFormularios() {
     }
 }
 
-/** Entrada: texto, acción y clase. Salida: botón accesible con la acción asociada. */
+/** --------------------
+ * Diseño lógico: texto, accion, clase='secundario' --> botonPanel() --> botón accesible con la acción asociada.
+ * Entrada: texto, accion, clase='secundario'.
+ * Salida: botón accesible con la acción asociada.
+ * Descripción: Devuelve b calculado a partir del estado y parámetros actuales.
+ * -------------------- */
 function botonPanel(texto, accion, clase='secundario') {
     const b=document.createElement('button');b.type='button';b.textContent=texto;b.className=clase;b.addEventListener('click',accion);return b;
 }
 
-/** Entrada: valores de las celdas. Salida: fila sin interpretar HTML del servidor. */
+/** --------------------
+ * Diseño lógico: valores --> filaPanel() --> fila sin interpretar HTML del servidor.
+ * Entrada: valores.
+ * Salida: fila sin interpretar HTML del servidor.
+ * Descripción: Devuelve tr calculado a partir del estado y parámetros actuales.
+ * -------------------- */
 function filaPanel(valores) {
     const tr=document.createElement('tr');for(const valor of valores){const td=tr.insertCell();if(valor instanceof Node)td.append(valor);else td.textContent=valor??'—';}return tr;
 }
 
-/** Entrada: título, descripción y acción. Salida: diálogo; solo ejecuta tras la confirmación explícita. */
+/** --------------------
+ * Diseño lógico: titulo, texto, accion --> confirmarPanel() --> diálogo; solo ejecuta tras la confirmación explícita.
+ * Entrada: titulo, texto, accion.
+ * Salida: diálogo; solo ejecuta tras la confirmación explícita.
+ * Descripción: Devuelve formularioPanel(titulo,[],async()=>{await accion() calculado a partir del estado y parámetros actuales.
+ * -------------------- */
 function confirmarPanel(titulo, texto, accion) {
     return formularioPanel(titulo,[],async()=>{await accion();}, {}, texto, 'Confirmar');
 }
 
-/** Entrada: título, campos, operación y valores iniciales. Salida: diálogo de formulario reutilizable. */
+/** --------------------
+ * Diseño lógico: titulo, campos, guardar, inicial={}, descripcion='', enviarTexto='Guardar' --> formularioPanel() --> diálogo de formulario reutilizable.
+ * Entrada: titulo, campos, guardar, inicial={}, descripcion='', enviarTexto='Guardar'.
+ * Salida: diálogo de formulario reutilizable.
+ * Descripción: Devuelve d calculado a partir del estado y parámetros actuales.
+ * -------------------- */
 function formularioPanel(titulo, campos, guardar, inicial={}, descripcion='', enviarTexto='Guardar') {
     const d=document.createElement('dialog'),f=document.createElement('form'),h=document.createElement('h2');h.textContent=titulo;f.append(h);
     if(descripcion)f.append(parrafo(descripcion));
@@ -218,5 +252,10 @@ function formularioPanel(titulo, campos, guardar, inicial={}, descripcion='', en
     d.addEventListener('cancel',e=>{if(enviar.disabled)e.preventDefault();});d.addEventListener('close',()=>d.remove(),{once:true});d.showModal();return d;
 }
 
-/** Entrada: consulta y texto. Salida: booleano; búsqueda por nombre sin diferencias de acentos o mayúsculas. */
-function coincidePanel(consulta,texto) { const normalizar=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();return normalizar(texto).includes(normalizar(consulta)); }
+/** --------------------
+ * Diseño lógico: consulta,texto --> coincidePanel() --> booleano; búsqueda por nombre sin diferencias de acentos o mayúsculas.
+ * Entrada: consulta,texto.
+ * Salida: booleano; búsqueda por nombre sin diferencias de acentos o mayúsculas.
+ * Descripción: Devuelve normalizar(texto).includes(normalizar(consulta)) calculado a partir del estado y parámetros actuales.
+ * -------------------- */
+function coincidePanel(consulta,texto) { const normalizar=/** Entrada: texto. Salida: Text. Descripción: Normaliza mayúsculas y acentos para comparar las búsquedas del panel. */ v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();return normalizar(texto).includes(normalizar(consulta)); }

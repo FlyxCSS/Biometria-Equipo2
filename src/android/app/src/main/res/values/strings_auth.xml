@@ -1,10 +1,10 @@
 <!--
 Nombre: strings_auth.xml
-Descripción: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+Descripción: Centraliza los recursos strings_auth de Android: auth_title, auth_email, auth_email_hint, auth_password, auth_password_hint.
 Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
 Fecha: 19/11/2026
 Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
-Aportación: Recursos y configuración del componente android.
+Aportación: Composición y ajuste del recurso strings_auth para la interfaz de SENDA.
 -->
 <resources>
 <string name="auth_title">Accede a tu cuenta</string>

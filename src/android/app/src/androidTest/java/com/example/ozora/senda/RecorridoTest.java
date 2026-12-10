@@ -1,10 +1,10 @@
 /*
  * Nombre: RecorridoTest.java
- * Descripción: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Descripción: Verifica conservaElRecorridoYSusEstadisticasPorTrabajador, historialYPaginacionSoloDevuelvenDatosDelTrabajadorYParque con fixtures de instrumentación Android.
  * Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
  * Fecha: 19/11/2026
  * Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
- * Aportación: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Aportación: Casos de regresión de Recorrido y comprobación de sus errores y límites.
  */
 package com.example.ozora.senda;
 
@@ -21,8 +21,10 @@ import static org.junit.Assert.*;
 public class RecorridoTest {
 
     /** --------------------
-     * Diseño lógico: conservaElRecorridoYSusEstadisticasPorTrabajador() -->
-     * Descripción: Conserva El Recorrido YSus Estadisticas Por Trabajador. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> conservaElRecorridoYSusEstadisticasPorTrabajador() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Comprueba el escenario «conserva el recorrido ysus estadisticas por trabajador» mediante las aserciones y fixtures de esta prueba.
      * -------------------- */
     @Test public void conservaElRecorridoYSusEstadisticasPorTrabajador() {
         android.content.Context contexto=InstrumentationRegistry.getInstrumentation().getTargetContext();
@@ -60,8 +62,10 @@ public class RecorridoTest {
 
 
     /** --------------------
-     * Diseño lógico: historialYPaginacionSoloDevuelvenDatosDelTrabajadorYParque() -->
-     * Descripción: Historial YPaginacion Solo Devuelven Datos Del Trabajador YParque. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> historialYPaginacionSoloDevuelvenDatosDelTrabajadorYParque() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Comprueba el escenario «historial ypaginacion solo devuelven datos del trabajador yparque» mediante las aserciones y fixtures de esta prueba.
      * -------------------- */
     @Test public void historialYPaginacionSoloDevuelvenDatosDelTrabajadorYParque() {
         android.content.Context contexto = InstrumentationRegistry.getInstrumentation().getTargetContext();

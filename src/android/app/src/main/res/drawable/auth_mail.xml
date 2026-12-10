@@ -1,10 +1,10 @@
 <!--
 Nombre: auth_mail.xml
-Descripción: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+Descripción: Define el icono vectorial auth_mail mediante sus trazados, dimensiones y colores Android.
 Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
 Fecha: 19/11/2026
 Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
-Aportación: Recursos y configuración del componente android.
+Aportación: Composición y ajuste del recurso auth_mail para la interfaz de SENDA.
 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="116dp" android:height="116dp" android:viewportWidth="120" android:viewportHeight="120">
 <path android:fillColor="#1D4032" android:pathData="M60,0 A60,60 0,1 1,59.99 0Z"/>

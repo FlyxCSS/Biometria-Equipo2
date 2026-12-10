@@ -35,21 +35,26 @@ public final class BiometricHelper {
     private byte[] datosPendientes;
     public interface Resultado {
 /** --------------------
- * Diseño lógico: token: Text --> aceptar() -->
- * Descripción: Aceptar. Aplicación de campo: acceso, captura, recorridos y presentación Android
+ * Diseño lógico: String token --> aceptar() --> Ninguna (sin retorno).
+ * Entrada: String token.
+ * Salida: Ninguna (sin retorno).
+ * Descripción: Entrega al consumidor la credencial recuperada tras autenticación biométrica correcta.
  * -------------------- */
 void aceptar(String token);
 /** --------------------
- * Diseño lógico: mensaje: Text --> error() -->
- * Descripción: Error. Aplicación de campo: acceso, captura, recorridos y presentación Android
+ * Diseño lógico: String mensaje --> error() --> Ninguna (sin retorno).
+ * Entrada: String mensaje.
+ * Salida: Ninguna (sin retorno).
+ * Descripción: Entrega al consumidor la causa de cancelación o fallo de la autenticación biométrica.
  * -------------------- */
 void error(String mensaje); }
 
 
     /** --------------------
-     * Diseño lógico: activity: FragmentActivity --> BiometricHelper() -->
-     * BiometricHelper <--
-     * Descripción: Construye BiometricHelper. Protege una credencial con el almacén y la biometría de Android
+     * Diseño lógico: FragmentActivity activity --> BiometricHelper() --> BiometricHelper.
+     * Entrada: FragmentActivity activity.
+     * Salida: BiometricHelper.
+     * Descripción: Inicializa activity con las dependencias y valores recibidos.
      * -------------------- */
     public BiometricHelper(FragmentActivity activity) {
         this.activity = activity;
@@ -58,16 +63,20 @@ void error(String mensaje); }
                 new BiometricPrompt.AuthenticationCallback() {
 
             /** --------------------
-             * Diseño lógico: r: BiometricPromptAuthenticationResult --> onAuthenticationSucceeded() -->
-             * Descripción: On Authentication Succeeded. Protege una credencial con el almacén y la biometría de Android
+             * Diseño lógico: @NonNull BiometricPrompt.AuthenticationResult r --> onAuthenticationSucceeded() --> Ninguna (sin retorno).
+             * Entrada: @NonNull BiometricPrompt.AuthenticationResult r.
+             * Salida: Ninguna (sin retorno).
+             * Descripción: Continúa la operación criptográfica con el objeto autenticado por Android.
              * -------------------- */
             @Override public void onAuthenticationSucceeded(@NonNull BiometricPrompt.AuthenticationResult r) {
                 completar(r);
             }
 
             /** --------------------
-             * Diseño lógico: code: Z, msg: Text --> onAuthenticationError() -->
-             * Descripción: On Authentication Error. Protege una credencial con el almacén y la biometría de Android
+             * Diseño lógico: int code, @NonNull CharSequence msg --> onAuthenticationError() --> Ninguna (sin retorno).
+             * Entrada: int code, @NonNull CharSequence msg.
+             * Salida: Ninguna (sin retorno).
+             * Descripción: Finaliza la espera biométrica y presenta el error o cancelación recibido.
              * -------------------- */
             @Override public void onAuthenticationError(int code, @NonNull CharSequence msg) {
                 fallar(msg.toString());
@@ -78,18 +87,20 @@ void error(String mensaje); }
     }
 
     /** --------------------
-     * Diseño lógico: activo() -->
-     * B <--
-     * Descripción: Activo. Protege una credencial con el almacén y la biometría de Android
+     * Diseño lógico: ninguna --> activo() --> boolean.
+     * Entrada: ninguna.
+     * Salida: boolean.
+     * Descripción: Devuelve prefs.getInt("version", 0) == 2 && prefs.contains("cifrado") && prefs.contains("iv") calculado a partir del estado y parámetros actuales.
      * -------------------- */
     public boolean activo() {
         return prefs.getInt("version", 0) == 2 && prefs.contains("cifrado") && prefs.contains("iv");
     }
 
     /** --------------------
-     * Diseño lógico: disponible() -->
-     * B <--
-     * Descripción: Disponible. Protege una credencial con el almacén y la biometría de Android
+     * Diseño lógico: ninguna --> disponible() --> boolean.
+     * Entrada: ninguna.
+     * Salida: boolean.
+     * Descripción: Devuelve BiometricManager.from(activity).canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG) calculado a partir del estado y parámetros actuales.
      * -------------------- */
     public boolean disponible() {
         return BiometricManager.from(activity).canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG)
@@ -97,24 +108,28 @@ void error(String mensaje); }
     }
 
     /** --------------------
-     * Diseño lógico: enCurso() -->
-     * B <--
-     * Descripción: En Curso. Protege una credencial con el almacén y la biometría de Android
+     * Diseño lógico: ninguna --> enCurso() --> boolean.
+     * Entrada: ninguna.
+     * Salida: boolean.
+     * Descripción: Devuelve pendiente != null calculado a partir del estado y parámetros actuales.
      * -------------------- */
     public boolean enCurso() { return pendiente != null; }
 
     /** --------------------
-     * Diseño lógico: almacen() -->
-     * KeyStore <--
-     * Descripción: Almacen. Protege una credencial con el almacén y la biometría de Android
+     * Diseño lógico: ninguna --> almacen() --> KeyStore.
+     * Entrada: ninguna.
+     * Salida: KeyStore.
+     * Descripción: Devuelve ks calculado a partir del estado y parámetros actuales.
      * -------------------- */
     private KeyStore almacen() throws Exception {
         KeyStore ks = KeyStore.getInstance("AndroidKeyStore"); ks.load(null); return ks;
     }
 
     /** --------------------
-     * Diseño lógico: borrar() -->
-     * Descripción: Borrar. Protege una credencial con el almacén y la biometría de Android
+     * Diseño lógico: ninguna --> borrar() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Elimina la sesión guardada en sessionStorage.
      * -------------------- */
     public void borrar() {
         cancelar();
@@ -127,8 +142,10 @@ void error(String mensaje); }
     }
 
     /** --------------------
-     * Diseño lógico: cancelar() -->
-     * Descripción: Cancelar. Protege una credencial con el almacén y la biometría de Android
+     * Diseño lógico: ninguna --> cancelar() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Cancela el diálogo de autenticación y limpia la operación biométrica pendiente.
      * -------------------- */
     public void cancelar() {
         pendiente = null; tokenPendiente = null; datosPendientes = null;
@@ -137,8 +154,10 @@ void error(String mensaje); }
     /** La activación solo se guarda después de confirmar una operación con la clave. */
 
     /** --------------------
-     * Diseño lógico: token: Text, resultado: Resultado --> activar() -->
-     * Descripción: Activar. Protege una credencial con el almacén y la biometría de Android
+     * Diseño lógico: String token, Resultado resultado --> activar() --> Ninguna (sin retorno).
+     * Entrada: String token, Resultado resultado.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Cifra y guarda la credencial con una clave que requiere autenticación biométrica.
      * -------------------- */
     public void activar(String token, Resultado resultado) {
         if (enCurso()) return;
@@ -165,8 +184,10 @@ void error(String mensaje); }
     }
 
     /** --------------------
-     * Diseño lógico: resultado: Resultado --> abrir() -->
-     * Descripción: Abrir. Protege una credencial con el almacén y la biometría de Android
+     * Diseño lógico: Resultado resultado --> abrir() --> Ninguna (sin retorno).
+     * Entrada: Resultado resultado.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Solicita autenticación para descifrar la credencial guardada de la cuenta.
      * -------------------- */
     public void abrir(Resultado resultado) {
         if (enCurso()) return;
@@ -188,8 +209,10 @@ void error(String mensaje); }
     }
 
     /** --------------------
-     * Diseño lógico: cipher: Cipher, titulo: Text --> mostrar() -->
-     * Descripción: Mostrar. Protege una credencial con el almacén y la biometría de Android
+     * Diseño lógico: Cipher cipher, String titulo --> mostrar() --> Ninguna (sin retorno).
+     * Entrada: Cipher cipher, String titulo.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Configura y muestra BiometricPrompt con la operación criptográfica solicitada.
      * -------------------- */
     private void mostrar(Cipher cipher, String titulo) {
         BiometricPrompt.PromptInfo info = new BiometricPrompt.PromptInfo.Builder()
@@ -202,8 +225,10 @@ void error(String mensaje); }
     }
 
     /** --------------------
-     * Diseño lógico: result: BiometricPromptAuthenticationResult --> completar() -->
-     * Descripción: Completar. Protege una credencial con el almacén y la biometría de Android
+     * Diseño lógico: BiometricPrompt.AuthenticationResult result --> completar() --> Ninguna (sin retorno).
+     * Entrada: BiometricPrompt.AuthenticationResult result.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Consume el resultado criptográfico para guardar o recuperar la credencial y avisa al oyente.
      * -------------------- */
     private void completar(BiometricPrompt.AuthenticationResult result) {
         if (pendiente == null) return;
@@ -233,8 +258,10 @@ void error(String mensaje); }
     }
 
     /** --------------------
-     * Diseño lógico: mensaje: Text --> fallar() -->
-     * Descripción: Fallar. Protege una credencial con el almacén y la biometría de Android
+     * Diseño lógico: String mensaje --> fallar() --> Ninguna (sin retorno).
+     * Entrada: String mensaje.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Limpia el estado de operación y notifica el error sin devolver una credencial válida.
      * -------------------- */
     private void fallar(String mensaje) {
         Resultado callback = pendiente;

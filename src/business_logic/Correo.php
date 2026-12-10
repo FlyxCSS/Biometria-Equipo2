@@ -16,11 +16,10 @@ require_once __DIR__ . '/ClienteSmtp.php';
 
 
 /** --------------------
- * Diseño lógico: db: Deposito, config: [Dato] --> entregarCorreos() -->
- * Z <--
+ * Diseño lógico: PDO $db, array $config --> entregarCorreos() --> int.
+ * Entrada: PDO $db, array $config.
+ * Salida: int.
  * Descripción: Envía pendientes sin exponer tokens por la API; conserva fallos para reintentar.
- * Con mail_transport=smtp habla directamente con el servidor SMTP (Gmail), sin el correo de Plesk:
- * si el servidor rechaza un mensaje, el motivo queda en el log de PHP y el correo se reintenta.
  * -------------------- */
 function entregarCorreos(PDO $db, array $config): int
 {
@@ -83,10 +82,10 @@ function entregarCorreos(PDO $db, array $config): int
 
 
 /** --------------------
- * Diseño lógico: correo: [Dato], config: [Dato] --> componerCorreo() -->
- * [Dato] <--
- * Descripción: Convierte el texto guardado en un correo multiparte (texto + HTML con la imagen
- * de OZORA/SENDA). El texto plano se conserva para clientes que no muestran HTML.
+ * Diseño lógico: array $correo, array $config --> componerCorreo() --> array.
+ * Entrada: array $correo, array $config.
+ * Salida: array.
+ * Descripción: Convierte el texto guardado en un correo multiparte (texto + HTML con la imagen.
  * -------------------- */
 function componerCorreo(array $correo, array $config): array
 {
@@ -108,10 +107,10 @@ function componerCorreo(array $correo, array $config): array
 
 
 /** --------------------
- * Diseño lógico: asunto: Texto, texto: Texto, urlApp: Texto --> plantillaCorreoHtml() -->
- * Texto <--
+ * Diseño lógico: string $asunto, string $texto, string $urlApp --> plantillaCorreoHtml() --> string.
+ * Entrada: string $asunto, string $texto, string $urlApp.
+ * Salida: string.
  * Descripción: Plantilla HTML con tablas y estilos en línea (compatible con Gmail, Outlook y móvil).
- * El enlace del correo se convierte en botón; el resto de párrafos se escapan como texto.
  * -------------------- */
 function plantillaCorreoHtml(string $asunto, string $texto, string $urlApp): string
 {

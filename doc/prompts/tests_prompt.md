@@ -11,9 +11,11 @@ Implementa de forma completa `src/tests/` a partir de `doc/tests_design.md`. Res
 - Consulta `doc/communication_design.md` para sus contratos y límites.
 - Consulta `doc/database_design.md` para sus contratos y límites.
 
-## /specify · Criterios de aceptación
+## /specify · Criterios de aceptación del Sprint 3
 
-Implementar pruebas sin dependencias en el historial del chat. Usar dobles o servidores locales, SQLite aislado y una base MySQL terminada en _test. Nunca usar cuentas de demostración como acceso alternativo de producción.
+Ejecutar pruebas reales de las operaciones y sus fallos. Separar SQLite, MySQL/HTTP local, Node, JVM con fixture, instrumentación y hardware. Informar omisiones, no convertir compilación en ejecución.
+
+Distinguir las HU de gestión del Sprint 3 de los adelantos HU-06/08/12/13 del Sprint 4 según README.md. Las reglas vigentes están en el diseño actualizado; no reproducir restricciones obsoletas de Sprint 0/2.
 
 ## /plan · Estrategia
 

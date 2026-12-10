@@ -2,13 +2,45 @@
 
 ## Introducción al proyecto
 
-SENDA es la plataforma del Equipo 2 de Proyecto Biometria 3ro GTI que permite recoger y consultar mediciones ambientales de los trabajadores de un parque. El llavero mide ozono y temperatura, Android añade la ubicación y conserva las lecturas, y el servidor las valida y almacena. OZORA es la presentación pública del proyecto; el panel SENDA permite al responsable consultar la última lectura O3 del parque y registrar trabajadores.
+SENDA es la plataforma del Equipo 2 de Proyecto Biometria 3ro GTI que permite recoger y consultar mediciones ambientales de los trabajadores de un parque. El llavero mide ozono y temperatura, Android añade la ubicación y conserva las lecturas, y el servidor las valida y almacena. OZORA es la presentación pública del proyecto; los paneles SENDA gestionan organizaciones, parques, cuentas, llaveros, consultas y datos ambientales según el rol.
 
-## Sprint actual · Sprint 2
+## Sprint actual · Sprint 3
 
-El sprint integra acceso, recuperación y biometría (HU-14, HU-21, HU-22), vinculación y recepción BLE (HU-15, HU-16), GPS (HU-17), envío de datos (HU-18), recorridos (HU-19) y estado del llavero (HU-20). El alta de trabajadores (HU-09) está implementada en el panel; su inclusión en la presentación la decide el equipo.
+Este sprint se centra en el llavero, las correcciones del Sprint 2, la experiencia de usuario, la gestión web y la seguridad. También hemos adelantado funcionalidades previstas para el Sprint 4; se distinguen a continuación para no atribuirlas al alcance original del Sprint 3.
 
-La aplicación usa autenticación real y sesiones cifradas con caducidad. La huella desbloquea una credencial local; no se envían datos biométricos al servidor. La temperatura ya puede persistirse; la última medición del panel web conserva O3 y ppb. La batería se muestra solo si el hardware entrega un porcentaje válido.
+| Historia del Sprint 3 | Implementación actual |
+|---|---|
+| HU-01 · Registrar organizaciones | Alta por administrador con contacto, responsable y pack de 10, 25 o 50 llaveros. Correo con enlace para establecer contraseña. |
+| HU-02 · Registrar llaveros | Identificadores únicos y control contractual; inventario propio de organización y numeración global S-numérica al completar cupos. |
+| Packs y solicitudes de contratación | Packs informativos y formulario público de contacto; la solicitud llega a la bandeja del administrador. No hay cobro, renovación automática ni calendario de suscripciones implementados. |
+| HU-03 · Inicio de sesión web | Paneles de administrador, organización y jefe con autorización en servidor. El guardabosques utiliza Android; la web no le ofrece un panel operativo. |
+| HU-04 · Crear parques | Alta y edición de parques de la organización autenticada. |
+| HU-05 · Distribuir llaveros | Cupos por parque sin superar contrato. Ampliar conserva los dispositivos y crea solo el déficit; se aprovecha inventario libre propio cuando existe. Vinculados cuenta relaciones con trabajadores, no el inventario del parque. |
+| HU-07 · Gestionar jefes | Alta por enlace, listado, edición, cambio de parque, desactivación/reactivación y borrado. Consultas privadas persistidas entre usuarios y soporte; avisos por correo. No es una integración con Poliformat. |
+| HU-10 · Gestionar llaveros del parque | Consulta, búsqueda, vinculación 1:1, liberación y última actividad del parque autorizado. Vinculado azul, disponible verde e inactivo rojo. |
+| HU-11 · Mapa de calor | Web y Android con escala, unidad, filtros y capas de concentración. La web emplea mezcla gaussiana local, con sigma adaptable entre 35 y 140 m y corte a tres sigmas; no implementa una distancia fija de 20–50 m. |
+
+### Correcciones y continuidad del Sprint 2
+
+- **HU-09**, realizada en Sprint 2: el jefe registra trabajadores de su parque. El alta conserva correo de activación con enlace de un uso; no se envía una contraseña en texto plano. Esta decisión sustituye la anotación inicial de enviar la contraseña por correo.
+- **HU-14**: acceso real con errores de formato, credenciales, cuenta desactivada, caducidad y límites de intentos.
+- **HU-15/HU-16**: QR normalizado, vínculo autorizado y decodificación de O₃, temperatura y batería BLE cuando existen datos válidos.
+- **HU-17**: mediciones con GPS de hasta 10 s y error máximo 100 m; el trazado aplica además precisión de hasta 25 m, filtro de oscilación y rechazo de saltos superiores a 10 m/s en intervalos cortos.
+- **HU-18/HU-19**: cola local por cuenta, reintentos, inicio/final de ruta y sincronización idempotente de recorridos finalizados. El gráfico del recorrido y los avisos ambientales usan sus lecturas.
+- **HU-20**: última telemetría y recepción vigente, sin inventar batería o temperatura ausentes.
+- **HU-21**: reglas de complejidad, enlace temporal de un uso y revocación de sesiones. Se valida el formato del correo; no se puede certificar desde un formulario que exista un buzón. La recuperación responde de forma uniforme para evitar revelar cuentas. SMTP confirma aceptación del envío, no lectura ni llegada a la bandeja final.
+- **HU-22**: AndroidKeyStore y biometría para desbloquear una credencial; las huellas nunca salen del dispositivo.
+
+### Adelantos del Sprint 4
+
+| Historia prevista | Adelanto incorporado |
+|---|---|
+| HU-06 · Consultar información ambiental | Datos propios de organización/parque y filtros temporales. |
+| HU-08 · Estadísticas por parque y fecha | Media, mínimo, máximo, gráficas y comparación de dos parques de la misma organización. Exportaciones PDF/Excel en web. |
+| HU-12 · Historial de mediciones | Historial autenticado y paginado, valor, unidad, tiempo y GPS; consulta y detalle de rutas sincronizadas. |
+| HU-13 · Estado y última actividad | Última recepción y medición, umbral configurable de inactividad y búsqueda de llaveros. |
+
+El asistente ambiental es un prototipo de valor añadido. Distingue lecturas de SENDA, contexto modelizado y ayuda local; no convierte la clasificación orientativa de ozono en un índice oficial. La resistencia física de la carcasa, calibración y funcionamiento BLE/GPS/biometría requieren ensayos en dispositivo y montaje real: una compilación correcta no los certifica.
 
 ## Flujo de datos y conexiones
 
@@ -41,6 +73,7 @@ Android: BleScanner → IBeaconParser → CapturaLlaveroController + GPS
 ```text
 Biometria-Equipo2/
 ├── doc/
+│   ├── agente_design.md
 │   ├── android_design.md
 │   ├── business_logic_design.md
 │   ├── communication_design.md
@@ -70,8 +103,8 @@ Biometria-Equipo2/
 │   │   ├── publica/             Web pública de OZORA: portada, presentación y contacto
 │   │   ├── acceso/              Acceso común: iniciar sesión, recuperar y cambiar la contraseña inicial
 │   │   ├── panel/
-│   │   │   ├── admin/           Técnico de OZORA: soporte (incidencias); organizaciones y llaveros pendientes
-│   │   │   ├── organizacion/    Responsable de Medio Ambiente: soporte; parques, jefes, llaveros y mediciones pendientes
+│   │   │   ├── admin/           Administrador: organizaciones, cuentas, packs y consultas de soporte
+│   │   │   ├── organizacion/    Organización: parques, jefes, guardabosques, estadísticas y consultas
 │   │   │   ├── jefe-parque/     Jefe de parque: trabajadores, llaveros y mediciones del parque
 │   │   │   └── compartido/      Navegación y sesión, mediciones (tablas y mapa), soporte, asistente y estilos
 │   │   ├── assets/              Imágenes, iconos y fuentes
@@ -89,6 +122,7 @@ La primera capa de `doc` contiene solo los diseños y las carpetas `materiales` 
 
 | Diseño | Responsabilidad y decisiones principales |
 |---|---|
+| [agente](doc/agente_design.md) | MCP de solo lectura y contratos del prototipo ambiental; integración web/Android a través del backend. |
 | [android](doc/android_design.md) | Vistas y permisos, sesión/huella, BLE/GPS, cola, recorridos, mapas y estadísticas. Transporte, almacenamiento y captura separados. |
 | [microprocesador](doc/microprocesador_design.md) | Adquisición real o ficticia, tipos/unidades de iBeacon y publicación secuencial. Base original Jordi Bataller i Mascarell. |
 | [communication](doc/communication_design.md) | Rutas, contenido, autenticación de entrada y traducción de errores. No decide reglas del parque. |
@@ -108,10 +142,10 @@ Los diseños usan `N`, `Z`, `R`, `B`, `Text`, agregaciones y colecciones. Las fl
 2. Fuera de la raíz pública, crear `senda_s2_privado/` y subir `src/` con sus rutas relativas. Crear `src/config/local.php` a partir de [example.php](src/config/example.php), con credenciales propias, `environment=production`, `app_url=https://TU-DOMINIO/senda`, transporte de correo y remitente autorizados. El proyecto también admite una ruta privada definida mediante `SENDA_CONFIG`.
 3. Para una base vacía: `php src/tools/gestionar.php instalar`. Para una instalación existente: comprobar qué migraciones ya tiene y aplicar solo las necesarias; no importar el esquema completo sobre tablas existentes. Temperatura requiere las restricciones de las migraciones 005/006 según el estado anterior. [Guía de temperatura](doc/materiales/guias/temperatura.md).
 4. Crear `httpdocs/senda/`. Copiar [plesk-index.php](src/communication/plesk-index.php) como `index.php` y [la regla .htaccess](src/web/.htaccess). El wrapper presupone la carpeta privada anterior; adaptarlo si la disposición del alojamiento cambia.
-5. Publicar juntos los adaptadores y el negocio. La separación actual de errores requiere `communication/ContextoWeb.php`, `ServidorRest.php`, `business_logic/Apoyo.php`, `LogicaNegocio.php` y `web/index.php` compatibles. No mezclar versiones de esos archivos.
+5. Publicar juntos los adaptadores y el negocio, incluidos `GestionPaneles.php` y `Recorridos.php`. La separación actual de errores requiere `communication/ContextoWeb.php`, `ServidorRest.php`, `business_logic/Apoyo.php`, `LogicaNegocio.php` y `web/index.php` compatibles. No mezclar versiones de esos archivos.
 6. Abrir `/senda/` y `/senda/acceso`. Comprobar que `/senda/api/v1/sesiones/actual` rechaza solicitudes sin credencial. Con una cuenta de pruebas autorizada, comprobar acceso, envío y consulta. No publicar `tools/bbdd`, buzones locales ni archivos de entorno.
 
-[Guía local y operaciones del backend](doc/materiales/guias/backend-puesta-en-marcha.md). Estas instrucciones describen el despliegue; esta reorganización no publica cambios en Plesk automáticamente.
+[Guía local y operaciones del backend](doc/materiales/guias/backend-puesta-en-marcha.md). Estas instrucciones describen el despliegue; la revisión documental no ejecuta migraciones ni publica código automáticamente.
 
 ## Despliegue Android
 
@@ -182,7 +216,7 @@ $env:SENDA_CONFIG = "$sendaPruebas\config-test.php"
 
 Start-Process `
   -FilePath "$sendaPruebas\tools\mysql-8.4.13-winx64\bin\mysqld.exe" `
-  -ArgumentList "--defaults-file=$sendaPruebas\mysql-test.ini" `
+  -ArgumentList "--defaults-file=`"$sendaPruebas\mysql-test.ini`"" `
   -WindowStyle Hidden
 
 php -S 127.0.0.1:8081 -t src/web src/router.php
@@ -238,7 +272,7 @@ Comprueba consultas privadas, respuestas, cierre/reapertura y avisos de correo d
 php src/tests/paneles-test.php
 ```
 
-Comprueba la edición y baja de organizaciones y jefes, la separación entre parques y el guardado de recorridos con GPS. Necesita MySQL local; usa datos ficticios.
+Comprueba la edición y borrado definitivo de organizaciones y jefes, la separación entre parques y el guardado de recorridos con GPS. Necesita MySQL local; usa datos ficticios.
 
 ```powershell
 php src/tests/ejecutar-tests.php --integracion --web
@@ -259,7 +293,7 @@ Escenarios: 1 correctos | 0 fallidos | 0 omitidos | 0.00 s
 
 Las 11 comprobaciones han pasado. `[FALLO]` indica la causa concreta; `[OMITIDO]` indica un escenario que no pudo ejecutarse. Código de salida: `0` si todo pasa, `1` si falla algo y `2` si quedan escenarios omitidos. Un error de ejecución también puede hacer fallar un escenario antes de llegar a una comprobación.
 
-La recuperación responde HTTP 202 con el mismo mensaje para correos válidos, tanto si tienen una cuenta activa como si no. Solo genera un enlace y un correo para una cuenta activa. El detalle de cobertura y el bloqueo actual del alta de llaveros sin parque están en el [diseño de pruebas](doc/tests_design.md).
+La recuperación responde HTTP 202 con el mismo mensaje para correos válidos, tanto si tienen una cuenta activa como si no. Solo genera un enlace y un correo para una cuenta activa. El detalle de cobertura y el registro de inventario sin parque están en el [diseño de pruebas](doc/tests_design.md).
 
 ### Android y aceptación física
 
@@ -289,13 +323,31 @@ Entra en la carpeta que contiene `gradlew.bat`. A continuación:
 ./gradlew.bat :app:testDebugUnitTest :app:testReleaseUnitTest
 ```
 
-Ejecuta los tests JVM de Android sin iniciar un emulador.
+Ejecuta los tests JVM de Android sin iniciar un emulador. El caso de contrato HTTP se omite si no se ha preparado una fixture; la salida de Gradle por sí sola no indica que ese caso se haya ejecutado.
+
+Para incluirlo, desde la raíz y con los servidores locales ya arrancados:
+
+```powershell
+$env:PHPRC = "$env:LOCALAPPDATA\SENDA\integracion-local\php-test.ini"
+$env:SENDA_CONFIG = "$env:LOCALAPPDATA\SENDA\integracion-local\config-test.php"
+php src/tests/preparar-android.php
+$env:SENDA_CONTRACT_FIXTURE = (Resolve-Path .local/android-contract.json).Path
+Push-Location src/android
+./gradlew.bat :app:testDebugUnitTest :app:testReleaseUnitTest --rerun-tasks
+Pop-Location
+```
+
+La fixture contiene únicamente cuentas locales ficticias y queda ignorada por Git. Vuelve a generarla antes de repetir esta prueba: el escenario consume la contraseña inicial y la sustituye. El destino del transporte del contrato es la URL local incluida en la fixture; no requiere cambiar el backend público de la app.
 
 ```powershell
 ./gradlew.bat :app:assembleDebug :app:assembleRelease :app:assembleDebugAndroidTest
 ```
 
 Compila Debug, Release y el APK instrumentado. Compilar ese APK no equivale a ejecutarlo en un teléfono. BLE, GPS, huella, batería y calibración requieren comprobación física. `src/tests/preparar-android.php` es una herramienta auxiliar para preparar datos de Android.
+
+### Otras comprobaciones disponibles
+
+`node src/agente/skills/probar.js` comprueba el protocolo y las herramientas MCP. Parte de la prueba consulta fuentes externas; sin `SENDA_TOKEN` no valida una cuenta real de SENDA. El firmware se comprueba por separado con Arduino CLI y la placa indicada arriba. No ejecutar pruebas instrumentadas contra cuentas o datos de producción.
 
 ## Generación guiada con IA
 

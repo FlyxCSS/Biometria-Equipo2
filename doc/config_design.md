@@ -1,32 +1,23 @@
 # Diseño de config
 
-## Diseño del Componente
+Revisión: 10/12/2026 · Sprint 3, con adelantos del Sprint 4.
 
-Proporciona una plantilla para datos de entorno y permite cargar la configuración privada sin incorporarla al repositorio.
+## Diseño del componente
 
-### Configuración
+`example.php` enumera las opciones de conexión, entorno, URL de aplicación, correo y asistente. No contiene credenciales de despliegue. La configuración efectiva se carga desde SENDA_CONFIG o local.php privado, excluido de Git.
 
-example.php documenta DSN, usuario, contraseña, app_url, entorno, caducidad, correo y remitente. local.php está excluido de Git. El servidor carga SENDA_CONFIG si está definido; de otro modo busca la configuración privada. No publicar configuraciones, buzones de desarrollo ni visores administrativos en httpdocs.
+**Entrada:** ruta de configuración y variables de entorno admitidas. **Salida:** configuración validada para PDO, sesiones, límites, correo y proveedor del asistente. Producción usa HTTPS y un usuario de base limitado; un entorno local no autoriza ejecutar tests contra producción.
 
-### Diccionario de tipos auxiliares
+Correo puede utilizar buzón de archivos en pruebas o SMTP/transportes configurados en producción. La aceptación SMTP no prueba que exista un buzón ni que se lea el mensaje. Clave del asistente, contraseña SMTP y tokens no aparecen en diseños, prompts, fixtures compartidos ni logs públicos.
 
-Dato = Text | Z | R | B | Nulo | [Dato]. Datos = [(clave:Text, valor:Dato)]. Los tipos de dominio detallados en el contrato conservan esa estructura.
+**Pruebas:** EntornoLocal y Mysql.php rechazan integración fuera de localhost, base *_test o correo que no sea file. La configuración de Gradle del usuario controla SENDA_API_BASE para Android sin versionar secretos.
 
-- PHP: abstracción de la entidad o resultado homónimo; su estado y operaciones se detallan en la ficha correspondiente.
+## Contratos y notación
 
-## Aclaraciones del Diseño
+N: natural; Z: entero; R: real; B: booleano; Text: texto; [T]: colección; Nulo: ausencia. `entrada --> operación() --> salida` describe efectos y resultado. Los tipos de plataforma conservan su nombre cuando describen un adaptador concreto. El contrato detallado de cada función figura junto a su implementación; los callbacks forman parte del flujo que los registra. No se generan operaciones ficticias a partir de bibliotecas de terceros.
 
-- Se describe el código actual del Sprint 2; el ejemplo del Sprint 0 se usa para notación, no para copiar comportamientos obsoletos.
-- N, Z, R, B y Text son naturales, enteros, reales, booleanos y texto. [T] es una colección; Nulo indica ausencia.
-- Los tipos de plataforma citados en las fichas se consideran adaptadores opacos; no autorizan dependencias entre capas.
-- Las operaciones auxiliares y callbacks completos se trazan en [el inventario](materiales/informes/revision-funciones.md).
+## Referencias de implementación
 
-## Reglas Generales
-
-- Lenguaje objetivo: PHP 8.2 o superior.
-- Cada función o método lleva diseño lógico y descripción en un bloque delimitado por líneas discontinuas.
-- + representa interfaz pública y - implementación privada; --> muta o produce efectos, <-- consulta, --x operación estática.
-- Código legible, responsabilidad única y auxiliares privados mínimos. No inventar getters ni nuevas operaciones públicas.
-- Proteger el estado mutable por confinamiento, transacciones o sincronización explícita según el componente.
-- Generar y ejecutar pruebas automatizadas de operaciones críticas, errores, límites, aislamiento y concurrencia cuando el entorno lo permita. No acceder a campos privados para afirmar resultados.
-- No introducir secretos, autenticación maestra, respuestas ficticias de éxito, commits ni despliegues automáticos.
+- [Código del componente](../src/config/).
+- [README y ejecución de pruebas](../README.md).
+- [Prompt del componente](prompts/config_prompt.md).

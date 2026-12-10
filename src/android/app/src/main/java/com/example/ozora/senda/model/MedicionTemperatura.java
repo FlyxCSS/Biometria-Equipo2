@@ -17,9 +17,10 @@ public final class MedicionTemperatura {
 
 
     /** --------------------
-     * Diseño lógico: idLlavero: Text, centesimas: Z, fechaIso8601: Text, latitud: R, longitud: R --> MedicionTemperatura() -->
-     * MedicionTemperatura <--
-     * Descripción: Construye MedicionTemperatura. Representa temperatura en centésimas con ubicación
+     * Diseño lógico: String idLlavero, int centesimas, String fechaIso8601, double latitud, double longitud --> MedicionTemperatura() --> MedicionTemperatura.
+     * Entrada: String idLlavero, int centesimas, String fechaIso8601, double latitud, double longitud.
+     * Salida: MedicionTemperatura.
+     * Descripción: Inicializa idLlavero, centesimas, fechaIso8601, latitud, longitud con las dependencias y valores recibidos.
      * -------------------- */
     public MedicionTemperatura(String idLlavero, int centesimas, String fechaIso8601,
                               double latitud, double longitud) {

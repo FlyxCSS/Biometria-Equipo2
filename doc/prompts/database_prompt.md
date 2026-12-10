@@ -8,9 +8,11 @@ Implementa de forma completa `src/database/` a partir de `doc/database_design.md
 
 - Lee `doc/database_design.md` y `doc/materiales/referencias/plantilla-sdd.md`.
 
-## /specify · Criterios de aceptación
+## /specify · Criterios de aceptación del Sprint 3
 
-Generar el esquema completo y migraciones de evolución no destructivas. Conservar identidad de medición (fecha_hora,id_llavero,tipo), GPS obligatorio, roles con descripción y foto de cuenta. Incluir SOLICITUDES_CONTACTO mediante su migración administrativa como en instalar.
+Contrastar el esquema y migraciones 001–012. Organización sin estado propio, usuario activo y vínculo único; llavero con parque nullable; muestras tipadas/GPS y rutas idempotentes. No sustituir migraciones incrementales por importar todo el esquema.
+
+Distinguir las HU de gestión del Sprint 3 de los adelantos HU-06/08/12/13 del Sprint 4 según README.md. Las reglas vigentes están en el diseño actualizado; no reproducir restricciones obsoletas de Sprint 0/2.
 
 ## /plan · Estrategia
 

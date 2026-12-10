@@ -1,10 +1,10 @@
 /*
  * Nombre: RoutePeriodTest.java
- * Descripción: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Descripción: Verifica time, semanaEmpiezaElLunesYSieteDiasIncluyeHoy, cambioDeHoraMantieneLosDiasDelCalendario con fixtures de la JVM local.
  * Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
  * Fecha: 19/11/2026
  * Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
- * Aportación: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Aportación: Casos de regresión de RoutePeriod y comprobación de sus errores y límites.
  */
 package com.example.ozora.senda.routes;
 
@@ -17,9 +17,10 @@ public class RoutePeriodTest {
     private final TimeZone zone=TimeZone.getTimeZone("Europe/Madrid");
 
     /** --------------------
-     * Diseño lógico: date: Text --> time() -->
-     * Z <--
-     * Descripción: Time. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: String date --> time() --> long.
+     * Entrada: String date.
+     * Salida: long.
+     * Descripción: Comprueba el escenario «time» mediante las aserciones y fixtures de esta prueba.
      * -------------------- */
     private long time(String date) throws Exception {
         SimpleDateFormat f=new SimpleDateFormat("yyyy-MM-dd HH:mm");
@@ -28,8 +29,10 @@ public class RoutePeriodTest {
     }
 
     /** --------------------
-     * Diseño lógico: semanaEmpiezaElLunesYSieteDiasIncluyeHoy() -->
-     * Descripción: Semana Empieza El Lunes YSiete Dias Incluye Hoy. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> semanaEmpiezaElLunesYSieteDiasIncluyeHoy() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Comprueba el escenario «semana empieza el lunes ysiete dias incluye hoy» mediante las aserciones y fixtures de esta prueba.
      * -------------------- */
     @Test public void semanaEmpiezaElLunesYSieteDiasIncluyeHoy() throws Exception {
         long now=time("2026-11-13 15:30");
@@ -39,8 +42,10 @@ public class RoutePeriodTest {
     }
 
     /** --------------------
-     * Diseño lógico: cambioDeHoraMantieneLosDiasDelCalendario() -->
-     * Descripción: Cambio De Hora Mantiene Los Dias Del Calendario. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> cambioDeHoraMantieneLosDiasDelCalendario() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Comprueba el escenario «cambio de hora mantiene los dias del calendario» mediante las aserciones y fixtures de esta prueba.
      * -------------------- */
     @Test public void cambioDeHoraMantieneLosDiasDelCalendario() throws Exception {
         long[] today=RoutePeriod.TODAY.bounds(time("2026-10-25 15:00"),zone);

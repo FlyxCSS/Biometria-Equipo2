@@ -12,7 +12,9 @@ document.documentElement.classList.add('js');
 const movimientoReducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** --------------------
- * Diseño lógico: elemento: Elemento --> animarContador() -->
+ * Diseño lógico: elemento --> animarContador() --> Ninguna (sin valor de retorno).
+ * Entrada: elemento.
+ * Salida: Ninguna (sin valor de retorno).
  * Descripción: Cuenta desde 0 hasta data-contador con formato español (decimales y separador de miles).
  * -------------------- */
 function animarContador(elemento) {
@@ -22,7 +24,7 @@ function animarContador(elemento) {
     if (movimientoReducido) { elemento.textContent = formato.format(destino); return; }
     const duracion = 1400, inicio = performance.now();
     cancelAnimationFrame(elemento._animacion);
-    const paso = ahora => {
+    const paso = /** Entrada: instante de animación. Salida: Ninguna. Descripción: Actualiza la animación de la página de producto y solicita el siguiente fotograma. */ ahora => {
         const t = Math.min(1, (ahora - inicio) / duracion);
         elemento.textContent = formato.format(destino * (1 - Math.pow(1 - t, 3)));
         if (t < 1) elemento._animacion = requestAnimationFrame(paso);
@@ -51,7 +53,9 @@ const pantallas = [...document.querySelectorAll('.pantalla')];
 const pasos = [...document.querySelectorAll('.paso')];
 let pasoActivo = -1;
 /** --------------------
- * Diseño lógico: indice: N --> activarPaso() -->
+ * Diseño lógico: indice --> activarPaso() --> Ninguna (sin valor de retorno).
+ * Entrada: indice.
+ * Salida: Ninguna (sin valor de retorno).
  * Descripción: Marca el paso y muestra su pantalla, reiniciando sus contadores.
  * -------------------- */
 function activarPaso(indice) {

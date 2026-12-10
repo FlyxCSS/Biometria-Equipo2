@@ -1,10 +1,10 @@
 <!--
 Nombre: strings_routes.xml
-Descripción: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+Descripción: Centraliza los recursos strings_routes de Android: routes_subtitle, routes_today, routes_yesterday, routes_week, routes_seven.
 Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
 Fecha: 19/11/2026
 Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
-Aportación: Recursos y configuración del componente android.
+Aportación: Composición y ajuste del recurso strings_routes para la interfaz de SENDA.
 -->
 <resources>
 <string name="routes_subtitle">Recorridos y sus datos</string>

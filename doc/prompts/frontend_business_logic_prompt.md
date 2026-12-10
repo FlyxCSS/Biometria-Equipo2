@@ -10,9 +10,11 @@ Implementa de forma completa `src/frontend_business_logic/` a partir de `doc/fro
 - Consulta `doc/business_logic_design.md` para sus contratos y límites.
 - Consulta `doc/communication_design.md` para sus contratos y límites.
 
-## /specify · Criterios de aceptación
+## /specify · Criterios de aceptación del Sprint 3
 
-Construir LogicaFake.js con el subconjunto público de operaciones diseñado. Las firmas lógicas coinciden con el negocio; encapsular fetch, credenciales, serialización, tiempo límite y errores. No crear respuestas de éxito ficticias.
+Mantener las operaciones del negocio a través de #pedir, sin acceder a base de datos ni fabricar éxitos. Preservar estado HTTP, código y campos del error; codificar filtros e identificadores.
+
+Distinguir las HU de gestión del Sprint 3 de los adelantos HU-06/08/12/13 del Sprint 4 según README.md. Las reglas vigentes están en el diseño actualizado; no reproducir restricciones obsoletas de Sprint 0/2.
 
 ## /plan · Estrategia
 

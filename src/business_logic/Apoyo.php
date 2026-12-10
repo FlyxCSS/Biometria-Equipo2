@@ -15,9 +15,10 @@ final class ErrorDominio extends RuntimeException
 {
 
     /** --------------------
-     * Diseño lógico: codigo: Text, mensaje: Text, campos: [Dato] --> __construct() -->
-     * Dato <--
-     * Descripción: Construye ErrorDominio. Reglas de negocio, autorización y persistencia de SENDA
+     * Diseño lógico: public string $codigo, string $mensaje, public array $campos = [] --> __construct() --> Dato.
+     * Entrada: public string $codigo, string $mensaje, public array $campos = [].
+     * Salida: Dato.
+     * Descripción: Construye ErrorDominio. Reglas de negocio, autorización y persistencia de SENDA.
      * -------------------- */
     public function __construct(public string $codigo, string $mensaje, public array $campos = [])
     {
@@ -28,9 +29,10 @@ final class ErrorDominio extends RuntimeException
 
 
 /** --------------------
- * Diseño lógico: configuracion() -->
- * [Dato] <--
- * Descripción: Lee la configuración privada local, nunca servida por HTTP
+ * Diseño lógico: ninguna --> configuracion() --> array.
+ * Entrada: ninguna.
+ * Salida: array.
+ * Descripción: Lee la configuración privada local, nunca servida por HTTP.
  * -------------------- */
 function configuracion(): array
 {
@@ -70,9 +72,10 @@ function configuracion(): array
 
 
 /** --------------------
- * Diseño lógico: config: [Dato] --> conectar() -->
- * Deposito <--
- * Descripción: Abre MySQL con parámetros reales y fechas UTC
+ * Diseño lógico: array $config --> conectar() --> PDO.
+ * Entrada: array $config.
+ * Salida: PDO.
+ * Descripción: Abre MySQL con parámetros reales y fechas UTC.
  * -------------------- */
 function conectar(array $config): PDO
 {
@@ -88,8 +91,10 @@ function conectar(array $config): PDO
 
 
 /** --------------------
- * Diseño lógico: datos: [Dato], campos: [Dato] --> exigirCampos() -->
- * Descripción: Rechaza campos ausentes y desconocidos para evitar contratos ambiguos
+ * Diseño lógico: array $datos, array $campos --> exigirCampos() --> Ninguna (sin retorno).
+ * Entrada: array $datos, array $campos.
+ * Salida: Ninguna (sin retorno).
+ * Descripción: Rechaza campos ausentes y desconocidos para evitar contratos ambiguos.
  * -------------------- */
 function exigirCampos(array $datos, array $campos): void
 {
@@ -101,9 +106,10 @@ function exigirCampos(array $datos, array $campos): void
 
 
 /** --------------------
- * Diseño lógico: valor: Dato --> validarCorreo() -->
- * Text <--
- * Descripción: Valida el correo ASCII y respeta el tamaño del esquema del equipo
+ * Diseño lógico: mixed $valor --> validarCorreo() --> string.
+ * Entrada: mixed $valor.
+ * Salida: string.
+ * Descripción: Valida el correo ASCII y respeta el tamaño del esquema del equipo.
  * -------------------- */
 function validarCorreo(mixed $valor): string
 {
@@ -116,9 +122,10 @@ function validarCorreo(mixed $valor): string
 
 
 /** --------------------
- * Diseño lógico: valor: Dato --> validarContrasena() -->
- * Text <--
- * Descripción: Impide contraseñas demasiado cortas o truncadas por bcrypt
+ * Diseño lógico: mixed $valor, string $correo = '' --> validarContrasena() --> string.
+ * Entrada: mixed $valor, string $correo = ''.
+ * Salida: string.
+ * Descripción: Impide contraseñas demasiado cortas o truncadas por bcrypt.
  * -------------------- */
 function validarContrasena(mixed $valor, string $correo = ''): string
 {
@@ -155,9 +162,10 @@ function validarContrasena(mixed $valor, string $correo = ''): string
 
 
 /** --------------------
- * Diseño lógico: correo: Text --> validarCorreoEntregable() -->
- * Text <--
- * Descripción: Comprueba que el dominio del correo existe y admite correo (MX o A) antes de enviarle nada
+ * Diseño lógico: string $correo --> validarCorreoEntregable() --> string.
+ * Entrada: string $correo.
+ * Salida: string.
+ * Descripción: Comprueba que el dominio del correo existe y admite correo (MX o A) antes de enviarle nada.
  * -------------------- */
 function validarCorreoEntregable(string $correo): string
 {
@@ -172,9 +180,10 @@ function validarCorreoEntregable(string $correo): string
 
 
 /** --------------------
- * Diseño lógico: fecha: Text --> fechaJson() -->
- * Text <--
- * Descripción: Conserva los milisegundos al responder a Android
+ * Diseño lógico: string $fecha --> fechaJson() --> string.
+ * Entrada: string $fecha.
+ * Salida: string.
+ * Descripción: Conserva los milisegundos al responder a Android.
  * -------------------- */
 function fechaJson(string $fecha): string
 {
@@ -184,9 +193,10 @@ function fechaJson(string $fecha): string
 
 
 /** --------------------
- * Diseño lógico: datos: [Dato] --> validarMedicion() -->
- * [Dato] <--
- * Descripción: Valida una captura geolocalizada O3 sin inventar ubicación ni unidad
+ * Diseño lógico: array $datos --> validarMedicion() --> array.
+ * Entrada: array $datos.
+ * Salida: array.
+ * Descripción: Valida una captura geolocalizada O3 sin inventar ubicación ni unidad.
  * -------------------- */
 function validarMedicion(array $datos): array
 {

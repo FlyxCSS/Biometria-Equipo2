@@ -5,12 +5,17 @@
  * Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
  * Fecha: 09/12/2026
  * Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
- * Aportación: Reorganización de los paneles, gestión autorizada y conservación del histórico.
+ * Aportación: Sincronización idempotente de recorridos GPS del móvil y consulta autorizada de su detalle en web.
  */
 
 
 trait Recorridos {
-    /** Entrada: trabajador y ruta con puntos GPS. Salida: id del recorrido; sincronización repetible por cuenta y clave cliente. */
+    /** --------------------
+     * Diseño lógico: array $usuario, array $datos --> guardarRecorrido() --> array.
+     * Entrada: array $usuario, array $datos.
+     * Salida: array.
+     * Descripción: Devuelve ['id_ruta'=>$id,'guardada'=>true] calculado a partir del estado y parámetros actuales.
+     * -------------------- */
     public function guardarRecorrido(array $usuario, array $datos): array {
         $this->exigirRol($usuario,'trabajador');
         exigirCampos($datos,['clave_cliente','inicio','fin','sensor','puntos']);
@@ -57,20 +62,35 @@ trait Recorridos {
         return ['id_ruta'=>$id,'guardada'=>true];
     }
 
-    /** Entrada: milisegundos UTC. Salida: fecha SQL; rechaza fechas imposibles o futuras. */
+    /** --------------------
+     * Diseño lógico: mixed $fecha --> fechaRecorrido() --> string.
+     * Entrada: mixed $fecha.
+     * Salida: string.
+     * Descripción: Fecha SQL; rechaza fechas imposibles o futuras.
+     * -------------------- */
     private function fechaRecorrido(mixed $fecha): string {
         if(!is_int($fecha) || $fecha<1262304000000 || $fecha>(int)(microtime(true)*1000)+300000) throw new ErrorDominio('DATOS_INVALIDOS','Fecha del recorrido inválida.');
         return (new DateTimeImmutable('@'.intdiv($fecha,1000)))->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s').sprintf('.%03d',$fecha%1000);
     }
 
-    /** Entrada: dos posiciones. Salida: metros de distancia geodésica entre ellas. */
+    /** --------------------
+     * Diseño lógico: array $a,array $b --> distanciaRecorrido() --> float.
+     * Entrada: array $a,array $b.
+     * Salida: float.
+     * Descripción: Devuelve 6371000*2*asin(sqrt(min(1,$v))) calculado a partir del estado y parámetros actuales.
+     * -------------------- */
     private function distanciaRecorrido(array $a,array $b): float {
         $lat=deg2rad($b['latitud']-$a['latitud']); $lon=deg2rad($b['longitud']-$a['longitud']);
         $v=sin($lat/2)**2+cos(deg2rad($a['latitud']))*cos(deg2rad($b['latitud']))*sin($lon/2)**2;
         return 6371000*2*asin(sqrt(min(1,$v)));
     }
 
-    /** Entrada: jefe/organización y filtros. Salida: rutas de los parques autorizados, paginadas. */
+    /** --------------------
+     * Diseño lógico: array $usuario,array $filtros --> recorridosDelParque() --> array.
+     * Entrada: array $usuario,array $filtros.
+     * Salida: array.
+     * Descripción: Devuelve ['rutas'=>$filas,'total'=>$total,'pagina'=>$pagina] calculado a partir del estado y parámetros actuales.
+     * -------------------- */
     public function recorridosDelParque(array $usuario,array $filtros): array {
         [$condicion,$parametros]=$this->ambitoRecorridos($usuario);
         $pagina=filter_var($filtros['pagina'] ?? 1,FILTER_VALIDATE_INT,['options'=>['min_range'=>1,'max_range'=>100000]]);
@@ -81,7 +101,12 @@ trait Recorridos {
         return ['rutas'=>$filas,'total'=>$total,'pagina'=>$pagina];
     }
 
-    /** Entrada: jefe/organización e id. Salida: puntos reales y lecturas confirmadas durante el recorrido. */
+    /** --------------------
+     * Diseño lógico: array $usuario,int $id --> verRecorrido() --> array.
+     * Entrada: array $usuario,int $id.
+     * Salida: array.
+     * Descripción: Devuelve ['ruta'=>$r,'mediciones'=>$lecturas] calculado a partir del estado y parámetros actuales.
+     * -------------------- */
     public function verRecorrido(array $usuario,int $id): array {
         [$condicion,$parametros]=$this->ambitoRecorridos($usuario);
         $r=$this->consulta("SELECT r.*,u.nombre AS trabajador,p.nombre AS parque FROM RUTAS r JOIN USUARIOS u USING(id_usuario) JOIN PARQUES p ON p.id_parque=r.id_parque WHERE $condicion AND r.id_ruta=?",[...$parametros,$id])->fetch();
@@ -92,7 +117,12 @@ trait Recorridos {
         return ['ruta'=>$r,'mediciones'=>$lecturas];
     }
 
-    /** Entrada: contexto autenticado. Salida: condición SQL y parámetros de su ámbito, sin confiar en filtros del cliente. */
+    /** --------------------
+     * Diseño lógico: array $usuario --> ambitoRecorridos() --> array.
+     * Entrada: array $usuario.
+     * Salida: array.
+     * Descripción: Condición SQL y parámetros de su ámbito, sin confiar en filtros del cliente.
+     * -------------------- */
     private function ambitoRecorridos(array $usuario): array {
         if($usuario['rol']==='jefe_parque') return ['r.id_parque=?',[$usuario['id_parque']]];
         if($usuario['rol']==='organizacion') return ['p.id_organizacion=?',[$this->idOrganizacionDelResponsable($usuario)]];

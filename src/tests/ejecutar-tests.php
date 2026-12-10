@@ -32,7 +32,9 @@ foreach ($pruebas as [$archivo, $opcionesCaso]) {
 $suite->terminar();
 
 /** --------------------
- * Diseño lógico: archivo PHP y opciones --> ejecutarSuite() --> ninguna.
+ * Diseño lógico: string $archivo, array $opciones --> ejecutarSuite() --> Ninguna (sin retorno).
+ * Entrada: string $archivo, array $opciones.
+ * Salida: Ninguna (sin retorno).
  * Descripción: Propaga los fallos sin detener las demás suites.
  * -------------------- */
 function ejecutarSuite(string $archivo, array $opciones): void {

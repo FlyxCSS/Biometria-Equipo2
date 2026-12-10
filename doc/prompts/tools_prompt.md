@@ -11,9 +11,11 @@ Implementa de forma completa `src/tools/` a partir de `doc/tools_design.md`. Res
 - Consulta `doc/database_design.md` para sus contratos y límites.
 - Consulta `doc/business_logic_design.md` para sus contratos y límites.
 
-## /specify · Criterios de aceptación
+## /specify · Criterios de aceptación del Sprint 3
 
-Mantener CLI de gestión, envío de ejemplos y visor local. Documentar riesgos de cada comando. No transformar utilidades administrativas en endpoints públicos.
+Conservar CLI restringida, comprobación del destino y visor local de lectura. Documentar los efectos de actualizar-paneles, incluido DROP de estado obsoleto; no ejecutar escrituras en producción como comprobación documental.
+
+Distinguir las HU de gestión del Sprint 3 de los adelantos HU-06/08/12/13 del Sprint 4 según README.md. Las reglas vigentes están en el diseño actualizado; no reproducir restricciones obsoletas de Sprint 0/2.
 
 ## /plan · Estrategia
 

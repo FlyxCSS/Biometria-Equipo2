@@ -1,7 +1,7 @@
 <?php
 /*
  * Nombre: enviar-demo.php
- * Descripción: Operaciones locales de instalación y administración.
+ * Descripción: Prepara y envía el recorrido de demostración por la API con las cuentas y argumentos explícitos del entorno local.
  * Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
  * Fecha: 02/11/2026
  * Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
@@ -19,9 +19,10 @@ if (PHP_SAPI !== 'cli' || ($config['environment'] ?? '') !== 'local') {
 
 
 /** --------------------
- * Diseño lógico: ruta: Text, datos: [Dato], token: Text --> enviarDemo() -->
- * [Dato] <--
- * Descripción: Publica JSON en la URL local y comprueba la confirmación del servidor
+ * Diseño lógico: string $ruta, array $datos, string $token = '' --> enviarDemo() --> array.
+ * Entrada: string $ruta, array $datos, string $token = ''.
+ * Salida: array.
+ * Descripción: Publica JSON en la URL local y comprueba la confirmación del servidor.
  * -------------------- */
 function enviarDemo(string $ruta, array $datos, string $token = ''): array
 {

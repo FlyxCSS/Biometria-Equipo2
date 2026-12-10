@@ -9,6 +9,12 @@
 const TrabajadoresParque = {
     trabajadores: [],
 
+    /** --------------------
+     * Diseño lógico: ninguna --> iniciar() --> Ninguna (sin valor de retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin valor de retorno).
+     * Descripción: Conecta búsqueda y alta de trabajadores con su formulario y carga inicial del parque.
+     * -------------------- */
     iniciar() {
         elemento('form-alta').addEventListener('submit', TrabajadoresParque.registrar);
         elemento('buscar-trabajadores').addEventListener('input', () => TrabajadoresParque.mostrar());
@@ -20,6 +26,12 @@ const TrabajadoresParque = {
         });
     },
 
+    /** --------------------
+     * Diseño lógico: trabajadores = TrabajadoresParque.trabajadores --> mostrar() --> Ninguna (sin valor de retorno).
+     * Entrada: trabajadores = TrabajadoresParque.trabajadores.
+     * Salida: Ninguna (sin valor de retorno).
+     * Descripción: Filtra por nombre o correo y construye filas con vínculo, estado y acciones autorizadas.
+     * -------------------- */
     mostrar(trabajadores = TrabajadoresParque.trabajadores) {
         TrabajadoresParque.trabajadores = trabajadores;
         const consulta = elemento('buscar-trabajadores').value.trim().toLocaleLowerCase('es-ES');
@@ -35,9 +47,15 @@ const TrabajadoresParque = {
             consulta ? 'No hay trabajadores que coincidan con tu búsqueda.' : 'Todavía no hay trabajadores registrados.';
     },
 
+    /** --------------------
+     * Diseño lógico: evento --> registrar() --> Promesa sin valor de retorno.
+     * Entrada: evento.
+     * Salida: Promesa sin valor de retorno.
+     * Descripción: Abre el formulario de alta, evita envíos duplicados y registra el trabajador en el parque autenticado.
+     * -------------------- */
     async registrar(evento) {
         const dialogo = elemento('alta-trabajador');
-        const impedirCierre = cancelar => cancelar.preventDefault();
+        const impedirCierre = /** Entrada: evento. Salida: Ninguna. Descripción: Evita cerrar el diálogo mientras el alta del trabajador está pendiente. */ cancelar => cancelar.preventDefault();
         dialogo.addEventListener('cancel', impedirCierre);
         const cerrar = dialogo.querySelectorAll('[data-cerrar]');
         cerrar.forEach(boton => { boton.disabled = true; });
@@ -57,6 +75,12 @@ const TrabajadoresParque = {
         }
     },
 
+    /** --------------------
+     * Diseño lógico: persona --> desactivar() --> Ninguna (sin valor de retorno).
+     * Entrada: persona.
+     * Salida: Ninguna (sin valor de retorno).
+     * Descripción: Confirma la activación o desactivación, solicita el cambio remoto y refresca trabajadores e inventario.
+     * -------------------- */
     desactivar(persona) {
         const activar = !persona.activo;
         dialogoParque(activar ? 'Activar trabajador' : 'Desactivar trabajador', [

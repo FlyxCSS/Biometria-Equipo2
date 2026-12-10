@@ -14,22 +14,62 @@ const CLAVE_AVISO = 'senda.aviso';
 const PANELES = { proveedor: '/panel/admin', organizacion: '/panel/organizacion', jefe_parque: '/panel/jefe-parque' };
 
 const Sesion = {
-    /** Sesión guardada { token, usuario } o null. sessionStorage puede fallar en modo privado: se trata como sin sesión. */
+    /** --------------------
+     * Diseño lógico: ninguna --> leer() --> Valor devuelto: JSON.parse(sessionStorage.getItem(CLAVE_SESION) || 'null').
+     * Entrada: ninguna.
+     * Salida: Valor devuelto: JSON.parse(sessionStorage.getItem(CLAVE_SESION) || 'null').
+     * Descripción: Sesión guardada { token, usuario } o null. sessionStorage puede fallar en modo privado: se trata como sin sesión.
+     * -------------------- */
     leer() {
         try { return JSON.parse(sessionStorage.getItem(CLAVE_SESION) || 'null'); } catch { return null; }
     },
+    /** --------------------
+     * Diseño lógico: token, usuario --> guardar() --> Ninguna (sin valor de retorno).
+     * Entrada: token, usuario.
+     * Salida: Ninguna (sin valor de retorno).
+     * Descripción: Persiste la sesión cifrada y su fecha de caducidad en el almacenamiento privado.
+     * -------------------- */
     guardar(token, usuario) {
         try { sessionStorage.setItem(CLAVE_SESION, JSON.stringify({ token, usuario })); } catch { /* Sin almacenamiento: solo esta página. */ }
     },
+    /** --------------------
+     * Diseño lógico: ninguna --> borrar() --> Ninguna (sin valor de retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin valor de retorno).
+     * Descripción: Elimina la sesión guardada en sessionStorage.
+     * -------------------- */
     borrar() {
         try { sessionStorage.removeItem(CLAVE_SESION); } catch { /* Nada que borrar. */ }
     },
+    /** --------------------
+     * Diseño lógico: ninguna --> token() --> B: resultado de la condición evaluada.
+     * Entrada: ninguna.
+     * Salida: B: resultado de la condición evaluada.
+     * Descripción: Devuelve el token de la sesión web o una cadena vacía si no existe.
+     * -------------------- */
     token() { return Sesion.leer()?.token || ''; },
+    /** --------------------
+     * Diseño lógico: ninguna --> usuario() --> B: resultado de la condición evaluada.
+     * Entrada: ninguna.
+     * Salida: B: resultado de la condición evaluada.
+     * Descripción: Devuelve la identidad guardada en la sesión web o null si falta.
+     * -------------------- */
     usuario() { return Sesion.leer()?.usuario || null; },
-    /** Aviso de una sola vez para la siguiente página (por ejemplo, «Sesión cerrada.» en el acceso). */
+    /** --------------------
+     * Diseño lógico: texto --> avisar() --> Ninguna (sin valor de retorno).
+     * Entrada: texto.
+     * Salida: Ninguna (sin valor de retorno).
+     * Descripción: Aviso de una sola vez para la siguiente página (por ejemplo, «Sesión cerrada.» en el acceso).
+     * -------------------- */
     avisar(texto) {
         try { sessionStorage.setItem(CLAVE_AVISO, texto); } catch { /* Se pierde el aviso, no la operación. */ }
     },
+    /** --------------------
+     * Diseño lógico: ninguna --> tomarAviso() --> B: resultado de la condición evaluada.
+     * Entrada: ninguna.
+     * Salida: B: resultado de la condición evaluada.
+     * Descripción: Lee y elimina el aviso de una sola vez que debe mostrarse tras cambiar de página.
+     * -------------------- */
     tomarAviso() {
         try { const texto = sessionStorage.getItem(CLAVE_AVISO); sessionStorage.removeItem(CLAVE_AVISO); return texto || ''; }
         catch { return ''; }
@@ -39,8 +79,10 @@ const Sesion = {
 
 
 /** --------------------
- * Diseño lógico: texto: Text --> irAlAcceso() -->
- * Descripción: Borra la sesión local y vuelve al inicio de sesión con un aviso
+ * Diseño lógico: texto = '' --> irAlAcceso() --> Ninguna (sin valor de retorno).
+ * Entrada: texto = ''.
+ * Salida: Ninguna (sin valor de retorno).
+ * Descripción: Borra la sesión local y vuelve al inicio de sesión con un aviso.
  * -------------------- */
 function irAlAcceso(texto = '') {
     Sesion.borrar();
@@ -51,9 +93,10 @@ function irAlAcceso(texto = '') {
 
 
 /** --------------------
- * Diseño lógico: operacion: Dato --> conSesion() -->
- * Dato <--
- * Descripción: Ejecuta una operación del proxy; si la sesión ha caducado (401), vuelve al acceso
+ * Diseño lógico: operacion --> conSesion() --> Dato.
+ * Entrada: operacion.
+ * Salida: Dato.
+ * Descripción: Ejecuta una operación del proxy; si la sesión ha caducado (401), vuelve al acceso.
  * -------------------- */
 async function conSesion(operacion) {
     try {
@@ -67,9 +110,10 @@ async function conSesion(operacion) {
 
 
 /** --------------------
- * Diseño lógico: rolesPermitidos: [Text] --> exigirPanel() -->
- * Dato <--
- * Descripción: Comprueba la sesión con el servidor y que el rol pueda ver esta página; si no, redirige
+ * Diseño lógico: rolesPermitidos --> exigirPanel() --> Dato.
+ * Entrada: rolesPermitidos.
+ * Salida: Dato.
+ * Descripción: Comprueba la sesión con el servidor y que el rol pueda ver esta página; si no, redirige.
  * -------------------- */
 async function exigirPanel(rolesPermitidos) {
     if (!Sesion.token()) { irAlAcceso(); return null; }
@@ -92,8 +136,10 @@ async function exigirPanel(rolesPermitidos) {
 
 
 /** --------------------
- * Diseño lógico: usuario: Dato, ceja: Text --> prepararCabecera() -->
- * Descripción: Saludo, parque y botón de cerrar sesión del panel
+ * Diseño lógico: usuario, ceja --> prepararCabecera() --> Ninguna (sin valor de retorno).
+ * Entrada: usuario, ceja.
+ * Salida: Ninguna (sin valor de retorno).
+ * Descripción: Saludo, parque y botón de cerrar sesión del panel.
  * -------------------- */
 function prepararCabecera(usuario, ceja) {
     elemento('ceja-panel').textContent = ceja;
@@ -106,8 +152,10 @@ function prepararCabecera(usuario, ceja) {
 
 
 /** --------------------
- * Diseño lógico: cerrarSesion() -->
- * Descripción: Revoca la sesión en el servidor y vuelve al acceso; si falla, permite reintentar
+ * Diseño lógico: ninguna --> cerrarSesion() --> Promesa sin valor de retorno.
+ * Entrada: ninguna.
+ * Salida: Promesa sin valor de retorno.
+ * Descripción: Revoca la sesión en el servidor y vuelve al acceso; si falla, permite reintentar.
  * -------------------- */
 async function cerrarSesion() {
     const boton = elemento('salir');

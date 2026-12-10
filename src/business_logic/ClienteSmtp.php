@@ -25,9 +25,10 @@ final class ClienteSmtp
 
 
     /** --------------------
-     * Diseño lógico: config: [Dato] --> __construct() -->
-     * Dato <--
-     * Descripción: Guarda servidor, puerto, seguridad y credenciales; no conecta hasta el primer envío
+     * Diseño lógico: private array $config --> __construct() --> Dato.
+     * Entrada: private array $config.
+     * Salida: Dato.
+     * Descripción: Guarda servidor, puerto, seguridad y credenciales; no conecta hasta el primer envío.
      * -------------------- */
     public function __construct(private array $config)
     {
@@ -41,8 +42,9 @@ final class ClienteSmtp
 
 
     /** --------------------
-     * Diseño lógico: destinatario: Texto, mensaje: [Dato] --> enviar() -->
-     * Z <--
+     * Diseño lógico: string $destinatario, array $mensaje --> enviar() --> Ninguna (sin retorno).
+     * Entrada: string $destinatario, array $mensaje.
+     * Salida: Ninguna (sin retorno).
      * Descripción: Envía un mensaje ya compuesto. Lanza ErrorSmtp con la respuesta del servidor si lo rechaza.
      * -------------------- */
     public function enviar(string $destinatario, array $mensaje): void
@@ -67,9 +69,10 @@ final class ClienteSmtp
 
 
     /** --------------------
-     * Diseño lógico: conectado() -->
-     * Lógico <--
-     * Descripción: Indica si la sesión sigue abierta y autenticada (un rechazo de un mensaje no la cierra)
+     * Diseño lógico: ninguna --> conectado() --> bool.
+     * Entrada: ninguna.
+     * Salida: bool.
+     * Descripción: Indica si la sesión sigue abierta y autenticada (un rechazo de un mensaje no la cierra).
      * -------------------- */
     public function conectado(): bool
     {
@@ -79,9 +82,10 @@ final class ClienteSmtp
 
 
     /** --------------------
-     * Diseño lógico: cerrar() -->
-     * Z <--
-     * Descripción: Termina la sesión SMTP si está abierta
+     * Diseño lógico: ninguna --> cerrar() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Termina la sesión SMTP si está abierta.
      * -------------------- */
     public function cerrar(): void
     {
@@ -94,6 +98,12 @@ final class ClienteSmtp
 
 
 
+    /** --------------------
+     * Diseño lógico: ninguna --> __destruct() --> Ninguna (sin valor de retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin valor de retorno).
+     * Descripción: Cierra la conexión SMTP al liberarse el cliente.
+     * -------------------- */
     public function __destruct()
     {
         $this->cerrar();
@@ -102,9 +112,10 @@ final class ClienteSmtp
 
 
     /** --------------------
-     * Diseño lógico: conectar() -->
-     * Z <--
-     * Descripción: Abre la conexión, negocia TLS y se autentica una sola vez por lote
+     * Diseño lógico: ninguna --> conectar() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Abre la conexión, negocia TLS y se autentica una sola vez por lote.
      * -------------------- */
     private function conectar(): void
     {
@@ -153,9 +164,10 @@ final class ClienteSmtp
 
 
     /** --------------------
-     * Diseño lógico: destinatario: Texto, mensaje: [Dato] --> datos() -->
-     * Texto <--
-     * Descripción: Cabeceras y cuerpo con CRLF y puntos escapados al inicio de línea
+     * Diseño lógico: string $destinatario, array $mensaje --> datos() --> string.
+     * Entrada: string $destinatario, array $mensaje.
+     * Salida: string.
+     * Descripción: Cabeceras y cuerpo con CRLF y puntos escapados al inicio de línea.
      * -------------------- */
     private function datos(string $destinatario, array $mensaje): string
     {
@@ -179,9 +191,10 @@ final class ClienteSmtp
 
 
     /** --------------------
-     * Diseño lógico: linea: Texto, esperados: [Z], nombre: Texto --> orden() -->
-     * Texto <--
-     * Descripción: Envía una orden y comprueba el código de respuesta
+     * Diseño lógico: string $linea, array $esperados, string $nombre = '' --> orden() --> string.
+     * Entrada: string $linea, array $esperados, string $nombre = ''.
+     * Salida: string.
+     * Descripción: Envía una orden y comprueba el código de respuesta.
      * -------------------- */
     private function orden(string $linea, array $esperados, string $nombre = ''): string
     {
@@ -194,9 +207,10 @@ final class ClienteSmtp
 
 
     /** --------------------
-     * Diseño lógico: esperados: [Z], orden: Texto --> respuesta() -->
-     * Texto <--
-     * Descripción: Lee una respuesta (incluidas las multilínea) y lanza ErrorSmtp si el código no es el esperado
+     * Diseño lógico: array $esperados, string $orden = 'saludo' --> respuesta() --> string.
+     * Entrada: array $esperados, string $orden = 'saludo'.
+     * Salida: string.
+     * Descripción: Lee una respuesta (incluidas las multilínea) y lanza ErrorSmtp si el código no es el esperado.
      * -------------------- */
     private function respuesta(array $esperados, string $orden = 'saludo'): string
     {

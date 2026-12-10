@@ -26,42 +26,54 @@ public final class CapturaLlaveroController implements BleScanner.Oyente, Locati
     public interface Oyente {
 
         /** --------------------
-         * Diseño lógico: alRecibirAnuncio() -->
-         * Descripción: Al Recibir Anuncio. Aplicación de campo: acceso, captura, recorridos y presentación Android
+         * Diseño lógico: ninguna --> alRecibirAnuncio() --> Ninguna (sin retorno).
+         * Entrada: ninguna.
+         * Salida: Ninguna (sin retorno).
+         * Descripción: Filtra el anuncio por identidad del llavero y lo dirige al preparador del tipo de medida.
          * -------------------- */
         default void alRecibirAnuncio() {}
 
         /** --------------------
-         * Diseño lógico: medicion: MedicionTemperatura --> alPrepararTemperatura() -->
-         * Descripción: Al Preparar Temperatura. Aplicación de campo: acceso, captura, recorridos y presentación Android
+         * Diseño lógico: MedicionTemperatura medicion --> alPrepararTemperatura() --> Ninguna (sin retorno).
+         * Entrada: MedicionTemperatura medicion.
+         * Salida: Ninguna (sin retorno).
+         * Descripción: Recibe una temperatura validada para guardarla de forma independiente al ozono.
          * -------------------- */
         default void alPrepararTemperatura(MedicionTemperatura medicion) {}
 
 
         /** --------------------
-         * Diseño lógico: mensaje: Text --> alCambiarEstado() -->
-         * Descripción: Al Cambiar Estado. Aplicación de campo: acceso, captura, recorridos y presentación Android
+         * Diseño lógico: String mensaje --> alCambiarEstado() --> Ninguna (sin retorno).
+         * Entrada: String mensaje.
+         * Salida: Ninguna (sin retorno).
+         * Descripción: Publica el nuevo estado de captura y el diagnóstico de permisos o recepción.
          * -------------------- */
         void alCambiarEstado(String mensaje);
 
 
         /** --------------------
-         * Diseño lógico: ubicacion: Posicion --> alRecibirUbicacion() -->
-         * Descripción: Al Recibir Ubicacion. Aplicación de campo: acceso, captura, recorridos y presentación Android
+         * Diseño lógico: Location ubicacion --> alRecibirUbicacion() --> Ninguna (sin retorno).
+         * Entrada: Location ubicacion.
+         * Salida: Ninguna (sin retorno).
+         * Descripción: Entrega o procesa una posición GPS recibida sin crear coordenadas ficticias.
          * -------------------- */
         void alRecibirUbicacion(Location ubicacion);
 
 
         /** --------------------
-         * Diseño lógico: medicion: MedicionAmbiental, rssi: Z --> alPrepararMedicion() -->
-         * Descripción: Al Preparar Medicion. Aplicación de campo: acceso, captura, recorridos y presentación Android
+         * Diseño lógico: MedicionAmbiental medicion, int rssi --> alPrepararMedicion() --> Ninguna (sin retorno).
+         * Entrada: MedicionAmbiental medicion, int rssi.
+         * Salida: Ninguna (sin retorno).
+         * Descripción: Recibe una lectura de ozono validada para guardarla en la ruta y actualizar su estado.
          * -------------------- */
         void alPrepararMedicion(MedicionAmbiental medicion, int rssi);
 
 
         /** --------------------
-         * Diseño lógico: motivo: Text --> alDescartarMedicion() -->
-         * Descripción: Al Descartar Medicion. Aplicación de campo: acceso, captura, recorridos y presentación Android
+         * Diseño lógico: String motivo --> alDescartarMedicion() --> Ninguna (sin retorno).
+         * Entrada: String motivo.
+         * Salida: Ninguna (sin retorno).
+         * Descripción: Informa del motivo por el que una lectura no supera la validación de captura.
          * -------------------- */
         void alDescartarMedicion(String motivo);
     }
@@ -83,9 +95,10 @@ public final class CapturaLlaveroController implements BleScanner.Oyente, Locati
 
 
     /** --------------------
-     * Diseño lógico: contexto: Entorno, oyente: Oyente --> CapturaLlaveroController() -->
-     * CapturaLlaveroController <--
-     * Descripción: Construye CapturaLlaveroController. Relaciona anuncios del llavero con ubicación y preparadores
+     * Diseño lógico: Context contexto, Oyente oyente --> CapturaLlaveroController() --> CapturaLlaveroController.
+     * Entrada: Context contexto, Oyente oyente.
+     * Salida: CapturaLlaveroController.
+     * Descripción: Inicializa oyente, ble, gps con las dependencias y valores recibidos.
      * -------------------- */
     public CapturaLlaveroController(Context contexto, Oyente oyente) {
         if (oyente == null) throw new IllegalArgumentException("Oyente obligatorio");
@@ -96,9 +109,10 @@ public final class CapturaLlaveroController implements BleScanner.Oyente, Locati
 
 
     /** --------------------
-     * Diseño lógico: texto: Text --> seleccionarQr() -->
-     * B <--
-     * Descripción: Selecciona localmente; no consulta inventario ni asigna trabajador
+     * Diseño lógico: String texto --> seleccionarQr() --> boolean.
+     * Entrada: String texto.
+     * Salida: boolean.
+     * Descripción: Selecciona localmente; no consulta inventario ni asigna trabajador.
      * -------------------- */
     public boolean seleccionarQr(String texto) {
         String normalizado = QrLlaveroParser.extraerIdentificador(texto);
@@ -110,17 +124,19 @@ public final class CapturaLlaveroController implements BleScanner.Oyente, Locati
 
 
     /** --------------------
-     * Diseño lógico: getLlaveroSeleccionado() -->
-     * Text <--
-     * Descripción: Get Llavero Seleccionado. Relaciona anuncios del llavero con ubicación y preparadores
+     * Diseño lógico: ninguna --> getLlaveroSeleccionado() --> String.
+     * Entrada: ninguna.
+     * Salida: String.
+     * Descripción: Devuelve llavero calculado a partir del estado y parámetros actuales.
      * -------------------- */
     public String getLlaveroSeleccionado() { return llavero; }
 
 
     /** --------------------
-     * Diseño lógico: iniciar() -->
-     * B <--
-     * Descripción: Requiere permisos concedidos previamente por Activity
+     * Diseño lógico: ninguna --> iniciar() --> boolean.
+     * Entrada: ninguna.
+     * Salida: boolean.
+     * Descripción: Requiere permisos concedidos previamente por Activity.
      * -------------------- */
     public boolean iniciar() {
         if (llavero == null) { informar("Escanea primero un QR válido."); return false; }
@@ -138,15 +154,19 @@ public final class CapturaLlaveroController implements BleScanner.Oyente, Locati
 
 
     /** --------------------
-     * Diseño lógico: detener() -->
-     * Descripción: Detener. Relaciona anuncios del llavero con ubicación y preparadores
+     * Diseño lógico: ninguna --> detener() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Cancela escaneo y callbacks, descarta temperatura pendiente y reinicia la telemetría compartida.
      * -------------------- */
     public void detener() { preparadorTemperaturas.reiniciar(); temperaturaPendiente = null; instanteTemperaturaPendiente = 0; activo = false; EstadoLlavero.COMPARTIDO.reiniciar(); principal.removeCallbacksAndMessages(null); ble.detenerEscaneo(); gps.detener(); ultima = null; pendienteUbicacion = null; instantePendienteMs = 0; }
 
 
     /** --------------------
-     * Diseño lógico: trama: IBeaconParserResultado, mac: Text --> alRecibirTrama() -->
-     * Descripción: Al Recibir Trama. Relaciona anuncios del llavero con ubicación y preparadores
+     * Diseño lógico: IBeaconParser.Resultado trama, String mac --> alRecibirTrama() --> Ninguna (sin retorno).
+     * Entrada: IBeaconParser.Resultado trama, String mac.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Entrega al consumidor el resultado de decodificar el anuncio BLE recibido.
      * -------------------- */
     @Override public void alRecibirTrama(IBeaconParser.Resultado trama, String mac) {
         principal.post(() -> {
@@ -176,8 +196,10 @@ public final class CapturaLlaveroController implements BleScanner.Oyente, Locati
 
 
     /** --------------------
-     * Diseño lógico: ubicacion: Posicion --> alRecibirUbicacion() -->
-     * Descripción: Al Recibir Ubicacion. Relaciona anuncios del llavero con ubicación y preparadores
+     * Diseño lógico: Location ubicacion --> alRecibirUbicacion() --> Ninguna (sin retorno).
+     * Entrada: Location ubicacion.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Entrega o procesa una posición GPS recibida sin crear coordenadas ficticias.
      * -------------------- */
     @Override public void alRecibirUbicacion(Location ubicacion) {
         principal.post(() -> {
@@ -204,8 +226,10 @@ public final class CapturaLlaveroController implements BleScanner.Oyente, Locati
 
 
     /** --------------------
-     * Diseño lógico: trama: IBeaconParserResultado --> publicarTemperatura() -->
-     * Descripción: Prepara una lectura solo cuando haya posición válida; evita reenviar repetidas
+     * Diseño lógico: IBeaconParser.Resultado trama --> publicarTemperatura() --> Ninguna (sin retorno).
+     * Entrada: IBeaconParser.Resultado trama.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Prepara una lectura solo cuando haya posición válida; evita reenviar repetidas.
      * -------------------- */
     private void publicarTemperatura(IBeaconParser.Resultado trama) {
         MedicionTemperatura medicion = preparadorTemperaturas.preparar(llavero, trama, ultima);
@@ -214,8 +238,10 @@ public final class CapturaLlaveroController implements BleScanner.Oyente, Locati
 
 
     /** --------------------
-     * Diseño lógico: trama: IBeaconParserResultado --> publicarSiValida() -->
-     * Descripción: Publicar Si Valida. Relaciona anuncios del llavero con ubicación y preparadores
+     * Diseño lógico: IBeaconParser.Resultado trama --> publicarSiValida() --> Ninguna (sin retorno).
+     * Entrada: IBeaconParser.Resultado trama.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Prepara la lectura de ozono con la última ubicación y comunica la medición válida o el motivo de descarte.
      * -------------------- */
     private void publicarSiValida(IBeaconParser.Resultado trama) {
         PreparadorMediciones.Resultado r = preparador.preparar(llavero, trama, ultima);
@@ -226,15 +252,19 @@ public final class CapturaLlaveroController implements BleScanner.Oyente, Locati
 
 
     /** --------------------
-     * Diseño lógico: mensaje: Text --> alOcurrirError() -->
-     * Descripción: Al Ocurrir Error. Relaciona anuncios del llavero con ubicación y preparadores
+     * Diseño lógico: String mensaje --> alOcurrirError() --> Ninguna (sin retorno).
+     * Entrada: String mensaje.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Notifica el error de captura al consumidor para mostrar o registrar su causa.
      * -------------------- */
     @Override public void alOcurrirError(String mensaje) { informar(mensaje); }
 
 
     /** --------------------
-     * Diseño lógico: mensaje: Text --> informar() -->
-     * Descripción: Informar. Relaciona anuncios del llavero con ubicación y preparadores
+     * Diseño lógico: String mensaje --> informar() --> Ninguna (sin retorno).
+     * Entrada: String mensaje.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Publica el mensaje de captura en el hilo principal mediante el oyente de estado.
      * -------------------- */
     private void informar(String mensaje) { principal.post(() -> oyente.alCambiarEstado(mensaje)); }
 }

@@ -1,26 +1,65 @@
+
+/*
+ * Nombre: llaveros.js
+ * Descripción: Gestiona el formulario de registro de dispositivos y los selectores y cupos del catálogo administrativo heredado.
+ * Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
+ * Fecha: 10/12/2026
+ * Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
+ * Aportación: Integración de llaveros con sus consumidores de SENDA y documentación de sus entradas, resultados y errores.
+ */
 /* HU-02. Inventario y solicitud de registro por organización. */
 'use strict';
 const LlaverosAdmin = {
+    /** --------------------
+     * Diseño lógico: select, filas, clave, vacia --> opciones() --> Ninguna (sin valor de retorno).
+     * Entrada: select, filas, clave, vacia.
+     * Salida: Ninguna (sin valor de retorno).
+     * Descripción: Reconstruye las opciones del selector conservando una selección todavía válida de llaveros del administrador.
+     * -------------------- */
     opciones(select, filas, clave, vacia) {
         const valor = select.value;
         select.replaceChildren(new Option(vacia, ''));
         filas.forEach(f => select.add(new Option(f.nombre, String(f[clave]))));
         select.value = filas.some(f => String(f[clave]) === valor) ? valor : '';
     },
+    /** --------------------
+     * Diseño lógico: ninguna --> actualizarSelectores() --> Ninguna (sin valor de retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin valor de retorno).
+     * Descripción: Actualiza selectores y cupo según la organización elegida de llaveros del administrador.
+     * -------------------- */
     actualizarSelectores() {
         LlaverosAdmin.opciones(elemento('filtro-organizacion'), Admin.organizaciones, 'id_organizacion', 'Todas las organizaciones');
         LlaverosAdmin.opciones(elemento('admin-id_organizacion'), Admin.organizaciones, 'id_organizacion', 'Selecciona una organización');
         LlaverosAdmin.cupo();
     },
+    /** --------------------
+     * Diseño lógico: ninguna --> prepararAlta() --> Ninguna (sin valor de retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin valor de retorno).
+     * Descripción: Selecciona la organización del formulario y actualiza su cupo disponible de llaveros del administrador.
+     * -------------------- */
     prepararAlta() {
         elemento('admin-id_organizacion').value = elemento('filtro-organizacion').value;
         LlaverosAdmin.cupo();
     },
+    /** --------------------
+     * Diseño lógico: ninguna --> cupo() --> Ninguna (sin valor de retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin valor de retorno).
+     * Descripción: Calcula el número de dispositivos que todavía permite registrar el contrato de llaveros del administrador.
+     * -------------------- */
     cupo() {
         const id = Number(elemento('admin-id_organizacion').value), o = Admin.organizaciones.find(o => o.id_organizacion === id);
         elemento('cupo-organizacion').textContent = !o ? 'Selecciona la organización del dispositivo.' :
             `${o.llaveros_registrados} / ${o.llaveros_contratados} registrados · ${Math.max(0, o.llaveros_contratados - o.llaveros_registrados)} pendientes de registrar`;
     },
+    /** --------------------
+     * Diseño lógico: ninguna --> iniciar() --> Ninguna (sin valor de retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin valor de retorno).
+     * Descripción: Conecta formularios y filtros y carga los datos de llaveros del administrador.
+     * -------------------- */
     iniciar() {
         elemento('filtro-organizacion').addEventListener('change', LlaverosAdmin.mostrar);
         elemento('admin-id_organizacion').addEventListener('change', LlaverosAdmin.cupo);
@@ -30,6 +69,12 @@ const LlaverosAdmin = {
                 id_organizacion: Number(datos.get('id_organizacion')),
             }))));
     },
+    /** --------------------
+     * Diseño lógico: ninguna --> mostrar() --> Ninguna (sin valor de retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin valor de retorno).
+     * Descripción: Aplica la búsqueda y construye las filas y acciones de llaveros del administrador.
+     * -------------------- */
     mostrar() {
         const id = Number(elemento('filtro-organizacion').value), o = Admin.organizaciones.find(o => o.id_organizacion === id);
         const contratados = o ? o.llaveros_contratados : Admin.resumen.contratados;

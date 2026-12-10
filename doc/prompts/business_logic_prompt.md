@@ -9,9 +9,11 @@ Implementa de forma completa `src/business_logic/` a partir de `doc/business_log
 - Lee `doc/business_logic_design.md` y `doc/materiales/referencias/plantilla-sdd.md`.
 - Consulta `doc/database_design.md` para sus contratos y límites.
 
-## /specify · Criterios de aceptación
+## /specify · Criterios de aceptación del Sprint 3
 
-Implementar validación y operaciones de cuentas, llaveros, mediciones, historial y recuperación sobre el esquema. ErrorDominio solo conoce causa y datos, no códigos de transporte. La lógica no debe importar communication ni usar peticiones, rutas o cabeceras.
+Comprobar roles, aislamiento, packs 10/25/50, cupos e inventario global sin duplicados. Diferenciar inventario y vinculados; estado de cuenta frente a organización sin estado. Desactivación revoca acceso; borrado definitivo elimina dependencias en transacción. Preservar activación por enlace y buzón transaccional.
+
+Distinguir las HU de gestión del Sprint 3 de los adelantos HU-06/08/12/13 del Sprint 4 según README.md. Las reglas vigentes están en el diseño actualizado; no reproducir restricciones obsoletas de Sprint 0/2.
 
 ## /plan · Estrategia
 
@@ -48,3 +50,7 @@ Entrega los archivos completos, una lista concreta de cambios, comandos ejecutad
 - `src/business_logic/Apoyo.php`
 - `src/business_logic/Correo.php`
 - `src/business_logic/LogicaNegocio.php`
+- `src/business_logic/GestionPaneles.php`
+- `src/business_logic/Recorridos.php`
+- `src/business_logic/ClienteSmtp.php`
+- `src/business_logic/Asistente.php`

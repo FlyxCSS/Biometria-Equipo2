@@ -24,9 +24,10 @@ public final class MedicionAmbiental {
 
 
     /** --------------------
-     * Diseño lógico: idLlavero: Text, valorPpb: Z, latitud: R, longitud: R, precisionMetros: R, fechaIso8601: Text, contador: Z --> MedicionAmbiental() -->
-     * MedicionAmbiental <--
-     * Descripción: Construye una lectura inmutable con unidad ppb
+     * Diseño lógico: String idLlavero, int valorPpb, double latitud, double longitud, float precisionMetros, String fechaIso8601, int contador --> MedicionAmbiental() --> MedicionAmbiental.
+     * Entrada: String idLlavero, int valorPpb, double latitud, double longitud, float precisionMetros, String fechaIso8601, int contador.
+     * Salida: MedicionAmbiental.
+     * Descripción: Construye una lectura inmutable con unidad ppb.
      * -------------------- */
     public MedicionAmbiental(String idLlavero, int valorPpb, double latitud, double longitud,
                              float precisionMetros, String fechaIso8601, int contador) {
@@ -43,18 +44,20 @@ public final class MedicionAmbiental {
 
 
     /** --------------------
-     * Diseño lógico: convertirAPpm() -->
-     * R <--
-     * Descripción: Obtiene la equivalencia para la interfaz; se conservan ppb en el modelo
+     * Diseño lógico: ninguna --> convertirAPpm() --> double.
+     * Entrada: ninguna.
+     * Salida: double.
+     * Descripción: Obtiene la equivalencia para la interfaz; se conservan ppb en el modelo.
      * -------------------- */
     public double convertirAPpm() { return valorPpb / 1000.0; }
 
 
 
     /** --------------------
-     * Diseño lógico: resumen() -->
-     * Text <--
-     * Descripción: Resumen local; nunca imprime credenciales
+     * Diseño lógico: ninguna --> resumen() --> String.
+     * Entrada: ninguna.
+     * Salida: String.
+     * Descripción: Resumen local; nunca imprime credenciales.
      * -------------------- */
     public String resumen() {
         return String.format(Locale.ROOT, "%s: %d ppb (%.3f ppm) | %.6f, %.6f | ±%.1f m | %s",

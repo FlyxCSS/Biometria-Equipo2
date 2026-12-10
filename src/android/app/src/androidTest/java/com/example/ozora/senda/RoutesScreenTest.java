@@ -1,10 +1,10 @@
 /*
  * Nombre: RoutesScreenTest.java
- * Descripción: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Descripción: Verifica insert, filtraPorInicioYCuentaSinDuplicarLimites, tarjetasYFiltrosMuestranLosDatosDelPeriodo, capture con fixtures de instrumentación Android.
  * Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
  * Fecha: 19/11/2026
  * Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
- * Aportación: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Aportación: Casos de regresión de RoutesScreen y comprobación de sus errores y límites.
  */
 package com.example.ozora.senda;
 
@@ -29,9 +29,10 @@ import static org.junit.Assert.*;
 public class RoutesScreenTest {
 
     /** --------------------
-     * Diseño lógico: db: RouteManager, user: Z, park: Z, start: Z, active: B --> insert() -->
-     * Z <--
-     * Descripción: Insert. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: RouteManager db,int user,int park,long start,boolean active --> insert() --> long.
+     * Entrada: RouteManager db,int user,int park,long start,boolean active.
+     * Salida: long.
+     * Descripción: Comprueba el escenario «insert» mediante las aserciones y fixtures de esta prueba.
      * -------------------- */
     private long insert(RouteManager db,int user,int park,long start,boolean active) {
         android.content.ContentValues value=new android.content.ContentValues();
@@ -42,8 +43,10 @@ public class RoutesScreenTest {
     }
 
     /** --------------------
-     * Diseño lógico: filtraPorInicioYCuentaSinDuplicarLimites() -->
-     * Descripción: Filtra Por Inicio YCuenta Sin Duplicar Limites. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> filtraPorInicioYCuentaSinDuplicarLimites() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Comprueba el escenario «filtra por inicio ycuenta sin duplicar limites» mediante las aserciones y fixtures de esta prueba.
      * -------------------- */
     @Test public void filtraPorInicioYCuentaSinDuplicarLimites() {
         Context context=InstrumentationRegistry.getInstrumentation().getTargetContext();
@@ -63,8 +66,10 @@ public class RoutesScreenTest {
 
 
     /** --------------------
-     * Diseño lógico: tarjetasYFiltrosMuestranLosDatosDelPeriodo() -->
-     * Descripción: Tarjetas YFiltros Muestran Los Datos Del Periodo. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> tarjetasYFiltrosMuestranLosDatosDelPeriodo() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Comprueba el escenario «tarjetas yfiltros muestran los datos del periodo» mediante las aserciones y fixtures de esta prueba.
      * -------------------- */
     @Test public void tarjetasYFiltrosMuestranLosDatosDelPeriodo() throws Exception {
         Context context=InstrumentationRegistry.getInstrumentation().getTargetContext();
@@ -107,8 +112,10 @@ public class RoutesScreenTest {
     }
 
     /** --------------------
-     * Diseño lógico: name: Text --> capture() -->
-     * Descripción: Capture. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: String name --> capture() --> Ninguna (sin retorno).
+     * Entrada: String name.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Guarda una captura de la pantalla de prueba con el nombre recibido para inspección visual.
      * -------------------- */
     private void capture(String name) throws Exception {
         android.app.Instrumentation i=InstrumentationRegistry.getInstrumentation();

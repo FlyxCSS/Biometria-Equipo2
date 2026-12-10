@@ -17,8 +17,10 @@ require_once dirname(__DIR__) . '/business_logic/Correo.php';
 
 
 /** --------------------
- * Diseño lógico: estado: Z, contenido: [Dato] --> responderJson() -->
- * Descripción: Envía JSON uniforme sin permitir que se almacenen credenciales en caché
+ * Diseño lógico: int $estado, array $contenido --> responderJson() --> No retorna; termina la petición.
+ * Entrada: int $estado, array $contenido.
+ * Salida: No retorna; termina la petición.
+ * Descripción: Envía JSON uniforme sin permitir que se almacenen credenciales en caché.
  * -------------------- */
 function responderJson(int $estado, array $contenido): never
 {
@@ -32,9 +34,10 @@ function responderJson(int $estado, array $contenido): never
 
 
 /** --------------------
- * Diseño lógico: maximo: Z --> leerJson() -->
- * [Dato] <--
- * Descripción: Exige JSON pequeño y válido; no acepta listas como cuerpo de una operación
+ * Diseño lógico: int $maximo = 16384 --> leerJson() --> array.
+ * Entrada: int $maximo = 16384.
+ * Salida: array.
+ * Descripción: Exige JSON pequeño y válido; no acepta listas como cuerpo de una operación.
  * -------------------- */
 function leerJson(int $maximo = 16384): array
 {
@@ -60,8 +63,10 @@ function leerJson(int $maximo = 16384): array
 
 
 /** --------------------
- * Diseño lógico: atenderApi() -->
- * Descripción: Despacha solo las rutas conocidas con su método y permisos
+ * Diseño lógico: ninguna --> atenderApi() --> No retorna; termina la petición.
+ * Entrada: ninguna.
+ * Salida: No retorna; termina la petición.
+ * Descripción: Despacha solo las rutas conocidas con su método y permisos.
  * -------------------- */
 function atenderApi(): never
 {

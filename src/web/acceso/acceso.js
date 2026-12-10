@@ -11,8 +11,10 @@
 
 
 /** --------------------
- * Diseño lógico: usuario: Dato --> entrarEnPanel() -->
- * Descripción: Lleva al panel del rol o al cambio de contraseña inicial; el trabajador usa la app Android
+ * Diseño lógico: usuario --> entrarEnPanel() --> Promesa sin valor de retorno.
+ * Entrada: usuario.
+ * Salida: Promesa sin valor de retorno.
+ * Descripción: Lleva al panel del rol o al cambio de contraseña inicial; el trabajador usa la app Android.
  * -------------------- */
 async function entrarEnPanel(usuario) {
     if (usuario.debe_cambiar_contrasena) { location.replace(url('/acceso/cambiar-contrasena-inicial')); return; }
@@ -27,8 +29,10 @@ async function entrarEnPanel(usuario) {
 
 
 /** --------------------
- * Diseño lógico: evento: Dato --> iniciarSesion() -->
- * Descripción: Inicia sesión, guarda el token para las demás páginas y abre el panel del rol
+ * Diseño lógico: evento --> iniciarSesion() --> Promesa sin valor de retorno.
+ * Entrada: evento.
+ * Salida: Promesa sin valor de retorno.
+ * Descripción: Inicia sesión, guarda el token para las demás páginas y abre el panel del rol.
  * -------------------- */
 async function iniciarSesion(evento) {
     await ejecutarFormulario(evento, async () => {
@@ -42,8 +46,10 @@ async function iniciarSesion(evento) {
 
 
 /** --------------------
- * Diseño lógico: evento: Dato --> solicitarRecuperacion() -->
- * Descripción: Envía el enlace de recuperación al correo si la cuenta existe
+ * Diseño lógico: evento --> solicitarRecuperacion() --> Promesa sin valor de retorno.
+ * Entrada: evento.
+ * Salida: Promesa sin valor de retorno.
+ * Descripción: Envía el enlace de recuperación al correo si la cuenta existe.
  * -------------------- */
 async function solicitarRecuperacion(evento) {
     await ejecutarFormulario(evento, async () => {
@@ -55,8 +61,10 @@ async function solicitarRecuperacion(evento) {
 
 
 /** --------------------
- * Diseño lógico: token: Text, evento: Dato --> restablecerContrasena() -->
- * Descripción: Consume el enlace del correo con la nueva contraseña y vuelve al acceso
+ * Diseño lógico: token, evento --> restablecerContrasena() --> Promesa sin valor de retorno.
+ * Entrada: token, evento.
+ * Salida: Promesa sin valor de retorno.
+ * Descripción: Consume el enlace del correo con la nueva contraseña y vuelve al acceso.
  * -------------------- */
 async function restablecerContrasena(token, evento) {
     await ejecutarFormulario(evento, async () => {
@@ -72,8 +80,10 @@ async function restablecerContrasena(token, evento) {
 
 
 /** --------------------
- * Diseño lógico: evento: Dato --> cambiarContrasenaInicial() -->
- * Descripción: Cambia la contraseña inicial con la sesión abierta y pide un acceso nuevo
+ * Diseño lógico: evento --> cambiarContrasenaInicial() --> Promesa sin valor de retorno.
+ * Entrada: evento.
+ * Salida: Promesa sin valor de retorno.
+ * Descripción: Cambia la contraseña inicial con la sesión abierta y pide un acceso nuevo.
  * -------------------- */
 async function cambiarContrasenaInicial(evento) {
     await ejecutarFormulario(evento, async () => {
@@ -131,7 +141,12 @@ if (elemento('form-cambio-inicial')) {
     elemento('salir-cambio').addEventListener('click', cerrarSesion);
 }
 
-/** Entrada: rol de la cuenta. Salida: pantalla de confirmación y acceso apropiado tras consumir el enlace. */
+/** --------------------
+ * Diseño lógico: rol --> mostrarContrasenaEstablecida() --> Ninguna (sin valor de retorno).
+ * Entrada: rol.
+ * Salida: Ninguna (sin valor de retorno).
+ * Descripción: Pantalla de confirmación y acceso apropiado tras consumir el enlace.
+ * -------------------- */
 function mostrarContrasenaEstablecida(rol) {
     Sesion.borrar();
     const destino=elemento('restablecer');destino.replaceChildren();

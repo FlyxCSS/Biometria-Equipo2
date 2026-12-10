@@ -9,7 +9,9 @@
  */
 
 /** --------------------
- * Diseño lógico: ninguna --> entornoMysql() --> contexto.
+ * Diseño lógico: ninguna --> entornoMysql() --> array.
+ * Entrada: ninguna.
+ * Salida: array.
  * Descripción: Exige MySQL local *_test y correo a archivos antes de escribir.
  * -------------------- */
 function entornoMysql(): array {
@@ -36,7 +38,9 @@ function entornoMysql(): array {
 }
 
 /** --------------------
- * Diseño lógico: SQL y parámetros --> sql() --> sentencia ejecutada sobre la base aislada.
+ * Diseño lógico: string $consulta, array $parametros = [] --> sql() --> PDOStatement.
+ * Entrada: string $consulta, array $parametros = [].
+ * Salida: PDOStatement.
  * Descripción: Sentencia ejecutada sobre la base aislada.
  * -------------------- */
 function sql(string $consulta, array $parametros = []): PDOStatement {
@@ -47,7 +51,9 @@ function sql(string $consulta, array $parametros = []): PDOStatement {
 }
 
 /** --------------------
- * Diseño lógico: método, ruta, datos, token y estado esperado --> pedir() --> respuesta JSON.
+ * Diseño lógico: string $metodo, string $ruta, mixed $datos, string $token, int $esperado, string $tipo = 'application/json' --> pedir() --> array.
+ * Entrada: string $metodo, string $ruta, mixed $datos, string $token, int $esperado, string $tipo = 'application/json'.
+ * Salida: array.
  * Descripción: Nunca imprime credenciales.
  * -------------------- */
 function pedir(string $metodo, string $ruta, mixed $datos, string $token, int $esperado, string $tipo = 'application/json'): array {
@@ -70,7 +76,9 @@ function pedir(string $metodo, string $ruta, mixed $datos, string $token, int $e
 }
 
 /** --------------------
- * Diseño lógico: correo ficticio --> tokenDelCorreo() --> token del buzón privado.
+ * Diseño lógico: string $correo --> tokenDelCorreo() --> string.
+ * Entrada: string $correo.
+ * Salida: string.
  * Descripción: No lo imprime ni envía correo real.
  * -------------------- */
 function tokenDelCorreo(string $correo): string {
@@ -86,7 +94,9 @@ function tokenDelCorreo(string $correo): string {
 }
 
 /** --------------------
- * Diseño lógico: mensaje MIME local --> decodificarCorreo() --> texto plano decodificado para leer el enlace recibido.
+ * Diseño lógico: string $mensaje --> decodificarCorreo() --> string.
+ * Entrada: string $mensaje.
+ * Salida: string.
  * Descripción: Texto plano decodificado para leer el enlace recibido.
  * -------------------- */
 function decodificarCorreo(string $mensaje): string {

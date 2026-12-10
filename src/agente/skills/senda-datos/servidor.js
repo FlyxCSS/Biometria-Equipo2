@@ -13,14 +13,24 @@ const { servirMcp, pedirJson, numero, ErrorHerramienta } = require('../_comun/mc
 
 const API = (process.env.SENDA_API || 'https://jvaldeo.upv.edu.es/senda/api/v1').replace(/\/+$/, '');
 
-/** Estado según los umbrales de la app (CalidadAire, umbral 60 ppb). */
+/** --------------------
+ * Diseño lógico: ppb --> estadoOzono() --> Resultado de la operación descrita; conserva sus errores y valores de ausencia.
+ * Entrada: ppb.
+ * Salida: Resultado de la operación descrita; conserva sus errores y valores de ausencia.
+ * Descripción: Estado según los umbrales de la app (CalidadAire, umbral 60 ppb).
+ * -------------------- */
 function estadoOzono(ppb) {
     if (ppb < 45) return 'buena';
     if (ppb < 75) return 'moderada';
     return 'mala';
 }
 
-/** GET autenticado a la API; nunca registra ni devuelve el token. Solo métodos de lectura. */
+/** --------------------
+ * Diseño lógico: ruta --> leer() --> Promesa con el resultado de la operación.
+ * Entrada: ruta.
+ * Salida: Promesa con el resultado de la operación.
+ * Descripción: GET autenticado a la API; nunca registra ni devuelve el token. Solo métodos de lectura.
+ * -------------------- */
 async function leer(ruta) {
     const token = process.env.SENDA_TOKEN || '';
     if (!/^[a-f0-9]{64}$/.test(token)) {
@@ -36,6 +46,12 @@ async function leer(ruta) {
     return cuerpo.data;
 }
 
+/** --------------------
+ * Diseño lógico: ninguna --> sesion() --> Promesa con el resultado de la operación.
+ * Entrada: ninguna.
+ * Salida: Promesa con el resultado de la operación.
+ * Descripción: Devuelve { nombre: usuario.nombre, rol: usuario.rol, id_parque: usuario.id_parque, llavero: usuario.llavero, sesion_expira_en: expira_en } calculado a partir del estado y parámetros actuales.
+ * -------------------- */
 async function sesion() {
     const { usuario, expira_en } = await leer('/sesiones/actual');
     // Sin correo ni foto: el modelo no los necesita para responder.
@@ -53,6 +69,12 @@ servirMcp('senda-datos', '0.1.0', [
         name: 'ultima_medicion_parque',
         description: 'Última lectura de ozono (O3, ppb) entre todos los llaveros del parque del usuario, con su estado según los umbrales de la app. Solo para el rol jefe_parque.',
         inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+        /** --------------------
+         * Diseño lógico: ninguna --> ejecutar() --> Promesa con el resultado de la operación.
+         * Entrada: ninguna.
+         * Salida: Promesa con el resultado de la operación.
+         * Descripción: Consulta la última lectura del parque de la cuenta y devuelve la posición redondeada para contexto ambiental.
+         * -------------------- */
         async ejecutar() {
             const { id_parque } = await sesion();
             if (!id_parque) throw new ErrorHerramienta('La cuenta no tiene un parque asignado.');
@@ -83,6 +105,12 @@ servirMcp('senda-datos', '0.1.0', [
             },
             additionalProperties: false,
         },
+        /** --------------------
+         * Diseño lógico: args --> ejecutar() --> Promesa con el resultado de la operación.
+         * Entrada: args.
+         * Salida: Promesa con el resultado de la operación.
+         * Descripción: Pagina las lecturas propias, aplica el límite y fecha y prepara el resumen sin incluir coordenadas salvo petición explícita.
+         * -------------------- */
         async ejecutar(args) {
             const maximo = numero(args.maximo, 1, 100, 40, 'maximo');
             const desde = args.desde ? Date.parse(args.desde) : null;

@@ -1,10 +1,10 @@
 <!--
 Nombre: activity_welcome.xml
-Descripción: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+Descripción: Distribuye la vista activity_welcome mediante FrameLayout y controles welcome_root, welcome_forest, welcome_brand, welcome_logo, welcome_tagline.
 Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
 Fecha: 19/11/2026
 Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
-Aportación: Recursos y configuración del componente android.
+Aportación: Composición y ajuste del recurso activity_welcome para la interfaz de SENDA.
 -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/welcome_root" android:layout_width="match_parent" android:layout_height="match_parent"

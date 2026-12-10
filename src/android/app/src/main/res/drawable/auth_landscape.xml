@@ -1,10 +1,10 @@
 <!--
 Nombre: auth_landscape.xml
-Descripción: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+Descripción: Define el icono vectorial auth_landscape mediante sus trazados, dimensiones y colores Android.
 Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
 Fecha: 19/11/2026
 Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
-Aportación: Recursos y configuración del componente android.
+Aportación: Composición y ajuste del recurso auth_landscape para la interfaz de SENDA.
 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="390dp" android:height="844dp" android:viewportWidth="390" android:viewportHeight="844">
 <path android:fillColor="#F7F2E8" android:pathData="M0,0H390V844H0Z"/>

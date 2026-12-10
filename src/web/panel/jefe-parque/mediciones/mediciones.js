@@ -13,7 +13,12 @@ const MedicionesParque = {
     mapa: null,
     filtros: {},
 
-    /** Entrada: vista actual. Salida: ninguna; conecta eventos y carga datos. */
+    /** --------------------
+     * Diseño lógico: ninguna --> iniciar() --> Ninguna (sin valor de retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin valor de retorno).
+     * Descripción: Ninguna; conecta eventos y carga datos.
+     * -------------------- */
     iniciar() {
         const contenedor = elemento('mapa-historial');
         if (contenedor) MedicionesParque.mapa = new MapaMediciones(contenedor);
@@ -40,12 +45,22 @@ const MedicionesParque = {
         MedicionesParque.aplicarFiltro();
     },
 
-    /** Entrada: filtros. Salida: promesa de datos autenticados del servidor. */
+    /** --------------------
+     * Diseño lógico: filtros --> consultar() --> promesa de datos autenticados del servidor.
+     * Entrada: filtros.
+     * Salida: promesa de datos autenticados del servidor.
+     * Descripción: Promesa de datos autenticados del servidor.
+     * -------------------- */
     consultar(filtros) {
         return conSesion(() => logica.historialDelParque(Sesion.token(), filtros));
     },
 
-    /** Entrada: ninguna. Salida: promesa; carga mapa de los últimos tres meses y actividad reciente. */
+    /** --------------------
+     * Diseño lógico: ninguna --> cargarInicio() --> Promesa sin valor de retorno.
+     * Entrada: ninguna.
+     * Salida: Promesa sin valor de retorno.
+     * Descripción: Promesa; carga mapa de los últimos tres meses y actividad reciente.
+     * -------------------- */
     async cargarInicio() {
         const aviso = elemento('aviso-recientes');
         MedicionesParque.filtros = { desde: fechaInicioMapa(), hasta: fechaLocalMapa() };
@@ -63,13 +78,23 @@ const MedicionesParque = {
         }
     },
 
-    /** Entrada: formulario. Salida: promesa; reinicia la paginación. */
+    /** --------------------
+     * Diseño lógico: ninguna --> aplicarFiltro() --> promesa; reinicia la paginación.
+     * Entrada: ninguna.
+     * Salida: promesa; reinicia la paginación.
+     * Descripción: Devuelve MedicionesParque.cargar(1) calculado a partir del estado y parámetros actuales.
+     * -------------------- */
     aplicarFiltro() {
         MedicionesParque.filtros = Object.fromEntries(new FormData(elemento('form-historial')));
         return MedicionesParque.cargar(1);
     },
 
-    /** Entrada: página. Salida: promesa; descarta respuestas obsoletas. */
+    /** --------------------
+     * Diseño lógico: pagina --> cargar() --> Promesa sin valor de retorno.
+     * Entrada: pagina.
+     * Salida: Promesa sin valor de retorno.
+     * Descripción: Promesa; descarta respuestas obsoletas.
+     * -------------------- */
     async cargar(pagina) {
         const consulta = ++MedicionesParque.consulta;
         const tipo = MedicionesParque.filtros.tipo;
@@ -99,7 +124,12 @@ const MedicionesParque = {
         }
     },
 
-    /** Entrada: datos y tipo. Salida: ninguna; actualiza mapa, calidad y avisos. */
+    /** --------------------
+     * Diseño lógico: datos, tipo --> mostrarMapa() --> Ninguna (sin valor de retorno).
+     * Entrada: datos, tipo.
+     * Salida: Ninguna (sin valor de retorno).
+     * Descripción: Ninguna; actualiza mapa, calidad y avisos.
+     * -------------------- */
     mostrarMapa(datos, tipo) {
         const aviso = elemento('aviso-mapa-historial');
         const leyenda = elemento('leyenda-mapa');
@@ -118,7 +148,12 @@ const MedicionesParque = {
         aviso.hidden = !aviso.textContent;
     },
 
-    /** Entrada: datos y tipo. Salida: ninguna; representa filas y paginación. */
+    /** --------------------
+     * Diseño lógico: datos, tipo --> mostrarHistorial() --> Ninguna (sin valor de retorno).
+     * Entrada: datos, tipo.
+     * Salida: Ninguna (sin valor de retorno).
+     * Descripción: Ninguna; representa filas y paginación.
+     * -------------------- */
     mostrarHistorial(datos, tipo) {
         MedicionesParque.pagina = datos.pagina;
         const filas = elemento('filas-historial');

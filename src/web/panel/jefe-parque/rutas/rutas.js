@@ -10,14 +10,24 @@
 
 const RutasPanel = {
     pagina:1,mapa:null,
-    /** Entrada: ninguna. Salida: componente de listado y detalle; no reconstruye rutas inventadas desde mediciones. */
+    /** --------------------
+     * Diseño lógico: ninguna --> iniciar() --> Ninguna (sin valor de retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin valor de retorno).
+     * Descripción: Componente de listado y detalle; no reconstruye rutas inventadas desde mediciones.
+     * -------------------- */
     iniciar() {
         elemento('panel-rutas').innerHTML='<section id="lista-rutas" class="tarjeta"><h2>Recorridos del parque</h2><div class="tabla-parque"><table><thead><tr><th>Guardabosques</th><th>Fecha y hora</th><th>Llavero</th><th>Distancia</th><th>Acción</th></tr></thead><tbody id="filas-rutas"></tbody></table></div><p id="aviso-rutas" role="status"></p><div class="toolbar"><button id="rutas-anterior" class="secundario">Anterior</button><span id="pagina-rutas"></span><button id="rutas-siguiente" class="secundario">Siguiente</button></div></section><section id="detalle-ruta" class="tarjeta" hidden><button id="volver-rutas" class="secundario" type="button">← Volver a rutas</button><h2 id="nombre-ruta"></h2><div id="datos-ruta" class="ruta-resumen"></div><label>Medición<select id="tipo-ruta"><option value="O3">Ozono (O₃)</option><option value="TEMPERATURA">Temperatura</option></select></label><div class="panel-dos"><div id="grafico-ruta" class="panel-grafico"></div><div id="mapa-ruta" class="estadistica-mapa"></div></div></section>';
         elemento('rutas-anterior').addEventListener('click',()=>RutasPanel.cargar(RutasPanel.pagina-1));elemento('rutas-siguiente').addEventListener('click',()=>RutasPanel.cargar(RutasPanel.pagina+1));
         elemento('volver-rutas').addEventListener('click',()=>{elemento('detalle-ruta').hidden=true;elemento('lista-rutas').hidden=false;document.querySelector('main').scrollTop=0;});
         elemento('tipo-ruta').addEventListener('change',RutasPanel.grafico);RutasPanel.cargar();
     },
-    /** Entrada: página. Salida: promesa con recorridos del parque autorizado. */
+    /** --------------------
+     * Diseño lógico: pagina=1 --> cargar() --> Promesa sin valor de retorno.
+     * Entrada: pagina=1.
+     * Salida: Promesa sin valor de retorno.
+     * Descripción: Promesa con recorridos del parque autorizado.
+     * -------------------- */
     async cargar(pagina=1) {
         const aviso=elemento('aviso-rutas');aviso.textContent='Consultando recorridos…';
         try{
@@ -27,7 +37,12 @@ const RutasPanel = {
             elemento('pagina-rutas').textContent=d.pagina+' / '+Math.max(1,Math.ceil(d.total/20));elemento('rutas-anterior').disabled=d.pagina<=1;elemento('rutas-siguiente').disabled=d.pagina*20>=d.total;
         }catch(e){mensaje(e.message,true);aviso.textContent='No se pudieron cargar las rutas. Puedes actualizar la página para reintentar.';}
     },
-    /** Entrada: identificador. Salida: detalle con trazado GPS por segmentos y lecturas confirmadas. */
+    /** --------------------
+     * Diseño lógico: id --> ver() --> Promesa sin valor de retorno.
+     * Entrada: id.
+     * Salida: Promesa sin valor de retorno.
+     * Descripción: Detalle con trazado GPS por segmentos y lecturas confirmadas.
+     * -------------------- */
     async ver(id) {
         try{
             const d=await conSesion(()=>logica.verRecorrido(Sesion.token(),id));RutasPanel.datos=d;const r=d.ruta;elemento('lista-rutas').hidden=true;elemento('detalle-ruta').hidden=false;
@@ -44,7 +59,12 @@ const RutasPanel = {
             elemento('detalle-ruta').scrollIntoView({behavior:'smooth',block:'start'});
         }catch(e){mensaje(e.message,true);}
     },
-    /** Entrada: ninguna. Salida: gráfico de los valores del tipo elegido, sin sustituir temperaturas por ozono. */
+    /** --------------------
+     * Diseño lógico: ninguna --> grafico() --> Ninguna (sin valor de retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin valor de retorno).
+     * Descripción: Gráfico de los valores del tipo elegido, sin sustituir temperaturas por ozono.
+     * -------------------- */
     grafico() {
         const tipo=elemento('tipo-ruta').value;
         const serie=RutasPanel.datos.mediciones.filter(m=>m.tipo===tipo).map(m=>({dia:(m.fecha_hora.includes('T')?m.fecha_hora:m.fecha_hora.replace(' ','T')+'Z'),media:Number(m.valor)}));

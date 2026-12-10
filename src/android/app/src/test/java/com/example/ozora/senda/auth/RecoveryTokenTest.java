@@ -1,10 +1,10 @@
 /*
  * Nombre: RecoveryTokenTest.java
- * Descripción: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Descripción: Verifica aceptaTokenCompletoYEnlaceDelServidor, rechazaCodigosCortosYFormatosAjenos, rechazaTokensAmbiguosYFragmentosMalformados, extraerNoDependeDeContactarConElHost con fixtures de la JVM local.
  * Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
  * Fecha: 19/11/2026
  * Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
- * Aportación: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Aportación: Casos de regresión de RecoveryToken y comprobación de sus errores y límites.
  */
 package com.example.ozora.senda.auth;
 import org.junit.Test;
@@ -13,8 +13,10 @@ public class RecoveryTokenTest {
     private final String token = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
 
     /** --------------------
-     * Diseño lógico: aceptaTokenCompletoYEnlaceDelServidor() -->
-     * Descripción: Acepta Token Completo YEnlace Del Servidor. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> aceptaTokenCompletoYEnlaceDelServidor() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Comprueba el escenario «acepta token completo yenlace del servidor» mediante las aserciones y fixtures de esta prueba.
      * -------------------- */
     @Test public void aceptaTokenCompletoYEnlaceDelServidor() {
         assertEquals(token, RecoveryToken.extract("  " + token + " "));
@@ -22,8 +24,10 @@ public class RecoveryTokenTest {
     }
 
     /** --------------------
-     * Diseño lógico: rechazaCodigosCortosYFormatosAjenos() -->
-     * Descripción: Rechaza Codigos Cortos YFormatos Ajenos. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> rechazaCodigosCortosYFormatosAjenos() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Comprueba el escenario «rechaza codigos cortos yformatos ajenos» mediante las aserciones y fixtures de esta prueba.
      * -------------------- */
     @Test public void rechazaCodigosCortosYFormatosAjenos() {
         for (String value : new String[]{null, "", "1234", token.substring(1), token + "a",
@@ -33,8 +37,10 @@ public class RecoveryTokenTest {
     }
 
     /** --------------------
-     * Diseño lógico: rechazaTokensAmbiguosYFragmentosMalformados() -->
-     * Descripción: Rechaza Tokens Ambiguos YFragmentos Malformados. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> rechazaTokensAmbiguosYFragmentosMalformados() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Comprueba el escenario «rechaza tokens ambiguos yfragmentos malformados» mediante las aserciones y fixtures de esta prueba.
      * -------------------- */
     @Test public void rechazaTokensAmbiguosYFragmentosMalformados() {
         assertNull(RecoveryToken.extract("https://parque.example/acceso#token=" + token + "&token=" + token));
@@ -43,8 +49,10 @@ public class RecoveryTokenTest {
     }
 
     /** --------------------
-     * Diseño lógico: extraerNoDependeDeContactarConElHost() -->
-     * Descripción: Extraer No Depende De Contactar Con El Host. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> extraerNoDependeDeContactarConElHost() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Comprueba el escenario «extraer no depende de contactar con el host» mediante las aserciones y fixtures de esta prueba.
      * -------------------- */
     @Test public void extraerNoDependeDeContactarConElHost() {
         assertEquals(token, RecoveryToken.extract("https://sin-red.invalid/acceso#token=" + token));

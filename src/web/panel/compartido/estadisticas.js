@@ -8,7 +8,12 @@
  */
 'use strict';
 
-/** Entrada: contenedor, media y periodo. Salida: indicador orientativo de O3 con texto y color accesibles. */
+/** --------------------
+ * Diseño lógico: destino,valor,periodo='' --> dibujarCalidadPanel() --> Ninguna (sin valor de retorno).
+ * Entrada: destino,valor,periodo=''.
+ * Salida: Ninguna (sin valor de retorno).
+ * Descripción: Indicador orientativo de O3 con texto y color accesibles.
+ * -------------------- */
 function dibujarCalidadPanel(destino,valor,periodo='') {
     const nivel=nivelOzono(valor),texto=valor===null?'Sin datos':nivel==='buena'?'Buena':nivel==='moderada'?'Media':'Mala';
     const c=document.createElement('div');c.className='calidad-ozono';c.dataset.nivel=nivel;
@@ -20,14 +25,19 @@ function dibujarCalidadPanel(destino,valor,periodo='') {
     c.append(titulo,media,barra,p,nota);destino.replaceChildren(c);
 }
 
-/** Entrada: destino, serie diaria, unidad, barras y escala compartida opcional. Salida: gráfico SVG accesible con los datos reales. */
+/** --------------------
+ * Diseño lógico: destino,serie,unidad='ppb',barras=false,escala=null --> dibujarGraficoPanel() --> gráfico SVG accesible con los datos reales.
+ * Entrada: destino,serie,unidad='ppb',barras=false,escala=null.
+ * Salida: gráfico SVG accesible con los datos reales.
+ * Descripción: Devuelve n calculado a partir del estado y parámetros actuales.
+ * -------------------- */
 function dibujarGraficoPanel(destino,serie,unidad='ppb',barras=false,escala=null) {
     destino.replaceChildren();const datos=serie.filter(p=>p.media!==null&&Number.isFinite(Number(p.media)));
     if(!datos.length){destino.append(parrafo('Sin mediciones en este periodo.','subtitulo'));return;}
-    const crear=(tag,attrs,texto)=>{const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const[k,v]of Object.entries(attrs))n.setAttribute(k,v);if(texto!==undefined)n.textContent=texto;return n;};
+    const crear=/** Entrada: etiqueta, atributos, contenido. Salida: Nodo SVG. Descripción: Crea el nodo SVG y aplica sus atributos y texto. */ (tag,attrs,texto)=>{const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const[k,v]of Object.entries(attrs))n.setAttribute(k,v);if(texto!==undefined)n.textContent=texto;return n;};
     const min=escala?.min??Math.min(0,...datos.map(p=>Number(p.media))),max=escala?.max??Math.max(1,...datos.map(p=>Number(p.media)));
     const dias=serie.map(p=>Date.parse(p.dia)),desde=Math.min(...dias),hasta=Math.max(...dias);
-    const x=dia=>desde===hasta?285:80+420*(Date.parse(dia)-desde)/(hasta-desde),y=v=>190-155*(Number(v)-min)/(max-min||1);
+    const x=/** Entrada: día. Salida: R. Descripción: Proyecta el instante del día sobre el eje horizontal del gráfico. */ dia=>desde===hasta?285:80+420*(Date.parse(dia)-desde)/(hasta-desde),y=/** Entrada: valor. Salida: R. Descripción: Proyecta el valor ambiental sobre el eje vertical del gráfico. */ v=>190-155*(Number(v)-min)/(max-min||1);
     const svg=crear('svg',{viewBox:'0 0 550 230',role:'img','aria-label':'Evolución diaria · '+unidad});
     for(let i=0;i<4;i++){const valor=min+(max-min)*i/3,alto=y(valor);svg.append(crear('line',{x1:65,x2:515,y1:alto,y2:alto,class:'rejilla'}),crear('text',{x:57,y:alto+4,'text-anchor':'end'},valor.toLocaleString('es-ES',{maximumFractionDigits:1})));}
     if(barras){for(const p of datos){const b=crear('rect',{x:x(p.dia)-14,y:Math.min(y(p.media),y(0)),width:28,height:Math.max(1,Math.abs(y(0)-y(p.media))),class:'serie-barra'});b.append(crear('title',{},p.dia+' · '+Number(p.media).toLocaleString('es-ES')+' '+unidad));svg.append(b);}}
@@ -37,7 +47,12 @@ function dibujarGraficoPanel(destino,serie,unidad='ppb',barras=false,escala=null
 }
 
 class EstadisticasPanel {
-    /** Entrada: sección, parques autorizados y permiso de comparación. Salida: componente de filtros, gráficos, mapa y exportación. */
+    /** --------------------
+     * Diseño lógico: destino,parques,comparar=false --> constructor() --> Ninguna (sin valor de retorno).
+     * Entrada: destino,parques,comparar=false.
+     * Salida: Ninguna (sin valor de retorno).
+     * Descripción: Inicializa destino, parques, comparando, resultados, consulta, form con las dependencias y valores recibidos.
+     * -------------------- */
     constructor(destino,parques,comparar=false) {
         this.destino=destino;this.parques=parques;this.comparando=false;this.resultados=[];this.consulta=0;
         destino.innerHTML=`<div class="estadisticas-toolbar"><div class="modo-estadistica"><button data-modo="uno" aria-pressed="true">Ver estadísticas</button>${comparar?'<button data-modo="dos" class="secundario" aria-pressed="false">Comparar</button>':''}</div></div><section class="tarjeta"><form class="toolbar" data-filtros><label>Parque<select name="primero" required></select></label><label data-segundo hidden>Segundo parque<select name="segundo"></select></label><label>Desde<input name="desde" type="date" required></label><label>Hasta<input name="hasta" type="date" required></label><label>Medición<select name="tipo"><option value="O3">Ozono (O₃)</option><option value="TEMPERATURA">Temperatura</option></select></label><button type="submit">Filtrar</button></form></section><div data-calidad></div><div class="toolbar"><button data-pdf class="exportar-pdf">Descargar PDF</button><button data-excel class="exportar-excel">Descargar Excel</button></div><p data-aviso role="status"></p><div data-resultados></div>`;
@@ -54,7 +69,12 @@ class EstadisticasPanel {
         this.cargar();
     }
 
-    /** Entrada: ninguna. Salida: promesa; consulta solo los parques seleccionados y descarta respuestas obsoletas. */
+    /** --------------------
+     * Diseño lógico: ninguna --> cargar() --> Promesa sin valor de retorno.
+     * Entrada: ninguna.
+     * Salida: Promesa sin valor de retorno.
+     * Descripción: Promesa; consulta solo los parques seleccionados y descarta respuestas obsoletas.
+     * -------------------- */
     async cargar() {
         const f=Object.fromEntries(new FormData(this.form)),aviso=this.destino.querySelector('[data-aviso]');
         if(!f.primero){aviso.textContent='Crea un parque para consultar sus estadísticas.';return;}
@@ -85,7 +105,12 @@ class EstadisticasPanel {
         }catch(e){if(ticket===this.consulta){this.resultados=[];mensaje(e.message,true);aviso.textContent='No se pudieron cargar las estadísticas. Vuelve a filtrar.';}}
     }
 
-    /** Entrada: ninguna. Salida: archivo Excel con hasta 25 lecturas recientes por cada parque seleccionado. */
+    /** --------------------
+     * Diseño lógico: ninguna --> excel() --> Ninguna (sin valor de retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin valor de retorno).
+     * Descripción: Archivo Excel con hasta 25 lecturas recientes por cada parque seleccionado.
+     * -------------------- */
     excel() {
         if(!this.resultados.length){mensaje('Aplica primero los filtros.',true);return;}
         const filas=[['Parque','Fecha UTC','Tipo','Valor','Unidad','Llavero','Latitud','Longitud','Simulada']];
@@ -94,7 +119,12 @@ class EstadisticasPanel {
     }
 }
 
-/** Entrada: mapa Leaflet y contenedor. Salida: control de ampliar y minimizar, conservando el encuadre. */
+/** --------------------
+ * Diseño lógico: mapa,contenedor --> controlAmpliarPanel() --> control de ampliar y minimizar, conservando el encuadre.
+ * Entrada: mapa,contenedor.
+ * Salida: control de ampliar y minimizar, conservando el encuadre.
+ * Descripción: Devuelve b calculado a partir del estado y parámetros actuales.
+ * -------------------- */
 function controlAmpliarPanel(mapa,contenedor) {
     const control=L.control({position:'topleft'});control.onAdd=()=>{const b=L.DomUtil.create('button','boton-mapa');b.type='button';b.textContent='⛶';b.setAttribute('aria-label','Maximizar mapa');L.DomEvent.disableClickPropagation(b);L.DomEvent.on(b,'click',()=>{const ampliado=contenedor.classList.toggle('mapa-expandido');b.setAttribute('aria-label',ampliado?'Minimizar mapa':'Maximizar mapa');b.setAttribute('aria-pressed',String(ampliado));requestAnimationFrame(()=>mapa.invalidateSize());});return b;};control.addTo(mapa);
 }

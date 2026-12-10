@@ -1,10 +1,10 @@
 <!--
 Nombre: strings_home_map.xml
-Descripción: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+Descripción: Centraliza los recursos strings_home_map de Android: home_hello, home_park, home_heat_show, home_heat_hide, home_today.
 Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
 Fecha: 19/11/2026
 Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
-Aportación: Recursos y configuración del componente android.
+Aportación: Composición y ajuste del recurso strings_home_map para la interfaz de SENDA.
 -->
 <resources>
 <string name="home_hello">Hola, %1$s</string>

@@ -36,8 +36,10 @@ const RECORRIDOS = 8;
 const DIAS = 14;
 
 /** --------------------
- * Diseño lógico: --> aleatorio() --> R <--
- * Descripción: Número en [0, 1) del generador sembrado con mt_srand
+ * Diseño lógico: ninguna --> aleatorio() --> float.
+ * Entrada: ninguna.
+ * Salida: float.
+ * Descripción: Número en [0, 1) del generador sembrado con mt_srand.
  * -------------------- */
 function aleatorio(): float
 {
@@ -45,8 +47,10 @@ function aleatorio(): float
 }
 
 /** --------------------
- * Diseño lógico: db: Deposito, usuario: [Dato] --> llaveroParaSimular() --> Text <--
- * Descripción: Usa el llavero asignado a la cuenta o, si no tiene, uno inactivo del parque reservado a pruebas
+ * Diseño lógico: PDO $db, array $usuario --> llaveroParaSimular() --> array.
+ * Entrada: PDO $db, array $usuario.
+ * Salida: array.
+ * Descripción: Usa el llavero asignado a la cuenta o, si no tiene, uno inactivo del parque reservado a pruebas.
  * -------------------- */
 function llaveroParaSimular(PDO $db, array $usuario): array
 {
@@ -69,8 +73,10 @@ function llaveroParaSimular(PDO $db, array $usuario): array
 }
 
 /** --------------------
- * Diseño lógico: db: Deposito, correo: Text --> sembrar() --> Z <--
- * Descripción: Sustituye las lecturas simuladas de una cuenta por recorridos nuevos y deterministas
+ * Diseño lógico: PDO $db, string $correo --> sembrar() --> int.
+ * Entrada: PDO $db, string $correo.
+ * Salida: int.
+ * Descripción: Sustituye las lecturas simuladas de una cuenta por recorridos nuevos y deterministas.
  * -------------------- */
 function sembrar(PDO $db, string $correo): int
 {

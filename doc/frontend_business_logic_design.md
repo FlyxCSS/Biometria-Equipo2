@@ -1,101 +1,73 @@
 # Diseño de frontend_business_logic
 
-## Diseño del Componente
+Revisión: 10/12/2026 · Sprint 3, con adelantos del Sprint 4.
 
-LogicaFake encapsula las invocaciones del negocio usadas por la GUI web. Cada función conserva el nombre y la proyección lógica de su operación de negocio; transporte y serialización quedan privados.
+## Diseño del componente
 
-### Interfaz compartida con negocio
+`LogicaFake.js` conserva el nombre histórico del proxy y no produce datos ficticios. Su interfaz pública reproduce operaciones de negocio; `#pedir` centraliza URL base, método, Bearer, JSON y traducción de fallos. Las pantallas no abren PDO ni acceden directamente a MySQL.
 
-Las operaciones de esta tabla se interpretan en ambos componentes con los mismos tipos lógicos; la implementación cliente recibe la credencial textual de Contexto y el servidor resuelve su Identidad. Esta resolución no autoriza a cambiar el nombre ni el contenido de los datos.
+**Entrada:** token cuando la operación requiere sesión y datos/filtros del contrato. **Salida:** promesa con `data` o error con estado HTTP, código y campos. Respuesta ilegible o fallo de red no se convierte en confirmación. Los identificadores y parámetros se validan/codifican antes de construir URL.
 
-| Operación | Entrada lógica | Salida lógica |
-|---|---|---|
-| iniciarSesion | datos:Credenciales | Sesion |
-| consultarSesion | contexto:Contexto | Sesion |
-| cerrarSesion | contexto:Contexto | Confirmacion |
-| ultimaMedicion | contexto:Contexto, parque:N | UltimaMedicion |
-| registrarTrabajador | contexto:Contexto, datos:Datos | Trabajador |
-| cambiarContrasena | contexto:Contexto, datos:Datos | Confirmacion |
-| solicitarRecuperacion | datos:Datos | Confirmacion |
-| restablecerContrasena | datos:Datos | Confirmacion |
-| registrarSolicitud | datos:Datos | Confirmacion |
+Las operaciones incluyen sesiones, perfil/contraseña, altas y estado de cuentas, organizaciones, parques/cupos, llaveros, trabajadores, historial, estadísticas, recorridos, consultas y asistente. Vincular es una operación de dominio; cambiar el texto de un botón no cambia su endpoint histórico `asignar`.
 
-Contexto es la prueba opaca de una identidad; Sesion agrega identidad y caducidad; Datos es una agregación de campos del contrato; Confirmacion agrega el resultado de la operación. Los nombres y significados son compartidos con business_logic_design.md. La paridad es lógica, no identidad literal entre tipos PHP, JSON y JavaScript. La GUI no conoce rutas ni añade cabeceras.
+**Prueba:** src/tests/casos/web/logica-fake.test.cjs comprueba método, token, cuerpo, confirmación y errores. La validación y autorización definitiva siguen en el servidor.
 
-### LogicaFake
+## Contratos y notación
 
-Implementación: [src/frontend_business_logic/LogicaFake.js](../src/frontend_business_logic/LogicaFake.js).
+N: natural; Z: entero; R: real; B: booleano; Text: texto; [T]: colección; Nulo: ausencia. `entrada --> operación() --> salida` describe efectos y resultado. Los tipos de plataforma conservan su nombre cuando describen un adaptador concreto. El contrato detallado de cada función figura junto a su implementación; los callbacks forman parte del flujo que los registra. No se generan operaciones ficticias a partir de bibliotecas de terceros.
 
-```text
-                 -------- LogicaFake --------
-                 | - base: Text
-                 |
-                 |
-                 |
-rutaBase: Dato --> constructor() -->
-      Dato <--
-                 |
-                 |
-datos: Credenciales --> iniciarSesion() -->
-      Sesion <--
-                 |
-                 |
-contexto: Contexto --> consultarSesion() -->
-      Sesion <--
-                 |
-                 |
-contexto: Contexto --> cerrarSesion() -->
-      Confirmacion <--
-                 |
-                 |
-contexto: Contexto, parque: N --> ultimaMedicion() -->
-      UltimaMedicion <--
-                 |
-                 |
-contexto: Contexto, datos: Datos --> registrarTrabajador() -->
-      Trabajador <--
-                 |
-                 |
-contexto: Contexto, datos: Datos --> cambiarContrasena() -->
-      Confirmacion <--
-                 |
-                 |
-datos: Datos --> solicitarRecuperacion() -->
-      Confirmacion <--
-                 |
-                 |
-datos: Datos --> restablecerContrasena() -->
-      Confirmacion <--
-                 |
-                 |
-datos: Datos --> registrarSolicitud() -->
-      Confirmacion <--
-                 |
-                 |
-                 | - pedir: transporte auxiliar privado
-                 |
-                 --------------------------------------
-```
+## Operaciones implementadas
 
-### Diccionario de tipos auxiliares
+| Archivo / operación | Responsabilidad |
+|---|---|
+| LogicaFake.js · `cambiarCuentaOrganizacion` | Invoca la operación remota /admin/organizaciones/cuenta y propaga su respuesta o error al llamador. |
+| LogicaFake.js · `actualizarOrganizacion` | Invoca la operación remota /admin/organizaciones/editar y propaga su respuesta o error al llamador. |
+| LogicaFake.js · `eliminarOrganizacion` | Invoca la operación remota /admin/organizaciones/eliminar y propaga su respuesta o error al llamador. |
+| LogicaFake.js · `actualizarJefeParqueOrganizacion` | Invoca la operación remota /organizacion/jefes-parque/editar y propaga su respuesta o error al llamador. |
+| LogicaFake.js · `eliminarJefeParqueOrganizacion` | Invoca la operación remota /organizacion/jefes-parque/eliminar y propaga su respuesta o error al llamador. |
+| LogicaFake.js · `guardabosquesOrganizacion` | Invoca la operación remota /organizacion/guardabosques y propaga su respuesta o error al llamador. |
+| LogicaFake.js · `guardarRecorrido` | Invoca la operación remota /recorridos y propaga su respuesta o error al llamador. |
+| LogicaFake.js · `recorridosDelParque` | Invoca la operación remota /parque/rutas? y propaga su respuesta o error al llamador. |
+| LogicaFake.js · `verRecorrido` | Invoca la operación remota /parque/rutas/ y propaga su respuesta o error al llamador. |
+| LogicaFake.js · `resumenOrganizacion` | Invoca la operación remota /organizacion/resumen y propaga su respuesta o error al llamador. |
+| LogicaFake.js · `organizacionesAdmin` | Invoca la operación remota /admin/organizaciones y propaga su respuesta o error al llamador. |
+| LogicaFake.js · `registrarOrganizacion` | Invoca la operación remota /admin/organizaciones y propaga su respuesta o error al llamador. |
+| LogicaFake.js · `llaverosAdmin` | Invoca la operación remota /admin/llaveros y propaga su respuesta o error al llamador. |
+| LogicaFake.js · `parquesOrganizacion` | Invoca la operación remota /organizacion/parques y propaga su respuesta o error al llamador. |
+| LogicaFake.js · `crearParqueOrganizacion` | Invoca la operación remota /organizacion/parques y propaga su respuesta o error al llamador. |
+| LogicaFake.js · `actualizarParqueOrganizacion` | Invoca la operación remota /organizacion/parques/editar y propaga su respuesta o error al llamador. |
+| LogicaFake.js · `eliminarParqueOrganizacion` | Invoca la operación remota /organizacion/parques/eliminar y propaga su respuesta o error al llamador. |
+| LogicaFake.js · `cambiarCupoOrganizacion` | Invoca la operación remota /organizacion/llaveros/cupo y propaga su respuesta o error al llamador. |
+| LogicaFake.js · `jefesParqueOrganizacion` | Invoca la operación remota /organizacion/jefes-parque y propaga su respuesta o error al llamador. |
+| LogicaFake.js · `crearJefeParqueOrganizacion` | Invoca la operación remota /organizacion/jefes-parque y propaga su respuesta o error al llamador. |
+| LogicaFake.js · `desactivarJefeParqueOrganizacion` | Invoca la operación remota /organizacion/jefes-parque/desactivar y propaga su respuesta o error al llamador. |
+| LogicaFake.js · `registrarLlaveroAdmin` | Invoca la operación remota /admin/llaveros y propaga su respuesta o error al llamador. |
+| LogicaFake.js · `constructor` | Construye la instancia con las dependencias recibidas y prepara su estado inicial. |
+| LogicaFake.js · `iniciarSesion` | Invoca la operación remota /sesiones y propaga su respuesta o error al llamador. |
+| LogicaFake.js · `consultarSesion` | Invoca la operación remota /sesiones/actual y propaga su respuesta o error al llamador. |
+| LogicaFake.js · `cerrarSesion` | Invoca la operación remota /sesiones/actual y propaga su respuesta o error al llamador. |
+| LogicaFake.js · `ultimaMedicion` | Invoca la operación remota /parques/ y propaga su respuesta o error al llamador. |
+| LogicaFake.js · `registrarTrabajador` | Invoca la operación remota /trabajadores y propaga su respuesta o error al llamador. |
+| LogicaFake.js · `cambiarContrasena` | Invoca la operación remota /usuarios/actual/contrasena y propaga su respuesta o error al llamador. |
+| LogicaFake.js · `solicitarRecuperacion` | Invoca la operación remota /recuperaciones y propaga su respuesta o error al llamador. |
+| LogicaFake.js · `restablecerContrasena` | Invoca la operación remota /recuperaciones/confirmacion y propaga su respuesta o error al llamador. |
+| LogicaFake.js · `registrarSolicitud` | Invoca la operación remota /solicitudes y propaga su respuesta o error al llamador. |
+| LogicaFake.js · `listarHilos` | Soporte técnico: consultas del usuario (o todas, si es técnico), opcionalmente por estado. |
+| LogicaFake.js · `crearHilo` | Soporte técnico: abre una consulta nueva { asunto, mensaje }. |
+| LogicaFake.js · `verHilo` | Soporte técnico: consulta con toda la conversación. |
+| LogicaFake.js · `llaverosDelParque` | Invoca la operación remota /parque/llaveros y propaga su respuesta o error al llamador. |
+| LogicaFake.js · `liberarLlaveroDelParque` | Invoca la operación remota /parque/llaveros/liberar y propaga su respuesta o error al llamador. |
+| LogicaFake.js · `asignarLlaveroDelParque` | Invoca la operación remota /parque/llaveros/asignar y propaga su respuesta o error al llamador. |
+| LogicaFake.js · `trabajadoresDelParque` | Invoca la operación remota /parque/trabajadores y propaga su respuesta o error al llamador. |
+| LogicaFake.js · `desactivarTrabajadorDelParque` | Invoca la operación remota /parque/trabajadores/desactivar y propaga su respuesta o error al llamador. |
+| LogicaFake.js · `historialDelParque` | Invoca la operación remota /parque/mediciones? y propaga su respuesta o error al llamador. |
+| LogicaFake.js · `responderHilo` | Soporte técnico: añade una respuesta { texto }. |
+| LogicaFake.js · `cambiarEstadoHilo` | Soporte técnico (solo técnico): cierra o reabre { estado: 'cerrado' \| 'abierto' }. |
+| LogicaFake.js · `preguntarAsistente` | Asistente ambiental: { pregunta, historial: [{ rol: 'usuario'\|'asistente', texto }] } → { respuesta, modo, fuentes }. |
+| LogicaFake.js · `#pedir` | Devuelve contenido.data calculado a partir del estado y parámetros actuales. |
 
-Dato = Text | Z | R | B | Nulo | [Dato]. Datos = [(clave:Text, valor:Dato)]. Los tipos de dominio detallados en el contrato conservan esa estructura.
+## Referencias de implementación
 
-- JavaScript: abstracción de la entidad o resultado homónimo; su estado y operaciones se detallan en la ficha correspondiente.
-
-## Aclaraciones del Diseño
-
-- Se describe el código actual del Sprint 2; el ejemplo del Sprint 0 se usa para notación, no para copiar comportamientos obsoletos.
-- N, Z, R, B y Text son naturales, enteros, reales, booleanos y texto. [T] es una colección; Nulo indica ausencia.
-- Los tipos de plataforma citados en las fichas se consideran adaptadores opacos; no autorizan dependencias entre capas.
-- Las operaciones auxiliares y callbacks completos se trazan en [el inventario](materiales/informes/revision-funciones.md).
-
-## Reglas Generales
-
-- Lenguaje objetivo: JavaScript ES2022.
-- Cada función o método lleva diseño lógico y descripción en un bloque delimitado por líneas discontinuas.
-- + representa interfaz pública y - implementación privada; --> muta o produce efectos, <-- consulta, --x operación estática.
-- Código legible, responsabilidad única y auxiliares privados mínimos. No inventar getters ni nuevas operaciones públicas.
-- Proteger el estado mutable por confinamiento, transacciones o sincronización explícita según el componente.
-- Generar y ejecutar pruebas automatizadas de operaciones críticas, errores, límites, aislamiento y concurrencia cuando el entorno lo permita. No acceder a campos privados para afirmar resultados.
-- No introducir secretos, autenticación maestra, respuestas ficticias de éxito, commits ni despliegues automáticos.
+- [Código del componente](../src/frontend_business_logic/).
+- [README y ejecución de pruebas](../README.md).
+- [Prompt del componente](prompts/frontend_business_logic_prompt.md).

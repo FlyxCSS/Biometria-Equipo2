@@ -1,10 +1,10 @@
 /*
  * Nombre: BiometricSetupActivity.java
- * Descripción: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Descripción: Permite activar u omitir el desbloqueo biométrico de una credencial ya autenticada.
  * Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
  * Fecha: 19/11/2026
  * Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
- * Aportación: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Aportación: Integración de BiometricSetupActivity con sus consumidores de SENDA y documentación de sus entradas, resultados y errores.
  */
 package com.example.ozora.senda.auth;
 
@@ -27,8 +27,10 @@ public final class BiometricSetupActivity extends FieldScreen {
     private boolean fromLogin;
 
     /** --------------------
-     * Diseño lógico: state: EstadoVista --> onCreate() -->
-     * Descripción: On Create. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: Bundle state --> onCreate() --> Ninguna (sin retorno).
+     * Entrada: Bundle state.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Inicializa la pantalla o componente, recupera su estado y conecta sus controles y dependencias.
      * -------------------- */
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -44,16 +46,20 @@ public final class BiometricSetupActivity extends FieldScreen {
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
 
             /** --------------------
-             * Diseño lógico: handleOnBackPressed() -->
-             * Descripción: Handle On Back Pressed. Aplicación de campo: acceso, captura, recorridos y presentación Android
+             * Diseño lógico: ninguna --> handleOnBackPressed() --> Ninguna (sin retorno).
+             * Entrada: ninguna.
+             * Salida: Ninguna (sin retorno).
+             * Descripción: Aplica la navegación de retorno y las confirmaciones de la pantalla en lugar de abandonar el flujo sin control.
              * -------------------- */
             @Override public void handleOnBackPressed() { leave(); }
         });
     }
 
     /** --------------------
-     * Diseño lógico: onStart() -->
-     * Descripción: On Start. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> onStart() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Reanuda las escuchas o refrescos que deben ejecutarse mientras la pantalla está visible.
      * -------------------- */
     @Override protected void onStart() {
         super.onStart();
@@ -62,8 +68,10 @@ public final class BiometricSetupActivity extends FieldScreen {
     }
 
     /** --------------------
-     * Diseño lógico: render() -->
-     * Descripción: Render. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> render() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Actualiza pregunta, descripción y acción según si la biometría ya está activada.
      * -------------------- */
     private void render() {
         ((TextView)findViewById(R.id.bio_question)).setText(bio.activo() ? R.string.bio_enabled : R.string.bio_question);
@@ -83,8 +91,10 @@ public final class BiometricSetupActivity extends FieldScreen {
     }
 
     /** --------------------
-     * Diseño lógico: activate() -->
-     * Descripción: Activate. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> activate() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Activa la protección biométrica o solicita confirmación para retirarla de la cuenta vigente.
      * -------------------- */
     private void activate() {
         if (bio.enCurso()) return;
@@ -103,8 +113,10 @@ public final class BiometricSetupActivity extends FieldScreen {
             bio.activar(session.token, new BiometricHelper.Resultado() {
 
                 /** --------------------
-                 * Diseño lógico: token: Text --> aceptar() -->
-                 * Descripción: Aceptar. Aplicación de campo: acceso, captura, recorridos y presentación Android
+                 * Diseño lógico: String token --> aceptar() --> Ninguna (sin retorno).
+                 * Entrada: String token.
+                 * Salida: Ninguna (sin retorno).
+                 * Descripción: Comprueba que la cuenta no cambió y vuelve al panel o actualiza el estado de configuración.
                  * -------------------- */
                 public void aceptar(String token) {
                     if (isDestroyed() || isFinishing()) return;
@@ -113,8 +125,10 @@ public final class BiometricSetupActivity extends FieldScreen {
                 }
 
                 /** --------------------
-                 * Diseño lógico: texto: Text --> error() -->
-                 * Descripción: Error. Aplicación de campo: acceso, captura, recorridos y presentación Android
+                 * Diseño lógico: String texto --> error() --> Ninguna (sin retorno).
+                 * Entrada: String texto.
+                 * Salida: Ninguna (sin retorno).
+                 * Descripción: Muestra el fallo biométrico solo si la actividad continúa válida.
                  * -------------------- */
                 public void error(String texto) {
                     if (!isDestroyed() && !isFinishing()) feedback(texto);
@@ -124,8 +138,10 @@ public final class BiometricSetupActivity extends FieldScreen {
     }
 
     /** --------------------
-     * Diseño lógico: text: Text --> feedback() -->
-     * Descripción: Feedback. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: String text --> feedback() --> Ninguna (sin retorno).
+     * Entrada: String text.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Actualiza el texto y visibilidad del aviso de configuración biométrica.
      * -------------------- */
     private void feedback(String text) {
         TextView feedback = findViewById(R.id.bio_feedback);
@@ -134,8 +150,10 @@ public final class BiometricSetupActivity extends FieldScreen {
     }
 
     /** --------------------
-     * Diseño lógico: leave() -->
-     * Descripción: Leave. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> leave() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Cancela la operación pendiente y abandona la configuración hacia el panel cuando corresponde.
      * -------------------- */
     private void leave() {
         if (bio != null) bio.cancelar();
@@ -145,8 +163,10 @@ public final class BiometricSetupActivity extends FieldScreen {
     }
 
     /** --------------------
-     * Diseño lógico: onDestroy() -->
-     * Descripción: On Destroy. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> onDestroy() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Libera los recursos y callbacks de la pantalla antes de destruirla.
      * -------------------- */
     @Override protected void onDestroy() {
         if (bio != null) bio.cancelar();

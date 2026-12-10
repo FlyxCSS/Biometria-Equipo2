@@ -12,43 +12,167 @@
 class LogicaFake {
     #base;
 
-    /** Entrada: token y datos. Salida: resultado de la operación autorizada del servidor. */
+    /** --------------------
+     * Diseño lógico: token,datos --> cambiarCuentaOrganizacion() --> resultado de la operación autorizada del servidor.
+     * Entrada: token,datos.
+     * Salida: resultado de la operación autorizada del servidor.
+     * Descripción: Invoca la operación remota /admin/organizaciones/cuenta y propaga su respuesta o error al llamador.
+     * -------------------- */
     cambiarCuentaOrganizacion(token,datos) { return this.#pedir('/admin/organizaciones/cuenta','POST',token,datos); }
+    /** --------------------
+     * Diseño lógico: token,datos --> actualizarOrganizacion() --> Valor devuelto: this.#pedir('/admin/organizaciones/editar','POST',token,datos).
+     * Entrada: token,datos.
+     * Salida: Valor devuelto: this.#pedir('/admin/organizaciones/editar','POST',token,datos).
+     * Descripción: Invoca la operación remota /admin/organizaciones/editar y propaga su respuesta o error al llamador.
+     * -------------------- */
     actualizarOrganizacion(token,datos) { return this.#pedir('/admin/organizaciones/editar','POST',token,datos); }
-    /** Entrada: token y datos. Salida: resultado de la operación autorizada del servidor. */
+    /** --------------------
+     * Diseño lógico: token,datos --> eliminarOrganizacion() --> resultado de la operación autorizada del servidor.
+     * Entrada: token,datos.
+     * Salida: resultado de la operación autorizada del servidor.
+     * Descripción: Invoca la operación remota /admin/organizaciones/eliminar y propaga su respuesta o error al llamador.
+     * -------------------- */
     eliminarOrganizacion(token,datos) { return this.#pedir('/admin/organizaciones/eliminar','POST',token,datos); }
-    /** Entrada: token y datos. Salida: resultado de la operación autorizada del servidor. */
+    /** --------------------
+     * Diseño lógico: token,datos --> actualizarJefeParqueOrganizacion() --> resultado de la operación autorizada del servidor.
+     * Entrada: token,datos.
+     * Salida: resultado de la operación autorizada del servidor.
+     * Descripción: Invoca la operación remota /organizacion/jefes-parque/editar y propaga su respuesta o error al llamador.
+     * -------------------- */
     actualizarJefeParqueOrganizacion(token,datos) { return this.#pedir('/organizacion/jefes-parque/editar','POST',token,datos); }
-    /** Entrada: token y datos. Salida: resultado de la operación autorizada del servidor. */
+    /** --------------------
+     * Diseño lógico: token,datos --> eliminarJefeParqueOrganizacion() --> resultado de la operación autorizada del servidor.
+     * Entrada: token,datos.
+     * Salida: resultado de la operación autorizada del servidor.
+     * Descripción: Invoca la operación remota /organizacion/jefes-parque/eliminar y propaga su respuesta o error al llamador.
+     * -------------------- */
     eliminarJefeParqueOrganizacion(token,datos) { return this.#pedir('/organizacion/jefes-parque/eliminar','POST',token,datos); }
-    /** Entrada: token y datos. Salida: resultado de la operación autorizada del servidor. */
+    /** --------------------
+     * Diseño lógico: token,datos --> guardabosquesOrganizacion() --> resultado de la operación autorizada del servidor.
+     * Entrada: token,datos.
+     * Salida: resultado de la operación autorizada del servidor.
+     * Descripción: Invoca la operación remota /organizacion/guardabosques y propaga su respuesta o error al llamador.
+     * -------------------- */
     guardabosquesOrganizacion(token,datos) { return this.#pedir('/organizacion/guardabosques','GET',token); }
-    /** Entrada: token y datos. Salida: resultado de la operación autorizada del servidor. */
+    /** --------------------
+     * Diseño lógico: token,datos --> guardarRecorrido() --> resultado de la operación autorizada del servidor.
+     * Entrada: token,datos.
+     * Salida: resultado de la operación autorizada del servidor.
+     * Descripción: Invoca la operación remota /recorridos y propaga su respuesta o error al llamador.
+     * -------------------- */
     guardarRecorrido(token,datos) { return this.#pedir('/recorridos','POST',token,datos); }
-    /** Entrada: token y datos. Salida: resultado de la operación autorizada del servidor. */
+    /** --------------------
+     * Diseño lógico: token,datos --> recorridosDelParque() --> resultado de la operación autorizada del servidor.
+     * Entrada: token,datos.
+     * Salida: resultado de la operación autorizada del servidor.
+     * Descripción: Invoca la operación remota /parque/rutas? y propaga su respuesta o error al llamador.
+     * -------------------- */
     recorridosDelParque(token,datos) { return this.#pedir('/parque/rutas?'+new URLSearchParams(datos||{}),'GET',token); }
-    /** Entrada: token e id. Salida: promesa con recorrido autorizado. */
+    /** --------------------
+     * Diseño lógico: token,id --> verRecorrido() --> promesa con recorrido autorizado.
+     * Entrada: token,id.
+     * Salida: promesa con recorrido autorizado.
+     * Descripción: Invoca la operación remota /parque/rutas/ y propaga su respuesta o error al llamador.
+     * -------------------- */
     verRecorrido(token,id) { if(!Number.isSafeInteger(id)||id<1) return Promise.reject(new Error('Ruta inválida.')); return this.#pedir('/parque/rutas/'+id,'GET',token); }
     /** Administración: contexto autenticado proveedor; datos y validación en el negocio. */
-    /** Entrada: token. Salida: resumen ambiental autorizado de la organización. */
+    /** --------------------
+     * Diseño lógico: token --> resumenOrganizacion() --> resumen ambiental autorizado de la organización.
+     * Entrada: token.
+     * Salida: resumen ambiental autorizado de la organización.
+     * Descripción: Invoca la operación remota /organizacion/resumen y propaga su respuesta o error al llamador.
+     * -------------------- */
     resumenOrganizacion(token) { return this.#pedir('/organizacion/resumen','GET',token); }
+    /** --------------------
+     * Diseño lógico: token --> organizacionesAdmin() --> Valor devuelto: this.#pedir('/admin/organizaciones', 'GET', token).
+     * Entrada: token.
+     * Salida: Valor devuelto: this.#pedir('/admin/organizaciones', 'GET', token).
+     * Descripción: Invoca la operación remota /admin/organizaciones y propaga su respuesta o error al llamador.
+     * -------------------- */
     organizacionesAdmin(token) { return this.#pedir('/admin/organizaciones', 'GET', token); }
+    /** --------------------
+     * Diseño lógico: token, datos --> registrarOrganizacion() --> Valor devuelto: this.#pedir('/admin/organizaciones', 'POST', token, datos).
+     * Entrada: token, datos.
+     * Salida: Valor devuelto: this.#pedir('/admin/organizaciones', 'POST', token, datos).
+     * Descripción: Invoca la operación remota /admin/organizaciones y propaga su respuesta o error al llamador.
+     * -------------------- */
     registrarOrganizacion(token, datos) { return this.#pedir('/admin/organizaciones', 'POST', token, datos); }
+    /** --------------------
+     * Diseño lógico: token --> llaverosAdmin() --> Valor devuelto: this.#pedir('/admin/llaveros', 'GET', token).
+     * Entrada: token.
+     * Salida: Valor devuelto: this.#pedir('/admin/llaveros', 'GET', token).
+     * Descripción: Invoca la operación remota /admin/llaveros y propaga su respuesta o error al llamador.
+     * -------------------- */
     llaverosAdmin(token) { return this.#pedir('/admin/llaveros', 'GET', token); }
+    /** --------------------
+     * Diseño lógico: token --> parquesOrganizacion() --> Valor devuelto: this.#pedir('/organizacion/parques', 'GET', token).
+     * Entrada: token.
+     * Salida: Valor devuelto: this.#pedir('/organizacion/parques', 'GET', token).
+     * Descripción: Invoca la operación remota /organizacion/parques y propaga su respuesta o error al llamador.
+     * -------------------- */
     parquesOrganizacion(token) { return this.#pedir('/organizacion/parques', 'GET', token); }
+    /** --------------------
+     * Diseño lógico: token, datos --> crearParqueOrganizacion() --> Valor devuelto: this.#pedir('/organizacion/parques', 'POST', token, datos).
+     * Entrada: token, datos.
+     * Salida: Valor devuelto: this.#pedir('/organizacion/parques', 'POST', token, datos).
+     * Descripción: Invoca la operación remota /organizacion/parques y propaga su respuesta o error al llamador.
+     * -------------------- */
     crearParqueOrganizacion(token, datos) { return this.#pedir('/organizacion/parques', 'POST', token, datos); }
+    /** --------------------
+     * Diseño lógico: token, datos --> actualizarParqueOrganizacion() --> Valor devuelto: this.#pedir('/organizacion/parques/editar', 'POST', token, datos).
+     * Entrada: token, datos.
+     * Salida: Valor devuelto: this.#pedir('/organizacion/parques/editar', 'POST', token, datos).
+     * Descripción: Invoca la operación remota /organizacion/parques/editar y propaga su respuesta o error al llamador.
+     * -------------------- */
     actualizarParqueOrganizacion(token, datos) { return this.#pedir('/organizacion/parques/editar', 'POST', token, datos); }
+    /** --------------------
+     * Diseño lógico: token, datos --> eliminarParqueOrganizacion() --> Valor devuelto: this.#pedir('/organizacion/parques/eliminar', 'POST', token, datos).
+     * Entrada: token, datos.
+     * Salida: Valor devuelto: this.#pedir('/organizacion/parques/eliminar', 'POST', token, datos).
+     * Descripción: Invoca la operación remota /organizacion/parques/eliminar y propaga su respuesta o error al llamador.
+     * -------------------- */
     eliminarParqueOrganizacion(token, datos) { return this.#pedir('/organizacion/parques/eliminar', 'POST', token, datos); }
+    /** --------------------
+     * Diseño lógico: token, datos --> cambiarCupoOrganizacion() --> Valor devuelto: this.#pedir('/organizacion/llaveros/cupo', 'POST', token, datos).
+     * Entrada: token, datos.
+     * Salida: Valor devuelto: this.#pedir('/organizacion/llaveros/cupo', 'POST', token, datos).
+     * Descripción: Invoca la operación remota /organizacion/llaveros/cupo y propaga su respuesta o error al llamador.
+     * -------------------- */
     cambiarCupoOrganizacion(token, datos) { return this.#pedir('/organizacion/llaveros/cupo', 'POST', token, datos); }
+    /** --------------------
+     * Diseño lógico: token --> jefesParqueOrganizacion() --> Valor devuelto: this.#pedir('/organizacion/jefes-parque', 'GET', token).
+     * Entrada: token.
+     * Salida: Valor devuelto: this.#pedir('/organizacion/jefes-parque', 'GET', token).
+     * Descripción: Invoca la operación remota /organizacion/jefes-parque y propaga su respuesta o error al llamador.
+     * -------------------- */
     jefesParqueOrganizacion(token) { return this.#pedir('/organizacion/jefes-parque', 'GET', token); }
+    /** --------------------
+     * Diseño lógico: token, datos --> crearJefeParqueOrganizacion() --> Valor devuelto: this.#pedir('/organizacion/jefes-parque', 'POST', token, datos).
+     * Entrada: token, datos.
+     * Salida: Valor devuelto: this.#pedir('/organizacion/jefes-parque', 'POST', token, datos).
+     * Descripción: Invoca la operación remota /organizacion/jefes-parque y propaga su respuesta o error al llamador.
+     * -------------------- */
     crearJefeParqueOrganizacion(token, datos) { return this.#pedir('/organizacion/jefes-parque', 'POST', token, datos); }
+    /** --------------------
+     * Diseño lógico: token, datos --> desactivarJefeParqueOrganizacion() --> Valor devuelto: this.#pedir('/organizacion/jefes-parque/desactivar', 'POST', token, datos).
+     * Entrada: token, datos.
+     * Salida: Valor devuelto: this.#pedir('/organizacion/jefes-parque/desactivar', 'POST', token, datos).
+     * Descripción: Invoca la operación remota /organizacion/jefes-parque/desactivar y propaga su respuesta o error al llamador.
+     * -------------------- */
     desactivarJefeParqueOrganizacion(token, datos) { return this.#pedir('/organizacion/jefes-parque/desactivar', 'POST', token, datos); }
+    /** --------------------
+     * Diseño lógico: token, datos --> registrarLlaveroAdmin() --> Valor devuelto: this.#pedir('/admin/llaveros', 'POST', token, datos).
+     * Entrada: token, datos.
+     * Salida: Valor devuelto: this.#pedir('/admin/llaveros', 'POST', token, datos).
+     * Descripción: Invoca la operación remota /admin/llaveros y propaga su respuesta o error al llamador.
+     * -------------------- */
     registrarLlaveroAdmin(token, datos) { return this.#pedir('/admin/llaveros', 'POST', token, datos); }
 
     /** --------------------
-     * Diseño lógico: rutaBase: Dato --> constructor() -->
-     * Dato <--
-     * Descripción: Construye LogicaFake. Expone operaciones del negocio y encapsula su invocación remota
+     * Diseño lógico: rutaBase = '' --> constructor() --> Dato.
+     * Entrada: rutaBase = ''.
+     * Salida: Dato.
+     * Descripción: Construye la instancia con las dependencias recibidas y prepara su estado inicial.
      * -------------------- */
     constructor(rutaBase = '') {
         this.#base = rutaBase;
@@ -56,9 +180,10 @@ class LogicaFake {
 
 
     /** --------------------
-     * Diseño lógico: datos: Dato --> iniciarSesion() -->
-     * Dato <--
-     * Descripción: Iniciar Sesion. Expone operaciones del negocio y encapsula su invocación remota
+     * Diseño lógico: datos --> iniciarSesion() --> Dato.
+     * Entrada: datos.
+     * Salida: Dato.
+     * Descripción: Invoca la operación remota /sesiones y propaga su respuesta o error al llamador.
      * -------------------- */
     iniciarSesion(datos) {
         return this.#pedir('/sesiones', 'POST', '', datos);
@@ -66,9 +191,10 @@ class LogicaFake {
 
 
     /** --------------------
-     * Diseño lógico: token: Text --> consultarSesion() -->
-     * Dato <--
-     * Descripción: Consultar Sesion. Expone operaciones del negocio y encapsula su invocación remota
+     * Diseño lógico: token --> consultarSesion() --> Dato.
+     * Entrada: token.
+     * Salida: Dato.
+     * Descripción: Invoca la operación remota /sesiones/actual y propaga su respuesta o error al llamador.
      * -------------------- */
     consultarSesion(token) {
         return this.#pedir('/sesiones/actual', 'GET', token);
@@ -76,9 +202,10 @@ class LogicaFake {
 
 
     /** --------------------
-     * Diseño lógico: token: Text --> cerrarSesion() -->
-     * Dato <--
-     * Descripción: Cerrar Sesion. Expone operaciones del negocio y encapsula su invocación remota
+     * Diseño lógico: token --> cerrarSesion() --> Dato.
+     * Entrada: token.
+     * Salida: Dato.
+     * Descripción: Invoca la operación remota /sesiones/actual y propaga su respuesta o error al llamador.
      * -------------------- */
     cerrarSesion(token) {
         return this.#pedir('/sesiones/actual', 'DELETE', token);
@@ -86,9 +213,10 @@ class LogicaFake {
 
 
     /** --------------------
-     * Diseño lógico: token: Text, parque: Dato --> ultimaMedicion() -->
-     * Dato <--
-     * Descripción: Ultima Medicion. Expone operaciones del negocio y encapsula su invocación remota
+     * Diseño lógico: token, parque --> ultimaMedicion() --> Dato.
+     * Entrada: token, parque.
+     * Salida: Dato.
+     * Descripción: Invoca la operación remota /parques/ y propaga su respuesta o error al llamador.
      * -------------------- */
     ultimaMedicion(token, parque) {
         if (!Number.isSafeInteger(parque) || parque <= 0 || parque > 999999999) {
@@ -99,9 +227,10 @@ class LogicaFake {
 
 
     /** --------------------
-     * Diseño lógico: token: Text, datos: Dato --> registrarTrabajador() -->
-     * Dato <--
-     * Descripción: Registrar Trabajador. Expone operaciones del negocio y encapsula su invocación remota
+     * Diseño lógico: token, datos --> registrarTrabajador() --> Dato.
+     * Entrada: token, datos.
+     * Salida: Dato.
+     * Descripción: Invoca la operación remota /trabajadores y propaga su respuesta o error al llamador.
      * -------------------- */
     registrarTrabajador(token, datos) {
         return this.#pedir('/trabajadores', 'POST', token, datos);
@@ -109,9 +238,10 @@ class LogicaFake {
 
 
     /** --------------------
-     * Diseño lógico: token: Text, datos: Dato --> cambiarContrasena() -->
-     * Dato <--
-     * Descripción: Cambiar Contrasena. Expone operaciones del negocio y encapsula su invocación remota
+     * Diseño lógico: token, datos --> cambiarContrasena() --> Dato.
+     * Entrada: token, datos.
+     * Salida: Dato.
+     * Descripción: Invoca la operación remota /usuarios/actual/contrasena y propaga su respuesta o error al llamador.
      * -------------------- */
     cambiarContrasena(token, datos) {
         return this.#pedir('/usuarios/actual/contrasena', 'POST', token, datos);
@@ -119,9 +249,10 @@ class LogicaFake {
 
 
     /** --------------------
-     * Diseño lógico: datos: Dato --> solicitarRecuperacion() -->
-     * Dato <--
-     * Descripción: Solicitar Recuperacion. Expone operaciones del negocio y encapsula su invocación remota
+     * Diseño lógico: datos --> solicitarRecuperacion() --> Dato.
+     * Entrada: datos.
+     * Salida: Dato.
+     * Descripción: Invoca la operación remota /recuperaciones y propaga su respuesta o error al llamador.
      * -------------------- */
     solicitarRecuperacion(datos) {
         return this.#pedir('/recuperaciones', 'POST', '', datos);
@@ -129,9 +260,10 @@ class LogicaFake {
 
 
     /** --------------------
-     * Diseño lógico: datos: Dato --> restablecerContrasena() -->
-     * Dato <--
-     * Descripción: Restablecer Contrasena. Expone operaciones del negocio y encapsula su invocación remota
+     * Diseño lógico: datos --> restablecerContrasena() --> Dato.
+     * Entrada: datos.
+     * Salida: Dato.
+     * Descripción: Invoca la operación remota /recuperaciones/confirmacion y propaga su respuesta o error al llamador.
      * -------------------- */
     restablecerContrasena(datos) {
         return this.#pedir('/recuperaciones/confirmacion', 'POST', '', datos);
@@ -139,83 +271,150 @@ class LogicaFake {
 
 
     /** --------------------
-     * Diseño lógico: datos: Dato --> registrarSolicitud() -->
-     * Dato <--
-     * Descripción: Registrar Solicitud. Expone operaciones del negocio y encapsula su invocación remota
+     * Diseño lógico: datos --> registrarSolicitud() --> Dato.
+     * Entrada: datos.
+     * Salida: Dato.
+     * Descripción: Invoca la operación remota /solicitudes y propaga su respuesta o error al llamador.
      * -------------------- */
     registrarSolicitud(datos) {
         return this.#pedir('/solicitudes', 'POST', '', datos);
     }
 
 
-    /** Soporte técnico: consultas del usuario (o todas, si es técnico), opcionalmente por estado. */
+    /** --------------------
+     * Diseño lógico: token, estado = '' --> listarHilos() --> Valor devuelto: this.#pedir('/soporte/hilos' + (estado ? '?estado=' + encodeURIComponent(estado) : ''), 'GET', token).
+     * Entrada: token, estado = ''.
+     * Salida: Valor devuelto: this.#pedir('/soporte/hilos' + (estado ? '?estado=' + encodeURIComponent(estado) : ''), 'GET', token).
+     * Descripción: Soporte técnico: consultas del usuario (o todas, si es técnico), opcionalmente por estado.
+     * -------------------- */
     listarHilos(token, estado = '') {
         return this.#pedir('/soporte/hilos' + (estado ? '?estado=' + encodeURIComponent(estado) : ''), 'GET', token);
     }
 
 
-    /** Soporte técnico: abre una consulta nueva { asunto, mensaje }. */
+    /** --------------------
+     * Diseño lógico: token, datos --> crearHilo() --> Valor devuelto: this.#pedir('/soporte/hilos', 'POST', token, datos).
+     * Entrada: token, datos.
+     * Salida: Valor devuelto: this.#pedir('/soporte/hilos', 'POST', token, datos).
+     * Descripción: Soporte técnico: abre una consulta nueva { asunto, mensaje }.
+     * -------------------- */
     crearHilo(token, datos) {
         return this.#pedir('/soporte/hilos', 'POST', token, datos);
     }
 
 
-    /** Soporte técnico: consulta con toda la conversación. */
+    /** --------------------
+     * Diseño lógico: token, id --> verHilo() --> Valor devuelto: Promise.reject(new Error('Consulta no válida.')).
+     * Entrada: token, id.
+     * Salida: Valor devuelto: Promise.reject(new Error('Consulta no válida.')).
+     * Descripción: Soporte técnico: consulta con toda la conversación.
+     * -------------------- */
     verHilo(token, id) {
         if (!Number.isSafeInteger(id) || id <= 0) return Promise.reject(new Error('Consulta no válida.'));
         return this.#pedir('/soporte/hilos/' + id, 'GET', token);
     }
 
 
+    /** --------------------
+     * Diseño lógico: token --> llaverosDelParque() --> Valor devuelto: this.#pedir('/parque/llaveros', 'GET', token).
+     * Entrada: token.
+     * Salida: Valor devuelto: this.#pedir('/parque/llaveros', 'GET', token).
+     * Descripción: Invoca la operación remota /parque/llaveros y propaga su respuesta o error al llamador.
+     * -------------------- */
     llaverosDelParque(token) {
         return this.#pedir('/parque/llaveros', 'GET', token);
     }
 
+    /** --------------------
+     * Diseño lógico: token, datos --> liberarLlaveroDelParque() --> Valor devuelto: this.#pedir('/parque/llaveros/liberar', 'POST', token, datos).
+     * Entrada: token, datos.
+     * Salida: Valor devuelto: this.#pedir('/parque/llaveros/liberar', 'POST', token, datos).
+     * Descripción: Invoca la operación remota /parque/llaveros/liberar y propaga su respuesta o error al llamador.
+     * -------------------- */
     liberarLlaveroDelParque(token, datos) {
         return this.#pedir('/parque/llaveros/liberar', 'POST', token, datos);
     }
 
+    /** --------------------
+     * Diseño lógico: token, datos --> asignarLlaveroDelParque() --> Valor devuelto: this.#pedir('/parque/llaveros/asignar', 'POST', token, datos).
+     * Entrada: token, datos.
+     * Salida: Valor devuelto: this.#pedir('/parque/llaveros/asignar', 'POST', token, datos).
+     * Descripción: Invoca la operación remota /parque/llaveros/asignar y propaga su respuesta o error al llamador.
+     * -------------------- */
     asignarLlaveroDelParque(token, datos) {
         return this.#pedir('/parque/llaveros/asignar', 'POST', token, datos);
     }
 
+    /** --------------------
+     * Diseño lógico: token --> trabajadoresDelParque() --> Valor devuelto: this.#pedir('/parque/trabajadores', 'GET', token).
+     * Entrada: token.
+     * Salida: Valor devuelto: this.#pedir('/parque/trabajadores', 'GET', token).
+     * Descripción: Invoca la operación remota /parque/trabajadores y propaga su respuesta o error al llamador.
+     * -------------------- */
     trabajadoresDelParque(token) {
         return this.#pedir('/parque/trabajadores', 'GET', token);
     }
 
+    /** --------------------
+     * Diseño lógico: token, datos --> desactivarTrabajadorDelParque() --> Valor devuelto: this.#pedir('/parque/trabajadores/desactivar', 'POST', token, datos).
+     * Entrada: token, datos.
+     * Salida: Valor devuelto: this.#pedir('/parque/trabajadores/desactivar', 'POST', token, datos).
+     * Descripción: Invoca la operación remota /parque/trabajadores/desactivar y propaga su respuesta o error al llamador.
+     * -------------------- */
     desactivarTrabajadorDelParque(token, datos) {
         return this.#pedir('/parque/trabajadores/desactivar', 'POST', token, datos);
     }
 
-    /** Entrada: token y filtros (desde, hasta, tipo, parques CSV). Salida: promesa de lecturas y estadísticas autorizadas. */
+    /** --------------------
+     * Diseño lógico: token, filtro --> historialDelParque() --> promesa de lecturas y estadísticas autorizadas.
+     * Entrada: token, filtro.
+     * Salida: promesa de lecturas y estadísticas autorizadas.
+     * Descripción: Invoca la operación remota /parque/mediciones? y propaga su respuesta o error al llamador.
+     * -------------------- */
     historialDelParque(token, filtro) {
         return this.#pedir('/parque/mediciones?' + new URLSearchParams(filtro), 'GET', token);
     }
 
-    /** Soporte técnico: añade una respuesta { texto }. */
+    /** --------------------
+     * Diseño lógico: token, id, datos --> responderHilo() --> Valor devuelto: Promise.reject(new Error('Consulta no válida.')).
+     * Entrada: token, id, datos.
+     * Salida: Valor devuelto: Promise.reject(new Error('Consulta no válida.')).
+     * Descripción: Soporte técnico: añade una respuesta { texto }.
+     * -------------------- */
     responderHilo(token, id, datos) {
         if (!Number.isSafeInteger(id) || id <= 0) return Promise.reject(new Error('Consulta no válida.'));
         return this.#pedir('/soporte/hilos/' + id + '/mensajes', 'POST', token, datos);
     }
 
 
-    /** Soporte técnico (solo técnico): cierra o reabre { estado: 'cerrado' | 'abierto' }. */
+    /** --------------------
+     * Diseño lógico: token, id, datos --> cambiarEstadoHilo() --> Valor devuelto: Promise.reject(new Error('Consulta no válida.')).
+     * Entrada: token, id, datos.
+     * Salida: Valor devuelto: Promise.reject(new Error('Consulta no válida.')).
+     * Descripción: Soporte técnico (solo técnico): cierra o reabre { estado: 'cerrado' | 'abierto' }.
+     * -------------------- */
     cambiarEstadoHilo(token, id, datos) {
         if (!Number.isSafeInteger(id) || id <= 0) return Promise.reject(new Error('Consulta no válida.'));
         return this.#pedir('/soporte/hilos/' + id + '/estado', 'POST', token, datos);
     }
 
 
-    /** Asistente ambiental: { pregunta, historial: [{ rol: 'usuario'|'asistente', texto }] } → { respuesta, modo, fuentes }. */
+    /** --------------------
+     * Diseño lógico: token, datos --> preguntarAsistente() --> Valor devuelto: this.#pedir('/asistente', 'POST', token, datos, 90000).
+     * Entrada: token, datos.
+     * Salida: Valor devuelto: this.#pedir('/asistente', 'POST', token, datos, 90000).
+     * Descripción: Asistente ambiental: { pregunta, historial: [{ rol: 'usuario'|'asistente', texto }] } → { respuesta, modo, fuentes }.
+     * -------------------- */
     preguntarAsistente(token, datos) {
         return this.#pedir('/asistente', 'POST', token, datos, 90000);
     }
 
 
     /** --------------------
-     * Diseño lógico: ruta: Text, metodo: Text, token: Text, datos: Dato --> #pedir() -->
-     * Dato <--
-     * Descripción: #pedir. Expone operaciones del negocio y encapsula su invocación remota
+     * Diseño lógico: ruta, metodo, token, datos = null, espera = 15000 --> #pedir() --> Dato.
+     * Entrada: ruta, metodo, token, datos = null, espera = 15000.
+     * Salida: Dato.
+     * Descripción: Devuelve contenido.data calculado a partir del estado y parámetros actuales.
      * -------------------- */
     async #pedir(ruta, metodo, token, datos = null, espera = 15000) {
         const headers = { Accept: 'application/json' };

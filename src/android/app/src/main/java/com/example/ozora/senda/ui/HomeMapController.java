@@ -1,10 +1,10 @@
 /*
  * Nombre: HomeMapController.java
- * Descripción: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Descripción: Coordina Leaflet en WebView, filtros de lecturas, ubicación y estados de cartografía de Inicio.
  * Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
  * Fecha: 19/11/2026
  * Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
- * Aportación: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Aportación: Integración de HomeMapController con sus consumidores de SENDA y documentación de sus entradas, resultados y errores.
  */
 package com.example.ozora.senda.ui;
 
@@ -50,18 +50,20 @@ public final class HomeMapController implements LocationTracker.Oyente {
 
 
     /** --------------------
-     * Diseño lógico: activity: Activity, root: Vista, session: SessionManager, enabled: B, week: B --> HomeMapController() -->
-     * HomeMapController <--
-     * Descripción: Construye HomeMapController. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: Activity activity, View root, SessionManager session, boolean enabled, boolean week --> HomeMapController() --> HomeMapController.
+     * Entrada: Activity activity, View root, SessionManager session, boolean enabled, boolean week.
+     * Salida: HomeMapController.
+     * Descripción: Construye la instancia con las dependencias recibidas y prepara su estado inicial.
      * -------------------- */
     public HomeMapController(Activity activity, View root, SessionManager session, boolean enabled, boolean week) {
         this(activity, root, session, enabled, week, false);
     }
 
     /** --------------------
-     * Diseño lógico: activity: Activity, root: Vista, session: SessionManager, enabled: B, week: B, backdrop: B --> HomeMapController() -->
-     * HomeMapController <--
-     * Descripción: Construye HomeMapController. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: Activity activity, View root, SessionManager session, boolean enabled, boolean week, boolean backdrop --> HomeMapController() --> HomeMapController.
+     * Entrada: Activity activity, View root, SessionManager session, boolean enabled, boolean week, boolean backdrop.
+     * Salida: HomeMapController.
+     * Descripción: Inicializa activity, root, session, enabled, week con las dependencias y valores recibidos.
      * -------------------- */
     public HomeMapController(Activity activity, View root, SessionManager session, boolean enabled, boolean week, boolean backdrop) {
         this.activity = activity;
@@ -79,8 +81,10 @@ public final class HomeMapController implements LocationTracker.Oyente {
         web.setWebViewClient(new WebViewClient() {
 
             /** --------------------
-             * Diseño lógico: view: WebView, url: Text --> onPageFinished() -->
-             * Descripción: On Page Finished. Aplicación de campo: acceso, captura, recorridos y presentación Android
+             * Diseño lógico: WebView view, String url --> onPageFinished() --> Ninguna (sin retorno).
+             * Entrada: WebView view, String url.
+             * Salida: Ninguna (sin retorno).
+             * Descripción: Configura la cartografía cargada y aplica los puntos, posición y modo de fondo pendientes.
              * -------------------- */
             @Override public void onPageFinished(WebView view, String url) {
                 if (disposed) return;
@@ -92,8 +96,10 @@ public final class HomeMapController implements LocationTracker.Oyente {
             }
 
             /** --------------------
-             * Diseño lógico: view: WebView, request: WebResourceRequest, error: WebResourceError --> onReceivedError() -->
-             * Descripción: On Received Error. Aplicación de campo: acceso, captura, recorridos y presentación Android
+             * Diseño lógico: WebView view, WebResourceRequest request, WebResourceError error --> onReceivedError() --> Ninguna (sin retorno).
+             * Entrada: WebView view, WebResourceRequest request, WebResourceError error.
+             * Salida: Ninguna (sin retorno).
+             * Descripción: Marca como no disponible la cartografía principal o sus teselas y muestra el estado de conexión.
              * -------------------- */
             @Override public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
                 if (request.isForMainFrame() || "tile.openstreetmap.org".equals(request.getUrl().getHost())) {
@@ -104,9 +110,10 @@ public final class HomeMapController implements LocationTracker.Oyente {
             }
 
             /** --------------------
-             * Diseño lógico: view: WebView, request: WebResourceRequest --> shouldOverrideUrlLoading() -->
-             * B <--
-             * Descripción: Should Override Url Loading. Aplicación de campo: acceso, captura, recorridos y presentación Android
+             * Diseño lógico: WebView view, WebResourceRequest request --> shouldOverrideUrlLoading() --> boolean.
+             * Entrada: WebView view, WebResourceRequest request.
+             * Salida: boolean.
+             * Descripción: Abre externamente la atribución HTTPS de OpenStreetMap y bloquea otras navegaciones dentro del mapa.
              * -------------------- */
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri url = request.getUrl();
@@ -154,8 +161,10 @@ public final class HomeMapController implements LocationTracker.Oyente {
     }
 
     /** --------------------
-     * Diseño lógico: updateMapInset() -->
-     * Descripción: Update Map Inset. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> updateMapInset() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Calcula el espacio oculto por la tarjeta inferior y ajusta el área útil de Leaflet.
      * -------------------- */
     private void updateMapInset() {
         if (!ready || disposed) return;
@@ -167,9 +176,10 @@ public final class HomeMapController implements LocationTracker.Oyente {
 
 
     /** --------------------
-     * Diseño lógico: activity: Activity, file: Text --> mapHtml() --x
-     * Text <--
-     * Descripción: Map Html. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: Activity activity, String file --> mapHtml() --> String.
+     * Entrada: Activity activity, String file.
+     * Salida: String.
+     * Descripción: Inserta los recursos locales de Leaflet en el HTML del mapa solicitado.
      * -------------------- */
     static String mapHtml(Activity activity, String file) throws IOException {
         return asset(activity, file).replace("/*LEAFLET_CSS*/", asset(activity, "leaflet.css"))
@@ -178,9 +188,10 @@ public final class HomeMapController implements LocationTracker.Oyente {
 
 
     /** --------------------
-     * Diseño lógico: activity: Activity, file: Text --> asset() --x
-     * Text <--
-     * Descripción: Asset. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: Activity activity, String file --> asset() --> String.
+     * Entrada: Activity activity, String file.
+     * Salida: String.
+     * Descripción: Lee un recurso de map/ como texto UTF-8 y cierra su flujo.
      * -------------------- */
     private static String asset(Activity activity, String file) throws IOException {
         try (InputStream stream = activity.getAssets().open("map/" + file);
@@ -194,23 +205,27 @@ public final class HomeMapController implements LocationTracker.Oyente {
 
 
     /** --------------------
-     * Diseño lógico: heatEnabled() -->
-     * B <--
-     * Descripción: Heat Enabled. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> heatEnabled() --> boolean.
+     * Entrada: ninguna.
+     * Salida: boolean.
+     * Descripción: Consulta si está activada la capa de concentraciones.
      * -------------------- */
     public boolean heatEnabled() { return enabled; }
 
     /** --------------------
-     * Diseño lógico: weekSelected() -->
-     * B <--
-     * Descripción: Week Selected. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> weekSelected() --> boolean.
+     * Entrada: ninguna.
+     * Salida: boolean.
+     * Descripción: Consulta si el filtro actual corresponde a la última semana.
      * -------------------- */
     public boolean weekSelected() { return week; }
 
 
     /** --------------------
-     * Diseño lógico: start() -->
-     * Descripción: Start. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> start() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Reanuda WebView y ubicación, comprueba el permiso preciso y refresca las lecturas.
      * -------------------- */
     public void start() {
         foreground = true;
@@ -226,8 +241,10 @@ public final class HomeMapController implements LocationTracker.Oyente {
 
 
     /** --------------------
-     * Diseño lógico: stop() -->
-     * Descripción: Stop. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> stop() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Detiene ubicación y WebView y retira la posición transitoria del mapa.
      * -------------------- */
     public void stop() {
         foreground = false;
@@ -239,8 +256,10 @@ public final class HomeMapController implements LocationTracker.Oyente {
 
 
     /** --------------------
-     * Diseño lógico: destroy() -->
-     * Descripción: Destroy. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> destroy() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Cancela el lector en segundo plano y destruye WebView para liberar sus recursos.
      * -------------------- */
     public void destroy() {
         disposed = true;
@@ -252,8 +271,10 @@ public final class HomeMapController implements LocationTracker.Oyente {
 
 
     /** --------------------
-     * Diseño lógico: recenter() -->
-     * Descripción: Recenter. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> recenter() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Reintenta teselas si fallaron y centra el mapa en una ubicación todavía vigente.
      * -------------------- */
     public void recenter() {
         if (ready && mapUnavailable) web.evaluateJavascript("retryTiles()", null);
@@ -265,8 +286,10 @@ public final class HomeMapController implements LocationTracker.Oyente {
 
 
     /** --------------------
-     * Diseño lógico: position: Posicion --> alRecibirUbicacion() -->
-     * Descripción: Al Recibir Ubicacion. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: Location position --> alRecibirUbicacion() --> Ninguna (sin retorno).
+     * Entrada: Location position.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Acepta posiciones recientes de la sesión activa y actualiza el marcador sin reutilizar GPS caducado.
      * -------------------- */
     @Override public void alRecibirUbicacion(Location position) {
         if (!foreground || disposed || SessionManager.current() != session) return;
@@ -284,15 +307,19 @@ public final class HomeMapController implements LocationTracker.Oyente {
 
 
     /** --------------------
-     * Diseño lógico: error: Text --> alOcurrirError() -->
-     * Descripción: Al Ocurrir Error. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: String error --> alOcurrirError() --> Ninguna (sin retorno).
+     * Entrada: String error.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Muestra el error de ubicación solo mientras la pantalla sigue activa.
      * -------------------- */
     @Override public void alOcurrirError(String error) { if (!disposed && foreground) status(error); }
 
 
     /** --------------------
-     * Diseño lógico: recenter: B --> position() -->
-     * Descripción: Position. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: boolean recenter --> position() --> Ninguna (sin retorno).
+     * Entrada: boolean recenter.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Envía a Leaflet las coordenadas y precisión de la última posición aceptada.
      * -------------------- */
     private void position(boolean recenter) {
         if (!ready || last == null) return;
@@ -302,8 +329,10 @@ public final class HomeMapController implements LocationTracker.Oyente {
 
 
     /** --------------------
-     * Diseño lógico: updateControls() -->
-     * Descripción: Update Controls. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> updateControls() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Sincroniza la visibilidad de leyenda y filtros con el estado de la capa de calor.
      * -------------------- */
     private void updateControls() {
         root.findViewById(R.id.home_legend).setVisibility(enabled ? View.VISIBLE : View.GONE);
@@ -327,8 +356,10 @@ public final class HomeMapController implements LocationTracker.Oyente {
 
 
     /** --------------------
-     * Diseño lógico: force: B --> refresh() -->
-     * Descripción: Refresh. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: boolean force --> refresh() --> Ninguna (sin retorno).
+     * Entrada: boolean force.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Comprueba las teselas y consulta lecturas de la cuenta sin aplicar respuestas de otra sesión.
      * -------------------- */
     public void refresh(boolean force) {
         if (ready && foreground && !disposed) {
@@ -394,8 +425,10 @@ public final class HomeMapController implements LocationTracker.Oyente {
 
 
     /** --------------------
-     * Diseño lógico: render() -->
-     * Descripción: Render. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> render() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Entrega a Leaflet los puntos y límites ambientales del filtro actual.
      * -------------------- */
     private void render() {
         if (!ready || disposed) return;
@@ -404,8 +437,10 @@ public final class HomeMapController implements LocationTracker.Oyente {
 
 
     /** --------------------
-     * Diseño lógico: showStatus() -->
-     * Descripción: Show Status. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> showStatus() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Prioriza avisos de cartografía, ubicación y ausencia de lecturas.
      * -------------------- */
     private void showStatus() {
         if (mapUnavailable) { status(activity.getString(R.string.home_map_offline)); return; }
@@ -418,8 +453,10 @@ public final class HomeMapController implements LocationTracker.Oyente {
 
 
     /** --------------------
-     * Diseño lógico: message: Text --> status() -->
-     * Descripción: Status. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: String message --> status() --> Ninguna (sin retorno).
+     * Entrada: String message.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Actualiza el texto y la visibilidad del aviso del mapa.
      * -------------------- */
     private void status(String message) {
         TextView status = root.findViewById(R.id.home_map_status);

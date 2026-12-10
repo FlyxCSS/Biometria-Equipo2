@@ -22,22 +22,26 @@ import java.util.List;
 public final class RouteManager extends SQLiteOpenHelper {
 
     /** --------------------
-     * Diseño lógico: context: Entorno --> RouteManager() -->
-     * RouteManager <--
-     * Descripción: Construye RouteManager. Persiste recorridos, posiciones, O3 y temperatura en SQLite
+     * Diseño lógico: Context context --> RouteManager() --> RouteManager.
+     * Entrada: Context context.
+     * Salida: RouteManager.
+     * Descripción: Construye la instancia con las dependencias recibidas y prepara su estado inicial.
      * -------------------- */
     public RouteManager(Context context) { this(context, "recorridos.db"); }
 
     /** --------------------
-     * Diseño lógico: context: Entorno, archivo: Text --> RouteManager() -->
-     * RouteManager <--
-     * Descripción: Construye RouteManager. Persiste recorridos, posiciones, O3 y temperatura en SQLite
+     * Diseño lógico: Context context,String archivo --> RouteManager() --> RouteManager.
+     * Entrada: Context context,String archivo.
+     * Salida: RouteManager.
+     * Descripción: Construye la instancia con las dependencias recibidas y prepara su estado inicial.
      * -------------------- */
     public RouteManager(Context context,String archivo) { super(context,archivo,null,6); }
 
     /** --------------------
-     * Diseño lógico: db: DepositoLocal --> onCreate() -->
-     * Descripción: On Create. Persiste recorridos, posiciones, O3 y temperatura en SQLite
+     * Diseño lógico: SQLiteDatabase db --> onCreate() --> Ninguna (sin retorno).
+     * Entrada: SQLiteDatabase db.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Inicializa la pantalla o componente, recupera su estado y conecta sus controles y dependencias.
      * -------------------- */
     @Override public void onCreate(SQLiteDatabase db) {
         db.execSQL("CREATE TABLE ruta(id INTEGER PRIMARY KEY, usuario INTEGER NOT NULL, parque INTEGER NOT NULL, sensor TEXT, inicio INTEGER NOT NULL, fin INTEGER, metros REAL DEFAULT 0, servidor INTEGER NOT NULL DEFAULT 0)");
@@ -51,8 +55,10 @@ public final class RouteManager extends SQLiteOpenHelper {
 
 
     /** --------------------
-     * Diseño lógico: db: DepositoLocal, oldVersion: Z, newVersion: Z --> onUpgrade() -->
-     * Descripción: Conserva el histórico; las lecturas antiguas sin identidad no se envían automáticamente
+     * Diseño lógico: SQLiteDatabase db,int oldVersion,int newVersion --> onUpgrade() --> Ninguna (sin retorno).
+     * Entrada: SQLiteDatabase db,int oldVersion,int newVersion.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Conserva el histórico; las lecturas antiguas sin identidad no se envían automáticamente.
      * -------------------- */
     @Override public void onUpgrade(SQLiteDatabase db,int oldVersion,int newVersion) {
         if(oldVersion<3) crearTemperaturas(db);
@@ -87,12 +93,23 @@ public final class RouteManager extends SQLiteOpenHelper {
         public final String fecha, nombreMicro;
         public final double valor, lat, lon;
         public final long instante;
+        /** --------------------
+         * Diseño lógico: String fecha, String nombreMicro, double valor, double lat, double lon --> LecturaServidor() --> Instancia de LecturaServidor.
+         * Entrada: String fecha, String nombreMicro, double valor, double lat, double lon.
+         * Salida: Instancia de LecturaServidor.
+         * Descripción: Inicializa fecha, nombreMicro, valor, lat, lon, instante con las dependencias y valores recibidos.
+         * -------------------- */
         public LecturaServidor(String fecha, String nombreMicro, double valor, double lat, double lon) {
             this.fecha=fecha; this.nombreMicro=nombreMicro; this.valor=valor; this.lat=lat; this.lon=lon;
             this.instante=milisegundos(fecha);
         }
 
-        /** Convierte "2026-12-01T09:00:00.000Z" a milisegundos (java.time no existe en API 24-25). */
+        /** --------------------
+         * Diseño lógico: String fecha --> milisegundos() --> long.
+         * Entrada: String fecha.
+         * Salida: long.
+         * Descripción: Convierte "2026-12-01T09:00:00.000Z" a milisegundos (java.time no existe en API 24-25).
+         * -------------------- */
         private static long milisegundos(String fecha) {
             java.text.SimpleDateFormat formato=new java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",java.util.Locale.ROOT);
             formato.setTimeZone(java.util.TimeZone.getTimeZone("UTC"));
@@ -105,11 +122,10 @@ public final class RouteManager extends SQLiteOpenHelper {
     private static final long PAUSA_RECORRIDO = 10 * 60_000L;
 
     /** --------------------
-     * Diseño lógico: worker: Worker, ozono: [LecturaServidor], temperaturas: [LecturaServidor] --> importarDelServidor() -->
-     * Z <--
-     * Descripción: Sustituye los recorridos descargados de la cuenta por los del servidor. Omite lo que ya
-     * está en este móvil (capturado aquí) y agrupa el resto en recorridos por pausas de más de 10 minutos.
-     * Devuelve cuántos recorridos quedan reconstruidos.
+     * Diseño lógico: Worker worker, List<LecturaServidor> ozono, List<LecturaServidor> temperaturas --> importarDelServidor() --> int.
+     * Entrada: Worker worker, List<LecturaServidor> ozono, List<LecturaServidor> temperaturas.
+     * Salida: int.
+     * Descripción: Sustituye los recorridos descargados de la cuenta por los del servidor. Omite lo que ya.
      * -------------------- */
     public int importarDelServidor(Worker worker, List<LecturaServidor> ozono, List<LecturaServidor> temperaturas) {
         SQLiteDatabase db=getWritableDatabase();
@@ -174,8 +190,10 @@ public final class RouteManager extends SQLiteOpenHelper {
 
 
     /** --------------------
-     * Diseño lógico: db: DepositoLocal --> crearTemperaturas() -->
-     * Descripción: Crear Temperaturas. Persiste recorridos, posiciones, O3 y temperatura en SQLite
+     * Diseño lógico: SQLiteDatabase db --> crearTemperaturas() --> Ninguna (sin retorno).
+     * Entrada: SQLiteDatabase db.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Crea el almacenamiento local de temperatura y su relación con el recorrido para la cola independiente.
      * -------------------- */
     private void crearTemperaturas(SQLiteDatabase db) {
         db.execSQL("CREATE TABLE temperatura(id INTEGER PRIMARY KEY, ruta INTEGER NOT NULL, valor INTEGER NOT NULL, fecha TEXT NOT NULL, lat REAL, lon REAL, nombre_micro TEXT, enviado INTEGER NOT NULL DEFAULT 0, error_envio TEXT)");
@@ -183,8 +201,10 @@ public final class RouteManager extends SQLiteOpenHelper {
     }
 
     /** --------------------
-     * Diseño lógico: ruta: Z, m: MedicionTemperatura --> temperatura() -->
-     * Descripción: Temperatura. Persiste recorridos, posiciones, O3 y temperatura en SQLite
+     * Diseño lógico: long ruta, MedicionTemperatura m --> temperatura() --> Ninguna (sin retorno).
+     * Entrada: long ruta, MedicionTemperatura m.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Valida y guarda una temperatura con coordenadas y estado pendiente de envío.
      * -------------------- */
     public void temperatura(long ruta, MedicionTemperatura m) {
         if (m.centesimas < -4000 || m.centesimas > 5000
@@ -196,9 +216,10 @@ public final class RouteManager extends SQLiteOpenHelper {
     }
 
     /** --------------------
-     * Diseño lógico: worker: Worker, ruta: Z, limite: Z, offset: Z --> temperaturasRuta() -->
-     * Cursor <--
-     * Descripción: Temperaturas Ruta. Persiste recorridos, posiciones, O3 y temperatura en SQLite
+     * Diseño lógico: Worker worker,long ruta,int limite,int offset --> temperaturasRuta() --> Cursor.
+     * Entrada: Worker worker,long ruta,int limite,int offset.
+     * Salida: Cursor.
+     * Descripción: Devuelve el cursor paginado de temperaturas pertenecientes a la ruta de este trabajador y parque.
      * -------------------- */
     public Cursor temperaturasRuta(Worker worker,long ruta,int limite,int offset) {
         return getReadableDatabase().rawQuery("SELECT t.valor,t.fecha,t.lat,t.lon FROM temperatura t JOIN ruta r ON r.id=t.ruta WHERE r.usuario=? AND r.parque=? AND r.id=? ORDER BY t.id LIMIT ? OFFSET ?",
@@ -206,9 +227,10 @@ public final class RouteManager extends SQLiteOpenHelper {
     }
 
     /** --------------------
-     * Diseño lógico: usuario: Z, parque: Z, sensor: Text --> iniciar() -->
-     * Z <--
-     * Descripción: Iniciar. Persiste recorridos, posiciones, O3 y temperatura en SQLite
+     * Diseño lógico: int usuario,int parque,String sensor --> iniciar() --> long.
+     * Entrada: int usuario,int parque,String sensor.
+     * Salida: long.
+     * Descripción: Devuelve getWritableDatabase().insertOrThrow("ruta",null,v) calculado a partir del estado y parámetros actuales.
      * -------------------- */
     public long iniciar(int usuario,int parque,String sensor) {
         ContentValues v = new ContentValues();
@@ -218,8 +240,10 @@ public final class RouteManager extends SQLiteOpenHelper {
     }
 
     /** --------------------
-     * Diseño lógico: id: Z --> finalizar() -->
-     * Descripción: Finalizar. Persiste recorridos, posiciones, O3 y temperatura en SQLite
+     * Diseño lógico: long id --> finalizar() --> Ninguna (sin retorno).
+     * Entrada: long id.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Registra el fin de una ruta todavía abierta sin permitir una fecha anterior al inicio.
      * -------------------- */
     public void finalizar(long id) {
         getWritableDatabase().execSQL("UPDATE ruta SET fin=MAX(inicio,?) WHERE id=? AND fin IS NULL",
@@ -227,9 +251,10 @@ public final class RouteManager extends SQLiteOpenHelper {
     }
 
     /** --------------------
-     * Diseño lógico: p: Posicion --> util() --x
-     * B <--
-     * Descripción: Util. Persiste recorridos, posiciones, O3 y temperatura en SQLite
+     * Diseño lógico: Location p --> util() --> boolean.
+     * Entrada: Location p.
+     * Salida: boolean.
+     * Descripción: Devuelve p.hasAccuracy() && p.getAccuracy() >= 0 && p.getAccuracy() <= 50 calculado a partir del estado y parámetros actuales.
      * -------------------- */
     static boolean util(Location p) {
         long edad = SystemClock.elapsedRealtimeNanos() - p.getElapsedRealtimeNanos();
@@ -239,8 +264,10 @@ public final class RouteManager extends SQLiteOpenHelper {
     }
 
     /** --------------------
-     * Diseño lógico: id: Z, p: Posicion, segmento: Z, distancia: R --> punto() -->
-     * Descripción: Punto. Persiste recorridos, posiciones, O3 y temperatura en SQLite
+     * Diseño lógico: long id, Location p,long segmento,float distancia --> punto() --> Ninguna (sin retorno).
+     * Entrada: long id, Location p,long segmento,float distancia.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Inserta la posición GPS y actualiza la distancia del recorrido en una transacción.
      * -------------------- */
     public void punto(long id, Location p,long segmento,float distancia) {
         SQLiteDatabase db=getWritableDatabase();
@@ -255,8 +282,10 @@ public final class RouteManager extends SQLiteOpenHelper {
 
 
     /** --------------------
-     * Diseño lógico: id: Z, m: MedicionAmbiental --> lectura() -->
-     * Descripción: Lectura. Persiste recorridos, posiciones, O3 y temperatura en SQLite
+     * Diseño lógico: long id, MedicionAmbiental m --> lectura() --> Ninguna (sin retorno).
+     * Entrada: long id, MedicionAmbiental m.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Inserta la lectura de ozono con GPS, contador y marca de envío pendiente.
      * -------------------- */
     public void lectura(long id, MedicionAmbiental m) {
         getWritableDatabase().execSQL(
@@ -266,9 +295,10 @@ public final class RouteManager extends SQLiteOpenHelper {
 
 
     /** --------------------
-     * Diseño lógico: usuario: Z, parque: Z --> resumen() -->
-     * Cursor <--
-     * Descripción: Resumen. Persiste recorridos, posiciones, O3 y temperatura en SQLite
+     * Diseño lógico: int usuario,int parque --> resumen() --> Cursor.
+     * Entrada: int usuario,int parque.
+     * Salida: Cursor.
+     * Descripción: Calcula el mínimo, máximo y media de las mediciones del recorrido.
      * -------------------- */
     public Cursor resumen(int usuario,int parque) {
         return getReadableDatabase().rawQuery("SELECT r.id,inicio,fin,metros,sensor,COUNT(l.id),AVG(ppb),MIN(ppb),MAX(ppb) FROM (SELECT * FROM ruta WHERE usuario=? AND parque=? ORDER BY (fin IS NULL) DESC,inicio DESC,id DESC LIMIT 1) r LEFT JOIN lectura l ON l.ruta=r.id GROUP BY r.id",
@@ -276,9 +306,10 @@ public final class RouteManager extends SQLiteOpenHelper {
     }
 
     /** --------------------
-     * Diseño lógico: ruta: Z --> ultima() -->
-     * Cursor <--
-     * Descripción: Ultima. Persiste recorridos, posiciones, O3 y temperatura en SQLite
+     * Diseño lógico: long ruta --> ultima() --> Cursor.
+     * Entrada: long ruta.
+     * Salida: Cursor.
+     * Descripción: Devuelve getReadableDatabase().rawQuery( calculado a partir del estado y parámetros actuales.
      * -------------------- */
     public Cursor ultima(long ruta) {
         return getReadableDatabase().rawQuery(
@@ -288,9 +319,10 @@ public final class RouteManager extends SQLiteOpenHelper {
 
 
     /** --------------------
-     * Diseño lógico: trabajador: Worker --> estadoEnvios() -->
-     * Text <--
-     * Descripción: Cuenta solo lecturas con identidad del usuario y parque actuales
+     * Diseño lógico: Worker trabajador --> estadoEnvios() --> String.
+     * Entrada: Worker trabajador.
+     * Salida: String.
+     * Descripción: Cuenta solo lecturas con identidad del usuario y parque actuales.
      * -------------------- */
     public String estadoEnvios(Worker trabajador) {
         try(Cursor c=getReadableDatabase().rawQuery("SELECT SUM(CASE WHEN l.enviado=0 THEN 1 ELSE 0 END),"
@@ -304,8 +336,10 @@ public final class RouteManager extends SQLiteOpenHelper {
 
 
     /** --------------------
-     * Diseño lógico: trabajador: Worker --> reintentarEnvios() -->
-     * Descripción: Recupera rechazos de su propia cola tras corregir asignación o datos
+     * Diseño lógico: Worker trabajador --> reintentarEnvios() --> Ninguna (sin retorno).
+     * Entrada: Worker trabajador.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Recupera rechazos de su propia cola tras corregir asignación o datos.
      * -------------------- */
     public void reintentarEnvios(Worker trabajador) {
         getWritableDatabase().execSQL("UPDATE lectura SET enviado=0,error_envio=NULL WHERE enviado=2 "
@@ -317,9 +351,10 @@ public final class RouteManager extends SQLiteOpenHelper {
     }
 
     /** --------------------
-     * Diseño lógico: ruta: Z --> puntos() -->
-     * [Dato] <--
-     * Descripción: Puntos. Persiste recorridos, posiciones, O3 y temperatura en SQLite
+     * Diseño lógico: long ruta --> puntos() --> List<RoutePoint>.
+     * Entrada: long ruta.
+     * Salida: List<RoutePoint>.
+     * Descripción: Devuelve puntos calculado a partir del estado y parámetros actuales.
      * -------------------- */
     public List<RoutePoint> puntos(long ruta) {
         List<RoutePoint> puntos=new ArrayList<>();
@@ -331,9 +366,10 @@ public final class RouteManager extends SQLiteOpenHelper {
     /** Páginas de solo lectura, restringidas al trabajador y parque actuales. */
 
     /** --------------------
-     * Diseño lógico: worker: Worker, limite: Z, desplazamiento: Z --> listar() -->
-     * Cursor <--
-     * Descripción: Listar. Persiste recorridos, posiciones, O3 y temperatura en SQLite
+     * Diseño lógico: Worker worker, int limite, int desplazamiento --> listar() --> Cursor.
+     * Entrada: Worker worker, int limite, int desplazamiento.
+     * Salida: Cursor.
+     * Descripción: Devuelve getReadableDatabase().rawQuery( calculado a partir del estado y parámetros actuales.
      * -------------------- */
     public Cursor listar(Worker worker, int limite, int desplazamiento) {
         return getReadableDatabase().rawQuery(
@@ -345,9 +381,10 @@ public final class RouteManager extends SQLiteOpenHelper {
     /** Lecturas de la cuenta actual, agrupadas por posición y dentro del periodo UTC. */
 
     /** --------------------
-     * Diseño lógico: worker: Worker, since: Text, until: Text --> puntosCalor() -->
-     * Cursor <--
-     * Descripción: Puntos Calor. Persiste recorridos, posiciones, O3 y temperatura en SQLite
+     * Diseño lógico: Worker worker, String since, String until --> puntosCalor() --> Cursor.
+     * Entrada: Worker worker, String since, String until.
+     * Salida: Cursor.
+     * Descripción: Devuelve getReadableDatabase().rawQuery( calculado a partir del estado y parámetros actuales.
      * -------------------- */
     public Cursor puntosCalor(Worker worker, String since, String until) {
         return getReadableDatabase().rawQuery(
@@ -360,9 +397,10 @@ public final class RouteManager extends SQLiteOpenHelper {
 
 
     /** --------------------
-     * Diseño lógico: worker: Worker, since: Z, until: Z, limit: Z, offset: Z --> listarPeriodo() -->
-     * Cursor <--
-     * Descripción: Listar Periodo. Persiste recorridos, posiciones, O3 y temperatura en SQLite
+     * Diseño lógico: Worker worker, long since, long until, int limit, int offset --> listarPeriodo() --> Cursor.
+     * Entrada: Worker worker, long since, long until, int limit, int offset.
+     * Salida: Cursor.
+     * Descripción: Devuelve getReadableDatabase().rawQuery( calculado a partir del estado y parámetros actuales.
      * -------------------- */
     public Cursor listarPeriodo(Worker worker, long since, long until, int limit, int offset) {
         return getReadableDatabase().rawQuery(
@@ -385,9 +423,10 @@ public final class RouteManager extends SQLiteOpenHelper {
             + CON_LECTURAS + " AND (x.inicio<r.inicio OR (x.inicio=r.inicio AND x.id<=r.id)))";
 
     /** --------------------
-     * Diseño lógico: worker: Worker, id: Z --> numeroRuta() -->
-     * Z <--
-     * Descripción: Número visible de la ruta dentro de la cuenta (no el id interno de este móvil)
+     * Diseño lógico: Worker worker, long id --> numeroRuta() --> int.
+     * Entrada: Worker worker, long id.
+     * Salida: int.
+     * Descripción: Número visible de la ruta dentro de la cuenta (no el id interno de este móvil).
      * -------------------- */
     public int numeroRuta(Worker worker, long id) {
         try(Cursor c=getReadableDatabase().rawQuery("SELECT "+NUMERO+" FROM ruta r WHERE r.id=? AND r.usuario=? AND r.parque=?",
@@ -399,9 +438,10 @@ public final class RouteManager extends SQLiteOpenHelper {
     /** Muestreo acotado de puntos reales para la miniatura, conservando inicio y final. */
 
     /** --------------------
-     * Diseño lógico: worker: Worker, routeId: Z --> vistaPrevia() -->
-     * [Dato] <--
-     * Descripción: Vista Previa. Persiste recorridos, posiciones, O3 y temperatura en SQLite
+     * Diseño lógico: Worker worker,long routeId --> vistaPrevia() --> List<RoutePoint>.
+     * Entrada: Worker worker,long routeId.
+     * Salida: List<RoutePoint>.
+     * Descripción: Lee las posiciones y segmentos de una ruta propia para construir su miniatura.
      * -------------------- */
     public List<RoutePoint> vistaPrevia(Worker worker,long routeId) {
         List<RoutePoint> points=new ArrayList<>();
@@ -426,9 +466,10 @@ public final class RouteManager extends SQLiteOpenHelper {
 
 
     /** --------------------
-     * Diseño lógico: worker: Worker --> ultimaConEnvio() -->
-     * Cursor <--
-     * Descripción: Ultima Con Envio. Persiste recorridos, posiciones, O3 y temperatura en SQLite
+     * Diseño lógico: Worker worker --> ultimaConEnvio() --> Cursor.
+     * Entrada: Worker worker.
+     * Salida: Cursor.
+     * Descripción: Devuelve getReadableDatabase().rawQuery( calculado a partir del estado y parámetros actuales.
      * -------------------- */
     public Cursor ultimaConEnvio(Worker worker) {
         return getReadableDatabase().rawQuery(
@@ -439,9 +480,10 @@ public final class RouteManager extends SQLiteOpenHelper {
 
 
     /** --------------------
-     * Diseño lógico: worker: Worker, sensor: Text, limite: Z, desplazamiento: Z --> historial() -->
-     * Cursor <--
-     * Descripción: Historial. Persiste recorridos, posiciones, O3 y temperatura en SQLite
+     * Diseño lógico: Worker worker, String sensor, int limite, int desplazamiento --> historial() --> Cursor.
+     * Entrada: Worker worker, String sensor, int limite, int desplazamiento.
+     * Salida: Cursor.
+     * Descripción: Devuelve getReadableDatabase().rawQuery(sql, sensor == null calculado a partir del estado y parámetros actuales.
      * -------------------- */
     public Cursor historial(Worker worker, String sensor, int limite, int desplazamiento) {
         String identidad = "COALESCE(l.nombre_micro,r.sensor)";
@@ -460,9 +502,10 @@ public final class RouteManager extends SQLiteOpenHelper {
 
 
     /** --------------------
-     * Diseño lógico: worker: Worker, id: Z, limite: Z, desplazamiento: Z --> lecturasRuta() -->
-     * Cursor <--
-     * Descripción: Lecturas Ruta. Persiste recorridos, posiciones, O3 y temperatura en SQLite
+     * Diseño lógico: Worker worker, long id, int limite, int desplazamiento --> lecturasRuta() --> Cursor.
+     * Entrada: Worker worker, long id, int limite, int desplazamiento.
+     * Salida: Cursor.
+     * Descripción: Devuelve getReadableDatabase().rawQuery( calculado a partir del estado y parámetros actuales.
      * -------------------- */
     public Cursor lecturasRuta(Worker worker, long id, int limite, int desplazamiento) {
         return getReadableDatabase().rawQuery(
@@ -474,9 +517,10 @@ public final class RouteManager extends SQLiteOpenHelper {
 
 
     /** --------------------
-     * Diseño lógico: worker: Worker, id: Z --> ruta() -->
-     * Route <--
-     * Descripción: Ruta. Persiste recorridos, posiciones, O3 y temperatura en SQLite
+     * Diseño lógico: Worker worker, long id --> ruta() --> Route.
+     * Entrada: Worker worker, long id.
+     * Salida: Route.
+     * Descripción: Devuelve leerRuta(c) calculado a partir del estado y parámetros actuales.
      * -------------------- */
     public Route ruta(Worker worker, long id) {
         try (Cursor c = getReadableDatabase().rawQuery(
@@ -490,9 +534,10 @@ public final class RouteManager extends SQLiteOpenHelper {
 
 
     /** --------------------
-     * Diseño lógico: worker: Worker --> ultimaRuta() -->
-     * Route <--
-     * Descripción: Ultima Ruta. Persiste recorridos, posiciones, O3 y temperatura en SQLite
+     * Diseño lógico: Worker worker --> ultimaRuta() --> Route.
+     * Entrada: Worker worker.
+     * Salida: Route.
+     * Descripción: Devuelve leerRuta(c) calculado a partir del estado y parámetros actuales.
      * -------------------- */
     public Route ultimaRuta(Worker worker) {
         try (Cursor c = resumen(worker.id, worker.parkId)) {
@@ -502,9 +547,10 @@ public final class RouteManager extends SQLiteOpenHelper {
 
 
     /** --------------------
-     * Diseño lógico: c: Cursor --> leerRuta() -->
-     * Route <--
-     * Descripción: Leer Ruta. Persiste recorridos, posiciones, O3 y temperatura en SQLite
+     * Diseño lógico: Cursor c --> leerRuta() --> Route.
+     * Entrada: Cursor c.
+     * Salida: Route.
+     * Descripción: Convierte la fila actual del cursor en un recorrido o devuelve ausencia si no existe.
      * -------------------- */
     private Route leerRuta(Cursor c) {
         if (!c.moveToFirst()) return null;

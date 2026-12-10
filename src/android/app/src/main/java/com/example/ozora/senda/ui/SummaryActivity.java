@@ -53,8 +53,10 @@ public final class SummaryActivity extends RouteScreen {
 
 
     /** --------------------
-     * Diseño lógico: state: EstadoVista --> onCreate() -->
-     * Descripción: On Create. Presenta mapa, estadísticas y lecturas del recorrido
+     * Diseño lógico: Bundle state --> onCreate() --> Ninguna (sin retorno).
+     * Entrada: Bundle state.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Inicializa la pantalla o componente, recupera su estado y conecta sus controles y dependencias.
      * -------------------- */
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -70,8 +72,10 @@ public final class SummaryActivity extends RouteScreen {
 
 
     /** --------------------
-     * Diseño lógico: buildScreen() -->
-     * Descripción: Build Screen. Presenta mapa, estadísticas y lecturas del recorrido
+     * Diseño lógico: ninguna --> buildScreen() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Devuelve true calculado a partir del estado y parámetros actuales.
      * -------------------- */
     private void buildScreen() {
         LinearLayout root = column();
@@ -213,9 +217,10 @@ public final class SummaryActivity extends RouteScreen {
 
 
     /** --------------------
-     * Diseño lógico: title: Z --> filter() -->
-     * MaterialButton <--
-     * Descripción: Filter. Presenta mapa, estadísticas y lecturas del recorrido
+     * Diseño lógico: int title --> filter() --> MaterialButton.
+     * Entrada: int title.
+     * Salida: MaterialButton.
+     * Descripción: Devuelve button calculado a partir del estado y parámetros actuales.
      * -------------------- */
     private MaterialButton filter(int title) {
         MaterialButton button = new MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle);
@@ -237,9 +242,10 @@ public final class SummaryActivity extends RouteScreen {
 
 
     /** --------------------
-     * Diseño lógico: textButton() -->
-     * MaterialButton <--
-     * Descripción: Text Button. Presenta mapa, estadísticas y lecturas del recorrido
+     * Diseño lógico: ninguna --> textButton() --> MaterialButton.
+     * Entrada: ninguna.
+     * Salida: MaterialButton.
+     * Descripción: Devuelve button calculado a partir del estado y parámetros actuales.
      * -------------------- */
     private MaterialButton textButton() {
         MaterialButton button = new MaterialButton(this);
@@ -251,9 +257,10 @@ public final class SummaryActivity extends RouteScreen {
 
 
     /** --------------------
-     * Diseño lógico: parent: LinearLayout, title: Z, margin: Z --> stat() -->
-     * Text <--
-     * Descripción: Stat. Presenta mapa, estadísticas y lecturas del recorrido
+     * Diseño lógico: LinearLayout parent, int title, int margin --> stat() --> TextView.
+     * Entrada: LinearLayout parent, int title, int margin.
+     * Salida: TextView.
+     * Descripción: Devuelve value calculado a partir del estado y parámetros actuales.
      * -------------------- */
     private TextView stat(LinearLayout parent, int title, int margin) {
         LinearLayout block = column();
@@ -274,9 +281,10 @@ public final class SummaryActivity extends RouteScreen {
     private int temperatureCount;
 
     /** --------------------
-     * Diseño lógico: limit: Z, offset: Z --> readings() -->
-     * Cursor <--
-     * Descripción: Readings. Presenta mapa, estadísticas y lecturas del recorrido
+     * Diseño lógico: int limit,int offset --> readings() --> Cursor.
+     * Entrada: int limit,int offset.
+     * Salida: Cursor.
+     * Descripción: Devuelve temperature ? manager.temperaturasRuta(session.worker,route.id,limit,offset) calculado a partir del estado y parámetros actuales.
      * -------------------- */
     private Cursor readings(int limit,int offset) {
         return temperature ? manager.temperaturasRuta(session.worker,route.id,limit,offset)
@@ -287,7 +295,12 @@ public final class SummaryActivity extends RouteScreen {
      * Diseño lógico: refreshReadings() -->
      * Descripción: Refresh Readings. Presenta mapa, estadísticas y lecturas del recorrido
      * -------------------- */
-    /** Rellena la gráfica con todas las mediciones de la ruta (ozono en ppb o temperatura en °C). */
+    /** --------------------
+     * Diseño lógico: ninguna --> refreshChart() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Rellena la gráfica con todas las mediciones de la ruta (ozono en ppb o temperatura en °C).
+     * -------------------- */
     private void refreshChart() {
         java.util.List<Float> valores = new java.util.ArrayList<>();
         String primera = "", ultima = "";
@@ -303,6 +316,12 @@ public final class SummaryActivity extends RouteScreen {
                 getString(temperature ? R.string.route_no_temperature : R.string.main_no_readings));
     }
 
+    /** --------------------
+     * Diseño lógico: ninguna --> refreshReadings() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Recalcula las métricas y el gráfico del tipo de medida seleccionado en esta ruta.
+     * -------------------- */
     private void refreshReadings() {
         refreshChart();
         if (temperature) {
@@ -340,8 +359,10 @@ public final class SummaryActivity extends RouteScreen {
 
 
     /** --------------------
-     * Diseño lógico: limit: Z --> appendRows() -->
-     * Descripción: Append Rows. Presenta mapa, estadísticas y lecturas del recorrido
+     * Diseño lógico: int limit --> appendRows() --> Ninguna (sin retorno).
+     * Entrada: int limit.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Añade el siguiente lote de lecturas con sus separadores sin repetir las ya presentadas.
      * -------------------- */
     private void appendRows(int limit) {
         try (Cursor readings = readings(limit, shown)) {
@@ -375,8 +396,10 @@ public final class SummaryActivity extends RouteScreen {
 
 
     /** --------------------
-     * Diseño lógico: refreshMap() -->
-     * Descripción: Refresh Map. Presenta mapa, estadísticas y lecturas del recorrido
+     * Diseño lógico: ninguna --> refreshMap() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Construye marcadores con las lecturas que tienen coordenadas y actualiza la cartografía de la ruta.
      * -------------------- */
     private void refreshMap() {
         JSONArray markers = new JSONArray();
@@ -394,23 +417,34 @@ public final class SummaryActivity extends RouteScreen {
 
 
     /** --------------------
-     * Diseño lógico: ppb: Z --> value() -->
-     * Text <--
+     * Diseño lógico: ppb: Z --> value() -->  * Text <--
      * Descripción: Value. Presenta mapa, estadísticas y lecturas del recorrido
      * -------------------- */
-    /** Valor grande con su unidad pequeña: "72 ppb" para ozono o "21,5 °C" para temperatura. */
+    /** --------------------
+     * Diseño lógico: int raw --> medida() --> CharSequence.
+     * Entrada: int raw.
+     * Salida: CharSequence.
+     * Descripción: Valor grande con su unidad pequeña: "72 ppb" para ozono o "21,5 °C" para temperatura.
+     * -------------------- */
     private CharSequence medida(int raw) {
         return temperature ? valueWithUnit(String.format(Locale.getDefault(), "%.1f", raw / 100.0), "°C")
                 : valueWithUnit(String.valueOf(raw), "ppb");
     }
 
+    /** --------------------
+     * Diseño lógico: int ppb --> value() --> String.
+     * Entrada: int ppb.
+     * Salida: String.
+     * Descripción: Devuelve temperature ? String.format(Locale.getDefault(), "%.2f °C", ppb / 100.0) : getString(R.string.route_ozone_value, ppb) calculado a partir del estado y parámetros actuales.
+     * -------------------- */
     private String value(int ppb) { return temperature ? String.format(Locale.getDefault(), "%.2f °C", ppb / 100.0) : getString(R.string.route_ozone_value, ppb); }
 
 
     /** --------------------
-     * Diseño lógico: utc: Text --> readingTime() -->
-     * Text <--
-     * Descripción: Reading Time. Presenta mapa, estadísticas y lecturas del recorrido
+     * Diseño lógico: String utc --> readingTime() --> String.
+     * Entrada: String utc.
+     * Salida: String.
+     * Descripción: Convierte la fecha UTC de lectura a la hora local y conserva el original si no puede interpretarla.
      * -------------------- */
     private String readingTime(String utc) {
         try { return time.format(new Date(SessionManager.instante(utc))); }
@@ -419,8 +453,10 @@ public final class SummaryActivity extends RouteScreen {
 
 
     /** --------------------
-     * Diseño lógico: onStart() -->
-     * Descripción: On Start. Presenta mapa, estadísticas y lecturas del recorrido
+     * Diseño lógico: ninguna --> onStart() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Reanuda las escuchas o refrescos que deben ejecutarse mientras la pantalla está visible.
      * -------------------- */
     @Override protected void onStart() {
         super.onStart();
@@ -429,8 +465,10 @@ public final class SummaryActivity extends RouteScreen {
 
 
     /** --------------------
-     * Diseño lógico: state: EstadoVista --> onSaveInstanceState() -->
-     * Descripción: On Save Instance State. Presenta mapa, estadísticas y lecturas del recorrido
+     * Diseño lógico: Bundle state --> onSaveInstanceState() --> Ninguna (sin retorno).
+     * Entrada: Bundle state.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Guarda los campos de estado de esta pantalla para recuperarlos tras una recreación.
      * -------------------- */
     @Override protected void onSaveInstanceState(Bundle state) {
         super.onSaveInstanceState(state);
@@ -440,8 +478,10 @@ public final class SummaryActivity extends RouteScreen {
 
 
     /** --------------------
-     * Diseño lógico: onDestroy() -->
-     * Descripción: On Destroy. Presenta mapa, estadísticas y lecturas del recorrido
+     * Diseño lógico: ninguna --> onDestroy() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Libera los recursos y callbacks de la pantalla antes de destruirla.
      * -------------------- */
     @Override protected void onDestroy() {
         if (map != null) { map.destroy(); map = null; }

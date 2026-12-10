@@ -26,6 +26,12 @@ final class Asistente
     /** @var string[] Fuentes consultadas en esta respuesta (para mostrarlas en el chat). */
     private array $fuentes = [];
 
+    /** --------------------
+     * Diseño lógico: private LogicaNegocio $logica, private array $config, private array $usuario --> __construct() --> Ninguna (sin valor de retorno).
+     * Entrada: private LogicaNegocio $logica, private array $config, private array $usuario.
+     * Salida: Ninguna (sin valor de retorno).
+     * Descripción: Construye la instancia con las dependencias recibidas y prepara su estado inicial.
+     * -------------------- */
     public function __construct(private LogicaNegocio $logica, private array $config, private array $usuario)
     {
     }
@@ -33,9 +39,10 @@ final class Asistente
 
 
     /** --------------------
-     * Diseño lógico: datos: [Dato] --> responder() -->
-     * [Dato] <--
-     * Descripción: Valida la pregunta y el historial y responde con Claude o, sin clave, en modo de demostración
+     * Diseño lógico: array $datos --> responder() --> array.
+     * Entrada: array $datos.
+     * Salida: array.
+     * Descripción: Valida la pregunta y el historial y responde con Claude o, sin clave, en modo de demostración.
      * -------------------- */
     public function responder(array $datos): array
     {
@@ -65,9 +72,10 @@ final class Asistente
 
 
     /** --------------------
-     * Diseño lógico: pregunta: Text, historial: [Dato], clave: Text --> conClaude() -->
-     * Text <--
-     * Descripción: Bucle de herramientas: ejecuta las propias en el servidor; la búsqueda web la ejecuta la API
+     * Diseño lógico: string $pregunta, array $historial, string $clave --> conClaude() --> string.
+     * Entrada: string $pregunta, array $historial, string $clave.
+     * Salida: string.
+     * Descripción: Bucle de herramientas: ejecuta las propias en el servidor; la búsqueda web la ejecuta la API.
      * -------------------- */
     private function conClaude(string $pregunta, array $historial, string $clave): string
     {
@@ -126,7 +134,12 @@ final class Asistente
 
 
 
-    /** Instrucciones del sistema: reglas de AGENTS.md + contexto de dominio de src/agente/context. */
+    /** --------------------
+     * Diseño lógico: ninguna --> instrucciones() --> string.
+     * Entrada: ninguna.
+     * Salida: string.
+     * Descripción: Instrucciones del sistema: reglas de AGENTS.md + contexto de dominio de src/agente/context.
+     * -------------------- */
     private function instrucciones(): string
     {
         $contexto = @file_get_contents(dirname(__DIR__) . '/agente/context/CONTEXTO.md') ?: '';
@@ -148,7 +161,12 @@ final class Asistente
 
 
 
-    /** Herramientas disponibles para el rol del usuario (las demás no se ofrecen al modelo). */
+    /** --------------------
+     * Diseño lógico: ninguna --> herramientas() --> array.
+     * Entrada: ninguna.
+     * Salida: array.
+     * Descripción: Herramientas disponibles para el rol del usuario (las demás no se ofrecen al modelo).
+     * -------------------- */
     private function herramientas(): array
     {
         $vacio = ['type' => 'object', 'properties' => new stdClass(), 'additionalProperties' => false];
@@ -179,9 +197,10 @@ final class Asistente
 
 
     /** --------------------
-     * Diseño lógico: nombre: Text, entrada: [Dato] --> ejecutar() -->
-     * [Dato] <--
-     * Descripción: Ejecuta una herramienta con los permisos del usuario; solo lectura
+     * Diseño lógico: string $nombre, array $entrada --> ejecutar() --> array.
+     * Entrada: string $nombre, array $entrada.
+     * Salida: array.
+     * Descripción: Ejecuta una herramienta con los permisos del usuario; solo lectura.
      * -------------------- */
     private function ejecutar(string $nombre, array $entrada): array
     {
@@ -200,6 +219,12 @@ final class Asistente
 
 
 
+    /** --------------------
+     * Diseño lógico: int $ppb --> estado() --> string.
+     * Entrada: int $ppb.
+     * Salida: string.
+     * Descripción: Obtiene el estado ambiental accesible a la cuenta que pregunta.
+     * -------------------- */
     private static function estado(int $ppb): string
     {
         return $ppb < 45 ? 'buena' : ($ppb < 75 ? 'moderada' : 'mala');
@@ -207,6 +232,12 @@ final class Asistente
 
 
 
+    /** --------------------
+     * Diseño lógico: ninguna --> ultimaMedicionParque() --> array.
+     * Entrada: ninguna.
+     * Salida: array.
+     * Descripción: Consulta la última lectura del parque autorizado del jefe.
+     * -------------------- */
     private function ultimaMedicionParque(): array
     {
         $this->fuentes[] = 'Llaveros SENDA del parque';
@@ -219,6 +250,12 @@ final class Asistente
 
 
 
+    /** --------------------
+     * Diseño lógico: int $maximo --> misMediciones() --> array.
+     * Entrada: int $maximo.
+     * Salida: array.
+     * Descripción: Consulta el historial propio del trabajador con sus filtros.
+     * -------------------- */
     private function misMediciones(int $maximo): array
     {
         $this->fuentes[] = 'Tus mediciones de SENDA';
@@ -250,7 +287,12 @@ final class Asistente
 
 
 
-    /** Coordenadas redondeadas a ~1 km antes de salir hacia una fuente externa. */
+    /** --------------------
+     * Diseño lógico: array $entrada --> punto() --> array.
+     * Entrada: array $entrada.
+     * Salida: array.
+     * Descripción: Coordenadas redondeadas a ~1 km antes de salir hacia una fuente externa.
+     * -------------------- */
     private static function punto(array $entrada): array
     {
         $lat = is_numeric($entrada['latitud'] ?? null) ? (float)$entrada['latitud'] : self::LAT;
@@ -263,7 +305,12 @@ final class Asistente
 
 
 
-    /** GET a Open-Meteo. La base es configurable para pruebas locales sin HTTPS. */
+    /** --------------------
+     * Diseño lógico: string $servicio, array $parametros --> openMeteo() --> array.
+     * Entrada: string $servicio, array $parametros.
+     * Salida: array.
+     * Descripción: GET a Open-Meteo. La base es configurable para pruebas locales sin HTTPS.
+     * -------------------- */
     private function openMeteo(string $servicio, array $parametros): array
     {
         $bases = ['aire' => $this->config['open_meteo_aire'] ?? 'https://air-quality-api.open-meteo.com/v1/air-quality',
@@ -281,6 +328,12 @@ final class Asistente
 
 
 
+    /** --------------------
+     * Diseño lógico: array $entrada --> calidadAire() --> array.
+     * Entrada: array $entrada.
+     * Salida: array.
+     * Descripción: Obtiene el contexto de calidad del aire modelizado para una ubicación aproximada.
+     * -------------------- */
     private function calidadAire(array $entrada): array
     {
         $this->fuentes[] = 'Open-Meteo · modelo CAMS (Copernicus)';
@@ -296,6 +349,12 @@ final class Asistente
 
 
 
+    /** --------------------
+     * Diseño lógico: array $entrada --> ozonoPorHoras() --> array.
+     * Entrada: array $entrada.
+     * Salida: array.
+     * Descripción: Consulta la serie horaria modelizada de ozono del periodo solicitado.
+     * -------------------- */
     private function ozonoPorHoras(array $entrada): array
     {
         $this->fuentes[] = 'Open-Meteo · modelo CAMS (Copernicus)';
@@ -312,6 +371,12 @@ final class Asistente
 
 
 
+    /** --------------------
+     * Diseño lógico: array $entrada --> tiempo() --> array.
+     * Entrada: array $entrada.
+     * Salida: array.
+     * Descripción: Obtiene la meteorología de la ubicación aproximada autorizada.
+     * -------------------- */
     private function tiempo(array $entrada): array
     {
         $this->fuentes[] = 'Open-Meteo · tiempo';
@@ -324,7 +389,12 @@ final class Asistente
 
 
 
-    /** Guarda los enlaces de la búsqueda web de la API para mostrarlos como fuentes. */
+    /** --------------------
+     * Diseño lógico: iterable $bloques --> anotarBusquedas() --> Ninguna (sin retorno).
+     * Entrada: iterable $bloques.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Guarda los enlaces de la búsqueda web de la API para mostrarlos como fuentes.
+     * -------------------- */
     private function anotarBusquedas(iterable $bloques): void
     {
         foreach ($bloques as $bloque) {
@@ -338,11 +408,10 @@ final class Asistente
 
 
     /** --------------------
-     * Diseño lógico: pregunta: Text, historial: [Dato] --> demostracion() -->
-     * Text <--
-     * Descripción: Sin clave del modelo: detecta la intención por palabras clave y, si la pregunta es un
-     * seguimiento ("¿y ayer?", "¿eso es malo?"), hereda el tema de la pregunta anterior. Responde solo a lo
-     * que se pregunta con datos reales; no razona ni busca en internet.
+     * Diseño lógico: string $pregunta, array $historial --> demostracion() --> string.
+     * Entrada: string $pregunta, array $historial.
+     * Salida: string.
+     * Descripción: Sin clave del modelo: detecta la intención por palabras clave y, si la pregunta es un.
      * -------------------- */
     private function demostracion(string $pregunta, array $historial): string
     {
@@ -472,7 +541,12 @@ final class Asistente
 
 
 
-    /** Datos propios según el rol, filtrados por periodo. Devuelve [texto, valor de referencia en ppb, cuándo]. */
+    /** --------------------
+     * Diseño lógico: ?array $periodo, bool $describir --> datosPropios() --> array.
+     * Entrada: ?array $periodo, bool $describir.
+     * Salida: array.
+     * Descripción: Datos propios según el rol, filtrados por periodo. Devuelve [texto, valor de referencia en ppb, cuándo].
+     * -------------------- */
     private function datosPropios(?array $periodo, bool $describir): array
     {
         $rol = $this->usuario['rol'];
@@ -516,6 +590,12 @@ final class Asistente
 
 
 
+    /** --------------------
+     * Diseño lógico: string $texto --> mayuscula() --> string.
+     * Entrada: string $texto.
+     * Salida: string.
+     * Descripción: Convierte a mayúscula la primera letra respetando la codificación UTF-8.
+     * -------------------- */
     private static function mayuscula(string $texto): string
     {
         return mb_strtoupper(mb_substr($texto, 0, 1)) . mb_substr($texto, 1);
@@ -523,7 +603,12 @@ final class Asistente
 
 
 
-    /** Minúsculas y sin tildes, para reconocer palabras escritas de cualquier forma. */
+    /** --------------------
+     * Diseño lógico: string $texto --> normalizar() --> string.
+     * Entrada: string $texto.
+     * Salida: string.
+     * Descripción: Minúsculas y sin tildes, para reconocer palabras escritas de cualquier forma.
+     * -------------------- */
     private static function normalizar(string $texto): string
     {
         $t = trim(strtr(mb_strtolower($texto), ['á' => 'a', 'é' => 'e', 'í' => 'i', 'ó' => 'o', 'ú' => 'u', 'ü' => 'u', 'ñ' => 'n', '¿' => '', '¡' => '']));
@@ -547,7 +632,12 @@ final class Asistente
 
 
 
-    /** Temas de una pregunta ya normalizada. */
+    /** --------------------
+     * Diseño lógico: string $p --> temas() --> array.
+     * Entrada: string $p.
+     * Salida: array.
+     * Descripción: Temas de una pregunta ya normalizada.
+     * -------------------- */
     private static function temas(string $p): array
     {
         $reglas = [
@@ -570,7 +660,12 @@ final class Asistente
 
 
 
-    /** Periodo pedido: [desde, hasta, nombre, franja horaria o null] en hora de Madrid; null si no hay. */
+    /** --------------------
+     * Diseño lógico: string $p --> periodo() --> ?array.
+     * Entrada: string $p.
+     * Salida: ?array.
+     * Descripción: Periodo pedido: [desde, hasta, nombre, franja horaria o null] en hora de Madrid; null si no hay.
+     * -------------------- */
     private static function periodo(string $p): ?array
     {
         $zona = new DateTimeZone('Europe/Madrid');
@@ -588,6 +683,12 @@ final class Asistente
 
 
 
+    /** --------------------
+     * Diseño lógico: string $inicio --> ayuda() --> string.
+     * Entrada: string $inicio.
+     * Salida: string.
+     * Descripción: Responde las dudas de uso incluidas en el catálogo local de ayuda.
+     * -------------------- */
     private static function ayuda(string $inicio): string
     {
         return "{$inicio} En modo demostración puedo responder a cosas como:\n"
@@ -601,10 +702,10 @@ final class Asistente
 
 
     /** --------------------
-     * Diseño lógico: p: Text --> ayudaApp() -->
-     * Text | null <--
+     * Diseño lógico: string $p, string $rol, bool $sinDatos --> ayudaApp() --> ?string.
+     * Entrada: string $p, string $rol, bool $sinDatos.
+     * Salida: ?string.
      * Descripción: Preguntas frecuentes sobre el uso de la app y la web. Devuelve null si la pregunta no es de uso.
-     * Los pasos usan los mismos nombres que ve el usuario en las pantallas.
      * -------------------- */
     private static function ayudaApp(string $p, string $rol, bool $sinDatos): ?string
     {
@@ -631,7 +732,12 @@ final class Asistente
 
 
 
-    /** Entradas de preguntas-frecuentes.json (vacío si falta o no es válido: el asistente sigue funcionando). */
+    /** --------------------
+     * Diseño lógico: ninguna --> preguntasFrecuentes() --> array.
+     * Entrada: ninguna.
+     * Salida: array.
+     * Descripción: Entradas de preguntas-frecuentes.json (vacío si falta o no es válido: el asistente sigue funcionando).
+     * -------------------- */
     private static function preguntasFrecuentes(): array
     {
         static $cache = null;
@@ -645,6 +751,12 @@ final class Asistente
 
 
 
+    /** --------------------
+     * Diseño lógico: string $iso --> fecha() --> string.
+     * Entrada: string $iso.
+     * Salida: string.
+     * Descripción: Valida y normaliza la fecha que limita una consulta ambiental.
+     * -------------------- */
     private static function fecha(string $iso): string
     {
         return (new DateTimeImmutable($iso))->setTimezone(new DateTimeZone('Europe/Madrid'))->format('d/m H:i');

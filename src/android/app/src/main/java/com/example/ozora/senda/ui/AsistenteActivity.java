@@ -59,8 +59,10 @@ public final class AsistenteActivity extends FieldScreen {
 
 
     /** --------------------
-     * Diseño lógico: state: Bundle --> onCreate() -->
-     * Descripción: Construye la pantalla del chat con cabecera, conversación, sugerencias y campo de pregunta
+     * Diseño lógico: Bundle state --> onCreate() --> Ninguna (sin retorno).
+     * Entrada: Bundle state.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Construye la pantalla del chat con cabecera, conversación, sugerencias y campo de pregunta.
      * -------------------- */
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -175,8 +177,10 @@ public final class AsistenteActivity extends FieldScreen {
 
 
     /** --------------------
-     * Diseño lógico: enviarPregunta() -->
-     * Descripción: Envía la pregunta fuera del hilo de interfaz y pinta la respuesta o el error
+     * Diseño lógico: ninguna --> enviarPregunta() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Envía la pregunta fuera del hilo de interfaz y pinta la respuesta o el error.
      * -------------------- */
     private void enviarPregunta() {
         String texto = pregunta.getText().toString().trim();
@@ -222,7 +226,12 @@ public final class AsistenteActivity extends FieldScreen {
     }
 
 
-    /** Últimos n turnos del historial. */
+    /** --------------------
+     * Diseño lógico: JSONArray todo, int n --> ultimos() --> JSONArray.
+     * Entrada: JSONArray todo, int n.
+     * Salida: JSONArray.
+     * Descripción: Últimos n turnos del historial.
+     * -------------------- */
     private static JSONArray ultimos(JSONArray todo, int n) {
         JSONArray parte = new JSONArray();
         for (int i = Math.max(0, todo.length() - n); i < todo.length(); i++) parte.put(todo.opt(i));
@@ -231,9 +240,10 @@ public final class AsistenteActivity extends FieldScreen {
 
 
     /** --------------------
-     * Diseño lógico: usuario: B, texto: Text, fuentes: [Text], modo: Text --> burbuja() -->
-     * TextView <--
-     * Descripción: Añade un mensaje con el estilo de su autor, fuentes enlazables y etiqueta de modo
+     * Diseño lógico: boolean usuario, String texto, JSONArray fuentes, String modo --> burbuja() --> TextView.
+     * Entrada: boolean usuario, String texto, JSONArray fuentes, String modo.
+     * Salida: TextView.
+     * Descripción: Añade un mensaje con el estilo de su autor, fuentes enlazables y etiqueta de modo.
      * -------------------- */
     private TextView burbuja(boolean usuario, String texto, JSONArray fuentes, String modo) {
         TextView vista = new TextView(this);
@@ -283,6 +293,12 @@ public final class AsistenteActivity extends FieldScreen {
     }
 
 
+    /** --------------------
+     * Diseño lógico: String texto --> burbujaError() --> Ninguna (sin retorno).
+     * Entrada: String texto.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Añade una burbuja de respuesta con el color de error y un texto alternativo cuando falta el mensaje.
+     * -------------------- */
     private void burbujaError(String texto) {
         TextView vista = burbuja(false, texto == null ? "No se ha podido responder." : texto, null, null);
         vista.setTextColor(getColor(R.color.status_error));
@@ -290,7 +306,12 @@ public final class AsistenteActivity extends FieldScreen {
     }
 
 
-    /** Texto plano con **negrita** y _cursiva_; nunca interpreta HTML. */
+    /** --------------------
+     * Diseño lógico: String texto --> conFormato() --> SpannableStringBuilder.
+     * Entrada: String texto.
+     * Salida: SpannableStringBuilder.
+     * Descripción: Texto plano con **negrita** y _cursiva_; nunca interpreta HTML.
+     * -------------------- */
     private SpannableStringBuilder conFormato(String texto) {
         SpannableStringBuilder s = new SpannableStringBuilder();
         Matcher m = FORMATO.matcher(texto);
@@ -312,6 +333,12 @@ public final class AsistenteActivity extends FieldScreen {
     }
 
 
+    /** --------------------
+     * Diseño lógico: String texto, int tam, boolean negrita, int color --> etiqueta() --> TextView.
+     * Entrada: String texto, int tam, boolean negrita, int color.
+     * Salida: TextView.
+     * Descripción: Devuelve t calculado a partir del estado y parámetros actuales.
+     * -------------------- */
     private TextView etiqueta(String texto, int tam, boolean negrita, int color) {
         TextView t = new TextView(this);
         t.setText(texto);
@@ -322,6 +349,12 @@ public final class AsistenteActivity extends FieldScreen {
     }
 
 
+    /** --------------------
+     * Diseño lógico: int relleno, int borde, int radio --> fondo() --> GradientDrawable.
+     * Entrada: int relleno, int borde, int radio.
+     * Salida: GradientDrawable.
+     * Descripción: Devuelve g calculado a partir del estado y parámetros actuales.
+     * -------------------- */
     private GradientDrawable fondo(int relleno, int borde, int radio) {
         GradientDrawable g = new GradientDrawable();
         g.setColor(relleno);
@@ -331,7 +364,12 @@ public final class AsistenteActivity extends FieldScreen {
     }
 
 
-    /** Sesión caducada: limpiar y volver al acceso, como el resto de pantallas. */
+    /** --------------------
+     * Diseño lógico: ninguna --> volverAlAcceso() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Sesión caducada: limpiar y volver al acceso, como el resto de pantallas.
+     * -------------------- */
     private void volverAlAcceso() {
         SessionManager.clear();
         startActivity(new Intent(this, Login.class).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK)
@@ -340,6 +378,12 @@ public final class AsistenteActivity extends FieldScreen {
     }
 
 
+    /** --------------------
+     * Diseño lógico: ninguna --> onDestroy() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Libera los recursos y callbacks de la pantalla antes de destruirla.
+     * -------------------- */
     @Override protected void onDestroy() {
         hilo.shutdownNow();
         super.onDestroy();

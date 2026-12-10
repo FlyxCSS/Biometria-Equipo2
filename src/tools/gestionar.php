@@ -1,7 +1,7 @@
 <?php
 /*
  * Nombre: gestionar.php
- * Descripción: Operaciones locales de instalación y administración.
+ * Descripción: Ejecuta instalación, migraciones y operaciones administrativas desde CLI sobre la configuración seleccionada.
  * Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
  * Fecha: 02/11/2026
  * Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
@@ -20,8 +20,10 @@ require_once dirname(__DIR__) . '/business_logic/Correo.php';
 
 
 /** --------------------
- * Diseño lógico: db: Deposito --> instalarEsquema() -->
- * Descripción: Importa tablas solo en una base vacía; nunca elimina tablas existentes
+ * Diseño lógico: PDO $db --> instalarEsquema() --> Ninguna (sin retorno).
+ * Entrada: PDO $db.
+ * Salida: Ninguna (sin retorno).
+ * Descripción: Importa tablas solo en una base vacía; nunca elimina tablas existentes.
  * -------------------- */
 function instalarEsquema(PDO $db): void
 {
@@ -44,7 +46,12 @@ function instalarEsquema(PDO $db): void
  * Diseño lógico: db: Deposito --> actualizarContacto() -->
  * Descripción: Añade la tabla de contacto a una instalación anterior sin borrar ni alterar datos
  * -------------------- */
-/** Entrada: conexión. Salida: ninguna; añade soporte de bajas lógicas y rutas sin borrar registros. */
+/** --------------------
+ * Diseño lógico: PDO $db --> actualizarPaneles() --> Ninguna (sin retorno).
+ * Entrada: PDO $db.
+ * Salida: Ninguna (sin retorno).
+ * Descripción: Prepara rutas, compatibilidad del usuario e inventario sin parque; elimina ORGANIZACIONES.estado si todavía existe.
+ * -------------------- */
 function actualizarPaneles(PDO $db): void {
     $db->exec('ALTER TABLE LLAVEROS MODIFY id_parque INT NULL');
     if (!$db->query("SHOW COLUMNS FROM USUARIOS LIKE 'eliminado_en'")->fetch()) $db->exec('ALTER TABLE USUARIOS ADD COLUMN eliminado_en DATETIME(3) NULL');
@@ -53,6 +60,12 @@ function actualizarPaneles(PDO $db): void {
     echo "Paneles y rutas preparados.\n";
 }
 
+/** --------------------
+ * Diseño lógico: PDO $db --> actualizarSoporte() --> Ninguna (sin retorno).
+ * Entrada: PDO $db.
+ * Salida: Ninguna (sin retorno).
+ * Descripción: Crea de forma idempotente las tablas de consultas y mensajes en la base configurada.
+ * -------------------- */
 function actualizarSoporte(PDO $db): void
 {
     // Tablas del soporte técnico tipo foro. Idempotente: no toca datos existentes.
@@ -63,8 +76,10 @@ function actualizarSoporte(PDO $db): void
 
 
 /** --------------------
- * Diseño lógico: db: Deposito, correo: Text, nombre: Text --> crearTecnico() -->
- * Descripción: Crea una cuenta de técnico (rol proveedor) con contraseña temporal segura; debe cambiarla al entrar
+ * Diseño lógico: PDO $db, string $correo, string $nombre --> crearTecnico() --> Ninguna (sin retorno).
+ * Entrada: PDO $db, string $correo, string $nombre.
+ * Salida: Ninguna (sin retorno).
+ * Descripción: Crea una cuenta de técnico (rol proveedor) con contraseña temporal segura; debe cambiarla al entrar.
  * -------------------- */
 function crearTecnico(PDO $db, string $correo, string $nombre): void
 {
@@ -84,6 +99,12 @@ function crearTecnico(PDO $db, string $correo, string $nombre): void
 
 
 
+/** --------------------
+ * Diseño lógico: PDO $db --> actualizarContacto() --> Ninguna (sin retorno).
+ * Entrada: PDO $db.
+ * Salida: Ninguna (sin retorno).
+ * Descripción: Crea o actualiza el almacenamiento de solicitudes del formulario público.
+ * -------------------- */
 function actualizarContacto(PDO $db): void
 {
     if (!$db->query("SHOW TABLES LIKE 'SOLICITUDES_CONTACTO'")->fetch()) {
@@ -97,8 +118,10 @@ function actualizarContacto(PDO $db): void
 
 
 /** --------------------
- * Diseño lógico: db: Deposito --> actualizarContrasenas() -->
- * Descripción: Añade el estado de contraseña inicial sin modificar las contraseñas existentes
+ * Diseño lógico: PDO $db --> actualizarContrasenas() --> Ninguna (sin retorno).
+ * Entrada: PDO $db.
+ * Salida: Ninguna (sin retorno).
+ * Descripción: Añade el estado de contraseña inicial sin modificar las contraseñas existentes.
  * -------------------- */
 function actualizarContrasenas(PDO $db): void
 {
@@ -113,8 +136,10 @@ function actualizarContrasenas(PDO $db): void
 
 
 /** --------------------
- * Diseño lógico: db: Deposito --> actualizarRoles() -->
- * Descripción: Migra una instalación anterior; no repite una migración completada o parcial
+ * Diseño lógico: PDO $db --> actualizarRoles() --> Ninguna (sin retorno).
+ * Entrada: PDO $db.
+ * Salida: Ninguna (sin retorno).
+ * Descripción: Migra una instalación anterior; no repite una migración completada o parcial.
  * -------------------- */
 function actualizarRoles(PDO $db): void
 {
@@ -134,8 +159,10 @@ function actualizarRoles(PDO $db): void
 
 
 /** --------------------
- * Diseño lógico: db: Deposito, config: [Dato] --> crearDemo() -->
- * Descripción: Añade un parque ficticio y dos cuentas con contraseña suministrada por entorno
+ * Diseño lógico: PDO $db, array $config --> crearDemo() --> Ninguna (sin retorno).
+ * Entrada: PDO $db, array $config.
+ * Salida: Ninguna (sin retorno).
+ * Descripción: Añade un parque ficticio y dos cuentas con contraseña suministrada por entorno.
  * -------------------- */
 function crearDemo(PDO $db, array $config): void
 {

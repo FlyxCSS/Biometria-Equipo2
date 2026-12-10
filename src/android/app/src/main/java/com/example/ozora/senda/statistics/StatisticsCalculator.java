@@ -1,10 +1,10 @@
 /*
  * Nombre: StatisticsCalculator.java
- * Descripción: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Descripción: Calcula mínimo, máximo y media de lecturas de un recorrido sin sustituir valores ausentes por cero.
  * Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
  * Fecha: 19/11/2026
  * Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
- * Aportación: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Aportación: Integración de StatisticsCalculator con sus consumidores de SENDA y documentación de sus entradas, resultados y errores.
  */
 package com.example.ozora.senda.statistics;
 
@@ -16,9 +16,10 @@ import java.util.Locale;
 public final class StatisticsCalculator {
 
     /** --------------------
-     * Diseño lógico: route: Route, now: Z --> resumen() --x
-     * Text <--
-     * Descripción: Resumen. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: Route route, long now --> resumen() --> String.
+     * Entrada: Route route, long now.
+     * Salida: String.
+     * Descripción: Calcula el mínimo, máximo y media de las mediciones del recorrido.
      * -------------------- */
     public static String resumen(Route route, long now) {
         if (route == null) return "Todavía no has iniciado un recorrido.";

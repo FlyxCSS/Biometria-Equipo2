@@ -9,9 +9,11 @@ Implementa de forma completa `src/microprocesador/` a partir de `doc/microproces
 - Lee `doc/microprocesador_design.md` y `doc/materiales/referencias/plantilla-sdd.md`.
 - Consulta `doc/android_design.md` para sus contratos y límites.
 
-## /specify · Criterios de aceptación
+## /specify · Criterios de aceptación del Sprint 3
 
-Conservar exclusivamente LED.h, PuertoSerie.h, EmisoraBLE.h, Publicador.h, Medidor.h, Bateria.h y microprocesador.ino. Integrar la codificación ProtocoloBLE dentro de Publicador.h. USAR_MEDIDA_FAKE=false por defecto. El Medidor mantiene adquisición real y ofrece medidaFakeO3 y medidaFakeTemperatura. Batería no disponible sin hardware configurado. No añadir REST al sensor.
+Conservar adquisición, atribución original y protocolo tipado de ozono, temperatura y batería. Fake solo explícito; no inventar batería ausente. Compilar no flashea ni certifica calibración o carcasa.
+
+Distinguir las HU de gestión del Sprint 3 de los adelantos HU-06/08/12/13 del Sprint 4 según README.md. Las reglas vigentes están en el diseño actualizado; no reproducir restricciones obsoletas de Sprint 0/2.
 
 ## /plan · Estrategia
 

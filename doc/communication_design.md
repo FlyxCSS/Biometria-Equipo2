@@ -1,93 +1,37 @@
 # Diseño de communication
 
-## Diseño del Componente
+Revisión: 10/12/2026 · Sprint 3, con adelantos del Sprint 4.
 
-Adapta el contrato REST a las operaciones del negocio. Verifica ruta, método, tamaño, contenido, autenticación y formato; traduce los errores de dominio a estados de respuesta.
+## Diseño del componente
 
-### Operaciones externas
+`plesk-index.php` carga la aplicación privada desde la entrada pública; `ContextoWeb.php` resuelve la base de instalación y traduce errores; `ServidorRest.php` valida transporte, autentica y despacha rutas conocidas a LogicaNegocio. `src/router.php` es el adaptador de desarrollo local y no constituye una carpeta adicional de componente.
 
-La API cuelga de /api/v1 (prefijo de instalación opcional /senda). POST /sesiones; GET/DELETE /sesiones/actual; POST /usuarios/actual/contrasena; POST /usuarios/actual/foto; POST/DELETE /llaveros/actual; POST /mediciones; GET /usuarios/actual/mediciones; GET /parques/{parque}/mediciones/ultima; POST /trabajadores; POST /recuperaciones; POST /recuperaciones/confirmacion; POST /solicitudes.
+**Entrada:** método, ruta, Bearer, parámetros y objeto JSON de tamaño limitado. **Salida:** `{ok,data}` o `{ok:false,error:{codigo,mensaje,campos}}`, estado HTTP y cabeceras sin caché para datos autenticados. JSON no objeto, método incorrecto y rutas desconocidas se rechazan antes del negocio. Se preserva la base /senda sin concatenar parámetros del usuario en SQL.
 
-Solo aquí se adaptan estados 400/401/403/404/405/409/413/415/422/429/503. ContextoWeb contiene el mapa de errores y la resolución de rutas. ServidorRest comprueba JSON de hasta 16384 bytes, o 150000 para fotografía. La credencial opaca se resuelve a la identidad autorizada antes de invocar negocio. La respuesta pública preserva ok/data o ok/error; no devuelve mensajes PDO ni secretos.
+**Familias REST:** sesiones y contraseña; recuperaciones; trabajadores; organizaciones y estado de sus cuentas; parques y cupos; jefes; catálogo y vínculo de llaveros; mediciones propias y por parque; recorridos y detalle autorizado; solicitudes públicas; consultas/mensajes/estado; asistente. Los nombres exactos y métodos permitidos se mantienen en el mapa de atenderApi(), no en una segunda lista de reglas de negocio.
 
-### ContextoWeb
+**Seguridad:** rol, organización y parque se resuelven desde la sesión; el adaptador no convierte un parámetro de ruta en un permiso. Límite de cuerpo específico para fotos/rutas, validación de JSON y limitación de intentos. No publicar configuración ni archivos de tools mediante la entrada pública.
 
-Implementación: [src/communication/ContextoWeb.php](../src/communication/ContextoWeb.php).
+**Pruebas:** recorrido-integracion-test.php y administracion-test.php --http verifican JSON, errores, permisos, rutas, sesiones y persistencia con HTTP/MySQL locales.
 
-```text
-                 -------- ContextoWeb --------
-                 |
-                 |
-                 |
-                 rutaBaseAplicacion() -->
-      Text <--
-                 |
-                 |
-                 rutaPeticionAplicacion() -->
-      Text <--
-                 |
-                 |
-error: ErrorDominio --> estadoErrorDominio() -->
-      Z <--
-                 |
-                 --------------------------------------
-```
+## Contratos y notación
 
-### ErrorApi
+N: natural; Z: entero; R: real; B: booleano; Text: texto; [T]: colección; Nulo: ausencia. `entrada --> operación() --> salida` describe efectos y resultado. Los tipos de plataforma conservan su nombre cuando describen un adaptador concreto. El contrato detallado de cada función figura junto a su implementación; los callbacks forman parte del flujo que los registra. No se generan operaciones ficticias a partir de bibliotecas de terceros.
 
-Implementación: [src/communication/ContextoWeb.php](../src/communication/ContextoWeb.php).
+## Operaciones implementadas
 
-```text
-                 -------- ErrorApi --------
-                 |
-                 |
-                 |
-estado: Z, codigo: Text, mensaje: Text, campos: [Dato] --> __construct() -->
-      Dato <--
-                 |
-                 --------------------------------------
-```
+| Archivo / operación | Responsabilidad |
+|---|---|
+| ContextoWeb.php · `rutaBaseAplicacion` | Permite instalar SENDA en su propia carpeta, sin cambiar otras webs del dominio. |
+| ContextoWeb.php · `rutaPeticionAplicacion` | Retira únicamente el prefijo de esta instalación, respetando los demás proyectos. |
+| ContextoWeb.php · `__construct` | Construye ErrorApi. Adaptación de entradas y salidas entre clientes y negocio. |
+| ContextoWeb.php · `estadoErrorDominio` | Devuelve match ($error->codigo) { calculado a partir del estado y parámetros actuales. |
+| ServidorRest.php · `responderJson` | Envía JSON uniforme sin permitir que se almacenen credenciales en caché. |
+| ServidorRest.php · `leerJson` | Exige JSON pequeño y válido; no acepta listas como cuerpo de una operación. |
+| ServidorRest.php · `atenderApi` | Despacha solo las rutas conocidas con su método y permisos. |
 
-### ServidorRest
+## Referencias de implementación
 
-Implementación: [src/communication/ServidorRest.php](../src/communication/ServidorRest.php).
-
-```text
-                 -------- ServidorRest --------
-                 |
-                 |
-                 |
-estado: Z, contenido: [Dato] --> responderJson() -->
-                 |
-                 |
-maximo: Z --> leerJson() -->
-      [Dato] <--
-                 |
-                 |
-                 atenderApi() -->
-                 |
-                 --------------------------------------
-```
-
-### Diccionario de tipos auxiliares
-
-Dato = Text | Z | R | B | Nulo | [Dato]. Datos = [(clave:Text, valor:Dato)]. Los tipos de dominio detallados en el contrato conservan esa estructura.
-
-- PHP: abstracción de la entidad o resultado homónimo; su estado y operaciones se detallan en la ficha correspondiente.
-
-## Aclaraciones del Diseño
-
-- Se describe el código actual del Sprint 2; el ejemplo del Sprint 0 se usa para notación, no para copiar comportamientos obsoletos.
-- N, Z, R, B y Text son naturales, enteros, reales, booleanos y texto. [T] es una colección; Nulo indica ausencia.
-- Los tipos de plataforma citados en las fichas se consideran adaptadores opacos; no autorizan dependencias entre capas.
-- Las operaciones auxiliares y callbacks completos se trazan en [el inventario](materiales/informes/revision-funciones.md).
-
-## Reglas Generales
-
-- Lenguaje objetivo: PHP 8.2 o superior.
-- Cada función o método lleva diseño lógico y descripción en un bloque delimitado por líneas discontinuas.
-- + representa interfaz pública y - implementación privada; --> muta o produce efectos, <-- consulta, --x operación estática.
-- Código legible, responsabilidad única y auxiliares privados mínimos. No inventar getters ni nuevas operaciones públicas.
-- Proteger el estado mutable por confinamiento, transacciones o sincronización explícita según el componente.
-- Generar y ejecutar pruebas automatizadas de operaciones críticas, errores, límites, aislamiento y concurrencia cuando el entorno lo permita. No acceder a campos privados para afirmar resultados.
-- No introducir secretos, autenticación maestra, respuestas ficticias de éxito, commits ni despliegues automáticos.
+- [Código del componente](../src/communication/).
+- [README y ejecución de pruebas](../README.md).
+- [Prompt del componente](prompts/communication_prompt.md).

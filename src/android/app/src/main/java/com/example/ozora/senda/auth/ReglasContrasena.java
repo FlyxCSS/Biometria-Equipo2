@@ -1,3 +1,11 @@
+/*
+ * Nombre: ReglasContrasena.java
+ * Descripción: Valida en Android la complejidad de la contraseña antes de enviar el restablecimiento.
+ * Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
+ * Fecha: 10/12/2026
+ * Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
+ * Aportación: Integración de ReglasContrasena con sus consumidores de SENDA y documentación de sus entradas, resultados y errores.
+ */
 package com.example.ozora.senda.auth;
 
 import java.nio.charset.StandardCharsets;
@@ -10,12 +18,23 @@ import java.util.Locale;
  * al momento: 12-72 caracteres, mayúscula, minúscula, número y símbolo, y que no sea fácil de adivinar.
  */
 public final class ReglasContrasena {
+    /** --------------------
+     * Diseño lógico: ninguna --> ReglasContrasena() --> Instancia de ReglasContrasena.
+     * Entrada: ninguna.
+     * Salida: Instancia de ReglasContrasena.
+     * Descripción: Impide instanciar directamente esta clase de utilidades.
+     * -------------------- */
     private ReglasContrasena() {}
 
     /** Texto de ayuda que se muestra junto a los campos de contraseña nueva. */
     public static final String AYUDA = "Mínimo 12 caracteres, con mayúscula, minúscula, número y símbolo (! ? # . -).";
 
-    /** @return null si es segura, o el motivo para mostrárselo al usuario. */
+    /** --------------------
+     * Diseño lógico: String valor, String correo --> problema() --> String.
+     * Entrada: String valor, String correo.
+     * Salida: String.
+     * Descripción: @return null si es segura, o el motivo para mostrárselo al usuario.
+     * -------------------- */
     public static String problema(String valor, String correo) {
         int bytes = valor.getBytes(StandardCharsets.UTF_8).length;
         if (bytes < 12 || bytes > 72 || valor.indexOf(0) >= 0) return "La contraseña debe tener entre 12 y 72 caracteres.";
