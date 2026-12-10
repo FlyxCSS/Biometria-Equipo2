@@ -13,15 +13,19 @@ Aportación: Presentación de SENDA (llavero, app y web), beneficios y solicitud
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="OZORA presenta SENDA: llaveros de medición, app Android y web para monitorizar el ozono en parques naturales.">
   <title>OZORA · Conoce el aire. Protege el entorno.</title>
-  <link rel="stylesheet" href="/publica/publica.css?v=20261204">
+  <link rel="icon" href="/assets/favicon-ozora.ico" sizes="any">
+  <link rel="icon" href="/assets/favicon-ozora.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon-ozora.png">
+  <link rel="stylesheet" href="/publica/publica.css?v=20261210">
   <script src="/js/LogicaFake.js?v=20261204" defer></script>
-  <script src="/publica/publica.js?v=20261204" defer></script>
+  <script src="/publica/publica.js?v=20261210" defer></script>
+  <script src="/publica/visor-3d.js?v=20261210" defer></script>
 </head>
 <body>
   <a class="salto" href="#contenido">Saltar al contenido</a>
   <header class="navegacion">
     <a class="logo-ozora" href="/" aria-label="OZORA · Inicio"><img src="/assets/ozora.svg?v=20261104-2" alt="OZORA" width="134" height="64"></a>
-    <nav aria-label="Navegación principal"><a href="#solucion">Solución</a><a href="#beneficios">Beneficios</a><a href="#contacto">Contacto</a></nav>
+    <nav aria-label="Navegación principal"><a href="#solucion">Solución</a><a href="/producto">Producto</a><a href="#beneficios">Beneficios</a><a href="#contacto">Contacto</a></nav>
     <a class="boton contorno" href="/acceso">Acceso clientes</a>
   </header>
 
@@ -46,7 +50,12 @@ Aportación: Presentación de SENDA (llavero, app y web), beneficios y solicitud
 
       <div class="paneles">
         <article id="panel-llavero" class="panel" role="tabpanel" aria-labelledby="tab-llavero">
-          <figure class="imagen-llavero"><img src="/assets/ozora-llavero.jpg" alt="Llavero SENDA de color verde y crema con el logotipo grabado" width="800" height="908" loading="lazy"></figure>
+          <figure class="imagen-llavero">
+            <div id="visor-portada" class="visor" data-modelo="/assets/llavero-senda-rev07.glb" data-distancia="0.95" role="img" aria-label="Modelo 3D del llavero SENDA REV07 con tapa deslizante, ventilación, símbolo SENDA grabado y anilla">
+              <img class="visor-respaldo" src="/assets/ozora-llavero.jpg" alt="" width="800" height="908" loading="lazy">
+              <p class="visor-pista">Arrastra para girar</p>
+            </div>
+          </figure>
           <div class="texto-panel">
             <h3>El llavero SENDA</h3>
             <p>Diseñado específicamente para acoplarse con clip táctico al uniforme, mochila o arnés de las cuadrillas de campo. Mide de forma continua y pasiva la concentración de ozono troposférico (O₃) durante las jornadas de vigilancia sin requerir ninguna interacción por parte del agente.</p>
@@ -123,7 +132,7 @@ Aportación: Presentación de SENDA (llavero, app y web), beneficios y solicitud
 
   <footer class="pie">
     <div class="pie-marca"><img src="/assets/ozora.svg?v=20261104-2" alt="OZORA" width="200" height="96"><p>El aire, con más contexto</p></div>
-    <nav aria-label="Explorar"><h4>Explorar</h4><a href="#solucion">Soluciones</a><a href="#beneficios">Beneficios</a><a href="#contacto">Contacto</a></nav>
+    <nav aria-label="Explorar"><h4>Explorar</h4><a href="#solucion">Soluciones</a><a href="/producto">Producto</a><a href="#beneficios">Beneficios</a><a href="#contacto">Contacto</a></nav>
     <nav aria-label="Información"><h4>Información</h4><a href="#contacto">Contacto</a><a href="/acceso">Área privada de clientes</a></nav>
     <p class="copyright">Copyright © 2026 OZORA</p>
   </footer>

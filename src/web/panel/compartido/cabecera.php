@@ -10,6 +10,7 @@
 ?>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SENDA · <?= htmlspecialchars($titulo, ENT_QUOTES, 'UTF-8') ?></title>
+<link rel="icon" href="/assets/favicon-senda.ico" sizes="any"><link rel="icon" href="/assets/favicon-senda.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/apple-touch-icon-senda.png">
 <link rel="stylesheet" href="/panel/compartido/estilos.css?v=20261209-6">
 <link rel="stylesheet" href="/panel/compartido/panel.css?v=20261209-6">
 <link rel="stylesheet" href="/panel/compartido/mediciones/mapa.css?v=20261209-6">

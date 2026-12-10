@@ -25,6 +25,7 @@ if ($ruta !== null && str_starts_with($ruta, '/api/')) {
 // Páginas: direcciones limpias → archivo HTML. Se mantiene /acceso para los enlaces de los correos.
 $paginas = [
     '/' => 'publica/index.html', '/index.html' => 'publica/index.html', '/index.php' => 'publica/index.html',
+    '/producto' => 'publica/producto.html',
     '/acceso' => 'acceso/iniciar-sesion.html', '/acceso/' => 'acceso/iniciar-sesion.html',
     '/acceso/recuperar-contrasena' => 'acceso/recuperar-contrasena.html',
     '/acceso/cambiar-contrasena-inicial' => 'acceso/cambiar-contrasena-inicial.html',
@@ -61,11 +62,14 @@ if ($ruta !== null && preg_match('~^/((?:publica|acceso|panel|vendor)(?:/[a-z0-9
     $archivos[$ruta] = [$recurso[1], $recurso[2] === 'js' ? 'text/javascript' : 'text/css'];
 }
 // El nombre debe ser un archivo simple existente, sin segmentos de directorio del solicitante.
-if ($ruta !== null && preg_match('~^/assets/([a-z0-9-]+\.(svg|png|jpg))$~D', $ruta, $recurso)) {
+if ($ruta !== null && preg_match('~^/assets/([a-z0-9-]+\.(svg|png|jpg|ico|glb))$~D', $ruta, $recurso)) {
     $archivo = 'assets/' . $recurso[1];
-    $tiposImagen = ['svg' => 'image/svg+xml', 'png' => 'image/png', 'jpg' => 'image/jpeg'];
+    $tiposImagen = ['svg' => 'image/svg+xml', 'png' => 'image/png', 'jpg' => 'image/jpeg', 'ico' => 'image/x-icon',
+        'glb' => 'model/gltf-binary'];
     if (is_file(__DIR__ . '/' . $archivo)) $archivos[$ruta] = [$archivo, $tiposImagen[$recurso[2]]];
 }
+// Los navegadores piden /favicon.ico por su cuenta: se entrega el de OZORA.
+if ($ruta === '/favicon.ico') $archivos[$ruta] = ['assets/favicon-ozora.ico', 'image/x-icon'];
 if ($ruta !== null && preg_match('~^/assets/fonts/(sora|manrope)\.ttf$~D', $ruta, $fuente)) {
     $archivos[$ruta] = ['assets/fonts/' . $fuente[1] . '.ttf', 'font/ttf'];
 }

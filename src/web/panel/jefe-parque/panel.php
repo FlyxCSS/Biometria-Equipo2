@@ -34,6 +34,9 @@ $metricasParque = [
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SENDA · <?= $tituloParque ?></title>
+  <link rel="icon" href="/assets/favicon-senda.ico" sizes="any">
+  <link rel="icon" href="/assets/favicon-senda.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon-senda.png">
   <link rel="stylesheet" href="/panel/compartido/estilos.css?v=20261210-1">
   <link rel="stylesheet" href="/panel/jefe-parque/panel.css?v=20261210-1">
   <?php if (in_array($vistaParque, ['inicio', 'mapa', 'rutas'], true)): ?>

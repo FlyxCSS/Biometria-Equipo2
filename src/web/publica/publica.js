@@ -65,6 +65,13 @@ pestanas.forEach((pestana, indice) => {
     });
 });
 
+// Desde la página de producto, «Solicitar el pack N» llega con ?pack=N: se deja el mensaje preparado.
+const packElegido = new URLSearchParams(location.search).get('pack');
+const mensajeContacto = document.getElementById('necesidades-contacto');
+if (['10', '25', '50'].includes(packElegido) && mensajeContacto && !mensajeContacto.value) {
+    mensajeContacto.value = `Nos interesa el pack de ${packElegido} llaveros SENDA. `;
+}
+
 // Los correos emitidos antes de separar la landing enlazaban a /#token=... .
 const enlaceAntiguo = new URLSearchParams(location.hash.slice(1));
 if (enlaceAntiguo.has('token')) location.replace(RUTA_BASE + '/acceso' + location.hash);
