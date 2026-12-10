@@ -13,4 +13,5 @@ require __DIR__ . '/apoyo/Pruebas.php';
 $suite = new Pruebas('Plantillas de correo');
 $contexto = [];
 $suite->caso('Recuperación, bienvenida y soporte: enlaces, escape y formato', function () use (&$contexto): void { ejecutarCaso(__DIR__ . '/casos/correo/plantillas.php', $contexto); });
+$suite->caso('Cliente SMTP: envío, contraseña rechazada y destinatario rechazado', function () use (&$contexto): void { ejecutarCaso(__DIR__ . '/casos/correo/smtp.php', $contexto); });
 $suite->terminar();

@@ -61,7 +61,7 @@ function configuracion(): array
         throw new RuntimeException('APP URL inválida');
     }
     if (($config['environment'] ?? 'production') !== 'local'
-        && (($url['scheme'] ?? '') !== 'https' || ($config['mail_transport'] ?? '') !== 'mail')) {
+        && (($url['scheme'] ?? '') !== 'https' || !in_array($config['mail_transport'] ?? '', ['mail', 'smtp'], true))) {
         throw new RuntimeException('Producción requiere HTTPS y correo real');
     }
     return $config;

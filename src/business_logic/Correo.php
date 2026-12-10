@@ -11,16 +11,21 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/ClienteSmtp.php';
+
 
 
 /** --------------------
  * Diseño lógico: db: Deposito, config: [Dato] --> entregarCorreos() -->
  * Z <--
- * Descripción: Envía pendientes sin exponer tokens por la API; conserva fallos para reintentar
+ * Descripción: Envía pendientes sin exponer tokens por la API; conserva fallos para reintentar.
+ * Con mail_transport=smtp habla directamente con el servidor SMTP (Gmail), sin el correo de Plesk:
+ * si el servidor rechaza un mensaje, el motivo queda en el log de PHP y el correo se reintenta.
  * -------------------- */
 function entregarCorreos(PDO $db, array $config): int
 {
     $cantidad = 0;
+    $smtp = ($config['mail_transport'] ?? '') === 'smtp' ? new ClienteSmtp($config) : null;
     $ids = $db->query('SELECT id_correo FROM CORREOS_PENDIENTES WHERE enviado_en IS NULL ORDER BY id_correo LIMIT 100')->fetchAll(PDO::FETCH_COLUMN);
     foreach ($ids as $id) {
         $db->beginTransaction();
@@ -49,6 +54,15 @@ function entregarCorreos(PDO $db, array $config): int
                 }
                 $enviado = mail($correo['destinatario'], $mensaje['asunto'], $mensaje['cuerpo'],
                     ['From' => 'SENDA · OZORA <' . $config['mail_from'] . '>'] + $mensaje['cabeceras']);
+            } elseif ($smtp !== null) {
+                try {
+                    $smtp->enviar((string)$correo['destinatario'], $mensaje);
+                    $enviado = true;
+                } catch (ErrorSmtp $fallo) {
+                    error_log("SENDA: correo $id no enviado por SMTP: " . $fallo->getMessage());
+                    // Sin conexión o sin autenticar no tiene sentido seguir con el lote.
+                    if (!$smtp->conectado()) throw $fallo;
+                }
             }
             // Borrar cuerpo y dirección tras entrega: el enlace solo queda en el correo recibido.
             $q = $db->prepare('UPDATE CORREOS_PENDIENTES SET intentos = intentos + 1,
@@ -62,6 +76,7 @@ function entregarCorreos(PDO $db, array $config): int
             throw $error;
         }
     }
+    $smtp?->cerrar();
     return $cantidad;
 }
 
