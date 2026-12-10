@@ -1,60 +1,72 @@
-# Prompt SDD · microprocesador
+# Prompt para generar microprocesador mediante Spec Driven Development
 
-## Objetivo y alcance
+## Rol y objetivo
 
-Implementa de forma completa `src/microprocesador/` a partir de `doc/microprocesador_design.md`. Responsabilidad: Programa para SparkFun Pro nRF52840 Mini. Separa adquisición, codificación, publicidad BLE, batería y diagnóstico. El bucle principal publica O3, temperatura y batería sin contactar al servidor.. Este prompt se envía en el mismo chat que los otros módulos, pero cada contrato debe poder verificarse en archivos.
+Actúa como desarrollador del componente `microprocesador` de SENDA. Genera o actualiza `src/microprocesador/` siguiendo la especificación adjunta `doc/microprocesador_design.md`. Alcance: sketch C++ de sensor, batería, LED, serie y publicación BLE. El diseño es la fuente de verdad: este prompt organiza su implementación, no reemplaza sus contratos.
 
-## Entradas normativas
+## Entradas que se entregan junto a este prompt
 
-- Lee `doc/microprocesador_design.md` y `doc/materiales/referencias/plantilla-sdd.md`.
-- Consulta `doc/android_design.md` para sus contratos y límites.
+- [Diseño del componente](../microprocesador_design.md), completo: Diseño del Componente, Aclaraciones del Diseño y Reglas Generales, incluidos los bloques de todas las clases y módulos.
+- [Plantilla y notación docente](../materiales/referencias/plantilla-sdd.md).
+- [README](../../README.md), para alcance Sprint 3, adelantos Sprint 4 y comandos de validación.
+- Código y pruebas existentes si se trata de una modificación; recursos visuales y dependencias versionadas necesarios. Si se genera desde una carpeta vacía, los diseños de las dependencias deben acompañar al principal.
+- No se adjuntan local.php, contraseñas, sesiones, datos personales ni claves de proveedor.
 
-## /specify · Criterios de aceptación del Sprint 3
+## 1. /specify — Contratos y aceptación
 
-Conservar adquisición, atribución original y protocolo tipado de ozono, temperatura y batería. Fake solo explícito; no inventar batería ausente. Compilar no flashea ni certifica calibración o carcasa.
+Antes de escribir código, interpreta cada diagrama vertical del diseño: estado junto a la barra, entradas a la izquierda, resultado debajo con `<--`, operaciones estáticas con `--x` y auxiliares privados resumidos. No convertir la especificación en un listado de líneas del código ni expandir los auxiliares para simular una API pública. Extrae cada clase/módulo, operación, visibilidad, entrada, salida, efecto y error. Conserva sobrecargas, interfaces y relaciones. Expón una matriz `requisito → clase/operación → criterio observable → prueba`.
 
-Distinguir las HU de gestión del Sprint 3 de los adelantos HU-06/08/12/13 del Sprint 4 según README.md. Las reglas vigentes están en el diseño actualizado; no reproducir restricciones obsoletas de Sprint 0/2.
+Los criterios obligatorios del componente son:
 
-## /plan · Estrategia
+1. Mantener las clases Medidor, Publicador, EmisoraBLE, Bateria, LED y PuertoSerie y helpers reales del diseño; conservar atribución original de Jordi Bataller i Mascarell.
+2. Major combina tipo y contador; Minor codifica O₃ entero y temperatura con signo en centésimas de acuerdo con Android.
+3. Batería no disponible no se presenta como lectura válida. Selección fake explícita, nunca respuesta ficticia de servidor.
+4. Conservar comportamiento de temporización y distinguir calibración/carcasa/agua/caídas como ensayos físicos pendientes.
 
-Lee el código existente y el inventario de funciones. Expón dependencias, invariantes, archivos afectados y pruebas antes de editar. Si falta una especificación, registra la carencia y solicita la decisión mínima necesaria; no la sustituyas por un supuesto oculto. Para una carpeta vacía, crea toda su estructura conforme al diseño y a los recursos suministrados.
+Si una entrada normativa falta, un tipo Registro/ValorJSON no puede concretarse desde su contrato dependiente, o dos firmas se contradicen, identifica la decisión exacta antes de implementar ese flujo. No rellenar huecos con una API inventada. No restablecer firmas obsoletas de Sprint 0 ni dar por implementadas las HU futuras del README.
 
-## /tasks · Secuencia de trabajo
+## 2. /plan — Arquitectura y algoritmos
 
-1. Contrastar tipos y firmas con módulos ya generados; registrar la adaptación de contexto autenticado entre cliente y servidor.
-2. Preparar clases/modelos y dependencias internas; no mover reglas de negocio a vistas ni a transporte.
-3. Implementar flujos normales y errores; preservar restricciones y compatibilidad de la implementación previa.
-4. Preparar pruebas de comportamiento público, límites, aislamiento y sincronización.
-5. Revisar correspondencia diseño/código y referencias entre carpetas.
+Presenta archivos destino, dependencias, modelo de datos, algoritmos de validación/cálculo, tratamiento de ausencia y errores, y mecanismo de concurrencia/persistencia. Distingue retorno inmediato, promesas y callbacks. Para estado mutable identifica propietario, hilo/ejecutor o transacción y cómo se evita mezclar sesiones. La propuesta debe preservar los tres apartados del diseño; cualquier cambio de contrato se propone primero en la especificación.
 
-## /implement · Validación y entrega
+## 3. /tasks — Tareas trazables
 
-Compilar con arduino-cli compile --fqbn adafruit:nrf52:sparkfunnrf52840mini src/microprocesador. Verificar tipos 11/12/14, Major de O3 con contador 5 igual a 2821, vuelta del contador, centésimas negativas y sentinelas. No flashear para probar.
+1. Preparar tipos y puertos descritos, respetando visibilidades y dependencias.
+2. Implementar cada clase o módulo del inventario siguiente, también sus auxiliares; no sustituirlos por una lista de stubs.
+3. Cubrir flujo normal, errores, ausencia, límites y aislamiento del componente.
+4. Conectar consumidores/productores usando los contratos adjuntos.
+5. Ejecutar validación y revisar la matriz requisito/implementación/prueba.
 
-Entrega los archivos completos, una lista concreta de cambios, comandos ejecutados y sus resultados. Distingue pruebas pasadas, omitidas y bloqueadas. No certifiques comportamiento de hardware o servidor que no hayas observado.
+## 4. /implement — Generación de archivos
 
-## Reglas compartidas
+Genera archivos completos dentro de la carpeta indicada. Para modificar código existente, conserva comportamiento ajeno al cambio y realiza el diff mínimo. No añadir métodos públicos no diseñados ni getters para acceder a miembros privados. Helpers privados mínimos, SOLID y separación de responsabilidades. Los tipos abstractos se traducen al lenguaje objetivo sin confundir unidad, nulabilidad o visibilidad.
 
-- Fuente de verdad: el diseño del módulo, el catálogo de datos y las referencias del profesor en doc/materiales/referencias. No depender de recuerdos de este chat; releer los contratos antes de cada módulo.
-- Mantener doc/, src/, agents/, AUTHORS.md, README.md y .gitignore. No modificar agents. Una carpeta de primer nivel de src corresponde a un xxx_design.md y un xxx_prompt.md.
-- Diseñar primero, implementar después. No inventar interfaces ni añadir métodos públicos ausentes del diseño. Helpers privados mínimos y responsabilidades separadas.
-- N, Z, R, B, Text, agregaciones y colecciones para contratos lógicos; + público, - privado; --> efectos, <-- consulta, --x estático. No exponer estado privado en pruebas.
-- Cabecera de archivo: Nombre, Descripción, Copyright (c) 2026 Equipo 2 - SENDA / OZORA, Fecha, Autores (Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi), Aportación. Conservar fechas y atribuciones históricas. Base original Jordi Bataller i Mascarell en el firmware.
-- Cada función con nombre debe tener contrato de entradas/salida y descripción breve entre líneas discontinuas. No introducir comentarios en JSON ni alterar formatos o código de terceros para forzar una cabecera.
-- Estado mutable: confinarlo al hilo del componente o usar mecanismos explícitos. Persistencia concurrente: transacciones, bloqueo y claves de integridad. No prometer thread-safety sin comprobarla.
-- No incluir credenciales, datos personales reales, contraseñas maestras ni éxitos simulados. No ejecutar pruebas de escritura en producción.
-- No iniciar emuladores, subir firmware, instalar en teléfonos, desplegar, hacer commit, push, merge ni crear copias de seguridad automáticamente.
+Cada archivo propio conserva cabecera de responsabilidad/aportación y autoría; cada función con nombre documenta entrada, salida y descripción con diseño lógico entre líneas discontinuas. Conserva autorías históricas y licencias. No generar ni documentar como propias las clases internas de bibliotecas externas.
 
-## Inventario de partida
+## 5. /verify — Comprobación
 
-- `src/microprocesador/Bateria.h`
-- `src/microprocesador/EmisoraBLE.h`
-- `src/microprocesador/LED.h`
-- `src/microprocesador/Medidor.h`
-- `src/microprocesador/Publicador.h`
-- `src/microprocesador/PuertoSerie.h`
-- `src/microprocesador/microprocesador.ino`
+Compilar con arduino-cli compile --fqbn adafruit:nrf52:sparkfunnrf52840mini src/microprocesador. No flashear automáticamente. Pruebas físicas de señal/calibración requieren placa y autorización separadas.
 
-## Temporización
+Comprueba además correspondencia de todos los bloques del diseño con los archivos generados, enlaces y consumidores de contratos. No acceder a campos privados desde pruebas. No sustituir pruebas por capturas ni considerar compilación como prueba de hardware. Usa comandos reales del README; estas etiquetas /specify, /plan, /tasks, /implement y /verify son fases de trabajo, no comandos de terminal ni una dependencia obligatoria de Spec Kit.
 
-Conservar el ciclo secuencial original: publicar O3, temperatura y batería con 3000 ms como último argumento de cada llamada a publicarMedida. Sin temporizador global ni restricción adicional de intervalo. El período total es la suma de los tres anuncios más la adquisición.
+## 6. Entrega y definición de terminado
+
+Entrega la matriz de trazabilidad cerrada, archivos generados/modificados, decisiones de diseño y comandos con resultados. Distingue pasado, fallido, omitido y bloqueado. Señala cualquier contrato sin implementar; no afirmar cobertura completa si quedan stubs o pruebas no ejecutadas. El componente se termina cuando cumple sus criterios y las dependencias mantienen compatibilidad.
+
+## Límites de ejecución
+
+- No publicar, hacer commit/push/merge, desplegar, ejecutar escrituras en producción, crear copias de seguridad, iniciar emuladores, instalar en teléfonos ni flashear automáticamente.
+- No editar agents ni introducir secretos o datos personales. La configuración privada se suministra por entorno.
+- Autoría del equipo según AUTHORS.md; firmware conserva la atribución original de Jordi Bataller i Mascarell.
+
+## Inventario de clases y módulos que deben generarse
+
+- `Bateria` — `src/microprocesador/Bateria.h` (1 operaciones propias).
+- `EmisoraBLE` — `src/microprocesador/EmisoraBLE.h` (10 operaciones propias).
+- `LED` — `src/microprocesador/LED.h` (5 operaciones propias).
+- `LED` — `src/microprocesador/LED.h` (1 operaciones propias).
+- `Medidor` — `src/microprocesador/Medidor.h` (7 operaciones propias).
+- `Publicador` — `src/microprocesador/Publicador.h` (2 operaciones propias).
+- `Publicador` — `src/microprocesador/Publicador.h` (3 operaciones propias).
+- `PuertoSerie` — `src/microprocesador/PuertoSerie.h` (3 operaciones propias).
+- `microprocesador` — `src/microprocesador/microprocesador.ino` (4 operaciones propias).

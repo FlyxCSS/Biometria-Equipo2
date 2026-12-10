@@ -1,8 +1,8 @@
 # Diseño de frontend_business_logic
 
-Revisión: 10/12/2026 · Sprint 3, con adelantos del Sprint 4.
+Especificación del Sprint 3, con los adelantos de Sprint 4 indicados en README.
 
-## Diseño del componente
+## Diseño del Componente
 
 `LogicaFake.js` conserva el nombre histórico del proxy y no produce datos ficticios. Su interfaz pública reproduce operaciones de negocio; `#pedir` centraliza URL base, método, Bearer, JSON y traducción de fallos. Las pantallas no abren PDO ni acceden directamente a MySQL.
 
@@ -12,62 +12,227 @@ Las operaciones incluyen sesiones, perfil/contraseña, altas y estado de cuentas
 
 **Prueba:** src/tests/casos/web/logica-fake.test.cjs comprueba método, token, cuerpo, confirmación y errores. La validación y autorización definitiva siguen en el servidor.
 
-## Contratos y notación
+### Tipos y notación
 
-N: natural; Z: entero; R: real; B: booleano; Text: texto; [T]: colección; Nulo: ausencia. `entrada --> operación() --> salida` describe efectos y resultado. Los tipos de plataforma conservan su nombre cuando describen un adaptador concreto. El contrato detallado de cada función figura junto a su implementación; los callbacks forman parte del flujo que los registra. No se generan operaciones ficticias a partir de bibliotecas de terceros.
+N, Z, R, B y Text representan naturales, enteros, reales, booleanos y texto. [T] es una colección y Nulo indica ausencia. Dato es un valor auxiliar opaco; Datos es una agregación de campos del contrato. Los modelos propios mantienen el nombre de su ficha.
 
-## Operaciones implementadas
+Entorno y Pantalla representan el contexto y la interfaz de la plataforma. Deposito, DepositoLocal y Filas encapsulan la conexión y los resultados de persistencia. Location representa una posición de Android. Resultado, Funcion y los tipos Callback representan funciones de respuesta; BiometricPromptAuthenticationResult es el resultado de la autenticación biométrica. Los tipos opacos no autorizan a mezclar responsabilidades de las capas.
 
-| Archivo / operación | Responsabilidad |
-|---|---|
-| LogicaFake.js · `cambiarCuentaOrganizacion` | Invoca la operación remota /admin/organizaciones/cuenta y propaga su respuesta o error al llamador. |
-| LogicaFake.js · `actualizarOrganizacion` | Invoca la operación remota /admin/organizaciones/editar y propaga su respuesta o error al llamador. |
-| LogicaFake.js · `eliminarOrganizacion` | Invoca la operación remota /admin/organizaciones/eliminar y propaga su respuesta o error al llamador. |
-| LogicaFake.js · `actualizarJefeParqueOrganizacion` | Invoca la operación remota /organizacion/jefes-parque/editar y propaga su respuesta o error al llamador. |
-| LogicaFake.js · `eliminarJefeParqueOrganizacion` | Invoca la operación remota /organizacion/jefes-parque/eliminar y propaga su respuesta o error al llamador. |
-| LogicaFake.js · `guardabosquesOrganizacion` | Invoca la operación remota /organizacion/guardabosques y propaga su respuesta o error al llamador. |
-| LogicaFake.js · `guardarRecorrido` | Invoca la operación remota /recorridos y propaga su respuesta o error al llamador. |
-| LogicaFake.js · `recorridosDelParque` | Invoca la operación remota /parque/rutas? y propaga su respuesta o error al llamador. |
-| LogicaFake.js · `verRecorrido` | Invoca la operación remota /parque/rutas/ y propaga su respuesta o error al llamador. |
-| LogicaFake.js · `resumenOrganizacion` | Invoca la operación remota /organizacion/resumen y propaga su respuesta o error al llamador. |
-| LogicaFake.js · `organizacionesAdmin` | Invoca la operación remota /admin/organizaciones y propaga su respuesta o error al llamador. |
-| LogicaFake.js · `registrarOrganizacion` | Invoca la operación remota /admin/organizaciones y propaga su respuesta o error al llamador. |
-| LogicaFake.js · `llaverosAdmin` | Invoca la operación remota /admin/llaveros y propaga su respuesta o error al llamador. |
-| LogicaFake.js · `parquesOrganizacion` | Invoca la operación remota /organizacion/parques y propaga su respuesta o error al llamador. |
-| LogicaFake.js · `crearParqueOrganizacion` | Invoca la operación remota /organizacion/parques y propaga su respuesta o error al llamador. |
-| LogicaFake.js · `actualizarParqueOrganizacion` | Invoca la operación remota /organizacion/parques/editar y propaga su respuesta o error al llamador. |
-| LogicaFake.js · `eliminarParqueOrganizacion` | Invoca la operación remota /organizacion/parques/eliminar y propaga su respuesta o error al llamador. |
-| LogicaFake.js · `cambiarCupoOrganizacion` | Invoca la operación remota /organizacion/llaveros/cupo y propaga su respuesta o error al llamador. |
-| LogicaFake.js · `jefesParqueOrganizacion` | Invoca la operación remota /organizacion/jefes-parque y propaga su respuesta o error al llamador. |
-| LogicaFake.js · `crearJefeParqueOrganizacion` | Invoca la operación remota /organizacion/jefes-parque y propaga su respuesta o error al llamador. |
-| LogicaFake.js · `desactivarJefeParqueOrganizacion` | Invoca la operación remota /organizacion/jefes-parque/desactivar y propaga su respuesta o error al llamador. |
-| LogicaFake.js · `registrarLlaveroAdmin` | Invoca la operación remota /admin/llaveros y propaga su respuesta o error al llamador. |
-| LogicaFake.js · `constructor` | Construye la instancia con las dependencias recibidas y prepara su estado inicial. |
-| LogicaFake.js · `iniciarSesion` | Invoca la operación remota /sesiones y propaga su respuesta o error al llamador. |
-| LogicaFake.js · `consultarSesion` | Invoca la operación remota /sesiones/actual y propaga su respuesta o error al llamador. |
-| LogicaFake.js · `cerrarSesion` | Invoca la operación remota /sesiones/actual y propaga su respuesta o error al llamador. |
-| LogicaFake.js · `ultimaMedicion` | Invoca la operación remota /parques/ y propaga su respuesta o error al llamador. |
-| LogicaFake.js · `registrarTrabajador` | Invoca la operación remota /trabajadores y propaga su respuesta o error al llamador. |
-| LogicaFake.js · `cambiarContrasena` | Invoca la operación remota /usuarios/actual/contrasena y propaga su respuesta o error al llamador. |
-| LogicaFake.js · `solicitarRecuperacion` | Invoca la operación remota /recuperaciones y propaga su respuesta o error al llamador. |
-| LogicaFake.js · `restablecerContrasena` | Invoca la operación remota /recuperaciones/confirmacion y propaga su respuesta o error al llamador. |
-| LogicaFake.js · `registrarSolicitud` | Invoca la operación remota /solicitudes y propaga su respuesta o error al llamador. |
-| LogicaFake.js · `listarHilos` | Soporte técnico: consultas del usuario (o todas, si es técnico), opcionalmente por estado. |
-| LogicaFake.js · `crearHilo` | Soporte técnico: abre una consulta nueva { asunto, mensaje }. |
-| LogicaFake.js · `verHilo` | Soporte técnico: consulta con toda la conversación. |
-| LogicaFake.js · `llaverosDelParque` | Invoca la operación remota /parque/llaveros y propaga su respuesta o error al llamador. |
-| LogicaFake.js · `liberarLlaveroDelParque` | Invoca la operación remota /parque/llaveros/liberar y propaga su respuesta o error al llamador. |
-| LogicaFake.js · `asignarLlaveroDelParque` | Invoca la operación remota /parque/llaveros/asignar y propaga su respuesta o error al llamador. |
-| LogicaFake.js · `trabajadoresDelParque` | Invoca la operación remota /parque/trabajadores y propaga su respuesta o error al llamador. |
-| LogicaFake.js · `desactivarTrabajadorDelParque` | Invoca la operación remota /parque/trabajadores/desactivar y propaga su respuesta o error al llamador. |
-| LogicaFake.js · `historialDelParque` | Invoca la operación remota /parque/mediciones? y propaga su respuesta o error al llamador. |
-| LogicaFake.js · `responderHilo` | Soporte técnico: añade una respuesta { texto }. |
-| LogicaFake.js · `cambiarEstadoHilo` | Soporte técnico (solo técnico): cierra o reabre { estado: 'cerrado' \| 'abierto' }. |
-| LogicaFake.js · `preguntarAsistente` | Asistente ambiental: { pregunta, historial: [{ rol: 'usuario'\|'asistente', texto }] } → { respuesta, modo, fuentes }. |
-| LogicaFake.js · `#pedir` | Devuelve contenido.data calculado a partir del estado y parámetros actuales. |
+Los diagramas utilizan la disposición vertical de la referencia: atributos junto a la barra, entradas a la izquierda de la operación y salida debajo con `<--`. Una operación sin salida no devuelve un valor. `--x` identifica operaciones estáticas. `-`, `#` y `~` indican miembros privados, protegidos e internos; los demás contratos de operación constituyen la interfaz pública. Las operaciones auxiliares se identifican junto a la barra sin expandir sus firmas. Las sobrecargas públicas conservan sus distintas entradas.
 
-## Referencias de implementación
+La respuesta lógica de operaciones asíncronas se obtiene mediante callback o promesa en la implementación. No es un valor síncrono ni permite bloquear la interfaz. Los callbacks anónimos pertenecen al flujo que los registra. Leaflet y otras dependencias externas se consumen con su API y licencia, sin rediseñar sus funciones minificadas como clases de SENDA.
 
-- [Código del componente](../src/frontend_business_logic/).
-- [README y ejecución de pruebas](../README.md).
-- [Prompt del componente](prompts/frontend_business_logic_prompt.md).
+### LogicaFake
+
+Implementación: [src/frontend_business_logic/LogicaFake.js](../src/frontend_business_logic/LogicaFake.js).
+
+```text
+                 -------- LogicaFake --------
+                 |
+                 |
+                 |
+token: Text, datos: Datos --> cambiarCuentaOrganizacion() -->
+      Dato <--
+                 |
+                 |
+token: Text, datos: Datos --> actualizarOrganizacion() -->
+      Dato <--
+                 |
+                 |
+token: Text, datos: Datos --> eliminarOrganizacion() -->
+      Dato <--
+                 |
+                 |
+token: Text, datos: Datos --> actualizarJefeParqueOrganizacion() -->
+      Dato <--
+                 |
+                 |
+token: Text, datos: Datos --> eliminarJefeParqueOrganizacion() -->
+      Dato <--
+                 |
+                 |
+token: Text, datos: Datos --> guardabosquesOrganizacion() -->
+      Dato <--
+                 |
+                 |
+token: Text, datos: Datos --> guardarRecorrido() -->
+      Dato <--
+                 |
+                 |
+token: Text, datos: Datos --> recorridosDelParque() -->
+      Dato <--
+                 |
+                 |
+token: Text, id: Z --> verRecorrido() -->
+      Dato <--
+                 |
+                 |
+token: Text --> resumenOrganizacion() -->
+      Dato <--
+                 |
+                 |
+token: Text --> organizacionesAdmin() -->
+      Dato <--
+                 |
+                 |
+token: Text, datos: Datos --> registrarOrganizacion() -->
+      Dato <--
+                 |
+                 |
+token: Text --> llaverosAdmin() -->
+      Dato <--
+                 |
+                 |
+token: Text --> parquesOrganizacion() -->
+      Dato <--
+                 |
+                 |
+token: Text, datos: Datos --> crearParqueOrganizacion() -->
+      Dato <--
+                 |
+                 |
+token: Text, datos: Datos --> actualizarParqueOrganizacion() -->
+      Dato <--
+                 |
+                 |
+token: Text, datos: Datos --> eliminarParqueOrganizacion() -->
+      Dato <--
+                 |
+                 |
+token: Text, datos: Datos --> cambiarCupoOrganizacion() -->
+      Dato <--
+                 |
+                 |
+token: Text --> jefesParqueOrganizacion() -->
+      Dato <--
+                 |
+                 |
+token: Text, datos: Datos --> crearJefeParqueOrganizacion() -->
+      Dato <--
+                 |
+                 |
+token: Text, datos: Datos --> desactivarJefeParqueOrganizacion() -->
+      Dato <--
+                 |
+                 |
+token: Text, datos: Datos --> registrarLlaveroAdmin() -->
+      Dato <--
+                 |
+                 |
+rutaBase = '': Dato (opcional) --> constructor() -->
+      LogicaFake <--
+                 |
+                 |
+datos: Datos --> iniciarSesion() -->
+      Dato <--
+                 |
+                 |
+token: Text --> consultarSesion() -->
+      Dato <--
+                 |
+                 |
+token: Text --> cerrarSesion() -->
+      Dato <--
+                 |
+                 |
+token: Text, parque: Dato --> ultimaMedicion() -->
+      Dato <--
+                 |
+                 |
+token: Text, datos: Datos --> registrarTrabajador() -->
+      Dato <--
+                 |
+                 |
+token: Text, datos: Datos --> cambiarContrasena() -->
+      Dato <--
+                 |
+                 |
+datos: Datos --> solicitarRecuperacion() -->
+      Dato <--
+                 |
+                 |
+datos: Datos --> restablecerContrasena() -->
+      Dato <--
+                 |
+                 |
+datos: Datos --> registrarSolicitud() -->
+      Dato <--
+                 |
+                 |
+token: Text, estado = '': Dato (opcional) --> listarHilos() -->
+      Dato <--
+                 |
+                 |
+token: Text, datos: Datos --> crearHilo() -->
+      Dato <--
+                 |
+                 |
+token: Text, id: Z --> verHilo() -->
+      Dato <--
+                 |
+                 |
+token: Text --> llaverosDelParque() -->
+      Dato <--
+                 |
+                 |
+token: Text, datos: Datos --> liberarLlaveroDelParque() -->
+      Dato <--
+                 |
+                 |
+token: Text, datos: Datos --> asignarLlaveroDelParque() -->
+      Dato <--
+                 |
+                 |
+token: Text --> trabajadoresDelParque() -->
+      Dato <--
+                 |
+                 |
+token: Text, datos: Datos --> desactivarTrabajadorDelParque() -->
+      Dato <--
+                 |
+                 |
+token: Text, filtro: Dato --> historialDelParque() -->
+      Dato <--
+                 |
+                 |
+token: Text, id: Z, datos: Datos --> responderHilo() -->
+      Dato <--
+                 |
+                 |
+token: Text, id: Z, datos: Datos --> cambiarEstadoHilo() -->
+      Dato <--
+                 |
+                 |
+token: Text, datos: Datos --> preguntarAsistente() -->
+      Dato <--
+                 |
+                 |
+ruta: Text, metodo: Text, token: Text, datos = null: Dato (opcional), espera = 15000: Dato (opcional) --> #pedir() -->
+      Dato <--
+                 |
+                 --------------------------------------
+```
+
+## Aclaraciones del Diseño
+
+Los contratos de clase se interpretan con las invariantes del componente descritas al comienzo. Los auxiliares privados se mantienen encapsulados; los callbacks y adaptadores de plataforma completan los flujos públicos. Los nombres de tipos de plataforma se mantienen para enlazar adaptadores sin inventar entidades. Las bibliotecas externas se consumen mediante su API pública.
+
+Los ejemplos de Sprint 0 aportan la estructura documental; no sustituyen las firmas ni las reglas actuales del Sprint 3. La implementación remota del sprint anterior se contrasta con los archivos actuales, excluyendo inventarios de funciones minificadas de terceros.
+
+## Reglas Generales
+
+- Lenguaje objetivo: JavaScript de navegador.
+- Ubicación de implementación: `src/frontend_business_logic/`.
+- Mantener la separación de responsabilidades y los contratos entre carpetas. Helpers privados mínimos; no ampliar la API pública sin modificar antes este diseño.
+- Conservar cabeceras, autoría y contratos de entradas, salida y descripción. No modificar código de terceros para imponer documentación propia.
+- No exponer estado privado en pruebas ni introducir credenciales, cuentas maestras, coordenadas personales o respuestas de éxito ficticias.
+- Documentar el propietario del estado mutable: hilo de UI, ejecutor de captura/cola, petición HTTP o transacción de persistencia. No declarar seguridad entre hilos sin el mecanismo que la garantiza.
+- Probar comportamiento público, errores, límites y aislamiento. Informar por separado compilación, pruebas ejecutadas, omitidas y ensayos físicos pendientes.
+- Diferenciar HU del Sprint 3 de adelantos HU-06, HU-08, HU-12 y HU-13 del Sprint 4 según README. No convertir planes de suscripción o carcasa en funcionalidades existentes.
+
+### Referencias
+
+- [Prompt de generación SDD](prompts/frontend_business_logic_prompt.md).
+- [README y validación](../README.md).
+- [Formato de referencia del Sprint 0](https://github.com/FlyxCSS/Sprint-0-Biometria-Fabian/tree/master/doc).
+- [Diseños del sprint anterior](https://github.com/FlyxCSS/Biometria-Equipo2/tree/master/doc).

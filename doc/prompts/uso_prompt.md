@@ -17,3 +17,11 @@ Un xxx_prompt.md por cada carpeta de primer nivel de src y un xxx_design.md del 
 ## Decisiones vigentes del Sprint 3
 
 Se usa AUTHORS.md por indicación del equipo aunque el agente docente mencione author.md. Los datos ficticios solo se seleccionan explícitamente en el firmware. No hay un acceso demo en producción. La simulación de datos del sensor no equivale a una simulación de las respuestas del servidor.
+
+## Paquete de entrada y trazabilidad
+
+Cada entrega a la IA contiene el `xxx_prompt.md`, el `xxx_design.md` completo y los diseños dependientes enlazados. El prompt describe el proceso; el diseño contiene las clases y módulos con sus entradas, resultados, estado y reglas. Las secciones obligatorias del diseño son **Diseño del Componente**, **Aclaraciones del Diseño** y **Reglas Generales**. Los tres apartados son globales al documento. Cada clase se presenta con su título, enlace de implementación y diagrama vertical: atributos junto a la barra, entradas a la izquierda, resultados debajo con `<--` y auxiliares privados resumidos junto a la barra. No añadir referencias a números de línea ni repetir los tres apartados en cada clase.
+
+Las fases son /specify → /plan → /tasks → /implement → /verify → entrega. No requieren instalar una herramienta determinada: son instrucciones reproducibles del flujo SDD. Antes de generar código, producir una matriz requisito → clase/operación → criterio → prueba; al entregar, indicar su resultado. Las clases de pruebas se generan como pruebas, y las carpetas declarativas (database/config) no reciben clases ficticias.
+
+Formato basado en los [diseños de Sprint 0](https://github.com/FlyxCSS/Sprint-0-Biometria-Fabian/tree/master/doc), contrastado con los [diseños del sprint anterior](https://github.com/FlyxCSS/Biometria-Equipo2/tree/master/doc) y actualizado a los archivos actuales. Las dependencias minificadas no se reinterpretan como clases propias.

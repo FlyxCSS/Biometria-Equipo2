@@ -1,8 +1,8 @@
 # Diseño de database
 
-Revisión: 10/12/2026 · Sprint 3, con adelantos del Sprint 4.
+Especificación del Sprint 3, con los adelantos de Sprint 4 indicados en README.
 
-## Diseño del componente
+## Diseño del Componente
 
 El esquema canónico está en database.sql; migrations contiene actualizaciones incrementales. No importar el esquema completo sobre una instalación existente. El dominio usa claves y relaciones compuestas para impedir cruzar cuenta, parque y organización. Las fichas siguientes muestran las declaraciones efectivas del esquema y de las tablas añadidas por migraciones.
 
@@ -12,13 +12,20 @@ El esquema canónico está en database.sql; migrations contiene actualizaciones 
 
 `USUARIOS.eliminado_en` permanece por compatibilidad de esquema y filtros; no significa que el botón Eliminar actual haga una baja lógica. Sesiones y enlaces usan hashes y caducidad; CORREOS_PENDIENTES es el buzón transaccional y LIMITES limita intentos. Los ensayos físicos no forman parte del esquema.
 
-## Contratos y notación
+### Tipos y notación
 
-N: natural; Z: entero; R: real; B: booleano; Text: texto; [T]: colección; Nulo: ausencia. `entrada --> operación() --> salida` describe efectos y resultado. Los tipos de plataforma conservan su nombre cuando describen un adaptador concreto. El contrato detallado de cada función figura junto a su implementación; los callbacks forman parte del flujo que los registra. No se generan operaciones ficticias a partir de bibliotecas de terceros.
+N, Z, R, B y Text representan naturales, enteros, reales, booleanos y texto. [T] es una colección y Nulo indica ausencia. Dato es un valor auxiliar opaco; Datos es una agregación de campos del contrato. Los modelos propios mantienen el nombre de su ficha.
 
-## Fichas de tablas
+Entorno y Pantalla representan el contexto y la interfaz de la plataforma. Deposito, DepositoLocal y Filas encapsulan la conexión y los resultados de persistencia. Location representa una posición de Android. Resultado, Funcion y los tipos Callback representan funciones de respuesta; BiometricPromptAuthenticationResult es el resultado de la autenticación biométrica. Los tipos opacos no autorizan a mezclar responsabilidades de las capas.
 
-### TABLE ORGANIZACIONES
+Los diagramas utilizan la disposición vertical de la referencia: atributos junto a la barra, entradas a la izquierda de la operación y salida debajo con `<--`. Una operación sin salida no devuelve un valor. `--x` identifica operaciones estáticas. `-`, `#` y `~` indican miembros privados, protegidos e internos; los demás contratos de operación constituyen la interfaz pública. Las operaciones auxiliares se identifican junto a la barra sin expandir sus firmas. Las sobrecargas públicas conservan sus distintas entradas.
+
+La respuesta lógica de operaciones asíncronas se obtiene mediante callback o promesa en la implementación. No es un valor síncrono ni permite bloquear la interfaz. Los callbacks anónimos pertenecen al flujo que los registra. Leaflet y otras dependencias externas se consumen con su API y licencia, sin rediseñar sus funciones minificadas como clases de SENDA.
+
+### Modelo de datos y restricciones
+
+
+#### TABLE ORGANIZACIONES
 
 DESCRIPTION: Entidad contratante con contacto y límite total de llaveros según pack. COLUMNS, PRIMARY KEY, FOREIGN KEYS y CONSTRAINTS efectivos:
 
@@ -30,7 +37,7 @@ id_organizacion INT PRIMARY KEY AUTO_INCREMENT,
     CHECK (llaveros_contratados >= 0)
 ```
 
-### TABLE PARQUES
+#### TABLE PARQUES
 
 DESCRIPTION: Parque perteneciente a una organización con cupo de dispositivos y ubicación. COLUMNS, PRIMARY KEY, FOREIGN KEYS y CONSTRAINTS efectivos:
 
@@ -45,7 +52,7 @@ id_parque INT PRIMARY KEY AUTO_INCREMENT,
     CHECK (cupo_llaveros >= 0)
 ```
 
-### TABLE ROLES
+#### TABLE ROLES
 
 DESCRIPTION: Catálogo cerrado de permisos: proveedor, organización, jefe de parque y trabajador. COLUMNS, PRIMARY KEY, FOREIGN KEYS y CONSTRAINTS efectivos:
 
@@ -56,7 +63,7 @@ id_rol TINYINT UNSIGNED PRIMARY KEY,
     descripcion VARCHAR(255) NOT NULL DEFAULT ''
 ```
 
-### TABLE USUARIOS
+#### TABLE USUARIOS
 
 DESCRIPTION: Cuenta de acceso con rol, hash de contraseña, activo y ámbito de organización/parque. COLUMNS, PRIMARY KEY, FOREIGN KEYS y CONSTRAINTS efectivos:
 
@@ -80,7 +87,7 @@ id_usuario INT PRIMARY KEY AUTO_INCREMENT,
     CONSTRAINT usuario_rol_parque CHECK (id_rol NOT IN (3, 4) OR id_parque IS NOT NULL)
 ```
 
-### TABLE LLAVEROS
+#### TABLE LLAVEROS
 
 DESCRIPTION: Dispositivo único, identidad BLE, organización propietaria, parque opcional y trabajador vinculado único. COLUMNS, PRIMARY KEY, FOREIGN KEYS y CONSTRAINTS efectivos:
 
@@ -96,7 +103,7 @@ id_llavero VARCHAR(100) PRIMARY KEY,
     FOREIGN KEY (id_usuario, id_parque) REFERENCES USUARIOS(id_usuario, id_parque)
 ```
 
-### TABLE MEDICIONES
+#### TABLE MEDICIONES
 
 DESCRIPTION: Muestra ambiental tipada con valor, unidad, fecha UTC, GPS y propietario de captura. COLUMNS, PRIMARY KEY, FOREIGN KEYS y CONSTRAINTS efectivos:
 
@@ -127,7 +134,7 @@ fecha_hora DATETIME(3) NOT NULL,
     CHECK (longitud BETWEEN -180 AND 180)
 ```
 
-### TABLE SESIONES
+#### TABLE SESIONES
 
 DESCRIPTION: Hash de credencial de sesión con usuario y fecha de expiración. COLUMNS, PRIMARY KEY, FOREIGN KEYS y CONSTRAINTS efectivos:
 
@@ -139,7 +146,7 @@ token_hash CHAR(64) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY,
     KEY sesiones_usuario (id_usuario)
 ```
 
-### TABLE TOKENS_ACCESO
+#### TABLE TOKENS_ACCESO
 
 DESCRIPTION: Hash del enlace de alta o recuperación, finalidad, caducidad y marca de consumo. COLUMNS, PRIMARY KEY, FOREIGN KEYS y CONSTRAINTS efectivos:
 
@@ -154,7 +161,7 @@ token_hash CHAR(64) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY,
     CHECK (finalidad IN ('alta', 'recuperacion'))
 ```
 
-### TABLE CORREOS_PENDIENTES
+#### TABLE CORREOS_PENDIENTES
 
 DESCRIPTION: Buzón transaccional de mensajes por entregar y resultado/intentos del transporte. COLUMNS, PRIMARY KEY, FOREIGN KEYS y CONSTRAINTS efectivos:
 
@@ -168,7 +175,7 @@ id_correo INT PRIMARY KEY AUTO_INCREMENT,
     creado_en DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)
 ```
 
-### TABLE LIMITES
+#### TABLE LIMITES
 
 DESCRIPTION: Contadores temporales de intentos por clave derivada sin exponer direcciones de origen. COLUMNS, PRIMARY KEY, FOREIGN KEYS y CONSTRAINTS efectivos:
 
@@ -178,7 +185,7 @@ clave CHAR(64) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY,
     intentos INT NOT NULL
 ```
 
-### TABLE SOLICITUDES_CONTACTO
+#### TABLE SOLICITUDES_CONTACTO
 
 DESCRIPTION: Solicitud del formulario público con contacto, interés comercial y mensaje. COLUMNS, PRIMARY KEY, FOREIGN KEYS y CONSTRAINTS efectivos:
 
@@ -191,7 +198,7 @@ id_solicitud INT PRIMARY KEY AUTO_INCREMENT,
     recibida_en DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)
 ```
 
-### TABLE SOPORTE_HILOS
+#### TABLE SOPORTE_HILOS
 
 DESCRIPTION: Consulta privada o petición pública con autor/contacto, asunto y estado de atención. COLUMNS, PRIMARY KEY, FOREIGN KEYS y CONSTRAINTS efectivos:
 
@@ -213,7 +220,7 @@ id_hilo INT PRIMARY KEY AUTO_INCREMENT,
     CONSTRAINT fk_hilo_autor FOREIGN KEY (id_autor) REFERENCES USUARIOS(id_usuario) ON DELETE SET NULL
 ```
 
-### TABLE SOPORTE_MENSAJES
+#### TABLE SOPORTE_MENSAJES
 
 DESCRIPTION: Mensaje ordenado del hilo con autor, fecha y marca de respuesta técnica. COLUMNS, PRIMARY KEY, FOREIGN KEYS y CONSTRAINTS efectivos:
 
@@ -230,7 +237,7 @@ id_mensaje INT PRIMARY KEY AUTO_INCREMENT,
     CONSTRAINT fk_mensaje_autor FOREIGN KEY (id_autor) REFERENCES USUARIOS(id_usuario) ON DELETE SET NULL
 ```
 
-### TABLE RUTAS
+#### TABLE RUTAS
 
 DESCRIPTION: Recorrido sincronizado con propietario, parque, clave idempotente, tiempos, distancia y puntos segmentados. COLUMNS, PRIMARY KEY, FOREIGN KEYS y CONSTRAINTS efectivos:
 
@@ -250,9 +257,46 @@ id_ruta BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
  FOREIGN KEY(id_parque) REFERENCES PARQUES(id_parque),
  CHECK(fin>=inicio), CHECK(metros>=0)
 ```
+### Unidades declarativas
 
-## Referencias de implementación
+Esta carpeta no declara clases propias. Sus tablas, configuración y restricciones constituyen el diseño del componente; no crear clases ficticias.
 
-- [Código del componente](../src/database/).
-- [README y ejecución de pruebas](../README.md).
-- [Prompt del componente](prompts/database_prompt.md).
+### Recursos y archivos de soporte
+
+- [`src/database/database.sql`](../src/database/database.sql).
+- [`src/database/migrations/001_solicitudes_contacto.sql`](../src/database/migrations/001_solicitudes_contacto.sql).
+- [`src/database/migrations/002_contrasena_inicial.sql`](../src/database/migrations/002_contrasena_inicial.sql).
+- [`src/database/migrations/003_roles.sql`](../src/database/migrations/003_roles.sql).
+- [`src/database/migrations/004_perfil_roles.sql`](../src/database/migrations/004_perfil_roles.sql).
+- [`src/database/migrations/005_temperatura.sql`](../src/database/migrations/005_temperatura.sql).
+- [`src/database/migrations/006_temperatura_gps_obligatorio.sql`](../src/database/migrations/006_temperatura_gps_obligatorio.sql).
+- [`src/database/migrations/007_soporte.sql`](../src/database/migrations/007_soporte.sql).
+- [`src/database/migrations/008_paneles_rutas.sql`](../src/database/migrations/008_paneles_rutas.sql).
+- [`src/database/migrations/009_inventario_organizacion.sql`](../src/database/migrations/009_inventario_organizacion.sql).
+- [`src/database/migrations/010_organizaciones_sin_estado.sql`](../src/database/migrations/010_organizaciones_sin_estado.sql).
+- [`src/database/migrations/011_reconciliar_cupos.sql`](../src/database/migrations/011_reconciliar_cupos.sql).
+- [`src/database/migrations/012_normalizar_correlativos.sql`](../src/database/migrations/012_normalizar_correlativos.sql).
+
+## Aclaraciones del Diseño
+
+Los contratos de clase se interpretan con las invariantes del componente descritas al comienzo. Los auxiliares privados se mantienen encapsulados; los callbacks y adaptadores de plataforma completan los flujos públicos. Los nombres de tipos de plataforma se mantienen para enlazar adaptadores sin inventar entidades. Las bibliotecas externas se consumen mediante su API pública.
+
+Los ejemplos de Sprint 0 aportan la estructura documental; no sustituyen las firmas ni las reglas actuales del Sprint 3. La implementación remota del sprint anterior se contrasta con los archivos actuales, excluyendo inventarios de funciones minificadas de terceros.
+
+## Reglas Generales
+
+- Lenguaje objetivo: SQL para MySQL/MariaDB.
+- Ubicación de implementación: `src/database/`.
+- Mantener la separación de responsabilidades y los contratos entre carpetas. Helpers privados mínimos; no ampliar la API pública sin modificar antes este diseño.
+- Conservar cabeceras, autoría y contratos de entradas, salida y descripción. No modificar código de terceros para imponer documentación propia.
+- No exponer estado privado en pruebas ni introducir credenciales, cuentas maestras, coordenadas personales o respuestas de éxito ficticias.
+- Documentar el propietario del estado mutable: hilo de UI, ejecutor de captura/cola, petición HTTP o transacción de persistencia. No declarar seguridad entre hilos sin el mecanismo que la garantiza.
+- Probar comportamiento público, errores, límites y aislamiento. Informar por separado compilación, pruebas ejecutadas, omitidas y ensayos físicos pendientes.
+- Diferenciar HU del Sprint 3 de adelantos HU-06, HU-08, HU-12 y HU-13 del Sprint 4 según README. No convertir planes de suscripción o carcasa en funcionalidades existentes.
+
+### Referencias
+
+- [Prompt de generación SDD](prompts/database_prompt.md).
+- [README y validación](../README.md).
+- [Formato de referencia del Sprint 0](https://github.com/FlyxCSS/Sprint-0-Biometria-Fabian/tree/master/doc).
+- [Diseños del sprint anterior](https://github.com/FlyxCSS/Biometria-Equipo2/tree/master/doc).
