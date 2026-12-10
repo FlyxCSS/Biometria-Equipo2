@@ -50,8 +50,9 @@
 .app { position: relative; }
 .app::before { content: ''; position: absolute; z-index: -1; inset: 0 -30vw; background: radial-gradient(45% 40% at 30% 50%, #dff3e8 0%, #f6f8f200 70%); }
 .app-escena { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; margin-top: 40px; }
-.telefono-fijo { position: sticky; top: 40px; align-self: start; display: grid; justify-items: center; gap: 12px; }
-.telefono { position: relative; width: 280px; aspect-ratio: 9 / 18.5; border: 10px solid #1d2b2c; border-radius: 40px; background: var(--fondo); overflow: hidden; box-shadow: 0 30px 60px #12403f33; }
+/* Fijo bajo la cabecera (76 px) y centrado en el alto que queda; en pantallas bajas el teléfono se encoge para no cortarse. */
+.telefono-fijo { position: sticky; top: 76px; height: calc(100vh - 76px); align-self: start; display: grid; justify-items: center; align-content: center; gap: 12px; }
+.telefono { position: relative; width: auto; height: min(576px, calc(100vh - 150px)); min-height: 380px; aspect-ratio: 9 / 18.5; border: 10px solid #1d2b2c; border-radius: 40px; background: var(--fondo); overflow: hidden; box-shadow: 0 30px 60px #12403f33; }
 .muesca { position: absolute; z-index: 2; top: 8px; left: 50%; width: 76px; height: 18px; transform: translateX(-50%); border-radius: 10px; background: #1d2b2c; }
 .pantalla { position: absolute; inset: 0; padding: 44px 18px 18px; display: flex; flex-direction: column; gap: 10px; opacity: 0; transform: translateY(18px) scale(.97);
   transition: opacity .45s ease, transform .55s cubic-bezier(.2,.8,.2,1); pointer-events: none; }
@@ -187,9 +188,9 @@
   .p-hero-modelo { height: 420px; min-height: 0; order: -1; }
   /* En bloque (no rejilla): así el teléfono se queda fijo mientras pasan todos los pasos. */
   .app-escena { display: block; }
-  .telefono-fijo { top: 0; z-index: 2; padding: 10px 0 18px; background: linear-gradient(var(--fondo) 88%, #f6f8f200); }
+  .telefono-fijo { top: 0; height: auto; align-content: start; z-index: 2; padding: 10px 0 18px; background: linear-gradient(var(--fondo) 88%, #f6f8f200); }
   .nota-ejemplo { font-size: .68rem; }
-  .telefono { width: 190px; border-width: 7px; border-radius: 30px; }
+  .telefono { width: 190px; height: auto; min-height: 0; border-width: 7px; border-radius: 30px; }
   .telefono .pantalla { padding: 34px 12px 12px; gap: 7px; }
   .telefono .tel-valor { font-size: 2rem; }
   .telefono .tel-fila { padding: 6px 9px; font-size: .64rem; }

@@ -11,7 +11,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SENDA · <?= htmlspecialchars($titulo, ENT_QUOTES, 'UTF-8') ?></title>
 <link rel="icon" href="/assets/favicon-senda.ico?v=20261211" sizes="any"><link rel="icon" href="/assets/favicon-senda.svg?v=20261211" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/apple-touch-icon-senda.png?v=20261211">
-<link rel="stylesheet" href="/panel/compartido/estilos.css?v=20261211-2">
+<link rel="stylesheet" href="/panel/compartido/estilos.css?v=20261211-3">
 <link rel="stylesheet" href="/panel/compartido/panel.css?v=20261210-5">
 <link rel="stylesheet" href="/panel/compartido/mediciones/mapa.css?v=20261210-5">
 <link rel="stylesheet" href="/panel/compartido/estructura.css?v=20261211">
@@ -24,5 +24,5 @@
 <script src="/js/LogicaFake.js?v=20261210-5" defer></script>
 <script src="/panel/compartido/comun.js?v=20261210-5" defer></script>
 <script src="/panel/compartido/navegacion/sesion.js?v=20261210-5" defer></script>
-<script src="/panel/compartido/soporte/soporte.js?v=20261211-2" defer></script>
+<script src="/panel/compartido/soporte/soporte.js?v=20261211-3" defer></script>
 <script src="/panel/compartido/asistente/asistente.js?v=20261210-5" defer></script>

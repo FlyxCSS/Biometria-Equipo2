@@ -37,7 +37,7 @@ $metricasParque = [
   <link rel="icon" href="/assets/favicon-senda.ico?v=20261211" sizes="any">
   <link rel="icon" href="/assets/favicon-senda.svg?v=20261211" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon-senda.png?v=20261211">
-  <link rel="stylesheet" href="/panel/compartido/estilos.css?v=20261211-2">
+  <link rel="stylesheet" href="/panel/compartido/estilos.css?v=20261211-3">
   <link rel="stylesheet" href="/panel/jefe-parque/panel.css?v=20261210-6">
   <?php if (in_array($vistaParque, ['inicio', 'mapa', 'rutas'], true)): ?>
   <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
@@ -48,7 +48,7 @@ $metricasParque = [
   <script src="/panel/compartido/comun.js?v=20261210-6" defer></script>
   <script src="/panel/compartido/navegacion/sesion.js?v=20261210-6" defer></script>
   <script src="/panel/compartido/mediciones/mediciones.js?v=20261210-6" defer></script>
-  <script src="/panel/compartido/soporte/soporte.js?v=20261211-2" defer></script>
+  <script src="/panel/compartido/soporte/soporte.js?v=20261211-3" defer></script>
   <script src="/panel/compartido/asistente/asistente.js?v=20261210-6" defer></script>
   <script src="/panel/jefe-parque/mediciones/mediciones.js?v=20261210-6" defer></script>
   <script src="/panel/jefe-parque/trabajadores/trabajadores.js?v=20261210-6" defer></script>

@@ -55,8 +55,12 @@ const Soporte = {
         elemento('form-consulta').addEventListener('submit', Soporte.crearConsulta);
         elemento('recargar-soporte').addEventListener('click', evento => {
             // La flecha gira mientras se recargan las consultas.
-            const boton = evento.currentTarget; boton.classList.add('cargando'); boton.disabled = true;
-            Promise.resolve(Soporte.cargar()).finally(() => { boton.classList.remove('cargando'); boton.disabled = false; });
+            // Como mínimo una vuelta completa (0,8 s) aunque la recarga sea instantánea.
+            const boton = evento.currentTarget;
+            if (boton.classList.contains('cargando')) return;
+            boton.classList.add('cargando'); boton.setAttribute('aria-busy', 'true');
+            Promise.all([Promise.resolve(Soporte.cargar()).catch(() => {}), new Promise(fin => setTimeout(fin, 800))])
+                .finally(() => { boton.classList.remove('cargando'); boton.removeAttribute('aria-busy'); });
         });
         elemento('estado-soporte').addEventListener('change', Soporte.cargar);
         return Soporte.cargar().then(()=>{const id=Number(new URLSearchParams(location.search).get('consulta'));if(Number.isSafeInteger(id)&&id>0)return Soporte.abrir(id);});
