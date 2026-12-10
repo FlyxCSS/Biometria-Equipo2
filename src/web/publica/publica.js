@@ -1,6 +1,6 @@
 /*
  * Nombre: publica.js
- * Descripción: Presentación pública OZORA y panel del parque.
+ * Descripción: Portada pública de OZORA: pestañas de la solución y redirección de enlaces antiguos.
  * Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
  * Fecha: 02/11/2026
  * Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
@@ -8,36 +8,7 @@
  */
 'use strict';
 const RUTA_BASE = document.documentElement.dataset.basePath || '';
-const logica = new LogicaFake(RUTA_BASE);
-const formularioContacto = document.getElementById('form-contacto');
-const resultadoContacto = document.getElementById('resultado-contacto');
-
-
-
-/** --------------------
- * Diseño lógico: evento: Dato --> solicitarInformacion() -->
- * Dato <--
- * Descripción: Guarda la solicitud en el servidor y solo confirma cuando este la acepta
- * -------------------- */
-async function solicitarInformacion(evento) {
-    evento.preventDefault();
-    const boton = formularioContacto.querySelector('button[type="submit"]');
-    if (boton.disabled) return;
-    boton.disabled = true;
-    resultadoContacto.textContent = '';
-    resultadoContacto.classList.remove('error');
-    try {
-        const datos = Object.fromEntries(new FormData(formularioContacto));
-        const contenido = await logica.registrarSolicitud(datos);
-        resultadoContacto.textContent = contenido.mensaje;
-        formularioContacto.reset();
-    } catch (error) {
-        resultadoContacto.classList.add('error');
-        resultadoContacto.textContent = error instanceof TypeError || error.name === 'TimeoutError'
-            ? 'No hemos podido confirmar la recepción. Comprueba la conexión antes de reintentar.' : error.message;
-    } finally { boton.disabled = false; }
-}
-formularioContacto.addEventListener('submit', solicitarInformacion);
+// El envío de solicitudes está en contacto.js (página /contacto).
 
 /** --------------------
  * Diseño lógico: pestaña: Elemento --> seleccionarPestana() -->
@@ -65,12 +36,8 @@ pestanas.forEach((pestana, indice) => {
     });
 });
 
-// Desde la página de producto, «Solicitar el pack N» llega con ?pack=N: se deja el mensaje preparado.
-const packElegido = new URLSearchParams(location.search).get('pack');
-const mensajeContacto = document.getElementById('necesidades-contacto');
-if (['10', '25', '50'].includes(packElegido) && mensajeContacto && !mensajeContacto.value) {
-    mensajeContacto.value = `Nos interesa el pack de ${packElegido} llaveros SENDA. `;
-}
+// El formulario tiene ahora su propia página: los enlaces antiguos a /#contacto (con ?pack=N) van allí.
+if (location.hash === '#contacto') location.replace(RUTA_BASE + '/contacto' + location.search);
 
 // Los correos emitidos antes de separar la landing enlazaban a /#token=... .
 const enlaceAntiguo = new URLSearchParams(location.hash.slice(1));

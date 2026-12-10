@@ -25,7 +25,7 @@ if ($ruta !== null && str_starts_with($ruta, '/api/')) {
 // Páginas: direcciones limpias → archivo HTML. Se mantiene /acceso para los enlaces de los correos.
 $paginas = [
     '/' => 'publica/index.html', '/index.html' => 'publica/index.html', '/index.php' => 'publica/index.html',
-    '/producto' => 'publica/producto.html',
+    '/producto' => 'publica/producto.html', '/contacto' => 'publica/contacto.html',
     '/acceso' => 'acceso/iniciar-sesion.html', '/acceso/' => 'acceso/iniciar-sesion.html',
     '/acceso/recuperar-contrasena' => 'acceso/recuperar-contrasena.html',
     '/acceso/cambiar-contrasena-inicial' => 'acceso/cambiar-contrasena-inicial.html',
