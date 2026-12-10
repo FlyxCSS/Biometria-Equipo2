@@ -89,6 +89,8 @@ body:not(.panel-abierto) .estrecha { position: relative; width: min(100%, 640px)
   padding: clamp(28px, 6vw, 72px) clamp(24px, 9vw, 120px); border: 0; border-radius: 22px; box-shadow: none; display: flex; flex-direction: column; justify-content: center; }
 body:not(.panel-abierto) .estrecha h1 { font-family: Sora, sans-serif; font-weight: 400; font-size: clamp(2rem, 3vw, 2.6rem); letter-spacing: -.02em; text-align: center; color: #123f42; margin: 0 0 1.6rem; }
 body:not(.panel-abierto) .estrecha h1 strong { font-weight: 700; }
+/* «SENDA» con el logotipo de la marca, no con texto en negrita. */
+.estrecha h1 .palabra-senda { display: inline-block; height: .74em; width: auto; vertical-align: baseline; margin-left: .28em; }
 body:not(.panel-abierto) .estrecha .ceja { color: #4f7c78; text-align: center; }
 body:not(.panel-abierto) .estrecha p { color: #5f7e7d; }
 body:not(.panel-abierto) .estrecha label { color: #123f42; font-weight: 500; font-size: .95rem; }
@@ -114,6 +116,14 @@ body:not(.panel-abierto) .estrecha .ver-contrasena { background: transparent; co
 .titulo-soporte { align-items: flex-end; flex-wrap: wrap; }
 .titulo-soporte h2 { margin: .3rem 0 0; font-size: 1.4rem; }
 .acciones-soporte { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
+/* Consultas: actualizar con icono de flecha (gira al recargar) y «+ Consulta» en el verde claro de la opción activa. */
+button.boton-recargar, .panel-abierto button.boton-recargar { flex: none; min-width: 0; display: inline-grid; place-items: center; width: 2.6rem; height: 2.6rem; padding: 0; border-radius: 50%; }
+button.boton-recargar svg, .panel-abierto button.boton-recargar svg { flex: none; width: 1.2rem; height: 1.2rem; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.panel-abierto button.boton-recargar.cargando svg, button.boton-recargar.cargando svg { animation: recargar-gira .8s linear infinite; }
+@keyframes recargar-gira { to { transform: rotate(360deg); } }
+button.boton-nueva-consulta, .panel-abierto button.boton-nueva-consulta { background: var(--parque-activo, #cedbc9); color: var(--parque-verde, #203f32); border-color: var(--parque-activo, #cedbc9); font-weight: 700; }
+button.boton-nueva-consulta:hover, .panel-abierto button.boton-nueva-consulta:hover { background: #bfd0b9; border-color: #bfd0b9; }
+@media (prefers-reduced-motion: reduce) { .boton-recargar.cargando svg { animation: none; } }
 .filtro { display: flex; align-items: center; gap: .5rem; margin: 0; font-size: .85rem; }
 select { padding: .6rem .8rem; border: 1px solid #acbdb1; border-radius: .4rem; font: inherit; background: white; color: var(--bosque); }
 textarea { width: 100%; min-width: 0; padding: .8rem; border: 1px solid #acbdb1; border-radius: .4rem; font: inherit; resize: vertical; }

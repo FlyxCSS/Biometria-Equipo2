@@ -1,0 +1,104 @@
+<!doctype html>
+<!--
+Nombre: mapa.html
+Descripción: Mapa público del ozono medido por los llaveros SENDA, para cualquier persona.
+Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
+Fecha: 11/12/2026
+Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
+Aportación: Nubes de concentración de ozono a partir de medias por celdas de ~100 m; sin recorridos, horas ni personas.
+-->
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OZORA · Mapa del ozono</title>
+  <meta name="description" content="Mapa público con las nubes de ozono troposférico medidas por los llaveros SENDA en los parques naturales.">
+  <link rel="icon" href="/assets/favicon-ozora.ico?v=20261211" sizes="any">
+  <link rel="icon" href="/assets/favicon-ozora.svg?v=20261211" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon-ozora.png?v=20261211">
+  <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="/publica/publica.css?v=20261211">
+  <link rel="stylesheet" href="/publica/mapa.css?v=20261211">
+  <script src="/publica/efectos.js?v=20261211" defer></script>
+  <script src="/vendor/leaflet/leaflet.js" defer></script>
+  <script src="/panel/compartido/mediciones/mediciones.js?v=20261211" defer></script>
+  <script src="/publica/mapa.js?v=20261211" defer></script>
+</head>
+<body>
+  <a class="salto" href="#contenido">Saltar al contenido</a>
+  <header class="navegacion">
+    <a class="logo-ozora" href="/" aria-label="OZORA · Inicio"><img src="/assets/ozora.svg?v=20261104-2" alt="OZORA" width="134" height="64"></a>
+    <nav aria-label="Navegación principal"><a href="/#solucion">Solución</a><a href="/producto">Producto</a><a href="/mapa" aria-current="page">Mapa</a><a href="/contacto">Contacto</a></nav>
+    <a class="boton contorno" href="/acceso">Acceso clientes</a>
+  </header>
+
+  <main id="contenido">
+    <section class="mp-cabecera" aria-labelledby="titulo-mapa">
+      <div class="mp-intro">
+        <p class="ceja aparece">Mapa público del ozono</p>
+        <h1 id="titulo-mapa" class="aparece">El aire de los parques,<br><span>a la vista de todos.</span></h1>
+        <p class="aparece">Cada nube resume las mediciones de ozono troposférico (O₃) que los llaveros SENDA han tomado en esa zona durante las rutas de los agentes. Cuanto más intenso el color, más lecturas la respaldan.</p>
+      </div>
+      <div class="mp-periodo aparece" role="group" aria-label="Periodo de las mediciones">
+        <button type="button" data-periodo="7" aria-pressed="false">7 días</button>
+        <button type="button" data-periodo="30" aria-pressed="true">30 días</button>
+        <button type="button" data-periodo="90" aria-pressed="false">3 meses</button>
+        <button type="button" data-periodo="365" aria-pressed="false">1 año</button>
+      </div>
+    </section>
+
+    <section class="mp-resumen" aria-label="Resumen del periodo" aria-live="polite">
+      <div data-revelar><strong id="mp-media">—</strong><p>ppb de media en el periodo</p><span id="mp-nivel" class="mp-nivel"></span></div>
+      <div data-revelar><strong id="mp-maximo">—</strong><p>ppb, lectura más alta</p></div>
+      <div data-revelar><strong id="mp-total">—</strong><p>mediciones de ozono</p></div>
+      <div data-revelar><strong id="mp-zonas">—</strong><p>parques con datos</p></div>
+    </section>
+
+    <section class="mp-mapa-bloque" aria-labelledby="titulo-mapa">
+      <div id="mapa-publico" class="mp-mapa" role="region" aria-label="Mapa de nubes de ozono. Pulsa en el mapa para ver el valor estimado de ese punto."></div>
+      <div class="mp-leyenda" aria-hidden="true">
+        <strong>Ozono · ppb</strong>
+        <i></i>
+        <span><b>0</b><b>45</b><b>75</b><b>120+</b></span>
+        <span class="mp-leyenda-nivel"><em>Buena</em><em>Moderada</em><em>Mala</em></span>
+      </div>
+      <p id="mp-estado" class="mp-estado" role="status">Cargando las mediciones…</p>
+    </section>
+    <p id="mp-actualizado" class="mp-pie-mapa"></p>
+
+    <section class="seccion mp-explicacion" aria-labelledby="titulo-leer">
+      <div data-revelar>
+        <p class="ceja">Cómo leer el mapa</p>
+        <h2 id="titulo-leer">Nubes, no recorridos</h2>
+      </div>
+      <ul class="mp-claves">
+        <li data-revelar><span class="mp-icono"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 8.5a4.75 4.75 0 0 1-.5 9.5z"/></svg></span>
+          <h3>Medias por zona</h3><p>Las lecturas se agrupan en celdas de unos 100 m y se mezclan con las vecinas para dibujar una superficie continua. Es una estimación orientativa, no una medición oficial.</p></li>
+        <li data-revelar><span class="mp-icono"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8.2 8 9 4.6-.8 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></span>
+          <h3>Privacidad primero</h3><p>No se publican rutas, horas, llaveros ni personas: solo la media de cada zona. Nadie puede saber por dónde ha pasado un agente.</p></li>
+        <li data-revelar><span class="mp-icono"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span>
+          <h3>Sol y calor</h3><p>El ozono troposférico se forma con la luz del sol a partir de otros contaminantes y viaja con el viento. Por eso sube en las tardes de verano, también lejos de las ciudades.</p></li>
+        <li data-revelar><span class="mp-icono"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span>
+          <h3>Qué significan los colores</h3><p>Verde por debajo de 45 ppb, ámbar hasta 75 ppb y rojo por encima. La UE informa a la población a partir de 180 µg/m³ (unos 90 ppb).</p></li>
+      </ul>
+    </section>
+
+    <section class="contacto contacto-llamada" aria-labelledby="titulo-llamada">
+      <img class="contacto-foto" src="/assets/ozora-bosque.jpg" alt="" loading="lazy">
+      <div class="contacto-texto">
+        <p class="ceja">¿Gestionas un espacio natural?</p>
+        <h2 id="titulo-llamada">Mide el aire<br>de tu parque</h2>
+        <p>Con SENDA tu equipo verá estas nubes con todo detalle: recorridos, series diarias y cada lectura en su punto.</p>
+      </div>
+      <div class="contacto-acciones"><a class="boton menta" href="/contacto">Solicitar una demo</a><a class="boton contorno-claro" href="/producto">Conocer el llavero</a></div>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <div class="pie-marca"><img src="/assets/ozora.svg?v=20261104-2" alt="OZORA" width="200" height="96"><p>El aire, con más contexto</p></div>
+    <nav aria-label="Explorar"><h4>Explorar</h4><a href="/#solucion">Soluciones</a><a href="/producto">Producto</a><a href="/mapa">Mapa del ozono</a></nav>
+    <nav aria-label="Información"><h4>Información</h4><a href="/contacto">Contacto</a><a href="/acceso">Área privada de clientes</a></nav>
+    <p class="copyright">Copyright © 2026 OZORA · Mapa base © OpenStreetMap</p>
+  </footer>
+</body>
+</html>

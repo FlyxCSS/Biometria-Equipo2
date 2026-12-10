@@ -1028,6 +1028,38 @@ final class LogicaNegocio
         ];
     }
 
+    /** --------------------
+     * Diseño lógico: string $periodo --> mapaPublicoOzono() --> array.
+     * Entrada: periodo en días ('7', '30', '90' o '365').
+     * Salida: array con celdas {latitud, longitud, media, total} y un resumen global.
+     * Descripción: Mapa público de ozono de la web de OZORA, sin sesión. Solo devuelve medias por celdas de
+     *              ~100 m (coordenadas redondeadas a 3 decimales): no hay recorridos, horas, llaveros, personas,
+     *              parques ni organizaciones, para que nadie pueda reconstruir por dónde ha pasado un agente.
+     * -------------------- */
+    public function mapaPublicoOzono(string $periodo): array
+    {
+        if (!in_array($periodo, ['7', '30', '90', '365'], true)) {
+            throw new ErrorDominio('DATOS_INVALIDOS', 'Selecciona un periodo válido.');
+        }
+        $condicion = " FROM MEDICIONES WHERE tipo = 'O3' AND fecha_hora >= UTC_TIMESTAMP() - INTERVAL " . (int)$periodo
+            . ' DAY AND latitud BETWEEN -85 AND 85 AND longitud BETWEEN -180 AND 180';
+        $resumen = $this->consulta('SELECT COUNT(*) AS total, AVG(valor) AS media, MAX(valor) AS maximo,
+            MAX(fecha_hora) AS ultima, COUNT(DISTINCT id_parque) AS zonas, SUM(simulada) AS simuladas' . $condicion)->fetch();
+        $celdas = $this->consulta('SELECT ROUND(latitud, 3) AS latitud, ROUND(longitud, 3) AS longitud,
+            COUNT(*) AS total, AVG(valor) AS media' . $condicion
+            . ' GROUP BY ROUND(latitud, 3), ROUND(longitud, 3) ORDER BY COUNT(*) DESC LIMIT 3001')->fetchAll();
+        $total = (int)$resumen['total'];
+        return [
+            'periodo' => (int)$periodo,
+            'celdas' => array_map(static fn(array $c): array => ['latitud' => (float)$c['latitud'],
+                'longitud' => (float)$c['longitud'], 'total' => (int)$c['total'], 'media' => round((float)$c['media'], 1)],
+                array_slice($celdas, 0, 3000)),
+            'resumen' => ['total' => $total, 'media' => $total ? round((float)$resumen['media'], 1) : null,
+                'maximo' => $total ? (float)$resumen['maximo'] : null, 'zonas' => (int)$resumen['zonas'],
+                'ultima' => $total ? fechaJson($resumen['ultima']) : null, 'simuladas' => (int)$resumen['simuladas']],
+        ];
+    }
+
     /** Historial propio por clave estable: nuevas capturas no desplazan las páginas ya vistas. */
 
     /** --------------------

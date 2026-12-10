@@ -108,6 +108,7 @@ function atenderApi(): never
             '/api/v1/recuperaciones' => ['POST'],
             '/api/v1/recuperaciones/confirmacion' => ['POST'],
             '/api/v1/solicitudes' => ['POST'],
+            '/api/v1/publico/ozono' => ['GET'],
             '/api/v1/asistente' => ['POST'],
         ];
         $rutaDetalle=null;
@@ -161,6 +162,10 @@ function atenderApi(): never
                     error_log('SENDA: no se pudo entregar el correo de recuperación: ' . $fallo->getMessage());
                 }
             }
+        } elseif ($ruta === '/api/v1/publico/ozono') {
+            // Mapa público de la web de OZORA: sin sesión, solo medias por celdas y limitado por IP.
+            $logica->limitar($ruta, $_SERVER['REMOTE_ADDR'] ?? 'desconocida');
+            $resultado = $logica->mapaPublicoOzono((string)($_GET['periodo'] ?? '30'));
         } elseif ($ruta === '/api/v1/recuperaciones/confirmacion') {
             $logica->limitar($ruta, $_SERVER['REMOTE_ADDR'] ?? 'desconocida');
             $resultado = $logica->restablecerContrasena($datos);

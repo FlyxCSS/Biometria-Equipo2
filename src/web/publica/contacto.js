@@ -35,16 +35,19 @@ const LINEA_GENERADA = /^Nos interesa el pack \S+ de \d+ llaveros \([^)]*\)\.\n?
 function elegirPack(cupo) {
     const pack = PACKS[cupo];
     const resumen = document.getElementById('resumen-pack');
-    resumen.hidden = !pack;
-    if (pack) {
-        document.getElementById('resumen-titulo').textContent = `Pack ${pack.nombre} · ${cupo} llaveros`;
-        document.getElementById('resumen-precio').textContent = pack.precio;
-        document.getElementById('resumen-unidad').textContent = pack.unidad;
-        document.getElementById('resumen-incluye').replaceChildren(...pack.incluye.map(texto => {
-            const li = document.createElement('li');
-            li.textContent = texto;
-            return li;
-        }));
+    // Sin pack: estado propio («Sin pack seleccionado»), con otro estilo y sin lista.
+    resumen.classList.toggle('vacio', !pack);
+    document.getElementById('resumen-titulo').textContent = pack ? `Pack ${pack.nombre} · ${cupo} llaveros` : 'Sin pack seleccionado';
+    document.getElementById('resumen-precio').textContent = pack ? pack.precio : '';
+    document.getElementById('resumen-unidad').textContent = pack ? pack.unidad
+        : 'Elige uno en el formulario o cuéntanos tu caso y te recomendamos el tamaño.';
+    document.getElementById('resumen-enlace').textContent = pack ? 'Comparar los packs' : 'Ver los packs';
+    document.getElementById('resumen-incluye').replaceChildren(...(pack ? pack.incluye : []).map(texto => {
+        const li = document.createElement('li');
+        li.textContent = texto;
+        return li;
+    }));
+    {
         resumen.classList.remove('entra');
         void resumen.offsetWidth; // reinicia la animación de entrada
         resumen.classList.add('entra');

@@ -25,7 +25,7 @@ if ($ruta !== null && str_starts_with($ruta, '/api/')) {
 // Páginas: direcciones limpias → archivo HTML. Se mantiene /acceso para los enlaces de los correos.
 $paginas = [
     '/' => 'publica/index.html', '/index.html' => 'publica/index.html', '/index.php' => 'publica/index.html',
-    '/producto' => 'publica/producto.html', '/contacto' => 'publica/contacto.html',
+    '/producto' => 'publica/producto.html', '/contacto' => 'publica/contacto.html', '/mapa' => 'publica/mapa.html',
     '/acceso' => 'acceso/iniciar-sesion.html', '/acceso/' => 'acceso/iniciar-sesion.html',
     '/acceso/recuperar-contrasena' => 'acceso/recuperar-contrasena.html',
     '/acceso/cambiar-contrasena-inicial' => 'acceso/cambiar-contrasena-inicial.html',
@@ -69,7 +69,7 @@ if ($ruta !== null && preg_match('~^/assets/([a-z0-9-]+\.(svg|png|jpg|ico|glb))$
     if (is_file(__DIR__ . '/' . $archivo)) $archivos[$ruta] = [$archivo, $tiposImagen[$recurso[2]]];
 }
 // Los navegadores piden /favicon.ico por su cuenta: se entrega el de OZORA.
-if ($ruta === '/favicon.ico') $archivos[$ruta] = ['assets/favicon-senda.ico', 'image/x-icon'];
+if ($ruta === '/favicon.ico') $archivos[$ruta] = ['assets/favicon-ozora.ico', 'image/x-icon'];
 if ($ruta !== null && preg_match('~^/assets/fonts/(sora|manrope)\.ttf$~D', $ruta, $fuente)) {
     $archivos[$ruta] = ['assets/fonts/' . $fuente[1] . '.ttf', 'font/ttf'];
 }
