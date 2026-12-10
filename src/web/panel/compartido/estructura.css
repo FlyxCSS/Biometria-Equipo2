@@ -76,9 +76,12 @@ body.panel-abierto.parque {height:100dvh;overflow:hidden;}
 .panel-abierto .parque-inicio-grid #mapa-historial {height:420px!important;max-height:none;}
 .panel-abierto #abrir-asistente {right:64px!important;bottom:64px!important;}
 .tarjeta.estrecha .senda-toast {position:static;transform:none;translate:none;width:fit-content;max-width:100%;margin:16px auto 0;padding:10px 16px;font-size:13px;box-sizing:border-box;}
-.panel-abierto [data-pdf] {background:#ae2634;color:#fff;}.panel-abierto [data-excel] {background:#217346;color:#fff;}
-.panel-abierto [data-pdf]::before {content:'PDF';font-size:10px;border:1px solid currentColor;border-radius:3px;padding:3px;}
-.panel-abierto [data-excel]::before {content:'X';font-weight:800;border:1px solid currentColor;border-radius:3px;padding:2px 5px;}
+/* Exportar: botón blanco neutro (no verde) y el icono con el color propio de cada formato. */
+.panel-abierto [data-pdf],.panel-abierto [data-excel] {background:#fff;color:#1e3d2f;border:1px solid #cfd6d1;}
+.panel-abierto [data-pdf]:hover,.panel-abierto [data-excel]:hover {background:#f3f5f3;border-color:#aebbb2;}
+.panel-abierto [data-pdf]::before,.panel-abierto [data-excel]::before {display:inline-grid;place-items:center;min-width:24px;height:20px;border-radius:4px;color:#fff;font:800 10px/1 Manrope,sans-serif;letter-spacing:.02em;box-shadow:inset 0 -2px 0 #0000002e;}
+.panel-abierto [data-pdf]::before {content:'PDF';padding:0 4px;background:#d0342c;}
+.panel-abierto [data-excel]::before {content:'X';font-size:12px;background:#1d6f42;}
 @media(max-width:1100px){.panel-abierto #abrir-asistente {right:48px!important;bottom:48px!important;}}
 @media(max-width:760px){.panel-abierto .parque-layout {display:flex;flex-direction:column;gap:12px;}.panel-abierto .parque-sidebar {height:auto;flex:none;padding:0;}.panel-abierto .parque-layout>main {width:100%;flex:1;box-sizing:border-box;}.panel-abierto main h1{font-size:26px;}.panel-abierto #abrir-asistente {right:36px!important;bottom:36px!important;}}
 @media print{body.panel-abierto.parque{height:auto;overflow:visible;}.panel-abierto .parque-layout{height:auto;overflow:visible;}.panel-abierto .parque-layout>main{height:auto;overflow:visible;}}
