@@ -116,13 +116,13 @@ body:not(.panel-abierto) .estrecha .ver-contrasena { background: transparent; co
 .titulo-soporte { align-items: flex-end; flex-wrap: wrap; }
 .titulo-soporte h2 { margin: .3rem 0 0; font-size: 1.4rem; }
 .acciones-soporte { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
-/* Consultas: actualizar con icono de flecha (gira al recargar) y «+ Consulta» en el verde claro de la opción activa. */
-button.boton-recargar, .panel-abierto button.boton-recargar { flex: none; min-width: 0; display: inline-grid; place-items: center; width: 2.6rem; height: 2.6rem; padding: 0; border-radius: 50%; }
-button.boton-recargar svg, .panel-abierto button.boton-recargar svg { flex: none; width: 1.2rem; height: 1.2rem; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+/* Consultas: actualizar con el icono de dos flechas en círculo (gira al recargar) y «+ Consulta» en el verde del aviso positivo. */
+button.boton-recargar, .panel-abierto button.boton-recargar { flex: none; min-width: 0; display: inline-grid; place-items: center; width: 2.6rem; height: 2.6rem; padding: 0; border-radius: 50%; background: #fff; border: 1px solid #c6d3c9; color: #1e3d2f; }
+button.boton-recargar svg, .panel-abierto button.boton-recargar svg { flex: none; width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .panel-abierto button.boton-recargar.cargando svg, button.boton-recargar.cargando svg { animation: recargar-gira .8s linear infinite; }
 @keyframes recargar-gira { to { transform: rotate(360deg); } }
-button.boton-nueva-consulta, .panel-abierto button.boton-nueva-consulta { background: var(--parque-activo, #cedbc9); color: var(--parque-verde, #203f32); border-color: var(--parque-activo, #cedbc9); font-weight: 700; }
-button.boton-nueva-consulta:hover, .panel-abierto button.boton-nueva-consulta:hover { background: #bfd0b9; border-color: #bfd0b9; }
+button.boton-nueva-consulta, .panel-abierto button.boton-nueva-consulta { background: #e2f5e8; color: #175b32; border: 1px solid #86bc91; font-weight: 700; }
+button.boton-nueva-consulta:hover, .panel-abierto button.boton-nueva-consulta:hover { background: #cdeed8; border-color: #5fa972; }
 @media (prefers-reduced-motion: reduce) { .boton-recargar.cargando svg { animation: none; } }
 .filtro { display: flex; align-items: center; gap: .5rem; margin: 0; font-size: .85rem; }
 select { padding: .6rem .8rem; border: 1px solid #acbdb1; border-radius: .4rem; font: inherit; background: white; color: var(--bosque); }

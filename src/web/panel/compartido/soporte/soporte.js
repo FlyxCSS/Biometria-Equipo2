@@ -25,7 +25,7 @@ const Soporte = {
         contenedor.classList.add('soporte');
         contenedor.innerHTML = `
           <div class="fila titulo-soporte">
-            <div class="acciones-soporte"><label class="filtro" id="filtro-soporte" hidden>Estado <select id="estado-soporte"><option value="">Todas</option><option value="abierto">Pendientes</option><option value="respondido">Respondidas</option><option value="cerrado">Resueltas</option></select></label><button id="recargar-soporte" class="secundario boton-recargar" type="button" aria-label="Actualizar" title="Actualizar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button></div></div>
+            <div class="acciones-soporte"><label class="filtro" id="filtro-soporte" hidden>Estado <select id="estado-soporte"><option value="">Todas</option><option value="abierto">Pendientes</option><option value="respondido">Respondidas</option><option value="cerrado">Resueltas</option></select></label><button id="recargar-soporte" class="secundario boton-recargar" type="button" aria-label="Actualizar" title="Actualizar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8.1 8.1 0 0 0-15.5-2M4 5v4h4"/><path d="M4 13a8.1 8.1 0 0 0 15.5 2M20 19v-4h-4"/></svg></button></div></div>
           <div id="buscador-consultas" class="filtro-consultas"><label>Organización<input id="buscar-consulta" type="search" list="organizaciones-consulta" placeholder="Buscar por organización"></label><datalist id="organizaciones-consulta"></datalist></div><p id="explicacion-soporte" class="nota"></p>
           <div class="columnas-soporte">
             <div class="tarjeta lista-soporte">
