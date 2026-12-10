@@ -35,8 +35,25 @@ $parques=[];
 foreach ([$org,$segunda['id_organizacion']] as $o) { sql('INSERT INTO PARQUES(nombre,id_organizacion,cupo_llaveros) VALUES (?,?,2)',['Parque de prueba '.$sufijo,$o]); $parques[]=(int)$db->lastInsertId(); }
 $ll=['id_llavero'=>'LL-'.$sufijo,'identificador_ble'=>'BLE-'.$sufijo,'id_organizacion'=>$org];
 rechazar(fn()=> $l->registrarLlaveroAdmin($admin,array_replace($ll,['id_organizacion'=>2147483647])),'ORGANIZACION_NO_EXISTE');
-rechazar(fn()=> $l->registrarLlaveroAdmin($admin,$ll),'LIMITE_CONTRATADO');
-verificar((int)sql('SELECT COUNT(*) FROM LLAVEROS WHERE id_organizacion=? AND id_parque IS NULL',[$org])->fetchColumn()===10,'El pack crea diez llaveros pendientes de distribuir');
-$res=$l->organizacionesAdmin($admin);$o=array_values(array_filter($res['organizaciones'],fn($o)=>$o['id_organizacion']===$org))[0];verificar($o['llaveros_registrados']===10,'Contador incluye inventario sin parque');
+$l->registrarLlaveroAdmin($admin,$ll);
+verificar((int)sql('SELECT COUNT(*) FROM LLAVEROS WHERE id_organizacion=? AND id_parque IS NULL',[$org])->fetchColumn()===1,'Solo se registra el llavero manual; el contrato es un cupo');
+$res=$l->organizacionesAdmin($admin);$o=array_values(array_filter($res['organizaciones'],fn($o)=>$o['id_organizacion']===$org))[0];verificar($o['llaveros_registrados']===1,'Contador incluye inventario sin parque');
 $l->cambiarCupoOrganizacion(['rol'=>'organizacion','id_organizacion'=>$org],['id_parque'=>$parques[0],'cupo_llaveros'=>3]);
 verificar((int)sql('SELECT COUNT(*) FROM LLAVEROS WHERE id_parque=?',[$parques[0]])->fetchColumn()===3,'El cupo distribuye los primeros tres llaveros');
+
+$propia=['rol'=>'organizacion','id_organizacion'=>$org];
+$existentes=sql('SELECT id_llavero FROM LLAVEROS WHERE id_parque=? ORDER BY id_llavero',[$parques[0]])->fetchAll(PDO::FETCH_COLUMN);
+$otra=['rol'=>'organizacion','id_organizacion'=>$segunda['id_organizacion']];
+$l->cambiarCupoOrganizacion($otra,['id_parque'=>$parques[1],'cupo_llaveros'=>2]);
+$max=(int)sql("SELECT MAX(CAST(SUBSTRING(identificador_ble,3) AS UNSIGNED)) FROM LLAVEROS WHERE identificador_ble REGEXP '^S-[0-9]+$'")->fetchColumn();
+$l->cambiarCupoOrganizacion($propia,['id_parque'=>$parques[0],'cupo_llaveros'=>6]);
+$actuales=sql('SELECT id_llavero FROM LLAVEROS WHERE id_parque=?',[$parques[0]])->fetchAll(PDO::FETCH_COLUMN);
+verificar(count($actuales)===6 && !array_diff($existentes,$actuales),'Aumentar el cupo conserva todos los llaveros anteriores');
+for($i=1;$i<=3;$i++)verificar(in_array('S-'.str_pad((string)($max+$i),3,'0',STR_PAD_LEFT),$actuales,true),'Los nuevos continúan el correlativo global tras otro parque');
+$l->cambiarCupoOrganizacion($propia,['id_parque'=>$parques[0],'cupo_llaveros'=>6]);
+verificar((int)sql('SELECT COUNT(*) FROM LLAVEROS WHERE id_parque=?',[$parques[0]])->fetchColumn()===6,'Repetir el cupo no duplica dispositivos');
+rechazar(fn()=> $l->cambiarCuentaOrganizacion(['rol'=>'trabajador'],['id_organizacion'=>$org,'activo'=>false]),'SIN_PERMISO');
+$l->cambiarCuentaOrganizacion($admin,['id_organizacion'=>$org,'activo'=>false]);
+verificar((int)sql('SELECT activo FROM USUARIOS WHERE id_usuario=?',[$primera['id_usuario']])->fetchColumn()===0,'Desactivar conserva la cuenta');
+$l->cambiarCuentaOrganizacion($admin,['id_organizacion'=>$org,'activo'=>true]);
+verificar((int)sql('SELECT activo FROM USUARIOS WHERE id_usuario=?',[$primera['id_usuario']])->fetchColumn()===1,'Reactivar restaura la cuenta');

@@ -226,3 +226,14 @@ Migración 009 aplicada en Plesk, sin borrar datos. Importadas las ocho rutas re
 ### Consistencia visual, revisión 5
 
 Consultas elimina las cabeceras internas duplicadas en los tres roles; administración reúne búsqueda de organización, estado y actualizar en una fila adaptable. El estado de jefes y guardabosques utiliza las mismas etiquetas verde/roja del jefe. Calidad por parque identifica expresamente mayor y menor calidad del aire. Las cuatro esquinas del panel recuperan el borde redondeado, se separa la tabla del bloque mapa/gráfico y las pestañas de llaveros usan verde oscuro para la seleccionada. Cambios publicados en Plesk; consultas y estados revisados sin errores JavaScript.
+
+
+## Revisión del 10/12/2026
+
+El contrato de organización representa un cupo (packs 10/25/50), no crea dispositivos al dar de alta la entidad. Crear o ampliar un parque conserva sus llaveros, reutiliza inventario libre propio si lo hay y genera únicamente el déficit. El correlativo global considera códigos S-numéricos tanto del identificador como del BLE, excluye simulados y se serializa con bloqueo transaccional. Las migraciones 010 y 011 eliminan el estado propio de organización y completan los cupos existentes. La 012 normaliza códigos decimales generados por una diferencia de MariaDB; la 011 ya incorpora el cast entero para futuras ejecuciones.
+
+La desactivación afecta a las cuentas de responsable (y revoca sus accesos); reactivar una cuenta sin contraseña vuelve a encolar el enlace de alta. Eliminar una organización borra físicamente sus cuentas, parques, llaveros, mediciones, rutas y consultas asociadas. El diálogo enumera estas consecuencias. Eliminar un jefe borra físicamente su cuenta y sus datos asociados. Estas operaciones se prueban solo con fixtures locales; no se han borrado cuentas reales para comprobarlas.
+
+Consultas: modal de nueva consulta, lista a la izquierda, conversación a la derecha y alineación basada en id_autor frente a la cuenta actual. Pendiente naranja, respondida amarilla y resuelta verde. Inicio de administración utiliza título, estado y metadatos de consulta. Inputs coherentes, búsquedas más anchas, acciones de estado verde oscuro, calidad en chips, margen del gráfico corregido y SVG originales suministrados en sidebar y favicon (también ICO/PNG).
+
+Validación: suites PHP/REST/JS locales, plantillas y transporte de correo aislado, revisión visual en Plesk de los tres roles, popup sin envío real y diálogo de asignación sin modificar trabajadores reales. La entrega de correo en un buzón externo no se verifica enviando mensajes de prueba a usuarios reales.

@@ -27,7 +27,7 @@ const Soporte = {
           <div id="buscador-consultas" class="filtro-consultas"><label>Organización<input id="buscar-consulta" type="search" list="organizaciones-consulta" placeholder="Buscar por organización"></label><datalist id="organizaciones-consulta"></datalist></div><p id="explicacion-soporte" class="nota"></p>
           <div class="columnas-soporte">
             <div class="tarjeta lista-soporte">
-              <form id="form-consulta" hidden><h3>Nueva consulta</h3><label for="asunto-consulta">Asunto</label><input id="asunto-consulta" name="asunto" minlength="4" maxlength="150" required placeholder="Ej.: El llavero no envía mediciones"><label for="mensaje-consulta">Describe el problema</label><textarea id="mensaje-consulta" name="mensaje" rows="4" minlength="10" maxlength="4000" required placeholder="Qué ha pasado, cuándo y en qué dispositivo…"></textarea><button type="submit">Enviar consulta</button></form>
+              <form id="form-consulta" hidden><h3>Nueva consulta</h3><label for="asunto-consulta">Asunto</label><input id="asunto-consulta" name="asunto" minlength="4" maxlength="150" required placeholder="Ej.: El llavero no envía mediciones"><label for="mensaje-consulta">Describe el problema</label><textarea id="mensaje-consulta" name="mensaje" rows="4" minlength="10" maxlength="4000" required placeholder="Qué ha pasado, cuándo y en qué dispositivo…"></textarea><button type="submit">Crear consulta</button></form>
               <ul id="lista-hilos" class="lista-hilos" aria-live="polite"></ul>
             </div>
             <article id="detalle-hilo" class="tarjeta detalle-hilo" aria-live="polite"></article>
@@ -42,7 +42,13 @@ const Soporte = {
         elemento('filtro-soporte').hidden = !tecnico;
         elemento('buscador-consultas').hidden=false;
         elemento('buscar-consulta').addEventListener('input',()=>Soporte.cargar());
-        elemento('form-consulta').hidden = tecnico;
+        const formulario=elemento('form-consulta');
+        formulario.hidden=false;
+        const dialogo=document.createElement('dialog');dialogo.id='dialogo-consulta';dialogo.className='dialogo-consulta';dialogo.setAttribute('aria-label','Nueva consulta');
+        const cerrar=document.createElement('button');cerrar.type='button';cerrar.className='secundario';cerrar.textContent='Cancelar';cerrar.addEventListener('click',()=>dialogo.close());
+        formulario.append(cerrar);dialogo.append(formulario);contenedor.append(dialogo);
+        if(!tecnico){const crear=document.createElement('button');crear.type='button';crear.textContent='Nueva consulta';crear.addEventListener('click',()=>{dialogo.showModal();elemento('asunto-consulta').focus();});elemento('recargar-soporte').before(crear);}
+
         elemento('detalle-hilo').replaceChildren(parrafo('Selecciona una consulta para ver la conversación.', 'nota'));
         elemento('form-consulta').addEventListener('submit', Soporte.crearConsulta);
         elemento('recargar-soporte').addEventListener('click', Soporte.cargar);
@@ -127,7 +133,7 @@ const Soporte = {
             conversacion.className = 'conversacion';
             for (const m of mensajes) {
                 const burbuja = document.createElement('li');
-                burbuja.className = 'burbuja' + (m.es_tecnico ? ' tecnico' : '');
+                burbuja.className = 'burbuja' + (m.id_autor !== null && Number(m.id_autor) === Number(Sesion.usuario()?.id_usuario) ? ' propio' : '');
                 const autor = document.createElement('span');
                 autor.className = 'autor';
                 autor.textContent = `${m.autor} · ${Soporte.fechaCorta(m.creado_en)}`;
@@ -204,7 +210,8 @@ const Soporte = {
                 asunto: elemento('asunto-consulta').value, mensaje: elemento('mensaje-consulta').value,
             }));
             elemento('form-consulta').reset();
-            mensaje(datos.mensaje, false, 'aviso-form-consulta');
+            elemento('dialogo-consulta').close();
+            mensaje(datos.mensaje);
             await Soporte.cargar();
             await Soporte.abrir(datos.id_hilo);
         });

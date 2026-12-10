@@ -24,11 +24,13 @@ const PanelAdmin = {
         if(resumen){resumen.replaceChildren(...PanelAdmin.organizaciones.slice(0,7).map(o=>filaPanel([o.nombre,o.llaveros_contratados])));return;}
         if(!lista)return;lista.replaceChildren();
         for(const o of PanelAdmin.organizaciones.filter(o=>coincidePanel(elemento('buscar-admin').value,o.nombre))){
-            const acciones=document.createElement('div');acciones.className='acciones';
-            acciones.append(botonPanel('Editar',()=>PanelAdmin.editar(o)),botonPanel('Eliminar',()=>confirmarPanel('¿Eliminar organización?',`¿Quieres retirar ${o.nombre}? Sus cuentas perderán el acceso y se conservará su histórico.`,async()=>{
+            const acciones=document.createElement('div');acciones.className='acciones acciones-admin';
+            acciones.append(botonPanel(Number(o.cuenta_activa)?'Desactivar cuenta':'Reactivar cuenta',async()=>{const r=await conSesion(()=>logica.cambiarCuentaOrganizacion(Sesion.token(),{id_organizacion:o.id_organizacion,activo:!Number(o.cuenta_activa)}));await PanelAdmin.cargar();mensaje(r.mensaje);},'boton-estado'));
+            acciones.append(botonPanel('Editar',()=>PanelAdmin.editar(o)),botonPanel('Eliminar',()=>confirmarPanel('¿Eliminar organización?',`¿Eliminar definitivamente ${o.nombre}, sus cuentas, parques, llaveros, consultas, rutas y mediciones? Esta acción no se puede deshacer.`,async()=>{
                 const r=await conSesion(()=>logica.eliminarOrganizacion(Sesion.token(),{id_organizacion:o.id_organizacion}));await PanelAdmin.cargar();mensaje(r.mensaje);
             }),'peligro'));
-            lista.append(filaPanel([o.nombre,o.email_contacto,o.llaveros_contratados,o.estado==='activo'?'Activa':'Inactiva',acciones]));
+            const estado=document.createElement('span');estado.className='parque-badge'+(Number(o.cuenta_activa)?'':' inactivo');estado.textContent=Number(o.cuenta_activa)?'Activa':'Inactiva';
+            lista.append(filaPanel([o.nombre,o.email_contacto,o.llaveros_contratados,estado,acciones]));
         }
         elemento('aviso-listado').textContent=lista.childElementCount?`${lista.childElementCount} organizaciones`:'No hay organizaciones que coincidan con la búsqueda.';
     },
@@ -47,7 +49,7 @@ const PanelAdmin = {
     async consultas() {
         const {hilos}=await conSesion(()=>logica.listarHilos(Sesion.token()));
         for(const [id,datos] of [['consultas-pendientes',hilos.filter(h=>h.estado==='abierto').slice(0,3)],['consultas-ultimas',[...hilos].sort((a,b)=>b.actualizado_en.localeCompare(a.actualizado_en)).slice(0,3)]]){
-            const ul=elemento(id);ul.replaceChildren();for(const h of datos){const li=document.createElement('li'),a=document.createElement('a');a.href=url('/panel/admin/consultas')+'?consulta='+h.id_hilo;a.textContent=h.asunto;a.append(parrafo(h.organizacion_contacto,'subtitulo'));li.append(a);ul.append(li);}if(!datos.length)ul.append(parrafo('No hay consultas.','subtitulo'));
+            const ul=elemento(id);ul.replaceChildren();for(const h of datos){const li=document.createElement('li'),a=document.createElement('a');a.href=url('/panel/admin/consultas')+'?consulta='+h.id_hilo;a.className='hilo';li.className='consulta-inicio';const cabecera=document.createElement('span');cabecera.className='hilo-cabecera';const titulo=document.createElement('strong');titulo.textContent=h.asunto;cabecera.append(titulo,Soporte.chipEstado(h.estado));const meta=document.createElement('span');meta.className='hilo-meta';meta.textContent=`${h.nombre_contacto} · ${h.organizacion_contacto} · ${h.mensajes ?? 0} mensajes · ${Soporte.fechaCorta(h.actualizado_en)}`;a.append(cabecera,meta);li.append(a);ul.append(li);}if(!datos.length)ul.append(parrafo('No hay consultas.','subtitulo'));
         }
     }
 };

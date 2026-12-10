@@ -14,7 +14,7 @@ $titulo=['inicio'=>'Inicio','organizaciones'=>'Organizaciones','soporte'=>'Consu
 ?>
 <!doctype html><html lang="es"><head>
 <?php require dirname(__DIR__).'/compartido/cabecera.php'; ?>
-<script src="/panel/admin/inicio.js?v=20261209-6" defer></script>
+<script src="/panel/admin/inicio.js?v=20261210-5" defer></script>
 </head><body class="panel-abierto parque admin" data-vista="<?= $seccionSidebar ?>">
 <p id="cargando-admin" role="status">Comprobando la sesión…</p>
 <div id="panel-admin" class="parque-layout" hidden>
@@ -27,8 +27,8 @@ $titulo=['inicio'=>'Inicio','organizaciones'=>'Organizaciones','soporte'=>'Consu
 <section class="tarjeta"><h2>Organizaciones <span id="total-organizaciones"></span></h2><div class="tabla-parque"><table><thead><tr><th>Organización</th><th>Llaveros contratados</th></tr></thead><tbody id="organizaciones-resumen"></tbody></table></div><a href="/panel/admin/organizaciones">Ver organizaciones →</a></section>
 </div>
 <?php elseif($seccionSidebar==='organizaciones'): ?>
-<dl class="parque-metricas"><div class="tarjeta"><dt>Total de organizaciones</dt><dd id="total-organizaciones">—</dd></div><div class="tarjeta"><dt>Organizaciones activas</dt><dd id="organizaciones-activas">—</dd></div><div class="tarjeta"><dt>Llaveros contratados</dt><dd id="llaveros-contratados">—</dd></div></dl>
+<dl class="parque-metricas"><div class="tarjeta"><dt>Total de organizaciones</dt><dd id="total-organizaciones">—</dd></div><div class="tarjeta"><dt>Llaveros contratados</dt><dd id="llaveros-contratados">—</dd></div></dl>
 <section class="tarjeta"><div class="toolbar"><input id="buscar-admin" type="search" placeholder="Buscar organización por nombre" aria-label="Buscar organización por nombre"><button id="buscar-organizacion" class="secundario" aria-label="Buscar organización"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button><button id="crear-organizacion">+ Crear organización</button></div>
-<div class="tabla-parque"><table><thead><tr><th>Organización</th><th>Correo electrónico</th><th>Llaveros contratados</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="filas-admin"></tbody></table></div><p id="aviso-listado" role="status"></p></section>
+<div class="tabla-parque"><table><thead><tr><th>Organización</th><th>Correo electrónico</th><th>Llaveros contratados</th><th>Estado de la cuenta</th><th class="acciones-admin-titulo">Acciones</th></tr></thead><tbody id="filas-admin"></tbody></table></div><p id="aviso-listado" role="status"></p></section>
 <?php else: ?><section id="soporte"></section><?php endif; ?>
 </main></div></body></html>

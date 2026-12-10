@@ -18,5 +18,5 @@ pedir('GET','/admin/organizaciones',null,$token,200);
 pedir('GET','/admin/llaveros',null,$token,200);
 $altaRest=pedir('POST','/admin/organizaciones',array_replace($alta,['correo_responsable'=>"rest-$sufijo@example.org"]),$token,201);
 verificar(isset($altaRest['data']['id_organizacion']),'REST devuelve ID de organización');
-$bloqueo=pedir('POST','/admin/llaveros',array_replace($ll,['id_llavero'=>'REST-'.$sufijo,'identificador_ble'=>'RESTBLE-'.$sufijo,'id_organizacion'=>$altaRest['data']['id_organizacion']]),$token,409);
-verificar(($bloqueo['error']['codigo']??'')==='LIMITE_CONTRATADO','REST impide superar un pack ya registrado');
+$bloqueo=pedir('POST','/admin/llaveros',array_replace($ll,['id_llavero'=>'REST-'.$sufijo,'identificador_ble'=>'RESTBLE-'.$sufijo,'id_organizacion'=>$altaRest['data']['id_organizacion']]),$token,201);
+verificar(isset($bloqueo['data']['mensaje']),'REST registra el dispositivo dentro del contrato');

@@ -30,11 +30,12 @@ final class LogicaNegocio
         $id = $this->idOrganizacionDelResponsable($usuario);
         $organizacion = $this->consulta('SELECT nombre, llaveros_contratados FROM ORGANIZACIONES WHERE id_organizacion = ?', [$id])->fetch();
         $parques = $this->consulta('SELECT p.id_parque, p.nombre, p.ubicacion, p.cupo_llaveros,
-            (SELECT COUNT(*) FROM LLAVEROS l WHERE l.id_parque = p.id_parque AND l.id_organizacion = p.id_organizacion) AS asignados
+            (SELECT COUNT(*) FROM LLAVEROS l WHERE l.id_parque = p.id_parque AND l.id_organizacion = p.id_organizacion) AS asignados,
+            (SELECT COUNT(*) FROM LLAVEROS l WHERE l.id_parque=p.id_parque AND l.id_organizacion=p.id_organizacion AND l.id_usuario IS NOT NULL) AS vinculados
             FROM PARQUES p WHERE p.id_organizacion = ? ORDER BY p.nombre, p.id_parque', [$id])->fetchAll();
         $distribuidos = 0;
         foreach ($parques as &$parque) {
-            foreach (['id_parque', 'cupo_llaveros', 'asignados'] as $campo) $parque[$campo] = (int)$parque[$campo];
+            foreach (['id_parque', 'cupo_llaveros', 'asignados', 'vinculados'] as $campo) $parque[$campo] = (int)$parque[$campo];
             $parque['disponibles'] = $parque['cupo_llaveros'] - $parque['asignados'];
             $distribuidos += $parque['cupo_llaveros'];
         }
@@ -203,13 +204,12 @@ final class LogicaNegocio
     public function organizacionesAdmin(array $usuario): array
     {
         $this->exigirRol($usuario, 'proveedor');
-        $filas = $this->consulta('SELECT o.*, COUNT(l.id_llavero) AS llaveros_registrados
+        $filas = $this->consulta('SELECT o.*, (SELECT MIN(u.activo) FROM USUARIOS u JOIN ROLES r USING(id_rol) WHERE u.id_organizacion=o.id_organizacion AND r.codigo="organizacion") AS cuenta_activa, COUNT(l.id_llavero) AS llaveros_registrados
             FROM ORGANIZACIONES o LEFT JOIN LLAVEROS l ON l.id_organizacion = o.id_organizacion
-            WHERE o.estado <> \'eliminado\' GROUP BY o.id_organizacion ORDER BY o.nombre, o.id_organizacion')->fetchAll();
-        $resumen = ['organizaciones' => count($filas), 'activas' => 0, 'contratados' => 0, 'registrados' => 0];
+            GROUP BY o.id_organizacion ORDER BY o.nombre, o.id_organizacion')->fetchAll();
+        $resumen = ['organizaciones' => count($filas), 'contratados' => 0, 'registrados' => 0];
         foreach ($filas as &$fila) {
             foreach (['id_organizacion', 'llaveros_contratados', 'llaveros_registrados'] as $campo) $fila[$campo] = (int)$fila[$campo];
-            $resumen['activas'] += $fila['estado'] === 'activo' ? 1 : 0;
             $resumen['contratados'] += $fila['llaveros_contratados'];
             $resumen['registrados'] += $fila['llaveros_registrados'];
         }
@@ -248,7 +248,7 @@ final class LogicaNegocio
         try {
             $this->consulta('INSERT INTO ORGANIZACIONES(nombre,email_contacto,llaveros_contratados) VALUES (?,?,?)',[$nombre,$contacto,$limite]);
             $id=(int)$this->db->lastInsertId();
-            $this->completarInventario($id,$limite);
+
             $this->consulta("INSERT INTO USUARIOS(nombre,email,id_rol,id_organizacion) VALUES (?,?,(SELECT id_rol FROM ROLES WHERE codigo='organizacion'),?)",[$responsable,$correo,$id]);
             $idUsuario=(int)$this->db->lastInsertId();
             $this->prepararEnlace(['id_usuario'=>$idUsuario,'email'=>$correo],'alta');
@@ -397,7 +397,7 @@ final class LogicaNegocio
         }
         $this->db->beginTransaction();
         try {
-            $usuario = $this->consulta('SELECT u.*, r.codigo AS rol, o.estado AS estado_organizacion FROM USUARIOS u
+            $usuario = $this->consulta('SELECT u.*, r.codigo AS rol, o.id_organizacion AS organizacion_existente FROM USUARIOS u
                 JOIN ROLES r ON r.id_rol = u.id_rol
                 LEFT JOIN ORGANIZACIONES o ON o.id_organizacion = u.id_organizacion
                 WHERE u.email = ? FOR UPDATE', [$correo])->fetch();
@@ -409,7 +409,7 @@ final class LogicaNegocio
                 throw new ErrorDominio('CUENTA_NO_EXISTE', 'No existe ninguna cuenta con ese correo. Revisa que esté bien escrito.',
                     ['correo' => 'No hay ninguna cuenta con este correo.']);
             }
-            if (!(bool)$usuario['activo'] || ($usuario['id_organizacion'] !== null && $usuario['estado_organizacion'] !== 'activo')) {
+            if (!(bool)$usuario['activo'] || ($usuario['id_organizacion'] !== null && $usuario['organizacion_existente'] === null)) {
                 throw new ErrorDominio('CUENTA_DESACTIVADA', 'Esta cuenta está desactivada. Contacta con el responsable de tu parque.');
             }
             if (!$usuario['password_hash'] || !$valida) {
@@ -448,7 +448,7 @@ final class LogicaNegocio
             JOIN ROLES r ON r.id_rol = u.id_rol
             LEFT JOIN ORGANIZACIONES o ON o.id_organizacion = u.id_organizacion
             WHERE s.token_hash = ? AND s.expira_en > UTC_TIMESTAMP(3) AND u.activo = 1
-            AND (u.id_organizacion IS NULL OR o.estado = ?)', [hash('sha256', $token), 'activo'])->fetch();
+            AND (u.id_organizacion IS NULL OR o.id_organizacion IS NOT NULL)', [hash('sha256', $token)])->fetch();
         if (!$usuario) {
             throw new ErrorDominio('SESION_INVALIDA', 'Inicia sesión de nuevo.');
         }
@@ -1039,7 +1039,7 @@ final class LogicaNegocio
             $usuario = $this->consulta('SELECT u.* FROM USUARIOS u
                 LEFT JOIN ORGANIZACIONES o ON o.id_organizacion = u.id_organizacion
                 WHERE u.email = ? AND u.activo = 1
-                AND (u.id_organizacion IS NULL OR o.estado = ?) FOR UPDATE', [$correo, 'activo'])->fetch();
+                AND (u.id_organizacion IS NULL OR o.id_organizacion IS NOT NULL) FOR UPDATE', [$correo])->fetch();
             // Una dirección válida recibe la misma respuesta, exista o no una cuenta activa.
             if ($usuario) {
                 $this->prepararEnlace($usuario, 'recuperacion');
@@ -1109,7 +1109,7 @@ final class LogicaNegocio
             $usuario = $this->consulta('SELECT u.* FROM USUARIOS u
                 LEFT JOIN ORGANIZACIONES o ON o.id_organizacion = u.id_organizacion
                 WHERE u.id_usuario = ? AND u.activo = 1
-                AND (u.id_organizacion IS NULL OR o.estado = ?) FOR UPDATE', [$referencia['id_usuario'] ?? 0, 'activo'])->fetch();
+                AND (u.id_organizacion IS NULL OR o.id_organizacion IS NOT NULL) FOR UPDATE', [$referencia['id_usuario'] ?? 0])->fetch();
             $token = $this->consulta('SELECT * FROM TOKENS_ACCESO WHERE token_hash = ?
                 AND usado_en IS NULL AND expira_en > UTC_TIMESTAMP(3) FOR UPDATE', [$hash])->fetch();
             if (!$usuario || !$token) {
@@ -1230,11 +1230,11 @@ final class LogicaNegocio
     public function verHilo(array $usuario, int $id): array
     {
         $hilo = $this->hiloAccesible($usuario, $id);
-        $mensajes = $this->consulta('SELECT m.id_mensaje, m.es_tecnico, m.texto, m.creado_en, u.nombre AS autor
+        $mensajes = $this->consulta('SELECT m.id_mensaje, m.id_autor, m.es_tecnico, m.texto, m.creado_en, u.nombre AS autor
             FROM SOPORTE_MENSAJES m LEFT JOIN USUARIOS u ON u.id_usuario = m.id_autor
             WHERE m.id_hilo = ? ORDER BY m.id_mensaje', [$id])->fetchAll();
         return ['hilo' => $this->hiloPublico($hilo), 'mensajes' => array_map(fn(array $m): array => [
-            'id_mensaje' => (int)$m['id_mensaje'], 'es_tecnico' => (bool)$m['es_tecnico'], 'texto' => $m['texto'],
+            'id_autor' => $m['id_autor'] === null ? null : (int)$m['id_autor'], 'id_mensaje' => (int)$m['id_mensaje'], 'es_tecnico' => (bool)$m['es_tecnico'], 'texto' => $m['texto'],
             'autor' => $m['es_tecnico'] ? 'Soporte OZORA' : ($m['autor'] ?? $hilo['nombre_contacto']),
             'creado_en' => fechaJson($m['creado_en'])], $mensajes)];
     }

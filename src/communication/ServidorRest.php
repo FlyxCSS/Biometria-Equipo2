@@ -69,6 +69,7 @@ function atenderApi(): never
         $ruta = rutaPeticionAplicacion();
         $metodo = $_SERVER['REQUEST_METHOD'];
         $rutas = [
+            '/api/v1/admin/organizaciones/cuenta' => ['POST'],
             '/api/v1/admin/organizaciones/editar' => ['POST'],
             '/api/v1/admin/organizaciones/eliminar' => ['POST'],
             '/api/v1/organizacion/jefes-parque/editar' => ['POST'],
@@ -169,7 +170,9 @@ function atenderApi(): never
                 && !in_array($ruta, ['/api/v1/sesiones/actual', '/api/v1/usuarios/actual/contrasena'], true)) {
                 throw new ErrorApi(403, 'CAMBIO_CONTRASENA_REQUERIDO', 'Debes cambiar la contraseña inicial antes de continuar.');
             }
-            if ($ruta === '/api/v1/admin/organizaciones/editar') {
+            if ($ruta === '/api/v1/admin/organizaciones/cuenta') {
+                $resultado=$logica->cambiarCuentaOrganizacion($usuario,$datos);
+            } elseif ($ruta === '/api/v1/admin/organizaciones/editar') {
                 $resultado=$logica->actualizarOrganizacion($usuario, $datos);
             } elseif ($ruta === '/api/v1/admin/organizaciones/eliminar') {
                 $resultado=$logica->eliminarOrganizacion($usuario, $datos);

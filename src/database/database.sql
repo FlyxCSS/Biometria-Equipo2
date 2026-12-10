@@ -13,7 +13,6 @@ CREATE TABLE ORGANIZACIONES (
     nombre VARCHAR(100) NOT NULL,
     llaveros_contratados INT NOT NULL,
     email_contacto VARCHAR(100) NOT NULL,
-    estado VARCHAR(20) NOT NULL DEFAULT 'activo',
     CHECK (llaveros_contratados >= 0)
 ) ENGINE=InnoDB;
 

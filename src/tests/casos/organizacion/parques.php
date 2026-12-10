@@ -11,13 +11,13 @@
 $parque = $logica->crearParqueOrganizacion($primera, ['nombre' => 'Uno', 'ubicacion' => 'Valencia', 'id_organizacion' => $segunda['id_organizacion']])['id_parque'];
 $otro = $logica->crearParqueOrganizacion($primera, ['nombre' => 'Dos', 'ubicacion' => 'Pego'])['id_parque'];
 $ajeno = $logica->crearParqueOrganizacion($segunda, ['nombre' => 'Ajeno', 'ubicacion' => 'Otra'])['id_parque'];
-$temporal = $logica->crearParqueOrganizacion($primera, ['nombre' => 'Temporal', 'ubicacion' => 'Pego', 'cupo_llaveros' => 3])['id_parque'];
-comprobar($logica->parquesOrganizacion($primera)['disponibles'] === 2);
+$temporal = $logica->crearParqueOrganizacion($primera, ['nombre' => 'Temporal', 'ubicacion' => 'Pego', 'cupo_llaveros' => 0])['id_parque'];
+comprobar($logica->parquesOrganizacion($primera)['disponibles'] === 5);
 rechaza('LIMITE_CONTRATADO', fn() => $logica->crearParqueOrganizacion($primera,
-    ['nombre' => 'Exceso', 'ubicacion' => 'Pego', 'cupo_llaveros' => 3]));
-$logica->actualizarParqueOrganizacion($primera, ['id_parque' => $temporal, 'nombre' => 'Editado', 'ubicacion' => 'Gandia', 'cupo_llaveros' => 4]);
+    ['nombre' => 'Exceso', 'ubicacion' => 'Pego', 'cupo_llaveros' => 6]));
+$logica->actualizarParqueOrganizacion($primera, ['id_parque' => $temporal, 'nombre' => 'Editado', 'ubicacion' => 'Gandia', 'cupo_llaveros' => 0]);
 $editado = array_column($logica->parquesOrganizacion($primera)['parques'], null, 'id_parque')[$temporal];
-comprobar($editado['nombre'] === 'Editado' && $editado['ubicacion'] === 'Gandia' && $editado['cupo_llaveros'] === 4);
+comprobar($editado['nombre'] === 'Editado' && $editado['ubicacion'] === 'Gandia' && $editado['cupo_llaveros'] === 0);
 rechaza('PARQUE_NO_DISPONIBLE', fn() => $logica->eliminarParqueOrganizacion($segunda, ['id_parque' => $temporal]));
 $logica->eliminarParqueOrganizacion($primera, ['id_parque' => $temporal]);
 comprobar($logica->parquesOrganizacion($primera)['disponibles'] === 5);

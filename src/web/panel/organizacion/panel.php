@@ -15,8 +15,8 @@ $titulo=['inicio'=>'Inicio','parques'=>'Parques','jefes-parque'=>'Jefes de parqu
 ?>
 <!doctype html><html lang="es"><head>
 <?php require dirname(__DIR__).'/compartido/cabecera.php'; ?>
-<script src="/panel/compartido/exportaciones.js?v=20261209-6" defer></script>
-<script src="/panel/organizacion/inicio.js?v=20261209-6" defer></script>
+<script src="/panel/compartido/exportaciones.js?v=20261210-5" defer></script>
+<script src="/panel/organizacion/inicio.js?v=20261210-5" defer></script>
 </head><body class="panel-abierto parque organizacion" data-vista="<?= $vistaOrganizacion ?>">
 <p id="cargando-organizacion" role="status">Comprobando la sesión…</p>
 <div id="panel-organizacion" class="parque-layout" hidden>
@@ -32,7 +32,7 @@ $titulo=['inicio'=>'Inicio','parques'=>'Parques','jefes-parque'=>'Jefes de parqu
 <section class="tarjeta"><div class="toolbar"><input id="buscar-organizacion" type="search" placeholder="Buscar por nombre" aria-label="Buscar por nombre"><button id="buscar-registros" class="secundario" aria-label="Buscar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button>
 <?php if($vistaOrganizacion==='guardabosques'): ?><select id="filtrar-parque" aria-label="Filtrar por parque"><option value="">Todos los parques</option></select><?php else: ?><button id="crear-registro">+ <?= $vistaOrganizacion==='parques'?'Crear parque':'Crear jefe de parque' ?></button><?php endif; ?>
 </div><div class="tabla-parque"><table><thead><tr>
-<?php foreach($vistaOrganizacion==='parques'?['Parque','Ubicación','Cupo de llaveros','Asignados','Acciones']:($vistaOrganizacion==='guardabosques'?['Nombre','Correo','Parque','Estado']:['Nombre','Correo','Parque','Estado','Acciones']) as $col): ?><th><?= $col ?></th><?php endforeach; ?>
+<?php foreach($vistaOrganizacion==='parques'?['Parque','Ubicación','Cupo de llaveros','Vinculados','Acciones']:($vistaOrganizacion==='guardabosques'?['Nombre','Correo','Parque','Estado']:['Nombre','Correo','Parque','Estado','Acciones']) as $col): ?><th><?= $col ?></th><?php endforeach; ?>
 </tr></thead><tbody id="filas-organizacion"></tbody></table></div><p id="aviso-organizacion"></p></section>
 <?php elseif($vistaOrganizacion==='mediciones'): ?><section id="seccion-estadisticas"></section>
 <?php else: ?><section id="soporte"></section><?php endif; ?>

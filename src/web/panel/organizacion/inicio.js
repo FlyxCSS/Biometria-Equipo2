@@ -26,10 +26,11 @@ const PanelOrganizacion = {
         const parques=PanelOrganizacion.vista==='parques',q=elemento('buscar-organizacion').value;
         const datos=parques?PanelOrganizacion.resumen.parques:PanelOrganizacion.personas;
         for(const d of datos.filter(d=>coincidePanel(q,d.nombre)&&(!elemento('filtrar-parque')?.value||String(d.id_parque)===elemento('filtrar-parque').value))){
-            const valores=parques?[d.nombre,d.ubicacion,d.cupo_llaveros,d.asignados]:[d.nombre,d.email,d.parque,(()=>{const estado=document.createElement('span');estado.className='parque-badge'+(Number(d.activo)?'':' inactivo');estado.textContent=Number(d.activo)?'Activo':'Inactivo';return estado;})()];
+            const valores=parques?[d.nombre,d.ubicacion,d.cupo_llaveros,d.vinculados]:[d.nombre,d.email,d.parque,(()=>{const estado=document.createElement('span');estado.className='parque-badge'+(Number(d.activo)?'':' inactivo');estado.textContent=Number(d.activo)?'Activo':'Inactivo';return estado;})()];
             if(PanelOrganizacion.vista!=='guardabosques'){
                 const acciones=document.createElement('div');acciones.className='acciones';
-                acciones.append(botonPanel('Editar',()=>parques?PanelOrganizacion.editarParque(d):PanelOrganizacion.editarJefe(d)),botonPanel('Eliminar',()=>confirmarPanel('¿Eliminar '+(parques?'parque':'jefe de parque')+'?',`¿Quieres eliminar ${d.nombre}? ${parques?'Si tiene recursos o histórico asociado, el servidor impedirá eliminarlo.':'Se retirará del listado y perderá el acceso; se conservará su histórico.'}`,async()=>{
+                if(!parques)acciones.append(botonPanel(Number(d.activo)?'Desactivar':'Reactivar',async()=>{const r=await conSesion(()=>logica.actualizarJefeParqueOrganizacion(Sesion.token(),{id_usuario:Number(d.id_usuario),nombre:d.nombre,correo:d.email,id_parque:Number(d.id_parque),activo:!Number(d.activo)}));await PanelOrganizacion.cargar();mensaje(r.mensaje);},'boton-estado'));
+                acciones.append(botonPanel('Editar',()=>parques?PanelOrganizacion.editarParque(d):PanelOrganizacion.editarJefe(d)),botonPanel('Eliminar',()=>confirmarPanel('¿Eliminar '+(parques?'parque':'jefe de parque')+'?',`¿Quieres eliminar ${d.nombre}? ${parques?'Si tiene recursos o histórico asociado, el servidor impedirá eliminarlo.':'Se eliminará definitivamente su cuenta y sus datos asociados. Esta acción no se puede deshacer.'}`,async()=>{
                     const r=await conSesion(()=>parques?logica.eliminarParqueOrganizacion(Sesion.token(),{id_parque:Number(d.id_parque)}):logica.eliminarJefeParqueOrganizacion(Sesion.token(),{id_usuario:Number(d.id_usuario)}));await PanelOrganizacion.cargar();mensaje(r.mensaje);
                 }),'peligro'));valores.push(acciones);
             }
@@ -70,7 +71,7 @@ const PanelOrganizacion = {
             const n=elemento(id);n.replaceChildren();if(!p){n.textContent='Sin datos';continue;}
             const titulo=document.createElement('strong');titulo.textContent=p.nombre;
             const valor=document.createElement('span');valor.textContent=Number(p.media).toLocaleString('es-ES',{maximumFractionDigits:2})+' ppb · Media';
-            const estado=document.createElement('strong'),nivel=nivelOzono(Number(p.media));estado.textContent=nivel==='buena'?'Buena':nivel==='moderada'?'Media':'Mala';estado.className='calidad-'+nivel;
+            const estado=document.createElement('strong'),nivel=nivelOzono(Number(p.media));estado.textContent=nivel==='buena'?'Buena':nivel==='moderada'?'Media':'Mala';estado.className='calidad-chip calidad-'+nivel;
             n.append(titulo,valor,estado);
         }
         const dias=[];for(let i=6;i>=0;i--){const d=new Date();d.setUTCDate(d.getUTCDate()-i);const dia=d.toISOString().slice(0,10);dias.push({dia,media:ambiental.semana.find(p=>p.dia===dia)?.media??null});}

@@ -130,3 +130,43 @@ body:has(.mapa-expandido) .parque-mapa {isolation:auto!important;overflow:visibl
 #mejor-parque>strong:first-child,#peor-parque>strong:first-child {grid-column:1;grid-row:1;}
 #mejor-parque>span,#peor-parque>span {grid-column:1;grid-row:2;}
 #mejor-parque>strong:last-child,#peor-parque>strong:last-child {grid-column:2;grid-row:1/3;align-self:center;justify-self:end;padding-left:16px;}
+
+/* Formularios coherentes, estados legibles y conversación del usuario actual. */
+body .panel input:not([type=range]):not([type=checkbox]):not([type=radio]),body .panel select,body .panel textarea,
+.parque-buscar,.filtro-consultas input { background:#fbfcfb;border:1px solid #cddacf;border-radius:12px;padding:14px 16px;color:#193e32;font:inherit;box-sizing:border-box; }
+.toolbar input[type=search],.parque-buscar{width:clamp(280px,32vw,520px);max-width:100%;}
+.filtro-consultas label{display:flex;flex-direction:column;gap:10px;}
+.filtro-consultas input{width:min(440px,100%);}
+.soporte .estado-abierto{background:#ffdfb5;color:#8a4200;}
+.soporte .estado-respondido{background:#fff1b0;color:#786000;}
+.soporte .estado-cerrado{background:#d2f0de;color:#006b40;}
+.conversacion .burbuja{margin-left:0;margin-right:auto;max-width:88%;}
+.conversacion .burbuja.propio{margin-left:auto;margin-right:0;background:#e0eee4;border-color:#b4d7bf;}
+.dialogo-consulta{width:min(560px,calc(100vw - 40px));max-height:85vh;overflow:auto;border:1px solid #d5dfd5;border-radius:24px;padding:28px;color:#193e32;}
+.dialogo-consulta::backdrop{background:#102e24a6;}
+.dialogo-consulta form{display:flex;flex-direction:column;gap:16px;}
+.calidad-chip{border-radius:999px;padding:8px 16px;white-space:nowrap;}
+.calidad-chip.calidad-buena{background:#d2f0de;color:#006b40;}
+.calidad-chip.calidad-moderada{background:#fff1b0;color:#956000;}
+.calidad-chip.calidad-mala{background:#fbdde0;color:#b21932;}
+.parque-texto-boton,.boton-estado{background:#285541!important;color:white!important;border-color:#285541!important;}
+.consulta-inicio .hilo{display:block;text-decoration:none;box-sizing:border-box;width:100%;}
+.consulta-inicio .hilo-meta{display:block;margin-top:8px;}
+
+.panel-abierto main input:not([type=range]):not([type=checkbox]):not([type=radio]),.panel-abierto main select,.panel-abierto main textarea{background:#fbfcfb;border:1px solid #cddacf;border-radius:12px;padding:14px 16px;color:#193e32;font:inherit;box-sizing:border-box;}
+.panel-abierto main .parque-buscar{width:clamp(300px,32vw,520px);max-width:100%;border-radius:12px;}
+.panel-abierto .parque-metricas{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));}
+.estado-abierto{background:#ffdfb5!important;color:#8a4200!important;}.estado-respondido{background:#fff1b0!important;color:#786000!important;}.estado-cerrado{background:#d2f0de!important;color:#006b40!important;}
+
+.conversacion .burbuja.propio{justify-self:end;border-radius:.9rem .9rem .2rem .9rem;}
+
+.panel-abierto .parque-layout>main::-webkit-scrollbar{width:12px;background:transparent;}
+.panel-abierto .parque-layout>main::-webkit-scrollbar-track{background:transparent;margin-block:24px;}
+.panel-abierto .parque-layout>main::-webkit-scrollbar-thumb{background:#98a397;border:3px solid #faf9f5;border-radius:20px;}
+.panel-abierto .parque-layout>main::-webkit-scrollbar-button{display:none;width:0;height:0;}
+.panel-abierto .consulta-inicio a.hilo{background:#f4f8f2;border:1px solid #cfddcd;border-radius:14px;padding:16px;box-shadow:none;}
+.panel-abierto .consulta-inicio a.hilo:hover{background:#e5eee0;border-color:#78947d;}
+
+.panel-abierto .acciones-admin{display:flex;justify-content:flex-end;flex-wrap:nowrap;gap:8px;}.panel-abierto .acciones-admin-titulo{text-align:right;}.panel-abierto .acciones-admin button{white-space:nowrap;}
+
+.parque-badge.vinculado{background:#dbeafe;color:#1e40af;}

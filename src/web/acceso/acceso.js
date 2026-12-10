@@ -137,6 +137,6 @@ function mostrarContrasenaEstablecida(rol) {
     const destino=elemento('restablecer');destino.replaceChildren();
     const titulo=document.createElement('h1');titulo.textContent='Contraseña establecida';
     const texto=parrafo(rol==='trabajador'?'Ya puedes iniciar sesión en la aplicación móvil SENDA con tu correo y la contraseña que acabas de establecer.':'Ya puedes volver al inicio de sesión y acceder con tu nueva contraseña.');
-    const enlace=document.createElement('a');enlace.href=url('/acceso');enlace.className='parque-boton';enlace.textContent='Ir al inicio de sesión';
+    const enlace=document.createElement('a');enlace.href=url('/acceso');enlace.className='volver-acceso-boton';enlace.textContent='Ir al inicio de sesión';
     destino.append(titulo,texto,enlace);mensaje('La contraseña se ha establecido correctamente.');
 }

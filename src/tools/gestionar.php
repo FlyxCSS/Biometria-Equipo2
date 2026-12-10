@@ -49,6 +49,7 @@ function actualizarPaneles(PDO $db): void {
     $db->exec('ALTER TABLE LLAVEROS MODIFY id_parque INT NULL');
     if (!$db->query("SHOW COLUMNS FROM USUARIOS LIKE 'eliminado_en'")->fetch()) $db->exec('ALTER TABLE USUARIOS ADD COLUMN eliminado_en DATETIME(3) NULL');
     $db->exec(file_get_contents(dirname(__DIR__) . '/database/migrations/008_paneles_rutas.sql'));
+    if ($db->query("SHOW COLUMNS FROM ORGANIZACIONES LIKE 'estado'")->fetch()) $db->exec('ALTER TABLE ORGANIZACIONES DROP COLUMN estado');
     echo "Paneles y rutas preparados.\n";
 }
 

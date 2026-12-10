@@ -13,7 +13,7 @@ require __DIR__.'/apoyo/Mysql.php';
 $suite=new Pruebas('Gestión y rutas de los paneles');$contexto=[];
 $suite->caso('Preparación: MySQL local',function()use(&$contexto):void{$contexto=entornoMysql();});
 if(!isset($contexto['db']))$suite->terminar();
-foreach(['administracion'=>'Organizaciones: edición y archivo sin pérdida del histórico','organizacion'=>'Jefes: reasignación, baja lógica y separación de organizaciones','rutas'=>'Rutas: GPS, idempotencia, consultas y ámbito del parque'] as $archivo=>$titulo){
+foreach(['administracion'=>'Organizaciones: edición, desactivación y borrado definitivo','organizacion'=>'Jefes: reasignación, borrado definitivo y separación de organizaciones','rutas'=>'Rutas: GPS, idempotencia, consultas y ámbito del parque'] as $archivo=>$titulo){
     $suite->caso($titulo,function()use(&$contexto,$archivo):void{ejecutarCaso(__DIR__.'/casos/paneles/'.$archivo.'.php',$contexto);});
 }
 $suite->terminar();

@@ -15,6 +15,6 @@ pedir('GET', '/sesiones/actual', null, $tokens['jefe'], 401);
 pedir('PUT', '/mediciones', null, '', 405);
 pedir('GET', '/no-existe', null, '', 404);
 
-sql('UPDATE ORGANIZACIONES SET estado = ? WHERE id_organizacion = ?', ['inactivo', $otraOrganizacion]);
+sql('UPDATE USUARIOS SET activo=0 WHERE id_usuario=?', [$cuentas['jefeOtro']['id']]);
 pedir('GET', '/sesiones/actual', null, $tokens['jefeOtro'], 401);
 pedir('POST', '/sesiones', ['correo' => $cuentas['jefeOtro']['correo'], 'contrasena' => $password], '', 403);

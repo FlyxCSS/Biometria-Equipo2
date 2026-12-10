@@ -19,7 +19,7 @@ $menuSidebar = [
 $seccionSidebar = $vistaParque === 'actividad' ? 'llaveros' : ($vistaParque==='rutas'?'historial':$vistaParque);
 $tituloParque = [
     'inicio' => 'Panel del parque', 'mapa' => 'Estadísticas', 'rutas'=>'Rutas', 'historial' => 'Historial de mediciones',
-    'trabajadores' => 'Trabajadores', 'llaveros' => 'Llaveros', 'actividad' => 'Llaveros', 'soporte' => 'Soporte técnico',
+    'trabajadores' => 'Trabajadores', 'llaveros' => 'Llaveros', 'actividad' => 'Llaveros', 'soporte' => 'Consultas',
 ][$vistaParque];
 $metricasParque = [
     'inicio' => [['ozono', 'Última medición de O₃'], ['asignacion', 'Llaveros asignados'], ['trabajadores', 'Trabajadores']],
@@ -34,28 +34,28 @@ $metricasParque = [
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SENDA · <?= $tituloParque ?></title>
-  <link rel="icon" href="/assets/favicon-senda.ico" sizes="any">
-  <link rel="icon" href="/assets/favicon-senda.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/favicon-senda.ico?v=20261210-6" sizes="any">
+  <link rel="icon" href="/assets/favicon-senda.svg?v=20261210-6" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon-senda.png">
-  <link rel="stylesheet" href="/panel/compartido/estilos.css?v=20261210-1">
-  <link rel="stylesheet" href="/panel/jefe-parque/panel.css?v=20261210-1">
+  <link rel="stylesheet" href="/panel/compartido/estilos.css?v=20261210-6">
+  <link rel="stylesheet" href="/panel/jefe-parque/panel.css?v=20261210-6">
   <?php if (in_array($vistaParque, ['inicio', 'mapa', 'rutas'], true)): ?>
   <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="/panel/compartido/mediciones/mapa.css?v=20261210-1">
+  <link rel="stylesheet" href="/panel/compartido/mediciones/mapa.css?v=20261210-6">
   <script src="/vendor/leaflet/leaflet.js" defer></script>
   <?php endif; ?>
-  <script src="/js/LogicaFake.js?v=20261210-1" defer></script>
-  <script src="/panel/compartido/comun.js?v=20261210-1" defer></script>
-  <script src="/panel/compartido/navegacion/sesion.js?v=20261210-1" defer></script>
-  <script src="/panel/compartido/mediciones/mediciones.js?v=20261210-1" defer></script>
-  <script src="/panel/compartido/soporte/soporte.js?v=20261210-1" defer></script>
-  <script src="/panel/compartido/asistente/asistente.js?v=20261210-1" defer></script>
-  <script src="/panel/jefe-parque/mediciones/mediciones.js?v=20261210-1" defer></script>
-  <script src="/panel/jefe-parque/trabajadores/trabajadores.js?v=20261210-1" defer></script>
-  <script src="/panel/jefe-parque/llaveros/llaveros.js?v=20261210-1" defer></script>
-  <script src="/panel/jefe-parque/inicio.js?v=20261210-1" defer></script>
-  <link rel="stylesheet" href="/panel/compartido/estructura.css?v=20261210-1">
-<script src="/panel/compartido/estadisticas.js?v=20261210-1" defer></script><script src="/panel/compartido/exportaciones.js?v=20261210-1" defer></script><script src="/panel/jefe-parque/rutas/rutas.js?v=20261210-1" defer></script>
+  <script src="/js/LogicaFake.js?v=20261210-6" defer></script>
+  <script src="/panel/compartido/comun.js?v=20261210-6" defer></script>
+  <script src="/panel/compartido/navegacion/sesion.js?v=20261210-6" defer></script>
+  <script src="/panel/compartido/mediciones/mediciones.js?v=20261210-6" defer></script>
+  <script src="/panel/compartido/soporte/soporte.js?v=20261210-6" defer></script>
+  <script src="/panel/compartido/asistente/asistente.js?v=20261210-6" defer></script>
+  <script src="/panel/jefe-parque/mediciones/mediciones.js?v=20261210-6" defer></script>
+  <script src="/panel/jefe-parque/trabajadores/trabajadores.js?v=20261210-6" defer></script>
+  <script src="/panel/jefe-parque/llaveros/llaveros.js?v=20261210-6" defer></script>
+  <script src="/panel/jefe-parque/inicio.js?v=20261210-6" defer></script>
+  <link rel="stylesheet" href="/panel/compartido/estructura.css?v=20261210-6">
+<script src="/panel/compartido/estadisticas.js?v=20261210-6" defer></script><script src="/panel/compartido/exportaciones.js?v=20261210-6" defer></script><script src="/panel/jefe-parque/rutas/rutas.js?v=20261210-6" defer></script>
 </head>
 <body class="panel-abierto parque" data-vista="<?= $vistaParque ?>">
   <p id="cargando-parque" role="status">Comprobando la sesión…</p>
@@ -142,7 +142,7 @@ $metricasParque = [
         <?php endif; ?>
       </div>
       <div class="tabla-parque"><table aria-label="Llaveros del parque">
-        <thead><tr><th scope="col">Identificador</th><th scope="col">Trabajador asignado</th>
+        <thead><tr><th scope="col">Identificador</th><th scope="col">Trabajador vinculado</th>
         <?php if ($vistaParque === 'actividad'): ?>
         <th scope="col">Última recepción</th><th scope="col">Último valor</th><th scope="col">Actividad</th>
         <?php else: ?>

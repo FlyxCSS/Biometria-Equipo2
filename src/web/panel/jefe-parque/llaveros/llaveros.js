@@ -66,7 +66,7 @@ const LlaverosParque = {
         for (const sensor of sensores) {
             const llave = sensor.identificador_ble || sensor.id_llavero;
             if (!(llave + ' ' + sensor.id_llavero + ' ' + (sensor.trabajador || '')).toLocaleLowerCase('es-ES').includes(consulta)) continue;
-            const trabajador = sensor.trabajador || 'Sin asignar';
+            const trabajador = sensor.trabajador || 'Sin vincular';
             const recepcion = sensor.ultima_recepcion ? new Date(sensor.ultima_recepcion) : null;
             const fecha = recepcion ? fechaParque.format(recepcion) : '—';
             const valor = sensor.ultimo_valor == null ? '—' : valorParque(sensor.ultimo_valor, sensor.unidad)
@@ -80,12 +80,12 @@ const LlaverosParque = {
                 continue;
             }
             const asignado = sensor.id_usuario !== null;
-            const estado = !sensor.activo ? 'Inactivo' : asignado ? 'Asignado' : 'Disponible';
-            const celdas = [llave, trabajador, chapaParque(estado, sensor.activo ? '' : 'inactivo'),
+            const estado = !sensor.activo ? 'Inactivo' : asignado ? 'Vinculado' : 'Disponible';
+            const celdas = [llave, trabajador, chapaParque(estado, !sensor.activo ? 'inactivo' : asignado ? 'vinculado' : ''),
                 vistaParque === 'inicio' && recepcion ? valor + ' · ' + fecha : fecha];
             if (vistaParque === 'llaveros') {
-                const accion=asignado ? accionParque('Liberar',()=>LlaverosParque.liberar(sensor,llave)) : accionParque('Asignar',()=>LlaverosParque.asignar(sensor,llave));
-                if(!asignado && !sensor.activo){accion.disabled=true;accion.title='Este llavero está inactivo y no se puede asignar.';}
+                const accion=asignado ? accionParque('Liberar',()=>LlaverosParque.liberar(sensor,llave)) : accionParque('Vincular',()=>LlaverosParque.asignar(sensor,llave));
+                if(!asignado && !sensor.activo){accion.disabled=true;accion.title='Este llavero está inactivo y no se puede vincular.';}
                 celdas.push(accion);
             }
             filas.append(filaTabla(celdas));
@@ -120,7 +120,7 @@ const LlaverosParque = {
         const ocupados = new Set(LlaverosParque.sensores.map(sensor => sensor.id_usuario));
         const candidatos = equipo.trabajadores.filter(persona => persona.activo && !ocupados.has(persona.id_usuario));
         if (!candidatos.length) {
-            dialogoParque('Asignar llavero · ' + llave, [parrafo('No hay trabajadores activos sin llavero.')]);
+            dialogoParque('Vincular llavero · ' + llave, [parrafo('No hay trabajadores activos sin llavero.')]);
             return;
         }
         const etiqueta = document.createElement('label');
@@ -129,8 +129,8 @@ const LlaverosParque = {
         selector.append(new Option('Selecciona un trabajador', ''));
         for (const persona of candidatos) selector.append(new Option(persona.nombre, persona.id_usuario));
         etiqueta.append(selector);
-        dialogoParque('Asignar llavero · ' + llave, [etiqueta,
-            parrafo('Solo aparecen trabajadores de este parque que no tienen llavero.', 'parque-nota')], 'Asignar llavero', async () => {
+        dialogoParque('Vincular llavero · ' + llave, [etiqueta,
+            parrafo('Solo aparecen trabajadores de este parque que no tienen llavero.', 'parque-nota')], 'Vincular llavero', async () => {
             if (!selector.value) throw new Error('Selecciona un trabajador.');
             try {
                 const datos = await conSesion(() => logica.asignarLlaveroDelParque(Sesion.token(), {

@@ -27,9 +27,9 @@ function dibujarGraficoPanel(destino,serie,unidad='ppb',barras=false,escala=null
     const crear=(tag,attrs,texto)=>{const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const[k,v]of Object.entries(attrs))n.setAttribute(k,v);if(texto!==undefined)n.textContent=texto;return n;};
     const min=escala?.min??Math.min(0,...datos.map(p=>Number(p.media))),max=escala?.max??Math.max(1,...datos.map(p=>Number(p.media)));
     const dias=serie.map(p=>Date.parse(p.dia)),desde=Math.min(...dias),hasta=Math.max(...dias);
-    const x=dia=>desde===hasta?270:45+450*(Date.parse(dia)-desde)/(hasta-desde),y=v=>190-155*(Number(v)-min)/(max-min||1);
+    const x=dia=>desde===hasta?285:80+420*(Date.parse(dia)-desde)/(hasta-desde),y=v=>190-155*(Number(v)-min)/(max-min||1);
     const svg=crear('svg',{viewBox:'0 0 550 230',role:'img','aria-label':'Evolución diaria · '+unidad});
-    for(let i=0;i<4;i++){const valor=min+(max-min)*i/3,alto=y(valor);svg.append(crear('line',{x1:45,x2:500,y1:alto,y2:alto,class:'rejilla'}),crear('text',{x:38,y:alto+4,'text-anchor':'end'},valor.toLocaleString('es-ES',{maximumFractionDigits:1})));}
+    for(let i=0;i<4;i++){const valor=min+(max-min)*i/3,alto=y(valor);svg.append(crear('line',{x1:65,x2:515,y1:alto,y2:alto,class:'rejilla'}),crear('text',{x:57,y:alto+4,'text-anchor':'end'},valor.toLocaleString('es-ES',{maximumFractionDigits:1})));}
     if(barras){for(const p of datos){const b=crear('rect',{x:x(p.dia)-14,y:Math.min(y(p.media),y(0)),width:28,height:Math.max(1,Math.abs(y(0)-y(p.media))),class:'serie-barra'});b.append(crear('title',{},p.dia+' · '+Number(p.media).toLocaleString('es-ES')+' '+unidad));svg.append(b);}}
     else{svg.append(crear('polyline',{points:datos.map(p=>x(p.dia)+','+y(p.media)).join(' '),class:'serie-linea'}));for(const p of datos){const c=crear('circle',{cx:x(p.dia),cy:y(p.media),r:4,fill:'#347653'});c.append(crear('title',{},p.dia+' · '+Number(p.media).toLocaleString('es-ES')+' '+unidad));svg.append(c);}}
     const etiquetas=barras?serie:[serie[0],...(serie.length>1?[serie.at(-1)]:[])];for(const p of etiquetas)svg.append(crear('text',{x:x(p.dia),y:216,'text-anchor':'middle'},p.dia.includes('T')?new Date(p.dia).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}):p.dia.slice(5).split('-').reverse().join('/')));
@@ -43,6 +43,7 @@ class EstadisticasPanel {
         destino.innerHTML=`<div class="estadisticas-toolbar"><div class="modo-estadistica"><button data-modo="uno" aria-pressed="true">Ver estadísticas</button>${comparar?'<button data-modo="dos" class="secundario" aria-pressed="false">Comparar</button>':''}</div></div><section class="tarjeta"><form class="toolbar" data-filtros><label>Parque<select name="primero" required></select></label><label data-segundo hidden>Segundo parque<select name="segundo"></select></label><label>Desde<input name="desde" type="date" required></label><label>Hasta<input name="hasta" type="date" required></label><label>Medición<select name="tipo"><option value="O3">Ozono (O₃)</option><option value="TEMPERATURA">Temperatura</option></select></label><button type="submit">Filtrar</button></form></section><div data-calidad></div><div class="toolbar"><button data-pdf class="exportar-pdf">Descargar PDF</button><button data-excel class="exportar-excel">Descargar Excel</button></div><p data-aviso role="status"></p><div data-resultados></div>`;
 
         this.form=destino.querySelector('form');
+        if(!comparar){destino.querySelector('.estadisticas-toolbar').hidden=true;this.form.elements.primero.closest('label').hidden=true;}
         for(const p of parques){this.form.elements.primero.append(new Option(p.nombre,p.id_parque));this.form.elements.segundo.append(new Option(p.nombre,p.id_parque));}
         if(parques.length>1)this.form.elements.segundo.selectedIndex=1;
         this.form.elements.desde.value=fechaInicioMapa();this.form.elements.hasta.value=fechaLocalMapa();

@@ -69,7 +69,7 @@ if ($ruta !== null && preg_match('~^/assets/([a-z0-9-]+\.(svg|png|jpg|ico|glb))$
     if (is_file(__DIR__ . '/' . $archivo)) $archivos[$ruta] = [$archivo, $tiposImagen[$recurso[2]]];
 }
 // Los navegadores piden /favicon.ico por su cuenta: se entrega el de OZORA.
-if ($ruta === '/favicon.ico') $archivos[$ruta] = ['assets/favicon-ozora.ico', 'image/x-icon'];
+if ($ruta === '/favicon.ico') $archivos[$ruta] = ['assets/favicon-senda.ico', 'image/x-icon'];
 if ($ruta !== null && preg_match('~^/assets/fonts/(sora|manrope)\.ttf$~D', $ruta, $fuente)) {
     $archivos[$ruta] = ['assets/fonts/' . $fuente[1] . '.ttf', 'font/ttf'];
 }

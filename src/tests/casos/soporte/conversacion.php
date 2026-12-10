@@ -38,3 +38,5 @@ rechazar(fn()=> $l->responderHilo($jefe,$id,['texto'=>'Respuesta tardía']), 'DA
 comprobar(count($l->listarHilos($jefe,'cerrado')['hilos']) === 1, 'El filtro de cerrados incluye la consulta.');
 $l->cambiarEstadoHilo($tecnico,$id,['estado'=>'abierto']);
 comprobar($l->verHilo($jefe,$id)['hilo']['estado'] === 'abierto', 'El técnico puede reabrir la consulta.');
+
+comprobar($l->verHilo($jefe,$id)['mensajes'][0]['id_autor']===$jefe['id_usuario'],'El cliente recibe el id del autor para alinear su mensaje.');

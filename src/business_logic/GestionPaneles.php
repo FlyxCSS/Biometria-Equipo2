@@ -1,11 +1,11 @@
 <?php
 /*
  * Nombre: GestionPaneles.php
- * Descripción: Operaciones administrativas de edición, archivo y consulta por organización.
+ * Descripción: Operaciones administrativas de edición, cuentas y borrado definitivo por organización.
  * Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
  * Fecha: 09/12/2026
  * Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
- * Aportación: Reorganización de los paneles, gestión autorizada y conservación del histórico.
+ * Aportación: Gestión autorizada de cupos, cuentas y borrado definitivo.
  */
 
 trait GestionPaneles {
@@ -19,14 +19,17 @@ trait GestionPaneles {
     private function completarInventario(int $org,int $cantidad): void {
         $this->consulta("SELECT id_rol FROM ROLES WHERE codigo='proveedor' FOR UPDATE")->fetch();
         $actual=(int)$this->consulta('SELECT COUNT(*) FROM LLAVEROS WHERE id_organizacion=?',[$org])->fetchColumn();
-        $max=(int)$this->consulta("SELECT COALESCE(MAX(CAST(SUBSTRING(identificador_ble,3) AS UNSIGNED)),0) FROM LLAVEROS WHERE identificador_ble REGEXP '^S-[0-9]+$'")->fetchColumn();
+        $max=(int)$this->consulta("SELECT COALESCE(MAX(numero),0) FROM (SELECT CAST(SUBSTRING(identificador_ble,3) AS UNSIGNED) numero FROM LLAVEROS WHERE identificador_ble REGEXP '^S-[0-9]+$' UNION ALL SELECT CAST(SUBSTRING(id_llavero,3) AS UNSIGNED) numero FROM LLAVEROS WHERE id_llavero REGEXP '^S-[0-9]+$') codigos")->fetchColumn();
         for($n=$actual;$n<$cantidad;$n++) { $codigo='S-'.str_pad((string)++$max,3,'0',STR_PAD_LEFT);$this->consulta('INSERT INTO LLAVEROS(id_llavero,identificador_ble,id_organizacion,id_parque) VALUES (?,?,?,NULL)',[$codigo,$codigo,$org]); }
     }
 
     /** Entrada: organización, parque y cupo. Salida: asigna por orden los dispositivos libres de la organización. */
     private function distribuirInventario(int $org,int $parque,int $cupo): void {
         $actual=(int)$this->consulta('SELECT COUNT(*) FROM LLAVEROS WHERE id_organizacion=? AND id_parque=?',[$org,$parque])->fetchColumn();
-        $libres=$this->consulta("SELECT id_llavero FROM LLAVEROS WHERE id_organizacion=? AND id_parque IS NULL AND estado=1 ORDER BY CAST(SUBSTRING(identificador_ble,3) AS UNSIGNED),id_llavero FOR UPDATE",[$org])->fetchAll();
+        $total=(int)$this->consulta('SELECT COUNT(*) FROM LLAVEROS WHERE id_organizacion=?',[$org])->fetchColumn();
+        $sinParque=(int)$this->consulta('SELECT COUNT(*) FROM LLAVEROS WHERE id_organizacion=? AND id_parque IS NULL AND estado=1',[$org])->fetchColumn();
+        $this->completarInventario($org,$total+max(0,$cupo-$actual-$sinParque));
+        $libres=$this->consulta("SELECT id_llavero FROM LLAVEROS WHERE id_organizacion=? AND id_parque IS NULL AND estado=1 ORDER BY CASE WHEN identificador_ble REGEXP '^S-[0-9]+$' THEN CAST(SUBSTRING(identificador_ble,3) AS UNSIGNED) ELSE 2147483647 END,id_llavero FOR UPDATE",[$org])->fetchAll();
         foreach(array_slice($libres,0,max(0,$cupo-$actual)) as $l)$this->consulta('UPDATE LLAVEROS SET id_parque=? WHERE id_llavero=?',[$parque,$l['id_llavero']]);
     }
 
@@ -39,33 +42,72 @@ trait GestionPaneles {
         $cupo = $this->validarPackOrganizacion($datos['llaveros_contratados'] ?? null);
         $this->db->beginTransaction();
         try {
-            $org = $this->consulta("SELECT * FROM ORGANIZACIONES WHERE id_organizacion=? AND estado<>'eliminado' FOR UPDATE", [$id])->fetch();
+            $org = $this->consulta("SELECT * FROM ORGANIZACIONES WHERE id_organizacion=? FOR UPDATE", [$id])->fetch();
             if (!$org) throw new ErrorDominio('ORGANIZACION_NO_EXISTE', 'La organización no está disponible.');
             $distribuidos = (int)$this->consulta('SELECT COALESCE(SUM(cupo_llaveros),0) FROM PARQUES WHERE id_organizacion=?', [$id])->fetchColumn();
             $registrados = (int)$this->consulta('SELECT COUNT(*) FROM LLAVEROS WHERE id_organizacion=?', [$id])->fetchColumn();
             if ($cupo < max($distribuidos,$registrados)) throw new ErrorDominio('LIMITE_CONTRATADO', 'El contrato no puede ser inferior a los cupos distribuidos o llaveros registrados.');
             $this->consulta('UPDATE ORGANIZACIONES SET nombre=?,email_contacto=?,llaveros_contratados=? WHERE id_organizacion=?', [$nombre,$correo,$cupo,$id]);
-            $this->completarInventario($id,$cupo);
+
             $this->db->commit();
         } catch (Throwable $e) { $this->db->rollBack(); throw $e; }
         return ['mensaje'=>'Organización actualizada.'];
     }
 
-    /** Entrada: proveedor e identificador. Salida: confirmación; archiva sin destruir mediciones ni rutas. */
+    /** Entrada: proveedor e identificador. Salida: confirmación; elimina definitivamente la organización y sus dependencias. */
     public function eliminarOrganizacion(array $usuario, array $datos): array {
         $this->exigirRol($usuario, 'proveedor');
         $id = $this->idPanel($datos['id_organizacion'] ?? null);
         $this->db->beginTransaction();
         try {
-            $org=$this->consulta("SELECT id_organizacion FROM ORGANIZACIONES WHERE id_organizacion=? AND estado<>'eliminado' FOR UPDATE",[$id])->fetch();
+            $org=$this->consulta("SELECT id_organizacion FROM ORGANIZACIONES WHERE id_organizacion=? FOR UPDATE",[$id])->fetch();
             if (!$org) throw new ErrorDominio('ORGANIZACION_NO_EXISTE','La organización no está disponible.');
-            $this->consulta("UPDATE ORGANIZACIONES SET estado='eliminado' WHERE id_organizacion=?",[$id]);
+            $cuentas=$this->consulta('SELECT id_usuario FROM USUARIOS WHERE id_organizacion=? FOR UPDATE',[$id])->fetchAll();
+            foreach($cuentas as $cuenta)$this->borrarCuentaDefinitiva((int)$cuenta['id_usuario']);
+            $this->consulta('DELETE m FROM MEDICIONES m JOIN PARQUES p USING(id_parque) WHERE p.id_organizacion=?',[$id]);
+            $this->consulta('DELETE r FROM RUTAS r JOIN PARQUES p USING(id_parque) WHERE p.id_organizacion=?',[$id]);
+            $this->consulta('DELETE FROM LLAVEROS WHERE id_organizacion=?',[$id]);
+            $this->consulta('DELETE FROM PARQUES WHERE id_organizacion=?',[$id]);
+            $this->consulta('DELETE FROM ORGANIZACIONES WHERE id_organizacion=?',[$id]);
             $this->consulta('DELETE s FROM SESIONES s JOIN USUARIOS u USING(id_usuario) WHERE u.id_organizacion=?',[$id]);
             $this->consulta('DELETE t FROM TOKENS_ACCESO t JOIN USUARIOS u USING(id_usuario) WHERE u.id_organizacion=? AND t.usado_en IS NULL',[$id]);
             $this->consulta('UPDATE USUARIOS SET activo=0 WHERE id_organizacion=?',[$id]);
             $this->db->commit();
         } catch(Throwable $e) { $this->db->rollBack(); throw $e; }
-        return ['mensaje'=>'Organización eliminada del listado. Se conserva su histórico.'];
+        return ['mensaje'=>'Organización, cuentas y datos asociados eliminados definitivamente.'];
+    }
+
+    /** Entrada: id autorizado. Salida: borra cuenta y dependencias; exige transacción exterior. */
+    private function borrarCuentaDefinitiva(int $id): void {
+        $correo=$this->consulta('SELECT email FROM USUARIOS WHERE id_usuario=?',[$id])->fetchColumn();
+        $this->consulta('DELETE FROM CORREOS_PENDIENTES WHERE destinatario=?',[$correo]);
+        $this->consulta('DELETE FROM SESIONES WHERE id_usuario=?',[$id]);
+        $this->consulta('DELETE FROM TOKENS_ACCESO WHERE id_usuario=?',[$id]);
+        $this->consulta('UPDATE LLAVEROS SET id_usuario=NULL WHERE id_usuario=?',[$id]);
+        $this->consulta('DELETE FROM MEDICIONES WHERE id_usuario=?',[$id]);
+        $this->consulta('DELETE FROM RUTAS WHERE id_usuario=?',[$id]);
+        $this->consulta('DELETE FROM SOPORTE_HILOS WHERE id_autor=?',[$id]);
+        $this->consulta('DELETE FROM SOPORTE_MENSAJES WHERE id_autor=?',[$id]);
+        $this->consulta('DELETE FROM USUARIOS WHERE id_usuario=?',[$id]);
+    }
+
+    /** Entrada: proveedor, organización y estado booleano. Salida: activa/desactiva sus cuentas de responsable. */
+    public function cambiarCuentaOrganizacion(array $usuario,array $datos): array {
+        $this->exigirRol($usuario,'proveedor');$id=$this->idPanel($datos['id_organizacion']??null);
+        if(!is_bool($datos['activo']??null))throw new ErrorDominio('DATOS_INVALIDOS','Selecciona un estado válido.');
+        $this->db->beginTransaction();
+        try {
+            if(!$this->consulta('SELECT id_organizacion FROM ORGANIZACIONES WHERE id_organizacion=? FOR UPDATE',[$id])->fetch())throw new ErrorDominio('ORGANIZACION_NO_EXISTE','La organización no existe.');
+            $this->consulta("UPDATE USUARIOS u JOIN ROLES r USING(id_rol) SET u.activo=? WHERE u.id_organizacion=? AND r.codigo='organizacion'",[(int)$datos['activo'],$id]);
+            $this->consulta("DELETE s FROM SESIONES s JOIN USUARIOS u USING(id_usuario) JOIN ROLES r USING(id_rol) WHERE u.id_organizacion=? AND r.codigo='organizacion'",[$id]);
+            if(!$datos['activo'])$this->consulta("DELETE t FROM TOKENS_ACCESO t JOIN USUARIOS u USING(id_usuario) JOIN ROLES r USING(id_rol) WHERE u.id_organizacion=? AND r.codigo='organizacion'",[$id]);
+            if($datos['activo']){
+                $pendientes=$this->consulta("SELECT u.id_usuario,u.email FROM USUARIOS u JOIN ROLES r USING(id_rol) WHERE u.id_organizacion=? AND r.codigo='organizacion' AND u.password_hash IS NULL",[$id])->fetchAll();
+                foreach($pendientes as $pendiente)$this->prepararEnlace($pendiente,'alta');
+            }
+            $this->db->commit();
+        }catch(Throwable $e){$this->db->rollBack();throw $e;}
+        return ['mensaje'=>$datos['activo']?'Cuenta reactivada.':'Cuenta desactivada.'];
     }
 
     /** Entrada: identificador. Salida: entero válido; rechaza valores ajenos al esquema. */
@@ -101,19 +143,19 @@ trait GestionPaneles {
         return ['mensaje'=>'Jefe de parque actualizado.'];
     }
 
-    /** Entrada: organización e id. Salida: confirmación; baja lógica de la cuenta y revocación del acceso. */
+    /** Entrada: organización e id. Salida: confirmación; borrado definitivo de la cuenta y sus dependencias. */
     public function eliminarJefeParqueOrganizacion(array $usuario, array $datos): array {
         $org=$this->idOrganizacionDelResponsable($usuario); $id=$this->idPanel($datos['id_usuario'] ?? null);
         $this->db->beginTransaction();
         try {
             $u=$this->consulta("SELECT u.id_usuario FROM USUARIOS u JOIN ROLES r USING(id_rol) WHERE u.id_usuario=? AND u.id_organizacion=? AND r.codigo='jefe_parque' AND u.eliminado_en IS NULL FOR UPDATE",[$id,$org])->fetch();
             if(!$u) throw new ErrorDominio('CUENTA_NO_EXISTE','La cuenta no está disponible.');
-            $this->consulta('UPDATE USUARIOS SET activo=0,eliminado_en=UTC_TIMESTAMP(3) WHERE id_usuario=?',[$id]);
+            $this->borrarCuentaDefinitiva($id);
             $this->consulta('DELETE FROM SESIONES WHERE id_usuario=?',[$id]);
             $this->consulta('DELETE FROM TOKENS_ACCESO WHERE id_usuario=? AND usado_en IS NULL',[$id]);
             $this->db->commit();
         } catch(Throwable $e) { $this->db->rollBack(); throw $e; }
-        return ['mensaje'=>'Jefe de parque eliminado del listado. Su histórico se conserva.'];
+        return ['mensaje'=>'Cuenta eliminada definitivamente.'];
     }
 
     /** Entrada: organización. Salida: guardabosques y parque de la propia organización, sin permisos de escritura. */

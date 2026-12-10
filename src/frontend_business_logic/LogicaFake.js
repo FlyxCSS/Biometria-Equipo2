@@ -13,6 +13,7 @@ class LogicaFake {
     #base;
 
     /** Entrada: token y datos. Salida: resultado de la operación autorizada del servidor. */
+    cambiarCuentaOrganizacion(token,datos) { return this.#pedir('/admin/organizaciones/cuenta','POST',token,datos); }
     actualizarOrganizacion(token,datos) { return this.#pedir('/admin/organizaciones/editar','POST',token,datos); }
     /** Entrada: token y datos. Salida: resultado de la operación autorizada del servidor. */
     eliminarOrganizacion(token,datos) { return this.#pedir('/admin/organizaciones/eliminar','POST',token,datos); }

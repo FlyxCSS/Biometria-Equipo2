@@ -19,7 +19,8 @@ comprobar(sql('SELECT nombre FROM ORGANIZACIONES WHERE id_organizacion=?',[$orga
 $l->guardarMedicion($u,['nombre_micro'=>$ble,'tipo'=>'O3','valor'=>23,'unidad'=>'ppb','fecha_hora'=>'2026-01-02T12:00:00.000Z','latitud'=>39,'longitud'=>-.1,'simulada'=>true]);
 $sesion=$l->iniciarSesion(['correo'=>$cuentas['trabajador']['correo'],'contrasena'=>$password]);
 $l->eliminarOrganizacion($admin,['id_organizacion'=>$organizacion]);
-comprobar(sql('SELECT estado FROM ORGANIZACIONES WHERE id_organizacion=?',[$organizacion])->fetchColumn()==='eliminado','La eliminación es lógica.');
-comprobar((int)sql('SELECT COUNT(*) FROM MEDICIONES WHERE id_parque=?',[$parques[0]])->fetchColumn()===1,'El histórico se conserva.');
+comprobar(!sql('SELECT id_organizacion FROM ORGANIZACIONES WHERE id_organizacion=?',[$organizacion])->fetch(),'La organización se elimina físicamente.');
+comprobar((int)sql('SELECT COUNT(*) FROM USUARIOS WHERE id_organizacion=?',[$organizacion])->fetchColumn()===0,'Sus cuentas se eliminan físicamente.');
+comprobar((int)sql('SELECT COUNT(*) FROM MEDICIONES WHERE id_parque=?',[$parques[0]])->fetchColumn()===0,'El borrado definitivo retira sus mediciones.');
 rechazo(fn()=> $l->autenticar($sesion['token']),401);
 comprobar(!in_array($organizacion,array_column($l->organizacionesAdmin($admin)['organizaciones'],'id_organizacion'),true),'Una organización eliminada no aparece en los listados.');
