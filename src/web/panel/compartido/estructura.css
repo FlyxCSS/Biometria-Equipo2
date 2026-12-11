@@ -41,6 +41,10 @@ h2 {font-size:20px;line-height:1.35;margin:0 0 20px;} h3 {font-size:17px;}
 .panel-abierto .parque-texto-boton {background:#e8efe5;border:1px solid #d5dfd0;color:#1e3d2f;padding:8px 14px;min-height:36px;margin:3px;}
 .panel-abierto .peligro {background:#b33137;color:#fff;}.panel-abierto .secundario {background:#e7eee3;color:#1e3d2f;}
 .panel-abierto button:disabled {opacity:.5;cursor:default;} button:focus-visible,a:focus-visible {outline:3px solid #dfa32d;outline-offset:3px;}
+/* Ojo de mostrar contraseña dentro de los paneles: igual que en el acceso (icono fino dentro del campo, sin círculo verde). */
+.panel-abierto .campo-contrasena button.ver-contrasena {position:absolute;right:2px;top:2px;bottom:2px;width:44px;min-height:0;height:auto;margin:0;padding:0;display:grid;place-items:center;border:0;border-radius:10px;background:transparent;color:#205b42;box-shadow:none;}
+.panel-abierto .campo-contrasena button.ver-contrasena:hover {background:#edf4ee;}
+.panel-abierto .campo-contrasena button.ver-contrasena svg {width:22px;height:22px;stroke-width:1.8;}
 .panel-abierto .tabla-parque {overflow:auto;}table {width:100%;border-collapse:collapse;font-size:13px;}th {background:#edf2e8;text-align:left;color:#35503d;}td,th {padding:15px 12px;border-bottom:1px solid #e6ece2;}td .acciones {display:flex;gap:6px;flex-wrap:wrap;}
 .parque-badge,.chip-estado {border-radius:20px;padding:5px 11px;background:#d4f1de;color:#136437;font-size:12px;font-weight:750;display:inline-block;}.parque-badge.inactivo,.estado-cerrado {background:#f9dddf;color:#a52733;}.estado-abierto {background:#fff0c9;color:#875800;}
 .panel-abierto dialog {border:0;border-radius:22px;width:min(560px,calc(100vw - 32px));padding:28px;color:#203e34;box-shadow:0 25px 100px #10271d44;}dialog::backdrop {background:#0b211c88;}dialog fieldset {border:0;padding:0;}dialog label {display:block;font-size:13px;margin:14px 0 6px;}dialog input,dialog select {width:100%;}.parque-acciones {display:flex;gap:12px;justify-content:flex-end;margin-top:24px;}

@@ -54,7 +54,7 @@ $metricasParque = [
   <script src="/panel/jefe-parque/trabajadores/trabajadores.js?v=20261210-6" defer></script>
   <script src="/panel/jefe-parque/llaveros/llaveros.js?v=20261210-6" defer></script>
   <script src="/panel/jefe-parque/inicio.js?v=20261210-6" defer></script>
-  <link rel="stylesheet" href="/panel/compartido/estructura.css?v=20261211-4">
+  <link rel="stylesheet" href="/panel/compartido/estructura.css?v=20261211-5">
 <script src="/panel/compartido/estadisticas.js?v=20261210-6" defer></script><script src="/panel/compartido/exportaciones.js?v=20261210-6" defer></script><script src="/panel/jefe-parque/rutas/rutas.js?v=20261210-6" defer></script>
 </head>
 <body class="panel-abierto parque" data-vista="<?= $vistaParque ?>">

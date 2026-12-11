@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="/panel/compartido/estilos.css?v=20261211-3">
 <link rel="stylesheet" href="/panel/compartido/panel.css?v=20261210-5">
 <link rel="stylesheet" href="/panel/compartido/mediciones/mapa.css?v=20261210-5">
-<link rel="stylesheet" href="/panel/compartido/estructura.css?v=20261211-4">
+<link rel="stylesheet" href="/panel/compartido/estructura.css?v=20261211-5">
 <?php if($cargarMapas ?? false): ?>
 <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
 <script src="/vendor/leaflet/leaflet.js" defer></script>
