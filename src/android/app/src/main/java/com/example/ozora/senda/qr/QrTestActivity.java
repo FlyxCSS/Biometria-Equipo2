@@ -1,10 +1,10 @@
 /*
  * Nombre: QrTestActivity.java
- * Descripción: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Descripción: Abre el lector QR y muestra su resultado para verificar el flujo en un teléfono.
  * Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
  * Fecha: 02/11/2026
  * Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
- * Aportación: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Aportación: Integración de QrTestActivity con sus consumidores de SENDA y documentación de sus entradas, resultados y errores.
  */
 package com.example.ozora.senda.qr;
 
@@ -27,8 +27,10 @@ public final class QrTestActivity extends Activity {
 
 
     /** --------------------
-     * Diseño lógico: estado: EstadoVista --> onCreate() -->
-     * Descripción: Prepara los elementos de la pantalla y el botón de escaneo
+     * Diseño lógico: Bundle estado --> onCreate() --> Ninguna (sin retorno).
+     * Entrada: Bundle estado.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Prepara los elementos de la pantalla y el botón de escaneo.
      * -------------------- */
     @Override
     protected void onCreate(Bundle estado) {
@@ -42,8 +44,10 @@ public final class QrTestActivity extends Activity {
 
 
     /** --------------------
-     * Diseño lógico: iniciarLecturaQr() -->
-     * Descripción: Abre el escáner QR de Google Play Services y procesa su respuesta
+     * Diseño lógico: ninguna --> iniciarLecturaQr() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Abre el escáner QR de Google Play Services y procesa su respuesta.
      * -------------------- */
     private void iniciarLecturaQr() {
         botonEscanear.setEnabled(false);
@@ -64,8 +68,10 @@ public final class QrTestActivity extends Activity {
 
 
     /** --------------------
-     * Diseño lógico: contenidoQr: Text --> mostrarIdentificador() -->
-     * Descripción: Valida el código con QrLlaveroParser y muestra el resultado
+     * Diseño lógico: String contenidoQr --> mostrarIdentificador() --> Ninguna (sin retorno).
+     * Entrada: String contenidoQr.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Valida el código con QrLlaveroParser y muestra el resultado.
      * -------------------- */
     private void mostrarIdentificador(String contenidoQr) {
         String identificador = QrLlaveroParser.extraerIdentificador(contenidoQr);

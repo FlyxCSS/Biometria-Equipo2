@@ -1,16 +1,10 @@
 # Nombre: endpoints.http
-# Descripción: Comprobación automática de contratos, límites y aislamiento.
+# Descripción: Peticiones manuales con datos ficticios para clientes REST compatibles; no es una suite automática.
 # Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
-# Fecha: 19/11/2026
+# Fecha: 09/12/2026
 # Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
-# Aportación: Recursos y configuración del componente tests.
-# Nombre: endpoints.http
-# Descripción: Peticiones manuales de la demo para clientes REST compatibles.
-# Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
-# Fecha: 02/11/2026
-# Autor: Julia (con asistencia de Codex).
-# Aportación: Ejemplos reproducibles sin tokens reales versionados.
-@base = http://127.0.0.1:8080/api/v1
+# Aportación: Ejemplos iniciales de Julia con asistencia de Codex; organización y actualización de instrucciones.
+@base = http://127.0.0.1:8081/api/v1
 @token = REEMPLAZAR_CON_TOKEN_DEL_LOGIN
 
 ### Login del trabajador ficticio. La contraseña debe coincidir con la usada al crear la demo.
@@ -62,4 +56,4 @@ Content-Type: application/json
 POST {{base}}/recuperaciones/confirmacion
 Content-Type: application/json
 
-{"token":"REEMPLAZAR_CON_TOKEN_DEL_CORREO","contrasena_nueva":"OtraContrasenaDePrueba-2026"}
+{"token":"REEMPLAZAR_CON_TOKEN_DEL_CORREO","contrasena_nueva":"Roble!Nube57Verde"}

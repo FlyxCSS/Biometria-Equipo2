@@ -1,10 +1,10 @@
 /*
  * Nombre: RouteScreen.java
- * Descripción: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Descripción: Proporciona controles y tarjetas comunes a la vista de recorrido y su resumen.
  * Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
  * Fecha: 19/11/2026
  * Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
- * Aportación: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Aportación: Integración de RouteScreen con sus consumidores de SENDA y documentación de sus entradas, resultados y errores.
  */
 package com.example.ozora.senda.ui;
 
@@ -26,9 +26,10 @@ public abstract class RouteScreen extends FieldScreen {
 
 
     /** --------------------
-     * Diseño lógico: column() -->
-     * LinearLayout <--
-     * Descripción: Column. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> column() --> LinearLayout.
+     * Entrada: ninguna.
+     * Salida: LinearLayout.
+     * Descripción: Crea un contenedor vertical para agrupar los controles de la pantalla.
      * -------------------- */
     protected LinearLayout column() {
         LinearLayout column = new LinearLayout(this);
@@ -38,9 +39,10 @@ public abstract class RouteScreen extends FieldScreen {
 
 
     /** --------------------
-     * Diseño lógico: value: Text, size: Z, bold: B --> label() -->
-     * Text <--
-     * Descripción: Label. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: CharSequence value, int size, boolean bold --> label() --> TextView.
+     * Entrada: CharSequence value, int size, boolean bold.
+     * Salida: TextView.
+     * Descripción: Construye una etiqueta con el texto, tamaño y peso indicados.
      * -------------------- */
     protected TextView label(CharSequence value, int size, boolean bold) {
         TextView label = new TextView(this);
@@ -53,9 +55,10 @@ public abstract class RouteScreen extends FieldScreen {
 
 
     /** --------------------
-     * Diseño lógico: backButton() -->
-     * MaterialButton <--
-     * Descripción: Back Button. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> backButton() --> MaterialButton.
+     * Entrada: ninguna.
+     * Salida: MaterialButton.
+     * Descripción: Construye el botón que regresa a la pantalla anterior.
      * -------------------- */
     protected MaterialButton backButton() {
         MaterialButton button = new MaterialButton(this);
@@ -83,8 +86,10 @@ public abstract class RouteScreen extends FieldScreen {
 
 
     /** --------------------
-     * Diseño lógico: view: Vista --> card() -->
-     * Descripción: Card. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: View view --> card() --> Ninguna (sin retorno).
+     * Entrada: View view.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Crea una tarjeta visual y la incorpora al contenedor de la pantalla.
      * -------------------- */
     protected void card(View view) {
         view.setBackgroundResource(R.drawable.s_card);
@@ -96,9 +101,10 @@ public abstract class RouteScreen extends FieldScreen {
     /** Valor grande con la unidad pequeña y gris, p. ej. "72 ppb". */
 
     /** --------------------
-     * Diseño lógico: value: Text, unit: Text --> valueWithUnit() -->
-     * Text <--
-     * Descripción: Value With Unit. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: String value, String unit --> valueWithUnit() --> CharSequence.
+     * Entrada: String value, String unit.
+     * Salida: CharSequence.
+     * Descripción: Compone el valor y su unidad aplicando los tamaños tipográficos de la métrica.
      * -------------------- */
     protected CharSequence valueWithUnit(String value, String unit) {
         android.text.SpannableStringBuilder text = new android.text.SpannableStringBuilder(value);
@@ -113,9 +119,10 @@ public abstract class RouteScreen extends FieldScreen {
 
 
     /** --------------------
-     * Diseño lógico: value: Text, tone: Z, surface: Z, icon: Z --> chip() -->
-     * Text <--
-     * Descripción: Chip. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: CharSequence value, int tone, int surface, int icon --> chip() --> TextView.
+     * Entrada: CharSequence value, int tone, int surface, int icon.
+     * Salida: TextView.
+     * Descripción: Construye una etiqueta redondeada con el texto y color solicitados.
      * -------------------- */
     protected TextView chip(CharSequence value, int tone, int surface, int icon) {
         TextView chip = label(value, 14, true);
@@ -135,8 +142,10 @@ public abstract class RouteScreen extends FieldScreen {
 
 
     /** --------------------
-     * Diseño lógico: parent: LinearLayout, child: Vista, margin: Z --> addWithTopMargin() -->
-     * Descripción: Add With Top Margin. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: LinearLayout parent, View child, int margin --> addWithTopMargin() --> Ninguna (sin retorno).
+     * Entrada: LinearLayout parent, View child, int margin.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Añade la vista al contenedor con un margen superior convertido a píxeles.
      * -------------------- */
     protected void addWithTopMargin(LinearLayout parent, View child, int margin) {
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);

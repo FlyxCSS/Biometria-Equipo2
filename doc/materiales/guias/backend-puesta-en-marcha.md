@@ -63,9 +63,11 @@ Remove-Item Env:/SENDA_DEMO_PASSWORD
 
 En Apache, DocumentRoot **solo `src/web`**, con reescritura y `.htaccess` habilitados. En otros servidores, dirigir rutas a `src/web/index.php`. Nunca publicar la raíz del repositorio. No se ha probado Apache/Nginx en este equipo.
 
-Para producción configurar HTTPS, `environment=production`, `app_url=https://...` y `mail_transport=mail`. La comprobación de HTTPS usa `HTTPS=on`; si hay un proxy, configurar ese dato en el servidor de confianza, sin aceptar cabeceras arbitrarias. Configurar TLS o red privada de MySQL si sale del mismo equipo.
+Para producción configurar HTTPS, `environment=production`, `app_url=https://...` y `mail_transport=smtp` (o `mail`). La comprobación de HTTPS usa `HTTPS=on`; si hay un proxy, configurar ese dato en el servidor de confianza, sin aceptar cabeceras arbitrarias. Configurar TLS o red privada de MySQL si sale del mismo equipo.
 
 ## Correo de alta y recuperación
+
+Con `mail_transport=smtp` la web envía directamente a Gmail (`smtp.gmail.com:587` con STARTTLS), sin pasar por el servidor de correo de Plesk ni por su smarthost. En `local.php` hacen falta `smtp_host`, `smtp_port`, `smtp_user`, `smtp_password` (contraseña de aplicación de Google, sin espacios) y `mail_from` igual a la cuenta de Gmail. Si Gmail rechaza un mensaje, el motivo exacto se escribe en el log de errores de PHP (Plesk → Logs) como `SENDA: correo N no enviado por SMTP: ...` y el correo queda pendiente para el siguiente intento. Si falla la conexión o la contraseña, se detiene el lote para no insistir.
 
 El alta nueva utiliza contraseña inicial asignada por el jefe; no depende del correo. La recuperación de una contraseña olvidada sigue encolando un mensaje en `CORREOS_PENDIENTES` dentro de la transacción del token. Los antiguos enlaces de alta emitidos siguen siendo utilizables hasta su caducidad. Entregar pendientes por consola:
 

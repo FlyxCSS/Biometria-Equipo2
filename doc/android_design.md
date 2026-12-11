@@ -1,478 +1,36 @@
 # Diseño de android
 
+Especificación del Sprint 3, con los adelantos de Sprint 4 indicados en README.
+
 ## Diseño del Componente
 
-Aplicación Java de campo: acceso y sesión cifrada, permisos, BLE, GPS, recorridos, estadísticas, perfil y sincronización. La captura se mantiene en un servicio de primer plano; las actividades presentan y coordinan acciones.
-
-### Captura, persistencia y concurrencia
-
-`BleScanner → IBeaconParser → CapturaLlaveroController → PreparadorMediciones / PreparadorTemperaturas → RutaService → RouteManager → MeasurementSync → LogicaFake → ApiClient`.
-
-- O3: ppb enteros. Temperatura: centésimas BLE convertidas a grados al enviar. Batería: porcentaje o no disponible.
-- GPS: edad máxima 10 s y precisión máxima 100 m; se solicita incluso sin desplazamiento. No se fabrican posiciones.
-- Mayor de iBeacon: tipo en el byte alto y contador en el bajo. El contador vuelve a cero y solo deduplica en una ventana breve; no es una identidad global.
-- La cola SQLite se separa por usuario y parque; se marca enviada únicamente con confirmación guardada=true. Temperaturas históricas sin GPS no se envían.
-- Las vistas y los callbacks de captura se confinan al hilo principal. La cola usa ejecutor único y guarda atómica; la sesión se publica con visibilidad entre hilos. Los modelos inmutables no exponen setters.
-- Cinco secciones: Inicio, Rutas, Historial, Llavero y Ajustes. El acceso real no usa contraseñas maestras ni credenciales de demostración.
-- Biometría: clave AndroidKeyStore con autorización biométrica; no transmite huellas. La sesión automática y el token biométrico son distintos almacenes cifrados con caducidad del servidor.
-- Perfil: foto JPEG hasta 512 px / 100000 bytes, eliminación mediante valor nulo y confirmaciones antes de quitar o guardar. Nombre visible y teléfono siguen siendo locales.
-- Notificación: recorrido en servicio de primer plano con acción Ver recorrido; su visibilidad depende del permiso y canal de Android.
-- Los métodos guardarTemperatura y actualizarFotoPerfil son adaptadores: el primero prepara una medición tipada y delega guardarMedicion; el segundo proyecta foto a los datos de perfil.
-
-### leaflet
-
-Implementación: [src/android/app/src/main/assets/map/leaflet.js](../src/android/app/src/main/assets/map/leaflet.js).
+La aplicación Java separa autenticación (`auth`), transporte (`network`), captura (`bluetooth`, `integration`, `location`), datos (`model`, `routes`), cálculos (`statistics`) y presentación (`ui`). `MainActivity` coordina Inicio, Rutas, Historial, Llavero y Ajustes; `RutaService` mantiene captura en primer plano y notificación. El trabajador utiliza una identidad real de su parque, sin cuentas maestras.
 
 ```text
-                 -------- leaflet --------
-                 |
-                 |
-                 |
-t: Dato --> l() -->
-      Dato <--
-                 |
-                 |
-                 N() -->
-      Dato <--
-                 |
-                 |
-t: Dato, e: Dato --> a() -->
-      Dato <--
-                 |
-                 |
-t: Dato --> h() -->
-      Dato <--
-                 |
-                 |
-t: Dato, e: Dato, i: Dato --> j() -->
-      Dato <--
-                 |
-                 |
-t: Dato, e: Dato, i: Dato --> H() -->
-      Dato <--
-                 |
-                 |
-                 u() -->
-      Dato <--
-                 |
-                 |
-t: Dato, e: Dato --> i() -->
-      Dato <--
-                 |
-                 |
-t: Dato --> W() -->
-      Dato <--
-                 |
-                 |
-t: Dato --> F() -->
-      Dato <--
-                 |
-                 |
-t: Dato, e: Dato --> c() -->
-      Dato <--
-                 |
-                 |
-t: Dato, e: Dato, i: Dato --> U() -->
-      Dato <--
-                 |
-                 |
-t: Dato, i: Dato --> q() -->
-      Dato <--
-                 |
-                 |
-t: Dato, e: Dato --> G() -->
-      Dato <--
-                 |
-                 |
-t: Dato --> Y() -->
-      Dato <--
-                 |
-                 |
-t: Dato --> J() -->
-      Dato <--
-                 |
-                 |
-t: Dato, e: Dato, i: Dato --> x() -->
-      Dato <--
-                 |
-                 |
-t: Dato --> r() -->
-      Dato <--
-                 |
-                 |
-                 lastId() -->
-      Dato <--
-                 |
-                 |
-                 et() -->
-      Dato <--
-                 |
-                 |
-                 e() -->
-      Dato <--
-                 |
-                 |
-t: Dato, e: Dato, i: Dato --> p() -->
-      Dato <--
-                 |
-                 |
-t: Dato, e: Dato, i: Dato --> m() -->
-      Dato <--
-                 |
-                 |
-t: Dato, e: Dato --> f() -->
-      Dato <--
-                 |
-                 |
-t: Dato, e: Dato --> _() -->
-      Dato <--
-                 |
-                 |
-t: Dato, e: Dato --> s() -->
-      Dato <--
-                 |
-                 |
-t: Dato, e: Dato --> g() -->
-      Dato <--
-                 |
-                 |
-t: Dato, e: Dato, i: Dato --> v() -->
-      Dato <--
-                 |
-                 |
-t: Dato, e: Dato, i: Dato --> w() -->
-      Dato <--
-                 |
-                 |
-t: Dato, e: Dato, i: Dato, n: Dato --> at() -->
-      Dato <--
-                 |
-                 |
-t: Dato, e: Dato, i: Dato, n: Dato --> ht() -->
-      Dato <--
-                 |
-                 |
-t: Dato --> ct() -->
-      Dato <--
-                 |
-                 |
-t: Dato, e: Dato --> dt() -->
-      Dato <--
-                 |
-                 |
-t: Dato --> y() -->
-      Dato <--
-                 |
-                 |
-t: Dato, e: Dato, i: Dato --> Jt() -->
-      Dato <--
-                 |
-                 |
-t: Dato --> $t() -->
-      Dato <--
-                 |
-                 |
-t: Dato --> Qt() -->
-      Dato <--
-                 |
-                 |
-t: Dato --> te() -->
-      Dato <--
-                 |
-                 |
-t: Dato, e: Dato --> ee() -->
-      Dato <--
-                 |
-                 |
-t: Dato, i: Dato --> ne() -->
-      Dato <--
-                 |
-                 |
-t: Dato --> e() -->
-      Dato <--
-                 |
-                 |
-t: Dato --> _e() -->
-      Dato <--
-                 |
-                 |
-t: Dato, e: Dato --> pe() -->
-      Dato <--
-                 |
-                 |
-t: Dato, e: Dato, i: Dato --> P() -->
-      Dato <--
-                 |
-                 |
-t: Dato --> T() -->
-      Dato <--
-                 |
-                 |
-t: Dato --> me() -->
-      Dato <--
-                 |
-                 |
-t: Dato --> fe() -->
-      Dato <--
-                 |
-                 |
-t: Dato --> ge() -->
-      Dato <--
-                 |
-                 |
-t: Dato, e: Dato --> ve() -->
-      Dato <--
-                 |
-                 |
-t: Dato, e: Dato --> M() -->
-      Dato <--
-                 |
-                 |
-t: Dato, e: Dato --> z() -->
-      Dato <--
-                 |
-                 |
-t: Dato, e: Dato --> ye() -->
-      Dato <--
-                 |
-                 |
-t: Dato --> xe() -->
-      Dato <--
-                 |
-                 |
-t: Dato, e: Dato --> C() -->
-      Dato <--
-                 |
-                 |
-t: Dato --> we() -->
-      Dato <--
-                 |
-                 |
-t: Dato, e: Dato, i: Dato --> be() -->
-      Dato <--
-                 |
-                 |
-t: Dato, e: Dato --> Z() -->
-      Dato <--
-                 |
-                 |
-t: Dato --> Pe() -->
-      Dato <--
-                 |
-                 |
-                 Le() -->
-      Dato <--
-                 |
-                 |
-                 Te() -->
-      Dato <--
-                 |
-                 |
-t: Dato --> Me() -->
-      Dato <--
-                 |
-                 |
-                 ze() -->
-      Dato <--
-                 |
-                 |
-t: Dato --> Ce() -->
-      Dato <--
-                 |
-                 |
-t: Dato --> Ze() -->
-      Dato <--
-                 |
-                 |
-                 disableTextSelection() -->
-      Dato <--
-                 |
-                 |
-                 enableTextSelection() -->
-      Dato <--
-                 |
-                 |
-t: Dato, e: Dato, i: Dato, n: Dato --> S() -->
-      Dato <--
-                 |
-                 |
-t: Dato, e: Dato, i: Dato, n: Dato --> k() -->
-      Dato <--
-                 |
-                 |
-t: Dato, e: Dato --> Se() -->
-      Dato <--
-                 |
-                 |
-e: Dato, t: Dato, i: Dato, n: Dato --> ke() -->
-      Dato <--
-                 |
-                 |
-t: Dato, e: Dato, i: Dato, n: Dato, o: Dato --> Oe() -->
-      Dato <--
-                 |
-                 |
-t: Dato --> Ae() -->
-      Dato <--
-                 |
-                 |
-t: Dato --> Be() -->
-      Dato <--
-                 |
-                 |
-t: Dato --> Ie() -->
-      Dato <--
-                 |
-                 |
-t: Dato --> O() -->
-      Dato <--
-                 |
-                 |
-t: Dato --> Re() -->
-      Dato <--
-                 |
-                 |
-t: Dato --> Ne() -->
-      Dato <--
-                 |
-                 |
-t: Dato, e: Dato --> De() -->
-      Dato <--
-                 |
-                 |
-t: Dato --> He() -->
-      Dato <--
-                 |
-                 |
-t: Dato, e: Dato --> We() -->
-      Dato <--
-                 |
-                 |
-t: Dato --> d() -->
-      Dato <--
-                 |
-                 |
-t: Dato --> _() -->
-      Dato <--
-                 |
-                 |
-t: Dato --> p() -->
-      Dato <--
-                 |
-                 |
-t: Dato --> f() -->
-      Dato <--
-                 |
-                 |
-t: Dato --> Ue() -->
-      Dato <--
-                 |
-                 |
-t: Dato, e: Dato --> t() -->
-      Dato <--
-                 |
-                 |
-t: Dato, e: Dato, i: Dato --> Je() -->
-      Dato <--
-                 |
-                 |
-t: Dato, e: Dato --> $e() -->
-      Dato <--
-                 |
-                 |
-t: Dato --> Qe() -->
-      Dato <--
-                 |
-                 |
-t: Dato, e: Dato --> ei() -->
-      Dato <--
-                 |
-                 |
-t: Dato, e: Dato, i: Dato --> ii() -->
-      Dato <--
-                 |
-                 |
-t: Dato, e: Dato, i: Dato, n: Dato, o: Dato --> ni() -->
-      Dato <--
-                 |
-                 |
-t: Dato, e: Dato, i: Dato, n: Dato, o: Dato --> oi() -->
-      Dato <--
-                 |
-                 |
-t: Dato, e: Dato --> si() -->
-      Dato <--
-                 |
-                 |
-t: Dato, e: Dato, i: Dato, n: Dato --> ri() -->
-      Dato <--
-                 |
-                 |
-t: Dato --> I() -->
-      Dato <--
-                 |
-                 |
-t: Dato --> ai() -->
-      Dato <--
-                 |
-                 |
-t: Dato, e: Dato --> hi() -->
-      Dato <--
-                 |
-                 |
-t: Dato, e: Dato, i: Dato --> e() -->
-      Dato <--
-                 |
-                 |
-t: Dato, e: Dato --> bi() -->
-      Dato <--
-                 |
-                 |
-t: Dato, e: Dato, i: Dato, n: Dato --> Pi() -->
-      Dato <--
-                 |
-                 |
-t: Dato --> Li() -->
-      Dato <--
-                 |
-                 |
-t: Dato, e: Dato, i: Dato --> Ti() -->
-      Dato <--
-                 |
-                 |
-t: Dato, e: Dato --> Mi() -->
-      Dato <--
-                 |
-                 |
-t: Dato, e: Dato, i: Dato, n: Dato --> zi() -->
-      Dato <--
-                 |
-                 |
-t: Dato, e: Dato --> Ci() -->
-      Dato <--
-                 |
-                 |
-t: Dato --> Zi() -->
-      Dato <--
-                 |
-                 |
-t: Dato, e: Dato --> Si() -->
-      Dato <--
-                 |
-                 |
-t: Dato, e: Dato --> ji() -->
-      Dato <--
-                 |
-                 |
-t: Dato --> Ui() -->
-      Dato <--
-                 |
-                 |
-t: Dato --> Ki() -->
-      Dato <--
-                 |
-                 --------------------------------------
+BLE → BleScanner → IBeaconParser → CapturaLlaveroController + LocationTracker
+ → PreparadorMediciones / PreparadorTemperaturas → RutaService → RouteManager (SQLite)
+ → MeasurementSync / RouteSync → LogicaFake → ApiClient → REST
 ```
+
+**Captura:** UUID y tipo iBeacon distinguen O₃ entero en ppb, temperatura con signo en centésimas y batería válida. `ControlContadores` y `ControlLecturasSinContador` deduplican por dispositivo en ventanas breves; un valor ambiental repetido no implica por sí mismo duplicado. Cada medición exige GPS de hasta 10 s y precisión de hasta 100 m. El trazado filtra además error superior a 25 m, oscilaciones pequeñas y saltos no plausibles; no fabrica posiciones.
+
+**Persistencia:** SQLite conserva rutas, segmentos, puntos y colas de O₃/temperatura por trabajador/parque. El envío exige `guardada=true` antes de marcar una lectura; el fallo conserva el pendiente. `RouteSync` exporta únicamente recorridos finalizados locales de la sesión, con clave estable por instalación/ruta y máximo de 20000 puntos. No reenvía como reales rutas reconstruidas del servidor ni sensores simulados ajenos al formato de exportación.
+
+**Seguridad y concurrencia:** SessionManager restaura datos cifrados con caducidad; BiometricHelper protege una credencial mediante AndroidKeyStore y BiometricPrompt. No se transmiten huellas. RecoveryViewModel mantiene el estado del flujo durante recreaciones y separa red de interfaz. Los ejecutores, generaciones de petición y comprobación de sesión evitan actualizar otra cuenta o una pantalla destruida.
+
+**Presentación:** HomeMapController y RouteMap usan Leaflet local en WebView y teselas externas con atribución. No se documenta el código interno de Leaflet como clases propias. HistoryScreen pagina datos remotos y descarta respuestas obsoletas; las vistas Canvas representan series y miniaturas. CalidadAire y EnvironmentalAssessment son orientativos, con umbral configurable; ausencia de lectura no es concentración cero.
+
+**Verificación:** pruebas JVM Debug/Release y compilación de APKs; `androidTest` requiere teléfono autorizado y entorno de prueba. Compilar no certifica GPS, cámara, biometría, BLE ni batería reales. No se inicia emulador para esta revisión.
+
+### Tipos y notación
+
+N, Z, R, B y Text representan naturales, enteros, reales, booleanos y texto. [T] es una colección y Nulo indica ausencia. Dato es un valor auxiliar opaco; Datos es una agregación de campos del contrato. Los modelos propios mantienen el nombre de su ficha.
+
+Entorno y Pantalla representan el contexto y la interfaz de la plataforma. Deposito, DepositoLocal y Filas encapsulan la conexión y los resultados de persistencia. Location representa una posición de Android. Resultado, Funcion y los tipos Callback representan funciones de respuesta; BiometricPromptAuthenticationResult es el resultado de la autenticación biométrica. Los tipos opacos no autorizan a mezclar responsabilidades de las capas.
+
+Los diagramas utilizan la disposición vertical de la referencia: atributos junto a la barra, entradas a la izquierda de la operación y salida debajo con `<--`. Una operación sin salida no devuelve un valor. `--x` identifica operaciones estáticas. `-`, `#` y `~` indican miembros privados, protegidos e internos; los demás contratos de operación constituyen la interfaz pública. Las operaciones auxiliares se identifican junto a la barra sin expandir sus firmas. Las sobrecargas públicas conservan sus distintas entradas.
+
+La respuesta lógica de operaciones asíncronas se obtiene mediante callback o promesa en la implementación. No es un valor síncrono ni permite bloquear la interfaz. Los callbacks anónimos pertenecen al flujo que los registra. Leaflet y otras dependencias externas se consumen con su API y licencia, sin rediseñar sus funciones minificadas como clases de SENDA.
 
 ### MainActivity
 
@@ -480,6 +38,9 @@ Implementación: [src/android/app/src/main/java/com/example/ozora/senda/MainActi
 
 ```text
                  -------- MainActivity --------
+                 | + EXTRA_SHOW_ROUTES: Text
+                 | + EXTRA_SECTION: Text
+                 | + EXTRA_ROUTE_ID: Text
                  | - PAGE_SIZE: Z
                  | - REQUEST_ROUTE_PERMISSIONS: Z
                  | - REQUEST_SENSOR: Z
@@ -489,9 +50,9 @@ Implementación: [src/android/app/src/main/java/com/example/ozora/senda/MainActi
                  | - notificationPermissionAsked: B
                  | - reloj: Dato
                  | - fecha: Dato
-                 | - session: Dato
-                 | - rutas: Dato
-                 | - bio: Dato
+                 | - session: SessionManager
+                 | - rutas: RouteManager
+                 | - bio: BiometricHelper
                  | - scroll: Dato
                  | - section: Dato
                  | - navigation: Dato
@@ -499,8 +60,8 @@ Implementación: [src/android/app/src/main/java/com/example/ozora/senda/MainActi
                  | - tab: Z
                  | - routePage: Z
                  | - historyPage: Z
-                 | - routePeriod: Dato
-                 | - routeCards: Dato
+                 | - routePeriod: RoutePeriod
+                 | - routeCards: Datos
                  | - routeRangeStart: Z
                  | - routeRangeEnd: Z
                  | - lastPreviewUpdate: Z
@@ -508,33 +69,34 @@ Implementación: [src/android/app/src/main/java/com/example/ozora/senda/MainActi
                  | - id: Z
                  | - sensorRuta: Text
                  | - ultimoEnvio: Z
-                 | - homeMap: Dato
-                 | - history: Dato
+                 | - homeMap: HomeMapController
+                 | - history: HistoryScreen
                  | - heatEnabled: B
                  | - heatWeek: B
                  | - mapPermissionAsked: B
                  | - operacionLlavero: B
+                 | - cerrando: B
                  | - REMOTO: Dato
                  | - tick: Dato
                  |
                  |
                  |
                  run() -->
-                 | - onCreate: operación auxiliar privada
+                 | # onCreate: operación auxiliar protegida
                  |
                  |
                  handleOnBackPressed() -->
-                 | - onNewIntent: operación auxiliar privada
-                 | - onSaveInstanceState: operación auxiliar privada
-                 | - onStart: operación auxiliar privada
-                 | - onStop: operación auxiliar privada
-                 | - onDestroy: operación auxiliar privada
+                 | # onNewIntent: operación auxiliar protegida
+                 | # onSaveInstanceState: operación auxiliar protegida
+                 | # onStart: operación auxiliar protegida
+                 | # onStop: operación auxiliar protegida
+                 | # onDestroy: operación auxiliar protegida
                  | - mostrar: operación auxiliar privada
                  | - ajustarPanelInicio: operación auxiliar privada
                  | - accion: operación auxiliar privada
                  | - visible: operación auxiliar privada
                  | - textoEn: operación auxiliar privada
-                 | - mensaje: operación auxiliar privada
+                 | # mensaje: operación auxiliar protegida
                  | - actualizar: operación auxiliar privada
                  | - estadoUbicacion: operación auxiliar privada
                  | - permiso: operación auxiliar privada
@@ -542,7 +104,7 @@ Implementación: [src/android/app/src/main/java/com/example/ozora/senda/MainActi
                  | - mostrarUltima: operación auxiliar privada
                  | - mostrarNivel: operación auxiliar privada
                  | - horaLectura: operación auxiliar privada
-                 | - iniciales: operación auxiliar privada
+                 | - iniciales: operación auxiliar privada estática
                  | - fechaLectura: operación auxiliar privada
                  | - nombreSensor: operación auxiliar privada
                  | - cambiarPagina: operación auxiliar privada
@@ -555,7 +117,7 @@ Implementación: [src/android/app/src/main/java/com/example/ozora/senda/MainActi
                  | - ajustes: operación auxiliar privada
                  | - elegido: operación auxiliar privada
                  | - seleccionar: operación auxiliar privada
-                 | - onActivityResult: operación auxiliar privada
+                 | # onActivityResult: operación auxiliar protegida
                  | - gestionarLlavero: operación auxiliar privada
                  | - cambiarLlavero: operación auxiliar privada
                  | - guardarLlavero: operación auxiliar privada
@@ -563,6 +125,7 @@ Implementación: [src/android/app/src/main/java/com/example/ozora/senda/MainActi
                  | - abrirNotificaciones: operación auxiliar privada
                  | - cambiarUbicacion: operación auxiliar privada
                  | - abrirAjustesApp: operación auxiliar privada
+                 | - abrirAsistente: operación auxiliar privada
                  | - mostrarAyuda: operación auxiliar privada
                  | - configurarBiometria: operación auxiliar privada
                  | - configurar: operación auxiliar privada
@@ -571,7 +134,7 @@ Implementación: [src/android/app/src/main/java/com/example/ozora/senda/MainActi
                  | - centrarMapa: operación auxiliar privada
                  |
                  |
-req: Z, permisos: [Dato], resultados: [Dato] --> onRequestPermissionsResult() -->
+req: Z, permisos: [Text], resultados: [Z] --> onRequestPermissionsResult() -->
                  | - iniciar: operación auxiliar privada
                  | - confirmarFin: operación auxiliar privada
                  | - finalizar: operación auxiliar privada
@@ -600,29 +163,14 @@ Implementación: [src/android/app/src/main/java/com/example/ozora/senda/auth/Aut
 
 ```text
                  -------- AuthScreen --------
+                 | # email: Dato
+                 | # password: Dato
                  | - feedback: Dato
                  |
-                 | - mostrarFormulario: operación auxiliar privada
-                 | - pagina: operación auxiliar privada
-                 | - mensaje: operación auxiliar privada
-                 | - mostrarEspera: operación auxiliar privada
-                 |
-                 --------------------------------------
-```
-
-### Resultado
-
-Implementación: [src/android/app/src/main/java/com/example/ozora/senda/auth/BiometricHelper.java](../src/android/app/src/main/java/com/example/ozora/senda/auth/BiometricHelper.java).
-
-```text
-                 -------- Resultado --------
-                 |
-                 |
-                 |
-token: Text --> aceptar() -->
-                 |
-                 |
-mensaje: Text --> error() -->
+                 | # mostrarFormulario: operación auxiliar protegida
+                 | # pagina: operación auxiliar protegida
+                 | # mensaje: operación auxiliar protegida
+                 | # mostrarEspera: operación auxiliar protegida
                  |
                  --------------------------------------
 ```
@@ -634,12 +182,12 @@ Implementación: [src/android/app/src/main/java/com/example/ozora/senda/auth/Bio
 ```text
                  -------- BiometricHelper --------
                  | - ALIAS: Text
-                 | - activity: Dato
+                 | - activity: Pantalla
                  | - prefs: Dato
                  | - prompt: Dato
-                 | - pendiente: Dato
+                 | - pendiente: Resultado
                  | - tokenPendiente: Text
-                 | - datosPendientes: Dato
+                 | - datosPendientes: [Z]
                  |
                  |
                  |
@@ -683,21 +231,38 @@ resultado: Resultado --> abrir() -->
                  --------------------------------------
 ```
 
+### BiometricHelper.Resultado
+
+Implementación: [src/android/app/src/main/java/com/example/ozora/senda/auth/BiometricHelper.java](../src/android/app/src/main/java/com/example/ozora/senda/auth/BiometricHelper.java).
+
+```text
+                 -------- BiometricHelper.Resultado --------
+                 |
+                 |
+                 |
+token: Text --> aceptar() -->
+                 |
+                 |
+mensaje: Text --> error() -->
+                 |
+                 --------------------------------------
+```
+
 ### BiometricSetupActivity
 
 Implementación: [src/android/app/src/main/java/com/example/ozora/senda/auth/BiometricSetupActivity.java](../src/android/app/src/main/java/com/example/ozora/senda/auth/BiometricSetupActivity.java).
 
 ```text
                  -------- BiometricSetupActivity --------
-                 | - session: Dato
-                 | - bio: Dato
+                 | - session: SessionManager
+                 | - bio: BiometricHelper
                  | - fromLogin: B
                  |
-                 | - onCreate: operación auxiliar privada
+                 | # onCreate: operación auxiliar protegida
                  |
                  |
                  handleOnBackPressed() -->
-                 | - onStart: operación auxiliar privada
+                 | # onStart: operación auxiliar protegida
                  | - render: operación auxiliar privada
                  | - activate: operación auxiliar privada
                  |
@@ -708,7 +273,7 @@ token: Text --> aceptar() -->
 texto: Text --> error() -->
                  | - feedback: operación auxiliar privada
                  | - leave: operación auxiliar privada
-                 | - onDestroy: operación auxiliar privada
+                 | # onDestroy: operación auxiliar protegida
                  |
                  --------------------------------------
 ```
@@ -720,15 +285,15 @@ Implementación: [src/android/app/src/main/java/com/example/ozora/senda/auth/Log
 ```text
                  -------- Login --------
                  | - RED: Dato
-                 | - logica: Dato
-                 | - bio: Dato
+                 | - logica: LogicaFake
+                 | - bio: BiometricHelper
                  | - ocupado: B
                  | - tokenInicial: Text
                  | - venceInicial: Z
                  |
-                 | - onCreate: operación auxiliar privada
+                 | # onCreate: operación auxiliar protegida
                  | - abrirPanel: operación auxiliar privada
-                 | - onDestroy: operación auxiliar privada
+                 | # onDestroy: operación auxiliar protegida
                  | - acceso: operación auxiliar privada
                  |
                  |
@@ -736,8 +301,9 @@ token: Text --> aceptar() -->
                  |
                  |
 texto: Text --> error() -->
-                 | - mensaje: operación auxiliar privada
+                 | # mensaje: operación auxiliar protegida
                  | - entrar: operación auxiliar privada
+                 | - ocultarCorreo: operación auxiliar privada estática
                  | - autenticar: operación auxiliar privada
                  | - agregarClave: operación auxiliar privada
                  | - primerAcceso: operación auxiliar privada
@@ -751,14 +317,14 @@ Implementación: [src/android/app/src/main/java/com/example/ozora/senda/auth/Rec
 
 ```text
                  -------- RecoveryActivity --------
-                 | - model: Dato
+                 | - model: RecoveryViewModel
                  | - email: Dato
                  | - token: Dato
                  | - next: Dato
                  | - repeat: Dato
-                 | - step: Dato
+                 | - step: Step
                  |
-                 | - onCreate: operación auxiliar privada
+                 | # onCreate: operación auxiliar protegida
                  | - render: operación auxiliar privada
                  | - submit: operación auxiliar privada
                  | - clearSecrets: operación auxiliar privada
@@ -782,36 +348,73 @@ input: Text --> extract() --x
                  --------------------------------------
 ```
 
-### State
-
-Implementación: [src/android/app/src/main/java/com/example/ozora/senda/auth/RecoveryViewModel.java](../src/android/app/src/main/java/com/example/ozora/senda/auth/RecoveryViewModel.java).
-
-```text
-                 -------- State --------
-                 |
-                 | - State: operación auxiliar privada
-                 |
-                 --------------------------------------
-```
-
 ### RecoveryViewModel
 
 Implementación: [src/android/app/src/main/java/com/example/ozora/senda/auth/RecoveryViewModel.java](../src/android/app/src/main/java/com/example/ozora/senda/auth/RecoveryViewModel.java).
 
 ```text
                  -------- RecoveryViewModel --------
+                 | ~ state: Dato
                  | - network: Dato
                  |
                  |
                  |
-application: Aplicacion --> RecoveryViewModel() -->
+application: Dato --> RecoveryViewModel() -->
       RecoveryViewModel <--
-                 | - observe: operación auxiliar privada
-                 | - showLink: operación auxiliar privada
-                 | - showEmail: operación auxiliar privada
-                 | - request: operación auxiliar privada
-                 | - reset: operación auxiliar privada
-                 | - onCleared: operación auxiliar privada
+                 | ~ observe: operación auxiliar interna
+                 | ~ showLink: operación auxiliar interna
+                 | ~ showEmail: operación auxiliar interna
+                 | ~ request: operación auxiliar interna
+                 | ~ reset: operación auxiliar interna
+                 | # onCleared: operación auxiliar protegida
+                 |
+                 --------------------------------------
+```
+
+### RecoveryViewModel.Step
+
+Implementación: [src/android/app/src/main/java/com/example/ozora/senda/auth/RecoveryViewModel.java](../src/android/app/src/main/java/com/example/ozora/senda/auth/RecoveryViewModel.java).
+
+```text
+                 -------- RecoveryViewModel.Step --------
+                 | ~ EMAIL: Dato
+                 | ~ LINK: Dato
+                 | ~ DONE: Dato
+                 |
+                 |
+                 |
+                 |
+                 --------------------------------------
+```
+
+### RecoveryViewModel.State
+
+Implementación: [src/android/app/src/main/java/com/example/ozora/senda/auth/RecoveryViewModel.java](../src/android/app/src/main/java/com/example/ozora/senda/auth/RecoveryViewModel.java).
+
+```text
+                 -------- RecoveryViewModel.State --------
+                 | ~ step: Step
+                 | ~ busy: B
+                 | ~ message: Text
+                 |
+                 | ~ State: operación auxiliar interna
+                 |
+                 --------------------------------------
+```
+
+### ReglasContrasena
+
+Implementación: [src/android/app/src/main/java/com/example/ozora/senda/auth/ReglasContrasena.java](../src/android/app/src/main/java/com/example/ozora/senda/auth/ReglasContrasena.java).
+
+```text
+                 -------- ReglasContrasena --------
+                 | + AYUDA: Text
+                 |
+                 | - ReglasContrasena: operación auxiliar privada
+                 |
+                 |
+valor: Text, correo: Text --> problema() --x
+      Text <--
                  |
                  --------------------------------------
 ```
@@ -822,9 +425,12 @@ Implementación: [src/android/app/src/main/java/com/example/ozora/senda/auth/Ses
 
 ```text
                  -------- SessionManager --------
-                 | - current: Dato
+                 | - current: SessionManager
                  | - preferences: Dato
                  | - KEY: Text
+                 | + worker: Worker
+                 | + expiresAt: Z
+                 | + token: Text
                  |
                  | - SessionManager: operación auxiliar privada
                  |
@@ -840,29 +446,12 @@ worker: Worker, expiresAt: Z, token: Text --> open() --x
                  |
                  |
 context: Entorno --> initialize() --x
-                 | - cipher: operación auxiliar privada
-                 | - guardar: operación auxiliar privada
+                 | - cipher: operación auxiliar privada estática
+                 | - guardar: operación auxiliar privada estática
                  |
                  |
 iso: Text --> instante() --x
       Z <--
-                 |
-                 --------------------------------------
-```
-
-### Oyente
-
-Implementación: [src/android/app/src/main/java/com/example/ozora/senda/bluetooth/BleScanner.java](../src/android/app/src/main/java/com/example/ozora/senda/bluetooth/BleScanner.java).
-
-```text
-                 -------- Oyente --------
-                 |
-                 |
-                 |
-medida: Trama, direccionMac: Text --> alRecibirTrama() -->
-                 |
-                 |
-mensaje: Text --> alOcurrirError() -->
                  |
                  --------------------------------------
 ```
@@ -873,15 +462,15 @@ Implementación: [src/android/app/src/main/java/com/example/ozora/senda/bluetoot
 
 ```text
                  -------- BleScanner --------
-                 | - contexto: Dato
-                 | - oyente: Dato
+                 | - contexto: Entorno
+                 | - oyente: Oyente
                  | - escaner: Dato
                  | - escaneando: B
-                 | - nombresPorMac: Dato
+                 | - nombresPorMac: Datos
                  | - callback: Dato
                  |
-                 | - onScanResult: operación auxiliar privada
-                 | - onScanFailed: operación auxiliar privada
+                 | ~ onScanResult: operación auxiliar interna
+                 | ~ onScanFailed: operación auxiliar interna
                  |
                  |
 contexto: Entorno, oyente: Oyente --> BleScanner() -->
@@ -902,6 +491,23 @@ contexto: Entorno, oyente: Oyente --> BleScanner() -->
                  --------------------------------------
 ```
 
+### BleScanner.Oyente
+
+Implementación: [src/android/app/src/main/java/com/example/ozora/senda/bluetooth/BleScanner.java](../src/android/app/src/main/java/com/example/ozora/senda/bluetooth/BleScanner.java).
+
+```text
+                 -------- BleScanner.Oyente --------
+                 |
+                 |
+                 |
+medida: Resultado, direccionMac: Text --> alRecibirTrama() -->
+                 |
+                 |
+mensaje: Text --> alOcurrirError() -->
+                 |
+                 --------------------------------------
+```
+
 ### BleTestActivity
 
 Implementación: [src/android/app/src/main/java/com/example/ozora/senda/bluetooth/BleTestActivity.java](../src/android/app/src/main/java/com/example/ozora/senda/bluetooth/BleTestActivity.java).
@@ -909,27 +515,27 @@ Implementación: [src/android/app/src/main/java/com/example/ozora/senda/bluetoot
 ```text
                  -------- BleTestActivity --------
                  | - SOLICITUD_PERMISOS: Z
-                 | - escaner: Dato
+                 | - escaner: BleScanner
                  | - textoEstado: Dato
                  | - textoMedida: Dato
                  | - botonIniciar: Dato
                  | - botonDetener: Dato
                  |
-                 | - onCreate: operación auxiliar privada
+                 | # onCreate: operación auxiliar protegida
                  | - comprobarEIniciar: operación auxiliar privada
                  | - anadirSiFalta: operación auxiliar privada
                  |
                  |
-codigo: Z, permisos: [Dato], resultados: [Dato] --> onRequestPermissionsResult() -->
+codigo: Z, permisos: [Text], resultados: [Z] --> onRequestPermissionsResult() -->
                  |
                  |
-medida: Trama, direccionMac: Text --> alRecibirTrama() -->
+medida: Resultado, direccionMac: Text --> alRecibirTrama() -->
                  |
                  |
 mensaje: Text --> alOcurrirError() -->
                  | - mostrarEstado: operación auxiliar privada
                  | - detener: operación auxiliar privada
-                 | - onStop: operación auxiliar privada
+                 | # onStop: operación auxiliar protegida
                  |
                  --------------------------------------
 ```
@@ -940,9 +546,11 @@ Implementación: [src/android/app/src/main/java/com/example/ozora/senda/bluetoot
 
 ```text
                  -------- EstadoLlavero --------
+                 | + COMPARTIDO: EstadoLlavero
+                 | + VIGENCIA_MS: Z
                  | - sensor: Text
-                 | - temperatura: Dato
-                 | - bateria: Dato
+                 | - temperatura: R | Nulo
+                 | - bateria: Z
                  | - instanteTemperatura: Z
                  | - instanteBateria: Z
                  |
@@ -951,12 +559,12 @@ Implementación: [src/android/app/src/main/java/com/example/ozora/senda/bluetoot
                  reiniciar() -->
                  |
                  |
-trama: Trama, ahora: Z --> actualizar() -->
+trama: Resultado, ahora: Z --> actualizar() -->
                  | - vigente: operación auxiliar privada
                  |
                  |
 seleccionado: Text, ahora: Z --> temperatura() -->
-      R <--
+      R | Nulo <--
                  |
                  |
 seleccionado: Text, ahora: Z --> bateria() -->
@@ -971,25 +579,39 @@ Implementación: [src/android/app/src/main/java/com/example/ozora/senda/bluetoot
 
 ```text
                  -------- IBeaconParser --------
+                 | + COMPANY_ID_APPLE: Z
+                 | + TIPO_O3: Z
+                 | + TIPO_TEMPERATURA: Z
+                 | + TIPO_BATERIA: Z
+                 | + NO_DISPONIBLE: Z
+                 | + UUID_PROYECTO: Text
                  | - LONGITUD_IBEACON: Z
                  |
                  | - IBeaconParser: operación auxiliar privada
                  |
                  |
-datosFabricante: [Dato], nombreBle: Text, rssi: Z --> interpretar() --x
+datosFabricante: [Z], nombreBle: Text, rssi: Z --> interpretar() --x
       Resultado <--
-                 | - leerUint16: operación auxiliar privada
-                 | - construirUuid: operación auxiliar privada
+                 | - leerUint16: operación auxiliar privada estática
+                 | - construirUuid: operación auxiliar privada estática
                  |
                  --------------------------------------
 ```
 
-### Resultado
+### IBeaconParser.Resultado
 
 Implementación: [src/android/app/src/main/java/com/example/ozora/senda/bluetooth/IBeaconParser.java](../src/android/app/src/main/java/com/example/ozora/senda/bluetooth/IBeaconParser.java).
 
 ```text
-                 -------- Resultado --------
+                 -------- IBeaconParser.Resultado --------
+                 | + uuid: Text
+                 | + nombreBle: Text
+                 | + major: Z
+                 | + minor: Z
+                 | + tipo: Z
+                 | + contador: Z
+                 | + txPower: Z
+                 | + rssi: Z
                  |
                  | - Resultado: operación auxiliar privada
                  |
@@ -1003,7 +625,7 @@ Implementación: [src/android/app/src/main/java/com/example/ozora/senda/bluetoot
                  |
                  |
                  obtenerTemperaturaC() -->
-      R <--
+      R | Nulo <--
                  |
                  |
                  obtenerBateriaPorcentaje() -->
@@ -1019,36 +641,7 @@ Implementación: [src/android/app/src/main/java/com/example/ozora/senda/bluetoot
                  |
                  |
                  obtenerOzonoPpm() -->
-      R <--
-                 |
-                 --------------------------------------
-```
-
-### Oyente
-
-Implementación: [src/android/app/src/main/java/com/example/ozora/senda/integration/CapturaLlaveroController.java](../src/android/app/src/main/java/com/example/ozora/senda/integration/CapturaLlaveroController.java).
-
-```text
-                 -------- Oyente --------
-                 |
-                 |
-                 |
-                 alRecibirAnuncio() -->
-                 |
-                 |
-medicion: MedicionTemperatura --> alPrepararTemperatura() -->
-                 |
-                 |
-mensaje: Text --> alCambiarEstado() -->
-                 |
-                 |
-ubicacion: Location --> alRecibirUbicacion() -->
-                 |
-                 |
-medicion: MedicionAmbiental, rssi: Z --> alPrepararMedicion() -->
-                 |
-                 |
-motivo: Text --> alDescartarMedicion() -->
+      R | Nulo <--
                  |
                  --------------------------------------
 ```
@@ -1059,18 +652,18 @@ Implementación: [src/android/app/src/main/java/com/example/ozora/senda/integrat
 
 ```text
                  -------- CapturaLlaveroController --------
-                 | - ble: Dato
-                 | - gps: Dato
-                 | - oyente: Dato
+                 | - ble: BleScanner
+                 | - gps: LocationTracker
+                 | - oyente: Oyente
                  | - principal: Dato
-                 | - preparador: Dato
+                 | - preparador: PreparadorMediciones
                  | - llavero: Text
-                 | - preparadorTemperaturas: Dato
-                 | - temperaturaPendiente: Dato
+                 | - preparadorTemperaturas: PreparadorTemperaturas
+                 | - temperaturaPendiente: Resultado
                  | - instanteTemperaturaPendiente: Z
-                 | - ultima: Dato
+                 | - ultima: Location
                  | - activo: B
-                 | - pendienteUbicacion: Dato
+                 | - pendienteUbicacion: Resultado
                  | - instantePendienteMs: Z
                  | - MAX_ESPERA_TRAMA_MS: Z
                  |
@@ -1095,7 +688,7 @@ texto: Text --> seleccionarQr() -->
                  detener() -->
                  |
                  |
-trama: Trama, mac: Text --> alRecibirTrama() -->
+trama: Resultado, mac: Text --> alRecibirTrama() -->
                  |
                  |
 ubicacion: Location --> alRecibirUbicacion() -->
@@ -1109,12 +702,42 @@ mensaje: Text --> alOcurrirError() -->
                  --------------------------------------
 ```
 
+### CapturaLlaveroController.Oyente
+
+Implementación: [src/android/app/src/main/java/com/example/ozora/senda/integration/CapturaLlaveroController.java](../src/android/app/src/main/java/com/example/ozora/senda/integration/CapturaLlaveroController.java).
+
+```text
+                 -------- CapturaLlaveroController.Oyente --------
+                 |
+                 |
+                 |
+                 alRecibirAnuncio() -->
+                 |
+                 |
+medicion: MedicionTemperatura --> alPrepararTemperatura() -->
+                 |
+                 |
+mensaje: Text --> alCambiarEstado() -->
+                 |
+                 |
+ubicacion: Location --> alRecibirUbicacion() -->
+                 |
+                 |
+medicion: MedicionAmbiental, rssi: Z --> alPrepararMedicion() -->
+                 |
+                 |
+motivo: Text --> alDescartarMedicion() -->
+                 |
+                 --------------------------------------
+```
+
 ### ControlContadores
 
 Implementación: [src/android/app/src/main/java/com/example/ozora/senda/integration/ControlContadores.java](../src/android/app/src/main/java/com/example/ozora/senda/integration/ControlContadores.java).
 
 ```text
                  -------- ControlContadores --------
+                 | + VENTANA_MS: Z
                  | - ultimoLlavero: Text
                  | - ultimoContador: Z
                  | - ultimoInstante: Z
@@ -1162,15 +785,15 @@ Implementación: [src/android/app/src/main/java/com/example/ozora/senda/integrat
                  | - llavero: Dato
                  | - lectura: Dato
                  | - gps: Dato
-                 | - controlador: Dato
+                 | - controlador: CapturaLlaveroController
                  |
-                 | - onCreate: operación auxiliar privada
+                 | # onCreate: operación auxiliar protegida
                  | - leerQr: operación auxiliar privada
                  | - solicitarEIniciar: operación auxiliar privada
                  | - siFalta: operación auxiliar privada
                  |
                  |
-request: Z, p: [Dato], res: [Dato] --> onRequestPermissionsResult() -->
+request: Z, p: [Text], res: [Z] --> onRequestPermissionsResult() -->
                  |
                  |
 texto: Text --> alCambiarEstado() -->
@@ -1184,7 +807,7 @@ m: MedicionAmbiental, rssi: Z --> alPrepararMedicion() -->
                  |
 motivo: Text --> alDescartarMedicion() -->
                  | - detener: operación auxiliar privada
-                 | - onStop: operación auxiliar privada
+                 | # onStop: operación auxiliar protegida
                  |
                  --------------------------------------
 ```
@@ -1209,14 +832,16 @@ Implementación: [src/android/app/src/main/java/com/example/ozora/senda/integrat
 
 ```text
                  -------- PreparadorMediciones --------
-                 | - contadores: Dato
-                 | - sinContador: Dato
+                 | + MAX_EDAD_UBICACION_MS: Z
+                 | + MAX_PRECISION_METROS: R
+                 | - contadores: ControlContadores
+                 | - sinContador: ControlLecturasSinContador
                  |
                  |
                  |
-seleccionado: Text, trama: Trama, ubicacion: Location --> preparar() -->
+seleccionado: Text, trama: Resultado, ubicacion: Location --> preparar() -->
       Resultado <--
-                 | - errorUbicacion: operación auxiliar privada
+                 | ~ errorUbicacion: operación auxiliar interna estática
                  |
                  |
                  reiniciar() -->
@@ -1224,12 +849,14 @@ seleccionado: Text, trama: Trama, ubicacion: Location --> preparar() -->
                  --------------------------------------
 ```
 
-### Resultado
+### PreparadorMediciones.Resultado
 
 Implementación: [src/android/app/src/main/java/com/example/ozora/senda/integration/PreparadorMediciones.java](../src/android/app/src/main/java/com/example/ozora/senda/integration/PreparadorMediciones.java).
 
 ```text
-                 -------- Resultado --------
+                 -------- PreparadorMediciones.Resultado --------
+                 | + medicion: MedicionAmbiental
+                 | + mensaje: Text
                  |
                  | - Resultado: operación auxiliar privada
                  |
@@ -1250,33 +877,16 @@ Implementación: [src/android/app/src/main/java/com/example/ozora/senda/integrat
 
 ```text
                  -------- PreparadorTemperaturas --------
-                 | - contadores: Dato
-                 | - sinContador: Dato
+                 | - contadores: ControlContadores
+                 | - sinContador: ControlLecturasSinContador
                  |
                  |
                  |
-sensor: Text, trama: Trama, ubicacion: Location --> preparar() -->
+sensor: Text, trama: Resultado, ubicacion: Location --> preparar() -->
       MedicionTemperatura <--
                  |
                  |
                  reiniciar() -->
-                 |
-                 --------------------------------------
-```
-
-### Oyente
-
-Implementación: [src/android/app/src/main/java/com/example/ozora/senda/location/LocationTracker.java](../src/android/app/src/main/java/com/example/ozora/senda/location/LocationTracker.java).
-
-```text
-                 -------- Oyente --------
-                 |
-                 |
-                 |
-ubicacion: Location --> alRecibirUbicacion() -->
-                 |
-                 |
-mensaje: Text --> alOcurrirError() -->
                  |
                  --------------------------------------
 ```
@@ -1287,9 +897,9 @@ Implementación: [src/android/app/src/main/java/com/example/ozora/senda/location
 
 ```text
                  -------- LocationTracker --------
-                 | - contexto: Dato
+                 | - contexto: Entorno
                  | - gestor: Dato
-                 | - oyente: Dato
+                 | - oyente: Oyente
                  | - activo: B
                  |
                  |
@@ -1313,12 +923,37 @@ proveedor: Text --> onProviderDisabled() -->
                  --------------------------------------
 ```
 
+### LocationTracker.Oyente
+
+Implementación: [src/android/app/src/main/java/com/example/ozora/senda/location/LocationTracker.java](../src/android/app/src/main/java/com/example/ozora/senda/location/LocationTracker.java).
+
+```text
+                 -------- LocationTracker.Oyente --------
+                 |
+                 |
+                 |
+ubicacion: Location --> alRecibirUbicacion() -->
+                 |
+                 |
+mensaje: Text --> alOcurrirError() -->
+                 |
+                 --------------------------------------
+```
+
 ### Measurement
 
 Implementación: [src/android/app/src/main/java/com/example/ozora/senda/model/Measurement.java](../src/android/app/src/main/java/com/example/ozora/senda/model/Measurement.java).
 
 ```text
                  -------- Measurement --------
+                 | + idLlavero: Text
+                 | + tipo: Text
+                 | + valorPpb: Z
+                 | + latitud: R
+                 | + longitud: R
+                 | + precisionMetros: R
+                 | + fechaIso8601: Text
+                 | + contador: Z
                  |
                  |
                  |
@@ -1342,6 +977,14 @@ Implementación: [src/android/app/src/main/java/com/example/ozora/senda/model/Me
 
 ```text
                  -------- MedicionAmbiental --------
+                 | + idLlavero: Text
+                 | + tipo: Text
+                 | + valorPpb: Z
+                 | + latitud: R
+                 | + longitud: R
+                 | + precisionMetros: R
+                 | + fechaIso8601: Text
+                 | + contador: Z
                  |
                  |
                  |
@@ -1365,6 +1008,11 @@ Implementación: [src/android/app/src/main/java/com/example/ozora/senda/model/Me
 
 ```text
                  -------- MedicionTemperatura --------
+                 | + idLlavero: Text
+                 | + centesimas: Z
+                 | + fechaIso8601: Text
+                 | + latitud: R
+                 | + longitud: R
                  |
                  |
                  |
@@ -1380,10 +1028,19 @@ Implementación: [src/android/app/src/main/java/com/example/ozora/senda/model/Ro
 
 ```text
                  -------- Route --------
+                 | + id: Z
+                 | + start: Z
+                 | + end: Z | Nulo
+                 | + meters: R
+                 | + mean: R
+                 | + sensor: Text
+                 | + count: Z
+                 | + minimum: Z
+                 | + maximum: Z
                  |
                  |
                  |
-id: Z, start: Z, end: Z, meters: R, sensor: Text, count: Z, mean: R, minimum: Z, maximum: Z --> Route() -->
+id: Z, start: Z, end: Z | Nulo, meters: R, sensor: Text, count: Z, mean: R, minimum: Z, maximum: Z --> Route() -->
       Route <--
                  |
                  --------------------------------------
@@ -1395,6 +1052,9 @@ Implementación: [src/android/app/src/main/java/com/example/ozora/senda/model/Ro
 
 ```text
                  -------- RoutePoint --------
+                 | + latitude: R
+                 | + longitude: R
+                 | + segment: Z
                  |
                  |
                  |
@@ -1410,26 +1070,14 @@ Implementación: [src/android/app/src/main/java/com/example/ozora/senda/model/Wo
 
 ```text
                  -------- Worker --------
+                 | + id: Z
+                 | + parkId: Z
+                 | + name: Text
                  |
                  |
                  |
 id: Z, parkId: Z, name: Text --> Worker() -->
       Worker <--
-                 |
-                 --------------------------------------
-```
-
-### Error
-
-Implementación: [src/android/app/src/main/java/com/example/ozora/senda/network/ApiClient.java](../src/android/app/src/main/java/com/example/ozora/senda/network/ApiClient.java).
-
-```text
-                 -------- Error --------
-                 |
-                 |
-                 |
-status: Z, msg: Text --> Error() -->
-      Error <--
                  |
                  --------------------------------------
 ```
@@ -1440,18 +1088,39 @@ Implementación: [src/android/app/src/main/java/com/example/ozora/senda/network/
 
 ```text
                  -------- ApiClient --------
+                 | ~ base: Text
                  | - depuracion: B
                  |
                  |
                  |
 c: Entorno --> ApiClient() -->
       ApiClient <--
-                 | - ApiClient: operación auxiliar privada
+                 | ~ ApiClient: operación auxiliar interna
                  |
                  |
 metodo: Text, ruta: Text, token: Text, datos: Datos --> pedir() -->
       Datos <--
+                 |
+                 |
+metodo: Text, ruta: Text, token: Text, datos: Datos, espera: Z --> pedir() -->
+      Datos <--
                  | - leer: operación auxiliar privada
+                 |
+                 --------------------------------------
+```
+
+### ApiClient.Error
+
+Implementación: [src/android/app/src/main/java/com/example/ozora/senda/network/ApiClient.java](../src/android/app/src/main/java/com/example/ozora/senda/network/ApiClient.java).
+
+```text
+                 -------- ApiClient.Error --------
+                 | + status: Z
+                 |
+                 |
+                 |
+status: Z, msg: Text --> Error() -->
+      Error <--
                  |
                  --------------------------------------
 ```
@@ -1462,16 +1131,20 @@ Implementación: [src/android/app/src/main/java/com/example/ozora/senda/network/
 
 ```text
                  -------- LogicaFake --------
-                 | - transporte: Dato
+                 | - transporte: ApiClient
                  |
                  |
                  |
 contexto: Entorno --> LogicaFake() -->
       LogicaFake <--
-                 | - LogicaFake: operación auxiliar privada
+                 | ~ LogicaFake: operación auxiliar interna
                  |
                  |
 datos: Datos --> iniciarSesion() -->
+      Datos <--
+                 |
+                 |
+token: Text, pregunta: Text, historial: Dato --> preguntarAsistente() -->
       Datos <--
                  |
                  |
@@ -1502,7 +1175,7 @@ token: Text, medicion: MedicionAmbiental --> guardarMedicion() -->
 token: Text, medicion: MedicionTemperatura --> guardarTemperatura() -->
       Datos <--
                  | - guardarDatos: operación auxiliar privada
-                 | - datosTemperatura: operación auxiliar privada
+                 | ~ datosTemperatura: operación auxiliar interna estática
                  |
                  |
 token: Text, datos: Datos --> cambiarContrasena() -->
@@ -1513,13 +1186,21 @@ token: Text, cursor: Text --> historialMediciones() -->
       Datos <--
                  |
                  |
+token: Text, cursor: Text, tipo: Text --> historialMediciones() -->
+      Datos <--
+                 |
+                 |
 datos: Datos --> solicitarRecuperacion() -->
       Datos <--
                  |
                  |
 datos: Datos --> restablecerContrasena() -->
       Datos <--
-                 | - datosMedicion: operación auxiliar privada
+                 | ~ datosMedicion: operación auxiliar interna estática
+                 |
+                 |
+token: Text, datos: Datos --> guardarRecorrido() -->
+      Datos <--
                  |
                  --------------------------------------
 ```
@@ -1532,7 +1213,11 @@ Implementación: [src/android/app/src/main/java/com/example/ozora/senda/network/
                  -------- MeasurementSync --------
                  | - RED: Dato
                  | - EN_CURSO: Dato
-                 | - owner: Dato
+                 | - REPETIR_RUTAS: Dato
+                 | + estado: Text
+                 | - owner: SessionManager
+                 | - descargada: SessionManager
+                 | - PAGINAS_MAXIMAS: Z
                  |
                  | - MeasurementSync: operación auxiliar privada
                  |
@@ -1547,12 +1232,45 @@ session: SessionManager --> estado() --x
                  |
 context: Entorno --> reintentar() --x
       B <--
-                 | - comenzar: operación auxiliar privada
+                 | - comenzar: operación auxiliar privada estática
                  |
                  |
 contexto: Entorno --> sincronizar() --x
-                 | - enviarPendientes: operación auxiliar privada
-                 | - enviarTabla: operación auxiliar privada
+                 |
+                 |
+contexto: Entorno --> sincronizarRecorridos() --x
+                 | - descargarCuenta: operación auxiliar privada estática
+                 | - descargarTipo: operación auxiliar privada estática
+                 | - enviarPendientes: operación auxiliar privada estática
+                 | - enviarTabla: operación auxiliar privada estática
+                 |
+                 --------------------------------------
+```
+
+### MeasurementSync.Recuento
+
+Implementación: [src/android/app/src/main/java/com/example/ozora/senda/network/MeasurementSync.java](../src/android/app/src/main/java/com/example/ozora/senda/network/MeasurementSync.java).
+
+```text
+                 -------- MeasurementSync.Recuento --------
+                 | ~ sent: Z
+                 | ~ rejected: Z
+                 |
+                 |
+                 |
+                 |
+                 --------------------------------------
+```
+
+### RouteSync
+
+Implementación: [src/android/app/src/main/java/com/example/ozora/senda/network/RouteSync.java](../src/android/app/src/main/java/com/example/ozora/senda/network/RouteSync.java).
+
+```text
+                 -------- RouteSync --------
+                 |
+                 | - RouteSync: operación auxiliar privada
+                 | ~ enviar: operación auxiliar interna estática
                  |
                  --------------------------------------
 ```
@@ -1581,21 +1299,21 @@ Implementación: [src/android/app/src/main/java/com/example/ozora/senda/qr/QrSca
 ```text
                  -------- QrScannerActivity --------
                  | - scan: Dato
-                 | - session: Dato
+                 | - session: SessionManager
                  | - manualVisible: B
                  |
-                 | - onStart: operación auxiliar privada
-                 | - onCreate: operación auxiliar privada
+                 | # onStart: operación auxiliar protegida
+                 | # onCreate: operación auxiliar protegida
                  |
                  |
-s: Text, start: Z, count: Z, after: Z --> beforeTextChanged() -->
+s: Dato, start: Z, count: Z, after: Z --> beforeTextChanged() -->
                  |
                  |
-s: Text, start: Z, before: Z, count: Z --> onTextChanged() -->
+s: Dato, start: Z, before: Z, count: Z --> onTextChanged() -->
                  |
                  |
-value: Text --> afterTextChanged() -->
-                 | - onSaveInstanceState: operación auxiliar privada
+value: Dato --> afterTextChanged() -->
+                 | # onSaveInstanceState: operación auxiliar protegida
                  | - manual: operación auxiliar privada
                  | - showManual: operación auxiliar privada
                  | - selectManual: operación auxiliar privada
@@ -1615,7 +1333,7 @@ Implementación: [src/android/app/src/main/java/com/example/ozora/senda/qr/QrTes
                  | - textoResultado: Dato
                  | - botonEscanear: Dato
                  |
-                 | - onCreate: operación auxiliar privada
+                 | # onCreate: operación auxiliar protegida
                  | - iniciarLecturaQr: operación auxiliar privada
                  | - mostrarIdentificador: operación auxiliar privada
                  |
@@ -1630,9 +1348,9 @@ Implementación: [src/android/app/src/main/java/com/example/ozora/senda/routes/R
                  -------- RouteActivity --------
                  | - clock: Dato
                  | - tick: Dato
-                 | - session: Dato
-                 | - manager: Dato
-                 | - map: Dato
+                 | - session: SessionManager
+                 | - manager: RouteManager
+                 | - map: RouteMap
                  | - id: Z
                  | - silenceSeconds: Z
                  | - header: Dato
@@ -1642,19 +1360,22 @@ Implementación: [src/android/app/src/main/java/com/example/ozora/senda/routes/R
                  | - count: Dato
                  | - lastOzone: Dato
                  | - recording: Dato
+                 | - calidadAvisada: CalidadAire
+                 | - conteoAvisado: Z
                  |
                  |
                  |
                  run() -->
-                 | - onCreate: operación auxiliar privada
+                 | - vibrarAviso: operación auxiliar privada
+                 | # onCreate: operación auxiliar protegida
                  | - buildScreen: operación auxiliar privada
                  | - metric: operación auxiliar privada
                  | - refresh: operación auxiliar privada
                  | - confirmFinish: operación auxiliar privada
                  | - showSummary: operación auxiliar privada
-                 | - onStart: operación auxiliar privada
-                 | - onStop: operación auxiliar privada
-                 | - onDestroy: operación auxiliar privada
+                 | # onStart: operación auxiliar protegida
+                 | # onStop: operación auxiliar protegida
+                 | # onDestroy: operación auxiliar protegida
                  |
                  --------------------------------------
 ```
@@ -1665,6 +1386,9 @@ Implementación: [src/android/app/src/main/java/com/example/ozora/senda/routes/R
 
 ```text
                  -------- RouteManager --------
+                 | - PAUSA_RECORRIDO: Z
+                 | - CON_LECTURAS: Text
+                 | - NUMERO: Text
                  |
                  |
                  |
@@ -1680,6 +1404,10 @@ db: DepositoLocal --> onCreate() -->
                  |
                  |
 db: DepositoLocal, oldVersion: Z, newVersion: Z --> onUpgrade() -->
+                 |
+                 |
+worker: Worker, ozono: [LecturaServidor], temperaturas: [LecturaServidor] --> importarDelServidor() -->
+      Z <--
                  | - crearTemperaturas: operación auxiliar privada
                  |
                  |
@@ -1695,7 +1423,7 @@ usuario: Z, parque: Z, sensor: Text --> iniciar() -->
                  |
                  |
 id: Z --> finalizar() -->
-                 | - util: operación auxiliar privada
+                 | ~ util: operación auxiliar interna estática
                  |
                  |
 id: Z, p: Location, segmento: Z, distancia: R --> punto() -->
@@ -1720,7 +1448,7 @@ trabajador: Worker --> reintentarEnvios() -->
                  |
                  |
 ruta: Z --> puntos() -->
-      [Dato] <--
+      [RoutePoint] <--
                  |
                  |
 worker: Worker, limite: Z, desplazamiento: Z --> listar() -->
@@ -1735,8 +1463,12 @@ worker: Worker, since: Z, until: Z, limit: Z, offset: Z --> listarPeriodo() -->
       Filas <--
                  |
                  |
+worker: Worker, id: Z --> numeroRuta() -->
+      Z <--
+                 |
+                 |
 worker: Worker, routeId: Z --> vistaPrevia() -->
-      [Dato] <--
+      [RoutePoint] <--
                  |
                  |
 worker: Worker --> ultimaConEnvio() -->
@@ -1744,10 +1476,6 @@ worker: Worker --> ultimaConEnvio() -->
                  |
                  |
 worker: Worker, sensor: Text, limite: Z, desplazamiento: Z --> historial() -->
-      Filas <--
-                 |
-                 |
-worker: Worker, since: Text --> lecturasDesde() -->
       Filas <--
                  |
                  |
@@ -1766,17 +1494,43 @@ worker: Worker --> ultimaRuta() -->
                  --------------------------------------
 ```
 
+### RouteManager.LecturaServidor
+
+Implementación: [src/android/app/src/main/java/com/example/ozora/senda/routes/RouteManager.java](../src/android/app/src/main/java/com/example/ozora/senda/routes/RouteManager.java).
+
+```text
+                 -------- RouteManager.LecturaServidor --------
+                 | + fecha: Text
+                 | + nombreMicro: Text
+                 | + valor: R
+                 | + lat: R
+                 | + lon: R
+                 | + instante: Z
+                 |
+                 |
+                 |
+fecha: Text, nombreMicro: Text, valor: R, lat: R, lon: R --> LecturaServidor() -->
+      LecturaServidor <--
+                 | - milisegundos: operación auxiliar privada estática
+                 |
+                 --------------------------------------
+```
+
 ### RoutePeriod
 
 Implementación: [src/android/app/src/main/java/com/example/ozora/senda/routes/RoutePeriod.java](../src/android/app/src/main/java/com/example/ozora/senda/routes/RoutePeriod.java).
 
 ```text
                  -------- RoutePeriod --------
+                 | ~ TODAY: Dato
+                 | ~ YESTERDAY: Dato
+                 | ~ THIS_WEEK: Dato
+                 | ~ LAST_SEVEN_DAYS: Dato
                  |
                  |
                  |
-now: Z, zone: TimeZone --> bounds() -->
-      [Dato] <--
+now: Z, zone: Dato --> bounds() -->
+      [Z] <--
                  |
                  --------------------------------------
 ```
@@ -1787,21 +1541,28 @@ Implementación: [src/android/app/src/main/java/com/example/ozora/senda/routes/R
 
 ```text
                  -------- RutaService --------
-                 | - previa: Dato
+                 | + actual: Z
+                 | + ultimoAnuncio: Z
+                 | + desde: Z
+                 | + estado: Text
+                 | - previa: Location
                  | - segmento: Z
                  | - vence: Z
-                 | - rutas: Dato
-                 | - gps: Dato
-                 | - captura: Dato
+                 | - rutas: RouteManager
+                 | - gps: LocationTracker
+                 | - captura: CapturaLlaveroController
                  | - handler: Dato
+                 | - PRECISION_TRAZADO_M: R
+                 | - VELOCIDAD_MAXIMA_MS: R
+                 | - ultimoGps: Z
                  |
                  |
                  |
-i: Navegacion --> onBind() -->
-      IBinder <--
+i: Dato --> onBind() -->
+      Dato <--
                  |
                  |
-i: Navegacion, flags: Z, startId: Z --> onStartCommand() -->
+i: Dato, flags: Z, startId: Z --> onStartCommand() -->
       Z <--
                  |
                  |
@@ -1872,7 +1633,7 @@ Implementación: [src/android/app/src/main/java/com/example/ozora/senda/ui/Accou
 
 ```text
                  -------- AccountActivity --------
-                 | - session: Dato
+                 | - session: SessionManager
                  | - prefs: Dato
                  | - photo: Text
                  | - busy: B
@@ -1885,20 +1646,53 @@ Implementación: [src/android/app/src/main/java/com/example/ozora/senda/ui/Accou
                  | - rotacion: operación auxiliar privada
                  | - procesarFoto: operación auxiliar privada
                  | - subirFoto: operación auxiliar privada
+                 | - editarConLapiz: operación auxiliar privada
                  |
                  |
-context: Entorno, session: SessionManager --> preferences() --x
-      Preferencias <--
-                 | - onCreate: operación auxiliar privada
-                 | - onStart: operación auxiliar privada
-                 | - onSaveInstanceState: operación auxiliar privada
+context: Dato, session: SessionManager --> preferences() --x
+      Dato <--
+                 | # onCreate: operación auxiliar protegida
+                 | # onStart: operación auxiliar protegida
+                 | # onSaveInstanceState: operación auxiliar protegida
                  | - showPhoto: operación auxiliar privada
                  |
                  |
-view: ImageView, foto: Text --> mostrarFoto() --x
+view: Dato, foto: Text --> mostrarFoto() --x
                  | - save: operación auxiliar privada
                  | - security: operación auxiliar privada
                  | - changePassword: operación auxiliar privada
+                 |
+                 --------------------------------------
+```
+
+### AsistenteActivity
+
+Implementación: [src/android/app/src/main/java/com/example/ozora/senda/ui/AsistenteActivity.java](../src/android/app/src/main/java/com/example/ozora/senda/ui/AsistenteActivity.java).
+
+```text
+                 -------- AsistenteActivity --------
+                 | - SUGERENCIAS: [Text]
+                 | - FORMATO: Dato
+                 | - hilo: Dato
+                 | - historial: [Dato]
+                 | - session: SessionManager
+                 | - mensajes: Dato
+                 | - desplazamiento: Dato
+                 | - sugerencias: Dato
+                 | - pregunta: Dato
+                 | - enviar: Dato
+                 | - ocupado: B
+                 |
+                 | # onCreate: operación auxiliar protegida
+                 | - enviarPregunta: operación auxiliar privada
+                 | - ultimos: operación auxiliar privada estática
+                 | - burbuja: operación auxiliar privada
+                 | - burbujaError: operación auxiliar privada
+                 | - conFormato: operación auxiliar privada
+                 | - etiqueta: operación auxiliar privada
+                 | - fondo: operación auxiliar privada
+                 | - volverAlAcceso: operación auxiliar privada
+                 | # onDestroy: operación auxiliar protegida
                  |
                  --------------------------------------
 ```
@@ -1912,19 +1706,51 @@ Implementación: [src/android/app/src/main/java/com/example/ozora/senda/ui/BarCh
                  | - bar: Dato
                  | - grid: Dato
                  | - text: Dato
-                 | - values: Dato
-                 | - labels: Dato
+                 | - values: [R]
+                 | - labels: [Text]
                  | - highlightLast: B
                  | - empty: Text
                  |
                  |
                  |
-context: Entorno, attrs: AttributeSet --> BarChartView() -->
+context: Entorno, attrs: Dato --> BarChartView() -->
       BarChartView <--
                  |
                  |
-values: [Dato], labels: [Dato], highlightLast: B, emptyMessage: Text --> setData() -->
-                 | - onDraw: operación auxiliar privada
+values: [R], labels: [Text], highlightLast: B, emptyMessage: Text --> setData() -->
+                 | # onDraw: operación auxiliar protegida
+                 |
+                 --------------------------------------
+```
+
+### CalidadAire
+
+Implementación: [src/android/app/src/main/java/com/example/ozora/senda/ui/CalidadAire.java](../src/android/app/src/main/java/com/example/ozora/senda/ui/CalidadAire.java).
+
+```text
+                 -------- CalidadAire --------
+                 | ~ BUENA: Dato
+                 | ~ MODERADA: Dato
+                 | ~ MALA: Dato
+                 | + etiqueta: Text
+                 | + corta: Text
+                 | + texto: Z
+                 | + fondo: Z
+                 | + punto: Z
+                 |
+                 | ~ CalidadAire: operación auxiliar interna
+                 |
+                 |
+ppb: R, umbral: Z --> de() --x
+      CalidadAire <--
+                 |
+                 |
+context: Entorno, session: SessionManager --> umbral() --x
+      Z <--
+                 |
+                 |
+                 consejo() -->
+      Text <--
                  |
                  --------------------------------------
 ```
@@ -1937,25 +1763,29 @@ Implementación: [src/android/app/src/main/java/com/example/ozora/senda/ui/Field
                  -------- FieldScreen --------
                  | - BOSQUE: Z
                  | - TEXTO: Z
+                 | # contenido: Dato
                  | - error: Dato
                  | - aviso: Dato
                  |
-                 | - aviso: operación auxiliar privada
-                 | - cerrarAviso: operación auxiliar privada
-                 | - onStop: operación auxiliar privada
+                 | # aviso: operación auxiliar protegida
+                 | # cerrarAviso: operación auxiliar protegida
+                 | # onStop: operación auxiliar protegida
                  |
                  |
-context: Entorno, bold: B --> inter() --x
-      Typeface <--
-                 | - dp: operación auxiliar privada
-                 | - protegerBarras: operación auxiliar privada
-                 | - pagina: operación auxiliar privada
-                 | - texto: operación auxiliar privada
-                 | - tarjeta: operación auxiliar privada
-                 | - boton: operación auxiliar privada
-                 | - campo: operación auxiliar privada
-                 | - mensajes: operación auxiliar privada
-                 | - mensaje: operación auxiliar privada
+context: Dato, bold: B --> inter() --x
+      Dato <--
+                 |
+                 |
+campo: Dato --> ojoContrasena() --x
+                 | # dp: operación auxiliar protegida
+                 | # protegerBarras: operación auxiliar protegida
+                 | # pagina: operación auxiliar protegida
+                 | # texto: operación auxiliar protegida
+                 | # tarjeta: operación auxiliar protegida
+                 | # boton: operación auxiliar protegida
+                 | # campo: operación auxiliar protegida
+                 | # mensajes: operación auxiliar protegida
+                 | # mensaje: operación auxiliar protegida
                  |
                  --------------------------------------
 ```
@@ -1967,28 +1797,29 @@ Implementación: [src/android/app/src/main/java/com/example/ozora/senda/ui/Histo
 ```text
                  -------- HistoryScreen --------
                  | - IO: Dato
-                 | - activity: Dato
+                 | - activity: Pantalla
                  | - root: Dato
-                 | - session: Dato
-                 | - cursors: Dato
+                 | - session: SessionManager
+                 | - cursors: [Text]
                  | - page: Z
                  | - generation: Z
                  | - chartGeneration: Z
                  | - period: Z
-                 | - remote: B
                  | - closed: B
                  | - busy: B
                  | - temperature: B
                  | - next: Text
+                 | - PAGINAS_GRAFICO: Z
                  |
                  |
                  |
-activity: Pantalla, root: Vista, session: SessionManager --> HistoryScreen() -->
+activity: Pantalla, root: Dato, session: SessionManager --> HistoryScreen() -->
       HistoryScreen <--
                  |
                  |
                  close() -->
                  | - chart: operación auxiliar privada
+                 | - muestras: operación auxiliar privada
                  | - reset: operación auxiliar privada
                  | - text: operación auxiliar privada
                  | - valid: operación auxiliar privada
@@ -2001,14 +1832,19 @@ activity: Pantalla, root: Vista, session: SessionManager --> HistoryScreen() -->
                  --------------------------------------
 ```
 
-### Reading
+### HistoryScreen.Reading
 
 Implementación: [src/android/app/src/main/java/com/example/ozora/senda/ui/HistoryScreen.java](../src/android/app/src/main/java/com/example/ozora/senda/ui/HistoryScreen.java).
 
 ```text
-                 -------- Reading --------
+                 -------- HistoryScreen.Reading --------
+                 | ~ valor: Text
+                 | ~ date: Text
+                 | ~ sensor: Text
+                 | ~ status: Text
+                 | ~ error: Text
                  |
-                 | - Reading: operación auxiliar privada
+                 | ~ Reading: operación auxiliar interna
                  |
                  --------------------------------------
 ```
@@ -2019,11 +1855,11 @@ Implementación: [src/android/app/src/main/java/com/example/ozora/senda/ui/HomeM
 
 ```text
                  -------- HomeMapController --------
-                 | - activity: Dato
+                 | - activity: Pantalla
                  | - root: Dato
                  | - web: Dato
-                 | - location: Dato
-                 | - session: Dato
+                 | - location: LocationTracker
+                 | - session: SessionManager
                  | - reader: Dato
                  | - ready: B
                  | - disposed: B
@@ -2031,8 +1867,8 @@ Implementación: [src/android/app/src/main/java/com/example/ozora/senda/ui/HomeM
                  | - week: B
                  | - foreground: B
                  | - mapUnavailable: B
-                 | - last: Dato
-                 | - points: Dato
+                 | - last: Location
+                 | - points: [Dato]
                  | - min: Z
                  | - max: Z
                  | - lastRefresh: Z
@@ -2040,25 +1876,25 @@ Implementación: [src/android/app/src/main/java/com/example/ozora/senda/ui/HomeM
                  |
                  |
                  |
-activity: Pantalla, root: Vista, session: SessionManager, enabled: B, week: B --> HomeMapController() -->
+activity: Pantalla, root: Dato, session: SessionManager, enabled: B, week: B --> HomeMapController() -->
       HomeMapController <--
                  |
                  |
-activity: Pantalla, root: Vista, session: SessionManager, enabled: B, week: B, backdrop: B --> HomeMapController() -->
+activity: Pantalla, root: Dato, session: SessionManager, enabled: B, week: B, backdrop: B --> HomeMapController() -->
       HomeMapController <--
                  |
                  |
-view: MapaVista, url: Text --> onPageFinished() -->
+view: Dato, url: Text --> onPageFinished() -->
                  |
                  |
-view: MapaVista, request: WebResourceRequest, error: WebResourceError --> onReceivedError() -->
+view: Dato, request: Dato, error: Dato --> onReceivedError() -->
                  |
                  |
-view: MapaVista, request: WebResourceRequest --> shouldOverrideUrlLoading() -->
+view: Dato, request: Dato --> shouldOverrideUrlLoading() -->
       B <--
                  | - updateMapInset: operación auxiliar privada
-                 | - mapHtml: operación auxiliar privada
-                 | - asset: operación auxiliar privada
+                 | ~ mapHtml: operación auxiliar interna estática
+                 | - asset: operación auxiliar privada estática
                  |
                  |
                  heatEnabled() -->
@@ -2104,18 +1940,18 @@ Implementación: [src/android/app/src/main/java/com/example/ozora/senda/ui/Keyri
 ```text
                  -------- KeyringScreen --------
                  | - root: Dato
-                 | - context: Dato
+                 | - context: Entorno
                  |
                  |
                  |
-root: Vista --> KeyringScreen() -->
+root: Dato --> KeyringScreen() -->
       KeyringScreen <--
                  | - text: operación auxiliar privada
                  | - color: operación auxiliar privada
                  |
                  |
-session: SessionManager, routes: RouteManager, prefs: Preferencias, sensor: Text, active: B, receiving: B, state: Text --> refresh() -->
-                 | - cuando: operación auxiliar privada
+session: SessionManager, routes: RouteManager, prefs: Dato, sensor: Text, active: B, receiving: B, state: Text --> refresh() -->
+                 | - cuando: operación auxiliar privada estática
                  |
                  --------------------------------------
 ```
@@ -2136,6 +1972,39 @@ active: B, route: Z, captureRoute: Z, lastAdvertisement: Z, now: Z, timeoutSecon
                  --------------------------------------
 ```
 
+### LineChartView
+
+Implementación: [src/android/app/src/main/java/com/example/ozora/senda/ui/LineChartView.java](../src/android/app/src/main/java/com/example/ozora/senda/ui/LineChartView.java).
+
+```text
+                 -------- LineChartView --------
+                 | - linea: Dato
+                 | - area: Dato
+                 | - rejilla: Dato
+                 | - texto: Dato
+                 | - punto: Dato
+                 | - umbralPaint: Dato
+                 | - valores: [Dato]
+                 | - inicio: Text
+                 | - fin: Text
+                 | - unidad: Text
+                 | - vacio: Text
+                 | - umbral: R
+                 | - decimales: B
+                 |
+                 |
+                 |
+context: Entorno, attrs: Dato --> LineChartView() -->
+      LineChartView <--
+                 |
+                 |
+datos: [Dato], horaInicio: Text, horaFin: Text, unidadDatos: Text, umbralOzono: R, conDecimales: B, mensajeVacio: Text --> setDatos() -->
+                 | - formato: operación auxiliar privada
+                 | # onDraw: operación auxiliar protegida
+                 |
+                 --------------------------------------
+```
+
 ### PermissionsActivity
 
 Implementación: [src/android/app/src/main/java/com/example/ozora/senda/ui/PermissionsActivity.java](../src/android/app/src/main/java/com/example/ozora/senda/ui/PermissionsActivity.java).
@@ -2143,10 +2012,10 @@ Implementación: [src/android/app/src/main/java/com/example/ozora/senda/ui/Permi
 ```text
                  -------- PermissionsActivity --------
                  | - notifications: B
-                 | - session: Dato
+                 | - session: SessionManager
                  |
-                 | - onCreate: operación auxiliar privada
-                 | - onResume: operación auxiliar privada
+                 | # onCreate: operación auxiliar protegida
+                 | # onResume: operación auxiliar protegida
                  | - granted: operación auxiliar privada
                  | - gps: operación auxiliar privada
                  | - text: operación auxiliar privada
@@ -2156,7 +2025,7 @@ Implementación: [src/android/app/src/main/java/com/example/ozora/senda/ui/Permi
                  | - open: operación auxiliar privada
                  |
                  |
-code: Z, permissions: [Dato], results: [Dato] --> onRequestPermissionsResult() -->
+code: Z, permissions: [Text], results: [Z] --> onRequestPermissionsResult() -->
                  |
                  --------------------------------------
 ```
@@ -2169,6 +2038,9 @@ Implementación: [src/android/app/src/main/java/com/example/ozora/senda/ui/Route
                  -------- RouteCardView --------
                  | - routeId: Z
                  | - start: Z
+                 | - numero: Z
+                 | - calidad: CalidadAire
+                 | - active: B
                  |
                  |
                  |
@@ -2176,10 +2048,14 @@ context: Entorno --> RouteCardView() -->
       RouteCardView <--
                  |
                  |
-id: Z, start: Z, end: Z, meters: R, count: Z, points: [Dato] --> bind() -->
+calidad: CalidadAire --> setCalidad() -->
+                 | - pintarEstado: operación auxiliar privada
                  |
                  |
-points: [Dato] --> setPoints() -->
+id: Z, numero: Z, start: Z, end: Z | Nulo, meters: R, count: Z, points: [RoutePoint] --> bind() -->
+                 |
+                 |
+points: [RoutePoint] --> setPoints() -->
                  |
                  |
 route: Route, now: Z --> update() -->
@@ -2205,18 +2081,18 @@ Implementación: [src/android/app/src/main/java/com/example/ozora/senda/ui/Route
                  |
                  |
                  |
-activity: Pantalla, web: MapaVista, status: Text, active: B --> RouteMap() -->
+activity: Pantalla, web: Dato, status: Dato, active: B --> RouteMap() -->
       RouteMap <--
                  |
                  |
-view: MapaVista, url: Text --> onPageFinished() -->
+view: Dato, url: Text --> onPageFinished() -->
                  |
                  |
-view: MapaVista, request: WebResourceRequest --> shouldOverrideUrlLoading() -->
+view: Dato, request: Dato --> shouldOverrideUrlLoading() -->
       B <--
                  |
                  |
-points: [Dato], readings: [Dato], top: Z, bottom: Z --> update() -->
+points: [RoutePoint], readings: [Dato], top: Z, bottom: Z --> update() -->
                  | - render: operación auxiliar privada
                  |
                  |
@@ -2236,22 +2112,22 @@ Implementación: [src/android/app/src/main/java/com/example/ozora/senda/ui/Route
 ```text
                  -------- RoutePreviewView --------
                  | - paint: Dato
-                 | - points: Dato
+                 | - points: [[R]]
                  | - bitmapPaint: Dato
                  | - texture: Dato
                  | - seed: Z
                  |
                  |
                  |
-context: Entorno, attrs: AttributeSet --> RoutePreviewView() -->
+context: Entorno, attrs: Dato --> RoutePreviewView() -->
       RoutePreviewView <--
                  |
                  |
 value: Z --> setSeed() -->
                  |
                  |
-route: [Dato] --> setPoints() -->
-                 | - onDraw: operación auxiliar privada
+route: [RoutePoint] --> setPoints() -->
+                 | # onDraw: operación auxiliar protegida
                  |
                  --------------------------------------
 ```
@@ -2262,14 +2138,19 @@ Implementación: [src/android/app/src/main/java/com/example/ozora/senda/ui/Route
 
 ```text
                  -------- RouteScreen --------
+                 | # INK: Z
+                 | # MUTED: Z
+                 | # GREEN: Z
+                 | # SAGE: Z
+                 | # CREAM: Z
                  |
-                 | - column: operación auxiliar privada
-                 | - label: operación auxiliar privada
-                 | - backButton: operación auxiliar privada
-                 | - card: operación auxiliar privada
-                 | - valueWithUnit: operación auxiliar privada
-                 | - chip: operación auxiliar privada
-                 | - addWithTopMargin: operación auxiliar privada
+                 | # column: operación auxiliar protegida
+                 | # label: operación auxiliar protegida
+                 | # backButton: operación auxiliar protegida
+                 | # card: operación auxiliar protegida
+                 | # valueWithUnit: operación auxiliar protegida
+                 | # chip: operación auxiliar protegida
+                 | # addWithTopMargin: operación auxiliar protegida
                  |
                  --------------------------------------
 ```
@@ -2283,11 +2164,12 @@ Implementación: [src/android/app/src/main/java/com/example/ozora/senda/ui/Summa
                  | - PREVIEW: Z
                  | - PAGE: Z
                  | - time: Dato
-                 | - session: Dato
-                 | - manager: Dato
-                 | - route: Dato
-                 | - map: Dato
+                 | - session: SessionManager
+                 | - manager: RouteManager
+                 | - route: Route
+                 | - map: RouteMap
                  | - rows: Dato
+                 | - chart: LineChartView
                  | - all: Dato
                  | - more: Dato
                  | - average: Dato
@@ -2298,20 +2180,22 @@ Implementación: [src/android/app/src/main/java/com/example/ozora/senda/ui/Summa
                  | - shown: Z
                  | - temperatureCount: Z
                  |
-                 | - onCreate: operación auxiliar privada
+                 | # onCreate: operación auxiliar protegida
                  | - buildScreen: operación auxiliar privada
                  | - filter: operación auxiliar privada
                  | - textButton: operación auxiliar privada
                  | - stat: operación auxiliar privada
                  | - readings: operación auxiliar privada
+                 | - refreshChart: operación auxiliar privada
                  | - refreshReadings: operación auxiliar privada
                  | - appendRows: operación auxiliar privada
                  | - refreshMap: operación auxiliar privada
+                 | - medida: operación auxiliar privada
                  | - value: operación auxiliar privada
                  | - readingTime: operación auxiliar privada
-                 | - onStart: operación auxiliar privada
-                 | - onSaveInstanceState: operación auxiliar privada
-                 | - onDestroy: operación auxiliar privada
+                 | # onStart: operación auxiliar protegida
+                 | # onSaveInstanceState: operación auxiliar protegida
+                 | # onDestroy: operación auxiliar protegida
                  |
                  --------------------------------------
 ```
@@ -2324,99 +2208,861 @@ Implementación: [src/android/app/src/main/java/com/example/ozora/senda/ui/Welco
                  -------- WelcomeActivity --------
                  | - navigated: B
                  | - animator: Dato
-                 | - intro: Dato
+                 | - intro: Intro
                  |
-                 | - onCreate: operación auxiliar privada
+                 | # onCreate: operación auxiliar protegida
                  | - playIntro: operación auxiliar privada
                  |
                  |
-a: androidanimationAnimator --> onAnimationEnd() -->
+a: Dato --> onAnimationEnd() -->
                  | - finishIntro: operación auxiliar privada
                  | - enter: operación auxiliar privada
-                 | - onPause: operación auxiliar privada
-                 | - onResume: operación auxiliar privada
-                 | - onDestroy: operación auxiliar privada
+                 | # onPause: operación auxiliar protegida
+                 | # onResume: operación auxiliar protegida
+                 | # onDestroy: operación auxiliar protegida
                  |
                  --------------------------------------
 ```
 
-### Intro
+### WelcomeActivity.Intro
 
 Implementación: [src/android/app/src/main/java/com/example/ozora/senda/ui/WelcomeActivity.java](../src/android/app/src/main/java/com/example/ozora/senda/ui/WelcomeActivity.java).
 
 ```text
-                 -------- Intro --------
+                 -------- WelcomeActivity.Intro --------
+                 | ~ progress: R
+                 | ~ target: Dato
+                 | ~ paint: Dato
+                 | ~ bitmapPaint: Dato
+                 | ~ forest: Dato
+                 | ~ logo: Dato
+                 | ~ route: Dato
+                 | ~ trail: Dato
+                 | ~ measure: Dato
+                 | ~ position: [R]
                  |
-                 | - Intro: operación auxiliar privada
-                 | - onDraw: operación auxiliar privada
+                 | ~ Intro: operación auxiliar interna
+                 | # onDraw: operación auxiliar protegida
                  |
                  --------------------------------------
 ```
 
-### Diccionario de tipos auxiliares
+### AccessScreensTest
 
-Dato = Text | Z | R | B | Nulo | [Dato]. Datos = [(clave:Text, valor:Dato)]. Los tipos de dominio detallados en el contrato conservan esa estructura.
+Implementación: [src/android/app/src/androidTest/java/com/example/ozora/senda/AccessScreensTest.java](../src/android/app/src/androidTest/java/com/example/ozora/senda/AccessScreensTest.java).
 
-- ApiClient: abstracción de la entidad o resultado homónimo; su estado y operaciones se detallan en la ficha correspondiente.
-- Aplicacion: abstracción de estado o recurso de plataforma, encapsulado por el adaptador del componente.
-- AttributeSet: abstracción de la entidad o resultado homónimo; su estado y operaciones se detallan en la ficha correspondiente.
-- BarChartView: abstracción de estado o recurso de plataforma, encapsulado por el adaptador del componente.
-- BiometricHelper: abstracción de la entidad o resultado homónimo; su estado y operaciones se detallan en la ficha correspondiente.
-- BiometricPromptAuthenticationResult: abstracción de la entidad o resultado homónimo; su estado y operaciones se detallan en la ficha correspondiente.
-- BleScanner: abstracción de la entidad o resultado homónimo; su estado y operaciones se detallan en la ficha correspondiente.
-- CapturaLlaveroController: abstracción de la entidad o resultado homónimo; su estado y operaciones se detallan en la ficha correspondiente.
-- DepositoLocal: abstracción de estado o recurso de plataforma, encapsulado por el adaptador del componente.
-- Entorno: abstracción de estado o recurso de plataforma, encapsulado por el adaptador del componente.
-- Error: abstracción de estado o recurso de plataforma, encapsulado por el adaptador del componente.
-- Filas: abstracción de estado o recurso de plataforma, encapsulado por el adaptador del componente.
-- HistoryScreen: abstracción de estado o recurso de plataforma, encapsulado por el adaptador del componente.
-- HomeMapController: abstracción de la entidad o resultado homónimo; su estado y operaciones se detallan en la ficha correspondiente.
-- IBinder: abstracción de la entidad o resultado homónimo; su estado y operaciones se detallan en la ficha correspondiente.
-- ImageView: abstracción de estado o recurso de plataforma, encapsulado por el adaptador del componente.
-- Inicio: abstracción de la entidad o resultado homónimo; su estado y operaciones se detallan en la ficha correspondiente.
-- Java: abstracción de la entidad o resultado homónimo; su estado y operaciones se detallan en la ficha correspondiente.
-- KeyringScreen: abstracción de estado o recurso de plataforma, encapsulado por el adaptador del componente.
-- Location: abstracción de la entidad o resultado homónimo; su estado y operaciones se detallan en la ficha correspondiente.
-- LocationTracker: abstracción de la entidad o resultado homónimo; su estado y operaciones se detallan en la ficha correspondiente.
-- LogicaFake: abstracción de la entidad o resultado homónimo; su estado y operaciones se detallan en la ficha correspondiente.
-- MapaVista: abstracción de estado o recurso de plataforma, encapsulado por el adaptador del componente.
-- Measurement: abstracción de la entidad o resultado homónimo; su estado y operaciones se detallan en la ficha correspondiente.
-- MedicionAmbiental: abstracción de la entidad o resultado homónimo; su estado y operaciones se detallan en la ficha correspondiente.
-- MedicionTemperatura: abstracción de la entidad o resultado homónimo; su estado y operaciones se detallan en la ficha correspondiente.
-- Navegacion: abstracción de estado o recurso de plataforma, encapsulado por el adaptador del componente.
-- Oyente: abstracción de la entidad o resultado homónimo; su estado y operaciones se detallan en la ficha correspondiente.
-- Pantalla: abstracción de estado o recurso de plataforma, encapsulado por el adaptador del componente.
-- Preferencias: abstracción de estado o recurso de plataforma, encapsulado por el adaptador del componente.
-- RecoveryViewModel: abstracción de la entidad o resultado homónimo; su estado y operaciones se detallan en la ficha correspondiente.
-- Resultado: abstracción de la entidad o resultado homónimo; su estado y operaciones se detallan en la ficha correspondiente.
-- Route: abstracción de la entidad o resultado homónimo; su estado y operaciones se detallan en la ficha correspondiente.
-- RouteCardView: abstracción de estado o recurso de plataforma, encapsulado por el adaptador del componente.
-- RouteManager: abstracción de estado o recurso de plataforma, encapsulado por el adaptador del componente.
-- RouteMap: abstracción de la entidad o resultado homónimo; su estado y operaciones se detallan en la ficha correspondiente.
-- RoutePoint: abstracción de la entidad o resultado homónimo; su estado y operaciones se detallan en la ficha correspondiente.
-- RoutePreviewView: abstracción de estado o recurso de plataforma, encapsulado por el adaptador del componente.
-- SessionManager: abstracción de estado o recurso de plataforma, encapsulado por el adaptador del componente.
-- TimeZone: abstracción de la entidad o resultado homónimo; su estado y operaciones se detallan en la ficha correspondiente.
-- Trama: abstracción de estado o recurso de plataforma, encapsulado por el adaptador del componente.
-- Typeface: abstracción de la entidad o resultado homónimo; su estado y operaciones se detallan en la ficha correspondiente.
-- Vista: abstracción de estado o recurso de plataforma, encapsulado por el adaptador del componente.
-- WebResourceError: abstracción de estado o recurso de plataforma, encapsulado por el adaptador del componente.
-- WebResourceRequest: abstracción de estado o recurso de plataforma, encapsulado por el adaptador del componente.
-- Worker: abstracción de la entidad o resultado homónimo; su estado y operaciones se detallan en la ficha correspondiente.
+```text
+                 -------- AccessScreensTest --------
+                 |
+                 |
+                 |
+                 loginReutilizaLaSesionVigente() -->
+                 | - captura: operación auxiliar privada
+                 |
+                 |
+                 accesoYRecuperacionValidanSinCrearSesion() -->
+                 |
+                 --------------------------------------
+```
+
+### AccountScreensTest
+
+Implementación: [src/android/app/src/androidTest/java/com/example/ozora/senda/AccountScreensTest.java](../src/android/app/src/androidTest/java/com/example/ozora/senda/AccountScreensTest.java).
+
+```text
+                 -------- AccountScreensTest --------
+                 | - context: Entorno
+                 | - worker: Worker
+                 |
+                 | - prefs: operación auxiliar privada
+                 | - open: operación auxiliar privada
+                 | - section: operación auxiliar privada
+                 |
+                 |
+                 llaveroSinVincularDesvinculacionYAjustesDelPerfil() -->
+                 |
+                 |
+                 unRecorridoActivoImpideDesvincularYLaRecepcionCaduca() -->
+                 | - capture: operación auxiliar privada
+                 |
+                 --------------------------------------
+```
+
+### ColaMedicionesTest
+
+Implementación: [src/android/app/src/androidTest/java/com/example/ozora/senda/ColaMedicionesTest.java](../src/android/app/src/androidTest/java/com/example/ozora/senda/ColaMedicionesTest.java).
+
+```text
+                 -------- ColaMedicionesTest --------
+                 |
+                 |
+                 |
+                 actualizaSinBorrarLecturasAntiguas() -->
+                 |
+                 --------------------------------------
+```
+
+### ExampleInstrumentedTest
+
+Implementación: [src/android/app/src/androidTest/java/com/example/ozora/senda/ExampleInstrumentedTest.java](../src/android/app/src/androidTest/java/com/example/ozora/senda/ExampleInstrumentedTest.java).
+
+```text
+                 -------- ExampleInstrumentedTest --------
+                 |
+                 |
+                 |
+                 useAppContext() -->
+                 |
+                 --------------------------------------
+```
+
+### FinalScreensTest
+
+Implementación: [src/android/app/src/androidTest/java/com/example/ozora/senda/FinalScreensTest.java](../src/android/app/src/androidTest/java/com/example/ozora/senda/FinalScreensTest.java).
+
+```text
+                 -------- FinalScreensTest --------
+                 | - context: Entorno
+                 | - worker: Worker
+                 | - server: Dato
+                 | - thread: Dato
+                 | - posts: Dato
+                 | - postStatus: Z
+                 | - history: Text
+                 |
+                 |
+                 |
+                 setup() -->
+                 |
+                 |
+                 cleanup() -->
+                 | - waitSync: operación auxiliar privada
+                 |
+                 |
+                 retryDrainsMoreThanOneBatchAndPreservesOtherAccounts() -->
+                 |
+                 |
+                 networkFailurePreservesQueueAndRetryConfirms() -->
+                 |
+                 |
+                 securityAndPermissionsRenderWithBackNavigation() -->
+                 |
+                 |
+                 historyReadsServerAndEmptyState() -->
+                 | - awaitHistory: operación auxiliar privada
+                 | - capture: operación auxiliar privada
+                 |
+                 --------------------------------------
+```
+
+### HomeMapScreensTest
+
+Implementación: [src/android/app/src/androidTest/java/com/example/ozora/senda/HomeMapScreensTest.java](../src/android/app/src/androidTest/java/com/example/ozora/senda/HomeMapScreensTest.java).
+
+```text
+                 -------- HomeMapScreensTest --------
+                 |
+                 |
+                 |
+                 mapaYFiltrosConservanElEstadoEntreSecciones() -->
+                 |
+                 |
+                 calorAislaCuentaYFechasYAgrupaConcentraciones() -->
+                 | - esperarMapa: operación auxiliar privada
+                 | - captura: operación auxiliar privada
+                 |
+                 --------------------------------------
+```
+
+### PreparadorMedicionesTest
+
+Implementación: [src/android/app/src/androidTest/java/com/example/ozora/senda/PreparadorMedicionesTest.java](../src/android/app/src/androidTest/java/com/example/ozora/senda/PreparadorMedicionesTest.java).
+
+```text
+                 -------- PreparadorMedicionesTest --------
+                 |
+                 |
+                 |
+                 aceptaMasDeCuatroLecturasIgualesConPosicionRecienteSinMoverse() -->
+                 |
+                 --------------------------------------
+```
+
+### PreparadorTemperaturasTest
+
+Implementación: [src/android/app/src/androidTest/java/com/example/ozora/senda/PreparadorTemperaturasTest.java](../src/android/app/src/androidTest/java/com/example/ozora/senda/PreparadorTemperaturasTest.java).
+
+```text
+                 -------- PreparadorTemperaturasTest --------
+                 |
+                 | - trama: operación auxiliar privada
+                 | - ubicacion: operación auxiliar privada
+                 |
+                 |
+                 esperaGpsYConservaLaPosicionDeLaMuestraSinDuplicarla() -->
+                 |
+                 |
+                 rechazaGpsAntiguoImprecisoInvalidoYOtroLlavero() -->
+                 |
+                 --------------------------------------
+```
+
+### RecorridoTest
+
+Implementación: [src/android/app/src/androidTest/java/com/example/ozora/senda/RecorridoTest.java](../src/android/app/src/androidTest/java/com/example/ozora/senda/RecorridoTest.java).
+
+```text
+                 -------- RecorridoTest --------
+                 |
+                 |
+                 |
+                 conservaElRecorridoYSusEstadisticasPorTrabajador() -->
+                 |
+                 |
+                 historialYPaginacionSoloDevuelvenDatosDelTrabajadorYParque() -->
+                 |
+                 --------------------------------------
+```
+
+### RouteScreensTest
+
+Implementación: [src/android/app/src/androidTest/java/com/example/ozora/senda/RouteScreensTest.java](../src/android/app/src/androidTest/java/com/example/ozora/senda/RouteScreensTest.java).
+
+```text
+                 -------- RouteScreensTest --------
+                 |
+                 |
+                 |
+                 finalizarAbreElResumenConLasLecturasDeLaRuta() -->
+                 |
+                 --------------------------------------
+```
+
+### RoutesScreenTest
+
+Implementación: [src/android/app/src/androidTest/java/com/example/ozora/senda/RoutesScreenTest.java](../src/android/app/src/androidTest/java/com/example/ozora/senda/RoutesScreenTest.java).
+
+```text
+                 -------- RoutesScreenTest --------
+                 |
+                 | - insert: operación auxiliar privada
+                 |
+                 |
+                 filtraPorInicioYCuentaSinDuplicarLimites() -->
+                 |
+                 |
+                 tarjetasYFiltrosMuestranLosDatosDelPeriodo() -->
+                 | - capture: operación auxiliar privada
+                 |
+                 --------------------------------------
+```
+
+### TemperatureQueueTest
+
+Implementación: [src/android/app/src/androidTest/java/com/example/ozora/senda/TemperatureQueueTest.java](../src/android/app/src/androidTest/java/com/example/ozora/senda/TemperatureQueueTest.java).
+
+```text
+                 -------- TemperatureQueueTest --------
+                 |
+                 |
+                 |
+                 versionCuatroConservaLecturasSinGpsComoHistoricoLocal() -->
+                 |
+                 |
+                 migraVersionTresYConservaTemperaturasSinReenviarElHistorico() -->
+                 |
+                 --------------------------------------
+```
+
+### AccessFlowsTest
+
+Implementación: [src/android/app/src/androidTest/java/com/example/ozora/senda/auth/AccessFlowsTest.java](../src/android/app/src/androidTest/java/com/example/ozora/senda/auth/AccessFlowsTest.java).
+
+```text
+                 -------- AccessFlowsTest --------
+                 | - context: Entorno
+                 | - worker: Worker
+                 |
+                 | - capture: operación auxiliar privada
+                 |
+                 |
+                 recuperacionValidaCamposYConservaPasoSinEnviarPeticiones() -->
+                 |
+                 |
+                 biometriaSePuedeOmitirSinGuardarUnaCredencial() -->
+                 |
+                 |
+                 entradaManualQrRechazaErroresYDevuelveCodigoNormalizado() -->
+                 |
+                 --------------------------------------
+```
+
+### SessionPersistenceTest
+
+Implementación: [src/android/app/src/androidTest/java/com/example/ozora/senda/auth/SessionPersistenceTest.java](../src/android/app/src/androidTest/java/com/example/ozora/senda/auth/SessionPersistenceTest.java).
+
+```text
+                 -------- SessionPersistenceTest --------
+                 |
+                 |
+                 |
+                 restauraLaSesionYElCierreLaElimina() -->
+                 |
+                 --------------------------------------
+```
+
+### ExampleUnitTest
+
+Implementación: [src/android/app/src/test/java/com/example/ozora/senda/ExampleUnitTest.java](../src/android/app/src/test/java/com/example/ozora/senda/ExampleUnitTest.java).
+
+```text
+                 -------- ExampleUnitTest --------
+                 |
+                 |
+                 |
+                 addition_isCorrect() -->
+                 |
+                 --------------------------------------
+```
+
+### RecoveryTokenTest
+
+Implementación: [src/android/app/src/test/java/com/example/ozora/senda/auth/RecoveryTokenTest.java](../src/android/app/src/test/java/com/example/ozora/senda/auth/RecoveryTokenTest.java).
+
+```text
+                 -------- RecoveryTokenTest --------
+                 | - token: Text
+                 |
+                 |
+                 |
+                 aceptaTokenCompletoYEnlaceDelServidor() -->
+                 |
+                 |
+                 rechazaCodigosCortosYFormatosAjenos() -->
+                 |
+                 |
+                 rechazaTokensAmbiguosYFragmentosMalformados() -->
+                 |
+                 |
+                 extraerNoDependeDeContactarConElHost() -->
+                 |
+                 --------------------------------------
+```
+
+### SessionManagerTest
+
+Implementación: [src/android/app/src/test/java/com/example/ozora/senda/auth/SessionManagerTest.java](../src/android/app/src/test/java/com/example/ozora/senda/auth/SessionManagerTest.java).
+
+```text
+                 -------- SessionManagerTest --------
+                 |
+                 |
+                 |
+                 limpiar() -->
+                 |
+                 |
+                 requiereCredencialYTrabajadorReal() -->
+                 |
+                 |
+                 caducidadYCierreImpidenReutilizarLaSesion() -->
+                 |
+                 |
+                 consultarLaSesionConservaLaIdentidadHastaCerrar() -->
+                 |
+                 --------------------------------------
+```
+
+### IBeaconParserTest
+
+Implementación: [src/android/app/src/test/java/com/example/ozora/senda/bluetooth/IBeaconParserTest.java](../src/android/app/src/test/java/com/example/ozora/senda/bluetooth/IBeaconParserTest.java).
+
+```text
+                 -------- IBeaconParserTest --------
+                 |
+                 | - trama: operación auxiliar privada
+                 |
+                 |
+                 conservaIdentidadContadorYUnidades() -->
+                 |
+                 |
+                 rechazaUuidFormatoYLongitudAjenos() -->
+                 |
+                 |
+                 noInventaNombreNiConvierteOtroTipoEnOzono() -->
+                 |
+                 --------------------------------------
+```
+
+### TelemetriaTest
+
+Implementación: [src/android/app/src/test/java/com/example/ozora/senda/bluetooth/TelemetriaTest.java](../src/android/app/src/test/java/com/example/ozora/senda/bluetooth/TelemetriaTest.java).
+
+```text
+                 -------- TelemetriaTest --------
+                 |
+                 | - trama: operación auxiliar privada
+                 |
+                 |
+                 majorDirectoYUnidades() -->
+                 |
+                 |
+                 recibeLaSecuenciaRealDelMicroConContador() -->
+                 |
+                 |
+                 valoresDesconocidosYLimites() -->
+                 |
+                 |
+                 caducaCadaLecturaYSeparaLlaveros() -->
+                 |
+                 --------------------------------------
+```
+
+### ControlContadoresTest
+
+Implementación: [src/android/app/src/test/java/com/example/ozora/senda/integration/ControlContadoresTest.java](../src/android/app/src/test/java/com/example/ozora/senda/integration/ControlContadoresTest.java).
+
+```text
+                 -------- ControlContadoresTest --------
+                 |
+                 |
+                 |
+                 rechazaAnuncioInmediato() -->
+                 |
+                 |
+                 permiteVueltaYReinicio() -->
+                 |
+                 |
+                 separaDispositivos() -->
+                 |
+                 --------------------------------------
+```
+
+### ControlLecturasSinContadorTest
+
+Implementación: [src/android/app/src/test/java/com/example/ozora/senda/integration/ControlLecturasSinContadorTest.java](../src/android/app/src/test/java/com/example/ozora/senda/integration/ControlLecturasSinContadorTest.java).
+
+```text
+                 -------- ControlLecturasSinContadorTest --------
+                 |
+                 |
+                 |
+                 descartaRafagaPeroAceptaLaSiguienteAunqueElValorSeaIgual() -->
+                 |
+                 |
+                 contadorLocalValidoParaContrato() -->
+                 |
+                 --------------------------------------
+```
+
+### MedicionAmbientalTest
+
+Implementación: [src/android/app/src/test/java/com/example/ozora/senda/model/MedicionAmbientalTest.java](../src/android/app/src/test/java/com/example/ozora/senda/model/MedicionAmbientalTest.java).
+
+```text
+                 -------- MedicionAmbientalTest --------
+                 |
+                 |
+                 |
+                 convierteAConcentracionPpm() -->
+                 |
+                 --------------------------------------
+```
+
+### ApiContractTest
+
+Implementación: [src/android/app/src/test/java/com/example/ozora/senda/network/ApiContractTest.java](../src/android/app/src/test/java/com/example/ozora/senda/network/ApiContractTest.java).
+
+```text
+                 -------- ApiContractTest --------
+                 |
+                 | - entrar: operación auxiliar privada
+                 |
+                 |
+                 trabajadorEnviaYJefeRecibe() -->
+                 |
+                 |
+                 releaseRechazaHttp() -->
+                 |
+                 --------------------------------------
+```
+
+### LogicaFakePayloadTest
+
+Implementación: [src/android/app/src/test/java/com/example/ozora/senda/network/LogicaFakePayloadTest.java](../src/android/app/src/test/java/com/example/ozora/senda/network/LogicaFakePayloadTest.java).
+
+```text
+                 -------- LogicaFakePayloadTest --------
+                 |
+                 |
+                 |
+                 temperaturaSeEnviaEnGradosConSignoYCoordenadas() -->
+                 | ~ noEnviaTemperaturaNoDisponible: operación auxiliar interna
+                 | ~ rechazaTemperaturaSinCoordenadasValidas: operación auxiliar interna
+                 |
+                 |
+                 contratoConservaFechaUnidadYPrecision() -->
+                 | ~ rechazaCoordenadaNoFinita: operación auxiliar interna
+                 |
+                 --------------------------------------
+```
+
+### LogicaFakeTest
+
+Implementación: [src/android/app/src/test/java/com/example/ozora/senda/network/LogicaFakeTest.java](../src/android/app/src/test/java/com/example/ozora/senda/network/LogicaFakeTest.java).
+
+```text
+                 -------- LogicaFakeTest --------
+                 | - servidor: Dato
+                 | - receptor: Dato
+                 | - errorServidor: Dato
+                 | - logica: LogicaFake
+                 | - metodo: Text
+                 | - ruta: Text
+                 | - autorizacion: Text
+                 | - cuerpo: Text
+                 | - estado: Z
+                 | - respuesta: Text
+                 |
+                 |
+                 |
+                 preparar() -->
+                 |
+                 |
+                 cerrar() -->
+                 | - linea: operación auxiliar privada
+                 |
+                 |
+                 historialAutenticadoConservaCursorSinAlterarlo() -->
+                 |
+                 |
+                 guardarMedicionConservaContratoYConfirmacion() -->
+                 |
+                 |
+                 sesionYRecuperacionUsanLasRutasYCredencialesAdecuadas() -->
+                 |
+                 |
+                 propagaErroresDelServidorSinConfirmarGuardado() -->
+                 |
+                 |
+                 requiereConfirmacionExplicitaAntesDeDarPorGuardadaUnaLectura() -->
+                 |
+                 |
+                 perfilYLlaveroUsanCuentaAutenticada() -->
+                 |
+                 |
+                 temperaturaUsaElEndpointAutenticadoYExigeConfirmacion() -->
+                 | - comprobar: operación auxiliar privada
+                 |
+                 --------------------------------------
+```
+
+### RecoveryContractTest
+
+Implementación: [src/android/app/src/test/java/com/example/ozora/senda/network/RecoveryContractTest.java](../src/android/app/src/test/java/com/example/ozora/senda/network/RecoveryContractTest.java).
+
+```text
+                 -------- RecoveryContractTest --------
+                 |
+                 | - responder: operación auxiliar privada
+                 |
+                 |
+                 solicitudAceptadaYLimiteDeIntentos() -->
+                 |
+                 --------------------------------------
+```
+
+### QrLlaveroParserTest
+
+Implementación: [src/android/app/src/test/java/com/example/ozora/senda/qr/QrLlaveroParserTest.java](../src/android/app/src/test/java/com/example/ozora/senda/qr/QrLlaveroParserTest.java).
+
+```text
+                 -------- QrLlaveroParserTest --------
+                 |
+                 |
+                 |
+                 permiteCodigosSenda() -->
+                 |
+                 |
+                 rechazaOtrosCodigos() -->
+                 |
+                 --------------------------------------
+```
+
+### RoutePeriodTest
+
+Implementación: [src/android/app/src/test/java/com/example/ozora/senda/routes/RoutePeriodTest.java](../src/android/app/src/test/java/com/example/ozora/senda/routes/RoutePeriodTest.java).
+
+```text
+                 -------- RoutePeriodTest --------
+                 | - zone: Dato
+                 |
+                 | - time: operación auxiliar privada
+                 |
+                 |
+                 semanaEmpiezaElLunesYSieteDiasIncluyeHoy() -->
+                 |
+                 |
+                 cambioDeHoraMantieneLosDiasDelCalendario() -->
+                 |
+                 --------------------------------------
+```
+
+### KeyringStatusTest
+
+Implementación: [src/android/app/src/test/java/com/example/ozora/senda/ui/KeyringStatusTest.java](../src/android/app/src/test/java/com/example/ozora/senda/ui/KeyringStatusTest.java).
+
+```text
+                 -------- KeyringStatusTest --------
+                 |
+                 |
+                 |
+                 requiereRecorridoYAnuncioDelServicioActual() -->
+                 |
+                 |
+                 elSilencioCaducaEnElLimiteYDescartaRelojesIncompatibles() -->
+                 |
+                 --------------------------------------
+```
+
+### home
+
+Implementación: [src/android/app/src/main/assets/map/home.html](../src/android/app/src/main/assets/map/home.html).
+
+```text
+                 -------- home --------
+                 |
+                 | - drawHeat: operación auxiliar privada
+                 |
+                 --------------------------------------
+```
+
+### route
+
+Implementación: [src/android/app/src/main/assets/map/route.html](../src/android/app/src/main/assets/map/route.html).
+
+```text
+                 -------- route --------
+                 |
+                 | - draw: operación auxiliar privada
+                 |
+                 --------------------------------------
+```
+
+### Recursos y archivos de soporte
+
+- [`src/android/app/src/main/AndroidManifest.xml`](../src/android/app/src/main/AndroidManifest.xml).
+- [`src/android/app/src/main/assets/map/LICENSE`](../src/android/app/src/main/assets/map/LICENSE).
+- [`src/android/app/src/main/assets/map/home.html`](../src/android/app/src/main/assets/map/home.html).
+- [`src/android/app/src/main/assets/map/leaflet.css`](../src/android/app/src/main/assets/map/leaflet.css).
+- [`src/android/app/src/main/assets/map/route.html`](../src/android/app/src/main/assets/map/route.html).
+- [`src/android/app/src/main/res/color/home_period_background.xml`](../src/android/app/src/main/res/color/home_period_background.xml).
+- [`src/android/app/src/main/res/color/home_period_text.xml`](../src/android/app/src/main/res/color/home_period_text.xml).
+- [`src/android/app/src/main/res/color/s_nav_item.xml`](../src/android/app/src/main/res/color/s_nav_item.xml).
+- [`src/android/app/src/main/res/color/s_switch_track.xml`](../src/android/app/src/main/res/color/s_switch_track.xml).
+- [`src/android/app/src/main/res/drawable-nodpi/senda_forest.jpg`](../src/android/app/src/main/res/drawable-nodpi/senda_forest.jpg).
+- [`src/android/app/src/main/res/drawable-nodpi/senda_keyring.png`](../src/android/app/src/main/res/drawable-nodpi/senda_keyring.png).
+- [`src/android/app/src/main/res/drawable-nodpi/senda_logo.png`](../src/android/app/src/main/res/drawable-nodpi/senda_logo.png).
+- [`src/android/app/src/main/res/drawable-nodpi/senda_map_texture.jpg`](../src/android/app/src/main/res/drawable-nodpi/senda_map_texture.jpg).
+- [`src/android/app/src/main/res/drawable/account_avatar.xml`](../src/android/app/src/main/res/drawable/account_avatar.xml).
+- [`src/android/app/src/main/res/drawable/account_card.xml`](../src/android/app/src/main/res/drawable/account_card.xml).
+- [`src/android/app/src/main/res/drawable/account_chevron.xml`](../src/android/app/src/main/res/drawable/account_chevron.xml).
+- [`src/android/app/src/main/res/drawable/account_input.xml`](../src/android/app/src/main/res/drawable/account_input.xml).
+- [`src/android/app/src/main/res/drawable/auth_card.xml`](../src/android/app/src/main/res/drawable/auth_card.xml).
+- [`src/android/app/src/main/res/drawable/auth_input.xml`](../src/android/app/src/main/res/drawable/auth_input.xml).
+- [`src/android/app/src/main/res/drawable/auth_landscape.xml`](../src/android/app/src/main/res/drawable/auth_landscape.xml).
+- [`src/android/app/src/main/res/drawable/auth_logo.xml`](../src/android/app/src/main/res/drawable/auth_logo.xml).
+- [`src/android/app/src/main/res/drawable/auth_mail.xml`](../src/android/app/src/main/res/drawable/auth_mail.xml).
+- [`src/android/app/src/main/res/drawable/bio_fingerprint.xml`](../src/android/app/src/main/res/drawable/bio_fingerprint.xml).
+- [`src/android/app/src/main/res/drawable/glass_panel.xml`](../src/android/app/src/main/res/drawable/glass_panel.xml).
+- [`src/android/app/src/main/res/drawable/home_card.xml`](../src/android/app/src/main/res/drawable/home_card.xml).
+- [`src/android/app/src/main/res/drawable/home_eye.xml`](../src/android/app/src/main/res/drawable/home_eye.xml).
+- [`src/android/app/src/main/res/drawable/home_eye_off.xml`](../src/android/app/src/main/res/drawable/home_eye_off.xml).
+- [`src/android/app/src/main/res/drawable/home_gradient.xml`](../src/android/app/src/main/res/drawable/home_gradient.xml).
+- [`src/android/app/src/main/res/drawable/home_history.xml`](../src/android/app/src/main/res/drawable/home_history.xml).
+- [`src/android/app/src/main/res/drawable/home_home.xml`](../src/android/app/src/main/res/drawable/home_home.xml).
+- [`src/android/app/src/main/res/drawable/home_location_dot.xml`](../src/android/app/src/main/res/drawable/home_location_dot.xml).
+- [`src/android/app/src/main/res/drawable/home_pill.xml`](../src/android/app/src/main/res/drawable/home_pill.xml).
+- [`src/android/app/src/main/res/drawable/home_route.xml`](../src/android/app/src/main/res/drawable/home_route.xml).
+- [`src/android/app/src/main/res/drawable/home_sensor.xml`](../src/android/app/src/main/res/drawable/home_sensor.xml).
+- [`src/android/app/src/main/res/drawable/home_settings.xml`](../src/android/app/src/main/res/drawable/home_settings.xml).
+- [`src/android/app/src/main/res/drawable/home_sheet.xml`](../src/android/app/src/main/res/drawable/home_sheet.xml).
+- [`src/android/app/src/main/res/drawable/ic_back.xml`](../src/android/app/src/main/res/drawable/ic_back.xml).
+- [`src/android/app/src/main/res/drawable/ic_launcher_background.xml`](../src/android/app/src/main/res/drawable/ic_launcher_background.xml).
+- [`src/android/app/src/main/res/drawable/ic_launcher_foreground.xml`](../src/android/app/src/main/res/drawable/ic_launcher_foreground.xml).
+- [`src/android/app/src/main/res/drawable/ic_s_back.xml`](../src/android/app/src/main/res/drawable/ic_s_back.xml).
+- [`src/android/app/src/main/res/drawable/ic_s_battery.xml`](../src/android/app/src/main/res/drawable/ic_s_battery.xml).
+- [`src/android/app/src/main/res/drawable/ic_s_bell.xml`](../src/android/app/src/main/res/drawable/ic_s_bell.xml).
+- [`src/android/app/src/main/res/drawable/ic_s_bluetooth.xml`](../src/android/app/src/main/res/drawable/ic_s_bluetooth.xml).
+- [`src/android/app/src/main/res/drawable/ic_s_camera.xml`](../src/android/app/src/main/res/drawable/ic_s_camera.xml).
+- [`src/android/app/src/main/res/drawable/ic_s_chat.xml`](../src/android/app/src/main/res/drawable/ic_s_chat.xml).
+- [`src/android/app/src/main/res/drawable/ic_s_check_circle.xml`](../src/android/app/src/main/res/drawable/ic_s_check_circle.xml).
+- [`src/android/app/src/main/res/drawable/ic_s_chevron.xml`](../src/android/app/src/main/res/drawable/ic_s_chevron.xml).
+- [`src/android/app/src/main/res/drawable/ic_s_chevron_down.xml`](../src/android/app/src/main/res/drawable/ic_s_chevron_down.xml).
+- [`src/android/app/src/main/res/drawable/ic_s_clock.xml`](../src/android/app/src/main/res/drawable/ic_s_clock.xml).
+- [`src/android/app/src/main/res/drawable/ic_s_dot.xml`](../src/android/app/src/main/res/drawable/ic_s_dot.xml).
+- [`src/android/app/src/main/res/drawable/ic_s_dot_ring.xml`](../src/android/app/src/main/res/drawable/ic_s_dot_ring.xml).
+- [`src/android/app/src/main/res/drawable/ic_s_edit.xml`](../src/android/app/src/main/res/drawable/ic_s_edit.xml).
+- [`src/android/app/src/main/res/drawable/ic_s_eye.xml`](../src/android/app/src/main/res/drawable/ic_s_eye.xml).
+- [`src/android/app/src/main/res/drawable/ic_s_eye_off.xml`](../src/android/app/src/main/res/drawable/ic_s_eye_off.xml).
+- [`src/android/app/src/main/res/drawable/ic_s_fingerprint.xml`](../src/android/app/src/main/res/drawable/ic_s_fingerprint.xml).
+- [`src/android/app/src/main/res/drawable/ic_s_gear.xml`](../src/android/app/src/main/res/drawable/ic_s_gear.xml).
+- [`src/android/app/src/main/res/drawable/ic_s_help.xml`](../src/android/app/src/main/res/drawable/ic_s_help.xml).
+- [`src/android/app/src/main/res/drawable/ic_s_home.xml`](../src/android/app/src/main/res/drawable/ic_s_home.xml).
+- [`src/android/app/src/main/res/drawable/ic_s_keyboard.xml`](../src/android/app/src/main/res/drawable/ic_s_keyboard.xml).
+- [`src/android/app/src/main/res/drawable/ic_s_layers.xml`](../src/android/app/src/main/res/drawable/ic_s_layers.xml).
+- [`src/android/app/src/main/res/drawable/ic_s_lock.xml`](../src/android/app/src/main/res/drawable/ic_s_lock.xml).
+- [`src/android/app/src/main/res/drawable/ic_s_logout.xml`](../src/android/app/src/main/res/drawable/ic_s_logout.xml).
+- [`src/android/app/src/main/res/drawable/ic_s_mail.xml`](../src/android/app/src/main/res/drawable/ic_s_mail.xml).
+- [`src/android/app/src/main/res/drawable/ic_s_navigate.xml`](../src/android/app/src/main/res/drawable/ic_s_navigate.xml).
+- [`src/android/app/src/main/res/drawable/ic_s_notification.xml`](../src/android/app/src/main/res/drawable/ic_s_notification.xml).
+- [`src/android/app/src/main/res/drawable/ic_s_pin.xml`](../src/android/app/src/main/res/drawable/ic_s_pin.xml).
+- [`src/android/app/src/main/res/drawable/ic_s_play.xml`](../src/android/app/src/main/res/drawable/ic_s_play.xml).
+- [`src/android/app/src/main/res/drawable/ic_s_qr.xml`](../src/android/app/src/main/res/drawable/ic_s_qr.xml).
+- [`src/android/app/src/main/res/drawable/ic_s_stop.xml`](../src/android/app/src/main/res/drawable/ic_s_stop.xml).
+- [`src/android/app/src/main/res/drawable/ic_s_sun.xml`](../src/android/app/src/main/res/drawable/ic_s_sun.xml).
+- [`src/android/app/src/main/res/drawable/ic_s_user.xml`](../src/android/app/src/main/res/drawable/ic_s_user.xml).
+- [`src/android/app/src/main/res/drawable/ic_s_wifi.xml`](../src/android/app/src/main/res/drawable/ic_s_wifi.xml).
+- [`src/android/app/src/main/res/drawable/keyring_device.xml`](../src/android/app/src/main/res/drawable/keyring_device.xml).
+- [`src/android/app/src/main/res/drawable/keyring_halo.xml`](../src/android/app/src/main/res/drawable/keyring_halo.xml).
+- [`src/android/app/src/main/res/drawable/qr_frame.xml`](../src/android/app/src/main/res/drawable/qr_frame.xml).
+- [`src/android/app/src/main/res/drawable/qr_panel.xml`](../src/android/app/src/main/res/drawable/qr_panel.xml).
+- [`src/android/app/src/main/res/drawable/s_card.xml`](../src/android/app/src/main/res/drawable/s_card.xml).
+- [`src/android/app/src/main/res/drawable/s_card_glass.xml`](../src/android/app/src/main/res/drawable/s_card_glass.xml).
+- [`src/android/app/src/main/res/drawable/s_card_outline.xml`](../src/android/app/src/main/res/drawable/s_card_outline.xml).
+- [`src/android/app/src/main/res/drawable/s_chat_button.xml`](../src/android/app/src/main/res/drawable/s_chat_button.xml).
+- [`src/android/app/src/main/res/drawable/s_circle_ink.xml`](../src/android/app/src/main/res/drawable/s_circle_ink.xml).
+- [`src/android/app/src/main/res/drawable/s_circle_tile.xml`](../src/android/app/src/main/res/drawable/s_circle_tile.xml).
+- [`src/android/app/src/main/res/drawable/s_circle_white.xml`](../src/android/app/src/main/res/drawable/s_circle_white.xml).
+- [`src/android/app/src/main/res/drawable/s_gradient_o3.xml`](../src/android/app/src/main/res/drawable/s_gradient_o3.xml).
+- [`src/android/app/src/main/res/drawable/s_halo.xml`](../src/android/app/src/main/res/drawable/s_halo.xml).
+- [`src/android/app/src/main/res/drawable/s_input.xml`](../src/android/app/src/main/res/drawable/s_input.xml).
+- [`src/android/app/src/main/res/drawable/s_nav_bg.xml`](../src/android/app/src/main/res/drawable/s_nav_bg.xml).
+- [`src/android/app/src/main/res/drawable/s_pill.xml`](../src/android/app/src/main/res/drawable/s_pill.xml).
+- [`src/android/app/src/main/res/drawable/s_popup.xml`](../src/android/app/src/main/res/drawable/s_popup.xml).
+- [`src/android/app/src/main/res/drawable/s_progress_track.xml`](../src/android/app/src/main/res/drawable/s_progress_track.xml).
+- [`src/android/app/src/main/res/drawable/s_qr_bg.xml`](../src/android/app/src/main/res/drawable/s_qr_bg.xml).
+- [`src/android/app/src/main/res/drawable/s_qr_frame.xml`](../src/android/app/src/main/res/drawable/s_qr_frame.xml).
+- [`src/android/app/src/main/res/drawable/s_route_thumb.xml`](../src/android/app/src/main/res/drawable/s_route_thumb.xml).
+- [`src/android/app/src/main/res/drawable/s_segment_track.xml`](../src/android/app/src/main/res/drawable/s_segment_track.xml).
+- [`src/android/app/src/main/res/drawable/s_sheet.xml`](../src/android/app/src/main/res/drawable/s_sheet.xml).
+- [`src/android/app/src/main/res/drawable/s_stat_tile.xml`](../src/android/app/src/main/res/drawable/s_stat_tile.xml).
+- [`src/android/app/src/main/res/drawable/s_thumb.xml`](../src/android/app/src/main/res/drawable/s_thumb.xml).
+- [`src/android/app/src/main/res/drawable/s_tile.xml`](../src/android/app/src/main/res/drawable/s_tile.xml).
+- [`src/android/app/src/main/res/drawable/s_tile_large.xml`](../src/android/app/src/main/res/drawable/s_tile_large.xml).
+- [`src/android/app/src/main/res/drawable/senda_test_card.xml`](../src/android/app/src/main/res/drawable/senda_test_card.xml).
+- [`src/android/app/src/main/res/drawable/senda_test_note.xml`](../src/android/app/src/main/res/drawable/senda_test_note.xml).
+- [`src/android/app/src/main/res/font/inter.xml`](../src/android/app/src/main/res/font/inter.xml).
+- [`src/android/app/src/main/res/font/inter_bold.ttf`](../src/android/app/src/main/res/font/inter_bold.ttf).
+- [`src/android/app/src/main/res/font/inter_extrabold.ttf`](../src/android/app/src/main/res/font/inter_extrabold.ttf).
+- [`src/android/app/src/main/res/font/inter_heavy.xml`](../src/android/app/src/main/res/font/inter_heavy.xml).
+- [`src/android/app/src/main/res/font/inter_medium.ttf`](../src/android/app/src/main/res/font/inter_medium.ttf).
+- [`src/android/app/src/main/res/font/inter_regular.ttf`](../src/android/app/src/main/res/font/inter_regular.ttf).
+- [`src/android/app/src/main/res/layout/activity_account.xml`](../src/android/app/src/main/res/layout/activity_account.xml).
+- [`src/android/app/src/main/res/layout/activity_auth.xml`](../src/android/app/src/main/res/layout/activity_auth.xml).
+- [`src/android/app/src/main/res/layout/activity_biometric_setup.xml`](../src/android/app/src/main/res/layout/activity_biometric_setup.xml).
+- [`src/android/app/src/main/res/layout/activity_ble_test.xml`](../src/android/app/src/main/res/layout/activity_ble_test.xml).
+- [`src/android/app/src/main/res/layout/activity_first_password.xml`](../src/android/app/src/main/res/layout/activity_first_password.xml).
+- [`src/android/app/src/main/res/layout/activity_link_keyring.xml`](../src/android/app/src/main/res/layout/activity_link_keyring.xml).
+- [`src/android/app/src/main/res/layout/activity_llavero_flow_test.xml`](../src/android/app/src/main/res/layout/activity_llavero_flow_test.xml).
+- [`src/android/app/src/main/res/layout/activity_main.xml`](../src/android/app/src/main/res/layout/activity_main.xml).
+- [`src/android/app/src/main/res/layout/activity_permissions.xml`](../src/android/app/src/main/res/layout/activity_permissions.xml).
+- [`src/android/app/src/main/res/layout/activity_qr_test.xml`](../src/android/app/src/main/res/layout/activity_qr_test.xml).
+- [`src/android/app/src/main/res/layout/activity_recovery.xml`](../src/android/app/src/main/res/layout/activity_recovery.xml).
+- [`src/android/app/src/main/res/layout/activity_security.xml`](../src/android/app/src/main/res/layout/activity_security.xml).
+- [`src/android/app/src/main/res/layout/activity_welcome.xml`](../src/android/app/src/main/res/layout/activity_welcome.xml).
+- [`src/android/app/src/main/res/layout/item_route.xml`](../src/android/app/src/main/res/layout/item_route.xml).
+- [`src/android/app/src/main/res/layout/main_bottom_navigation.xml`](../src/android/app/src/main/res/layout/main_bottom_navigation.xml).
+- [`src/android/app/src/main/res/layout/section_historial.xml`](../src/android/app/src/main/res/layout/section_historial.xml).
+- [`src/android/app/src/main/res/layout/section_inicio.xml`](../src/android/app/src/main/res/layout/section_inicio.xml).
+- [`src/android/app/src/main/res/layout/section_mas.xml`](../src/android/app/src/main/res/layout/section_mas.xml).
+- [`src/android/app/src/main/res/layout/section_rutas.xml`](../src/android/app/src/main/res/layout/section_rutas.xml).
+- [`src/android/app/src/main/res/layout/section_sensor.xml`](../src/android/app/src/main/res/layout/section_sensor.xml).
+- [`src/android/app/src/main/res/menu/main_navigation.xml`](../src/android/app/src/main/res/menu/main_navigation.xml).
+- [`src/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml`](../src/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml).
+- [`src/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml`](../src/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml).
+- [`src/android/app/src/main/res/mipmap-anydpi-v26/ic_senda.xml`](../src/android/app/src/main/res/mipmap-anydpi-v26/ic_senda.xml).
+- [`src/android/app/src/main/res/mipmap-anydpi-v26/ic_senda_round.xml`](../src/android/app/src/main/res/mipmap-anydpi-v26/ic_senda_round.xml).
+- [`src/android/app/src/main/res/mipmap-hdpi/ic_launcher.webp`](../src/android/app/src/main/res/mipmap-hdpi/ic_launcher.webp).
+- [`src/android/app/src/main/res/mipmap-hdpi/ic_launcher_round.webp`](../src/android/app/src/main/res/mipmap-hdpi/ic_launcher_round.webp).
+- [`src/android/app/src/main/res/mipmap-hdpi/ic_senda.png`](../src/android/app/src/main/res/mipmap-hdpi/ic_senda.png).
+- [`src/android/app/src/main/res/mipmap-hdpi/ic_senda_foreground.png`](../src/android/app/src/main/res/mipmap-hdpi/ic_senda_foreground.png).
+- [`src/android/app/src/main/res/mipmap-hdpi/ic_senda_round.png`](../src/android/app/src/main/res/mipmap-hdpi/ic_senda_round.png).
+- [`src/android/app/src/main/res/mipmap-mdpi/ic_launcher.webp`](../src/android/app/src/main/res/mipmap-mdpi/ic_launcher.webp).
+- [`src/android/app/src/main/res/mipmap-mdpi/ic_launcher_round.webp`](../src/android/app/src/main/res/mipmap-mdpi/ic_launcher_round.webp).
+- [`src/android/app/src/main/res/mipmap-mdpi/ic_senda.png`](../src/android/app/src/main/res/mipmap-mdpi/ic_senda.png).
+- [`src/android/app/src/main/res/mipmap-mdpi/ic_senda_foreground.png`](../src/android/app/src/main/res/mipmap-mdpi/ic_senda_foreground.png).
+- [`src/android/app/src/main/res/mipmap-mdpi/ic_senda_round.png`](../src/android/app/src/main/res/mipmap-mdpi/ic_senda_round.png).
+- [`src/android/app/src/main/res/mipmap-xhdpi/ic_launcher.webp`](../src/android/app/src/main/res/mipmap-xhdpi/ic_launcher.webp).
+- [`src/android/app/src/main/res/mipmap-xhdpi/ic_launcher_round.webp`](../src/android/app/src/main/res/mipmap-xhdpi/ic_launcher_round.webp).
+- [`src/android/app/src/main/res/mipmap-xhdpi/ic_senda.png`](../src/android/app/src/main/res/mipmap-xhdpi/ic_senda.png).
+- [`src/android/app/src/main/res/mipmap-xhdpi/ic_senda_foreground.png`](../src/android/app/src/main/res/mipmap-xhdpi/ic_senda_foreground.png).
+- [`src/android/app/src/main/res/mipmap-xhdpi/ic_senda_round.png`](../src/android/app/src/main/res/mipmap-xhdpi/ic_senda_round.png).
+- [`src/android/app/src/main/res/mipmap-xxhdpi/ic_launcher.webp`](../src/android/app/src/main/res/mipmap-xxhdpi/ic_launcher.webp).
+- [`src/android/app/src/main/res/mipmap-xxhdpi/ic_launcher_round.webp`](../src/android/app/src/main/res/mipmap-xxhdpi/ic_launcher_round.webp).
+- [`src/android/app/src/main/res/mipmap-xxhdpi/ic_senda.png`](../src/android/app/src/main/res/mipmap-xxhdpi/ic_senda.png).
+- [`src/android/app/src/main/res/mipmap-xxhdpi/ic_senda_foreground.png`](../src/android/app/src/main/res/mipmap-xxhdpi/ic_senda_foreground.png).
+- [`src/android/app/src/main/res/mipmap-xxhdpi/ic_senda_round.png`](../src/android/app/src/main/res/mipmap-xxhdpi/ic_senda_round.png).
+- [`src/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.webp`](../src/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.webp).
+- [`src/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.webp`](../src/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.webp).
+- [`src/android/app/src/main/res/mipmap-xxxhdpi/ic_senda.png`](../src/android/app/src/main/res/mipmap-xxxhdpi/ic_senda.png).
+- [`src/android/app/src/main/res/mipmap-xxxhdpi/ic_senda_foreground.png`](../src/android/app/src/main/res/mipmap-xxxhdpi/ic_senda_foreground.png).
+- [`src/android/app/src/main/res/mipmap-xxxhdpi/ic_senda_round.png`](../src/android/app/src/main/res/mipmap-xxxhdpi/ic_senda_round.png).
+- [`src/android/app/src/main/res/values/colors.xml`](../src/android/app/src/main/res/values/colors.xml).
+- [`src/android/app/src/main/res/values/strings.xml`](../src/android/app/src/main/res/values/strings.xml).
+- [`src/android/app/src/main/res/values/strings_access_flows.xml`](../src/android/app/src/main/res/values/strings_access_flows.xml).
+- [`src/android/app/src/main/res/values/strings_account.xml`](../src/android/app/src/main/res/values/strings_account.xml).
+- [`src/android/app/src/main/res/values/strings_auth.xml`](../src/android/app/src/main/res/values/strings_auth.xml).
+- [`src/android/app/src/main/res/values/strings_home_map.xml`](../src/android/app/src/main/res/values/strings_home_map.xml).
+- [`src/android/app/src/main/res/values/strings_main.xml`](../src/android/app/src/main/res/values/strings_main.xml).
+- [`src/android/app/src/main/res/values/strings_routes.xml`](../src/android/app/src/main/res/values/strings_routes.xml).
+- [`src/android/app/src/main/res/values/strings_telemetry.xml`](../src/android/app/src/main/res/values/strings_telemetry.xml).
+- [`src/android/app/src/main/res/values/styles_access_flows.xml`](../src/android/app/src/main/res/values/styles_access_flows.xml).
+- [`src/android/app/src/main/res/values/styles_account.xml`](../src/android/app/src/main/res/values/styles_account.xml).
+- [`src/android/app/src/main/res/values/styles_auth.xml`](../src/android/app/src/main/res/values/styles_auth.xml).
+- [`src/android/app/src/main/res/values/styles_details.xml`](../src/android/app/src/main/res/values/styles_details.xml).
+- [`src/android/app/src/main/res/values/styles_home.xml`](../src/android/app/src/main/res/values/styles_home.xml).
+- [`src/android/app/src/main/res/values/styles_keyring.xml`](../src/android/app/src/main/res/values/styles_keyring.xml).
+- [`src/android/app/src/main/res/values/styles_main.xml`](../src/android/app/src/main/res/values/styles_main.xml).
+- [`src/android/app/src/main/res/values/styles_routes.xml`](../src/android/app/src/main/res/values/styles_routes.xml).
+- [`src/android/app/src/main/res/values/themes.xml`](../src/android/app/src/main/res/values/themes.xml).
+- [`src/android/app/src/main/res/xml/backup_rules.xml`](../src/android/app/src/main/res/xml/backup_rules.xml).
+- [`src/android/app/src/main/res/xml/data_extraction_rules.xml`](../src/android/app/src/main/res/xml/data_extraction_rules.xml).
+- [`src/android/app/src/main/res/xml/fotos_paths.xml`](../src/android/app/src/main/res/xml/fotos_paths.xml).
+- [`src/android/.gitignore`](../src/android/.gitignore).
+- [`src/android/app/.gitignore`](../src/android/app/.gitignore).
+- [`src/android/app/build.gradle`](../src/android/app/build.gradle).
+- [`src/android/app/proguard-rules.pro`](../src/android/app/proguard-rules.pro).
+- [`src/android/app/src/debug/AndroidManifest.xml`](../src/android/app/src/debug/AndroidManifest.xml).
+- [`src/android/app/src/debug/res/xml/red_emulador.xml`](../src/android/app/src/debug/res/xml/red_emulador.xml).
+- [`src/android/build.gradle`](../src/android/build.gradle).
+- [`src/android/gradle.properties`](../src/android/gradle.properties).
+- [`src/android/gradle/libs.versions.toml`](../src/android/gradle/libs.versions.toml).
+- [`src/android/gradle/wrapper/gradle-wrapper.jar`](../src/android/gradle/wrapper/gradle-wrapper.jar).
+- [`src/android/gradle/wrapper/gradle-wrapper.properties`](../src/android/gradle/wrapper/gradle-wrapper.properties).
+- [`src/android/gradlew`](../src/android/gradlew).
+- [`src/android/gradlew.bat`](../src/android/gradlew.bat).
+- [`src/android/settings.gradle`](../src/android/settings.gradle).
 
 ## Aclaraciones del Diseño
 
-- Se describe el código actual del Sprint 2; el ejemplo del Sprint 0 se usa para notación, no para copiar comportamientos obsoletos.
-- N, Z, R, B y Text son naturales, enteros, reales, booleanos y texto. [T] es una colección; Nulo indica ausencia.
-- Los tipos de plataforma citados en las fichas se consideran adaptadores opacos; no autorizan dependencias entre capas.
-- Las operaciones auxiliares y callbacks completos se trazan en [el inventario](materiales/informes/revision-funciones.md).
+Los contratos de clase se interpretan con las invariantes del componente descritas al comienzo. Los auxiliares privados se mantienen encapsulados; los callbacks y adaptadores de plataforma completan los flujos públicos. Los nombres de tipos de plataforma se mantienen para enlazar adaptadores sin inventar entidades. Las bibliotecas externas se consumen mediante su API pública.
+
+Los ejemplos de Sprint 0 aportan la estructura documental; no sustituyen las firmas ni las reglas actuales del Sprint 3. La implementación remota del sprint anterior se contrasta con los archivos actuales, excluyendo inventarios de funciones minificadas de terceros.
 
 ## Reglas Generales
 
-- Lenguaje objetivo: Java 11, XML y JavaScript para los mapas embebidos.
-- Cada función o método lleva diseño lógico y descripción en un bloque delimitado por líneas discontinuas.
-- + representa interfaz pública y - implementación privada; --> muta o produce efectos, <-- consulta, --x operación estática.
-- Código legible, responsabilidad única y auxiliares privados mínimos. No inventar getters ni nuevas operaciones públicas.
-- Proteger el estado mutable por confinamiento, transacciones o sincronización explícita según el componente.
-- Generar y ejecutar pruebas automatizadas de operaciones críticas, errores, límites, aislamiento y concurrencia cuando el entorno lo permita. No acceder a campos privados para afirmar resultados.
-- No introducir secretos, autenticación maestra, respuestas ficticias de éxito, commits ni despliegues automáticos.
+- Lenguaje objetivo: Java, XML y Gradle; JavaScript/HTML solo en los recursos de mapas.
+- Ubicación de implementación: `src/android/`.
+- Mantener la separación de responsabilidades y los contratos entre carpetas. Helpers privados mínimos; no ampliar la API pública sin modificar antes este diseño.
+- Conservar cabeceras, autoría y contratos de entradas, salida y descripción. No modificar código de terceros para imponer documentación propia.
+- No exponer estado privado en pruebas ni introducir credenciales, cuentas maestras, coordenadas personales o respuestas de éxito ficticias.
+- Documentar el propietario del estado mutable: hilo de UI, ejecutor de captura/cola, petición HTTP o transacción de persistencia. No declarar seguridad entre hilos sin el mecanismo que la garantiza.
+- Probar comportamiento público, errores, límites y aislamiento. Informar por separado compilación, pruebas ejecutadas, omitidas y ensayos físicos pendientes.
+- Diferenciar HU del Sprint 3 de adelantos HU-06, HU-08, HU-12 y HU-13 del Sprint 4 según README. No convertir planes de suscripción o carcasa en funcionalidades existentes.
+
+### Referencias
+
+- [Prompt de generación SDD](prompts/android_prompt.md).
+- [README y validación](../README.md).
+- [Formato de referencia del Sprint 0](https://github.com/FlyxCSS/Sprint-0-Biometria-Fabian/tree/master/doc).
+- [Diseños del sprint anterior](https://github.com/FlyxCSS/Biometria-Equipo2/tree/master/doc).

@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
 Nombre: ic_launcher_round.xml
-Descripción: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+Descripción: Define el recurso Android ic_launcher_round y su estructura adaptive-icon.
 Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
 Fecha: 19/11/2026
 Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
-Aportación: Recursos y configuración del componente android.
+Aportación: Composición y ajuste del recurso ic_launcher_round para la interfaz de SENDA.
 -->
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
     <background android:drawable="@drawable/ic_launcher_background" />

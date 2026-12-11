@@ -4,7 +4,7 @@
  * Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
  * Fecha: 19/11/2026
  * Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
- * Aportación: Encapsula el anuncio iBeacon con Bluefruit.
+ * Aportación: Integración de EmisoraBLE en la adquisición y publicación tipada de SENDA; se conserva la base original indicada.
  * Base original: Jordi Bataller i Mascarell
  */
 // -*- mode: c++ -*-
@@ -45,9 +45,10 @@ public:
   // .........................................................
 
   /** --------------------
-   * Diseño lógico: nombreEmisora_: Text, fabricanteID_: N, txPower_: Z --> EmisoraBLE() -->
-   * Dato <--
-   * Descripción: Construye EmisoraBLE. Encapsula el anuncio iBeacon con Bluefruit
+   * Diseño lógico: const char * nombreEmisora_, const uint16_t fabricanteID_,
+   * Entrada: const char * nombreEmisora_, const uint16_t fabricanteID_,
+   * Salida: EmisoraBLE.
+   * Descripción: Guarda nombre, fabricante y potencia de la emisora Bluefruit.
    * -------------------- */
   EmisoraBLE( const char * nombreEmisora_, const uint16_t fabricanteID_,
 			  const int8_t txPower_ )
@@ -85,8 +86,10 @@ public:
   // .........................................................
 
   /** --------------------
-   * Diseño lógico: encenderEmisora() -->
-   * Descripción: Encender Emisora. Encapsula el anuncio iBeacon con Bluefruit
+   * Diseño lógico: ninguna --> encenderEmisora() --> void
+   * Entrada: ninguna.
+   * Salida: Ninguna (sin retorno).
+   * Descripción: Inicializa Bluefruit y, en la sobrecarga con callbacks, registra las notificaciones de conexión.
    * -------------------- */
   void encenderEmisora() {
 	// Serial.println ( "Bluefruit.begin() " );
@@ -100,8 +103,10 @@ public:
   // .........................................................
 
   /** --------------------
-   * Diseño lógico: cbce: CallbackConexionEstablecida, cbct: CallbackConexionTerminada --> encenderEmisora() -->
-   * Descripción: Encender Emisora. Encapsula el anuncio iBeacon con Bluefruit
+   * Diseño lógico: CallbackConexionEstablecida cbce,
+   * Entrada: CallbackConexionEstablecida cbce,
+   * Salida: Ninguna (sin retorno).
+   * Descripción: Inicializa Bluefruit y, en la sobrecarga con callbacks, registra las notificaciones de conexión.
    * -------------------- */
   void encenderEmisora( CallbackConexionEstablecida cbce,
 						CallbackConexionTerminada cbct ) {
@@ -117,8 +122,10 @@ public:
   // .........................................................
 
   /** --------------------
-   * Diseño lógico: detenerAnuncio() -->
-   * Descripción: Detener Anuncio. Encapsula el anuncio iBeacon con Bluefruit
+   * Diseño lógico: ninguna --> detenerAnuncio() --> void
+   * Entrada: ninguna.
+   * Salida: Ninguna (sin retorno).
+   * Descripción: Detiene la publicidad BLE únicamente cuando se está anunciando.
    * -------------------- */
   void detenerAnuncio() {
 
@@ -134,9 +141,10 @@ public:
   // .........................................................
 
   /** --------------------
-   * Diseño lógico: estaAnunciando() -->
-   * B <--
-   * Descripción: Esta Anunciando. Encapsula el anuncio iBeacon con Bluefruit
+   * Diseño lógico: ninguna --> estaAnunciando() --> bool
+   * Entrada: ninguna.
+   * Salida: bool.
+   * Descripción: Consulta si Bluefruit está emitiendo publicidad BLE.
    * -------------------- */
   bool estaAnunciando() {
 	return Bluefruit.Advertising.isRunning();
@@ -146,8 +154,10 @@ public:
   // .........................................................
 
   /** --------------------
-   * Diseño lógico: beaconUUID: N, major: N, minor: N, rssi: Z --> emitirAnuncioIBeacon() -->
-   * Descripción: Emitir Anuncio IBeacon. Encapsula el anuncio iBeacon con Bluefruit
+   * Diseño lógico: uint8_t * beaconUUID, uint16_t major, uint16_t minor, int8_t rssi --> emitirAnuncioIBeacon() --> void
+   * Entrada: uint8_t * beaconUUID, uint16_t major, uint16_t minor, int8_t rssi.
+   * Salida: Ninguna (sin retorno).
+   * Descripción: Compone UUID, major, minor y potencia calibrada en el anuncio iBeacon y comienza su emisión.
    * -------------------- */
   void emitirAnuncioIBeacon( uint8_t * beaconUUID, uint16_t major, uint16_t minor, int8_t rssi ) {
 
@@ -256,8 +266,10 @@ public:
   */
 
   /** --------------------
-   * Diseño lógico: carga: Text, tamanyoCarga: N --> emitirAnuncioIBeaconLibre() -->
-   * Descripción: Emitir Anuncio IBeacon Libre. Encapsula el anuncio iBeacon con Bluefruit
+   * Diseño lógico: const char * carga, const uint8_t tamanyoCarga --> emitirAnuncioIBeaconLibre() --> void
+   * Entrada: const char * carga, const uint8_t tamanyoCarga.
+   * Salida: Ninguna (sin retorno).
+   * Descripción: Carga los bytes de publicidad recibidos y comienza la emisión BLE.
    * -------------------- */
   void emitirAnuncioIBeaconLibre( const char * carga, const uint8_t tamanyoCarga ) {
 
@@ -323,8 +335,10 @@ public:
   // .........................................................
 
   /** --------------------
-   * Diseño lógico: cb: CallbackConexionEstablecida --> instalarCallbackConexionEstablecida() -->
-   * Descripción: Instalar Callback Conexion Establecida. Encapsula el anuncio iBeacon con Bluefruit
+   * Diseño lógico: CallbackConexionEstablecida cb --> instalarCallbackConexionEstablecida() --> void
+   * Entrada: CallbackConexionEstablecida cb.
+   * Salida: Ninguna (sin retorno).
+   * Descripción: Registra el callback que Bluefruit invocará al establecer una conexión.
    * -------------------- */
   void instalarCallbackConexionEstablecida( CallbackConexionEstablecida cb ) {
 	Bluefruit.Periph.setConnectCallback( cb );
@@ -334,8 +348,10 @@ public:
   // .........................................................
 
   /** --------------------
-   * Diseño lógico: cb: CallbackConexionTerminada --> instalarCallbackConexionTerminada() -->
-   * Descripción: Instalar Callback Conexion Terminada. Encapsula el anuncio iBeacon con Bluefruit
+   * Diseño lógico: CallbackConexionTerminada cb --> instalarCallbackConexionTerminada() --> void
+   * Entrada: CallbackConexionTerminada cb.
+   * Salida: Ninguna (sin retorno).
+   * Descripción: Registra el callback que Bluefruit invocará al terminar una conexión.
    * -------------------- */
   void instalarCallbackConexionTerminada( CallbackConexionTerminada cb ) {
 	Bluefruit.Periph.setDisconnectCallback( cb );
@@ -345,9 +361,10 @@ public:
   // .........................................................
 
   /** --------------------
-   * Diseño lógico: connHandle: N --> getConexion() -->
-   * BLEConnection <--
-   * Descripción: Get Conexion. Encapsula el anuncio iBeacon con Bluefruit
+   * Diseño lógico: uint16_t connHandle --> getConexion() --> BLEConnection
+   * Entrada: uint16_t connHandle.
+   * Salida: BLEConnection.
+   * Descripción: Obtiene la conexión Bluefruit correspondiente al identificador de conexión recibido.
    * -------------------- */
   BLEConnection * getConexion( uint16_t connHandle ) {
 	return Bluefruit.Connection( connHandle );

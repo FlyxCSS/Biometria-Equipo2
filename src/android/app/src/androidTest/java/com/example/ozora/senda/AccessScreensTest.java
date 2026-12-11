@@ -1,10 +1,10 @@
 /*
  * Nombre: AccessScreensTest.java
- * Descripción: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Descripción: Verifica loginReutilizaLaSesionVigente, captura, accesoYRecuperacionValidanSinCrearSesion con fixtures de instrumentación Android.
  * Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
  * Fecha: 19/11/2026
  * Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
- * Aportación: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Aportación: Casos de regresión de AccessScreens y comprobación de sus errores y límites.
  */
 package com.example.ozora.senda;
 
@@ -29,8 +29,10 @@ import static org.junit.Assert.*;
 public class AccessScreensTest {
 
     /** --------------------
-     * Diseño lógico: loginReutilizaLaSesionVigente() -->
-     * Descripción: Login Reutiliza La Sesion Vigente. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> loginReutilizaLaSesionVigente() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Comprueba el escenario «login reutiliza la sesion vigente» mediante las aserciones y fixtures de esta prueba.
      * -------------------- */
     @Test public void loginReutilizaLaSesionVigente() {
         SessionManager.open(new com.example.ozora.senda.model.Worker(1, 1, "Trabajador"),
@@ -41,8 +43,10 @@ public class AccessScreensTest {
     }
 
     /** --------------------
-     * Diseño lógico: nombre: Text --> captura() -->
-     * Descripción: Captura. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: String nombre --> captura() --> Ninguna (sin retorno).
+     * Entrada: String nombre.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Guarda una captura de la pantalla de prueba con el nombre recibido para inspección visual.
      * -------------------- */
     private void captura(String nombre) throws Exception {
         InstrumentationRegistry.getInstrumentation().waitForIdleSync();
@@ -56,8 +60,10 @@ public class AccessScreensTest {
 
 
     /** --------------------
-     * Diseño lógico: accesoYRecuperacionValidanSinCrearSesion() -->
-     * Descripción: Acceso YRecuperacion Validan Sin Crear Sesion. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> accesoYRecuperacionValidanSinCrearSesion() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Comprueba el escenario «acceso yrecuperacion validan sin crear sesion» mediante las aserciones y fixtures de esta prueba.
      * -------------------- */
     @Test public void accesoYRecuperacionValidanSinCrearSesion() throws Exception {
         SessionManager.clear();

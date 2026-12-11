@@ -1,10 +1,10 @@
 /*
  * Nombre: HomeMapScreensTest.java
- * Descripción: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Descripción: Verifica mapaYFiltrosConservanElEstadoEntreSecciones, calorAislaCuentaYFechasYAgrupaConcentraciones, esperarMapa, captura con fixtures de instrumentación Android.
  * Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
  * Fecha: 19/11/2026
  * Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
- * Aportación: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Aportación: Casos de regresión de HomeMapScreens y comprobación de sus errores y límites.
  */
 package com.example.ozora.senda;
 
@@ -25,8 +25,10 @@ import static org.junit.Assert.*;
 public class HomeMapScreensTest {
 
     /** --------------------
-     * Diseño lógico: mapaYFiltrosConservanElEstadoEntreSecciones() -->
-     * Descripción: Mapa YFiltros Conservan El Estado Entre Secciones. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> mapaYFiltrosConservanElEstadoEntreSecciones() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Comprueba el escenario «mapa yfiltros conservan el estado entre secciones» mediante las aserciones y fixtures de esta prueba.
      * -------------------- */
     @Test public void mapaYFiltrosConservanElEstadoEntreSecciones() throws Exception {
         android.app.Instrumentation instrumentation = InstrumentationRegistry.getInstrumentation();
@@ -64,8 +66,10 @@ public class HomeMapScreensTest {
 
 
     /** --------------------
-     * Diseño lógico: calorAislaCuentaYFechasYAgrupaConcentraciones() -->
-     * Descripción: Calor Aisla Cuenta YFechas YAgrupa Concentraciones. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> calorAislaCuentaYFechasYAgrupaConcentraciones() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Comprueba el escenario «calor aisla cuenta yfechas yagrupa concentraciones» mediante las aserciones y fixtures de esta prueba.
      * -------------------- */
     @Test public void calorAislaCuentaYFechasYAgrupaConcentraciones() {
         android.content.Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
@@ -94,8 +98,10 @@ public class HomeMapScreensTest {
 
 
     /** --------------------
-     * Diseño lógico: screen: ActivityScenarioMainActivity --> esperarMapa() -->
-     * Descripción: Esperar Mapa. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ActivityScenario<MainActivity> screen --> esperarMapa() --> Ninguna (sin retorno).
+     * Entrada: ActivityScenario<MainActivity> screen.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Comprueba el escenario «esperar mapa» mediante las aserciones y fixtures de esta prueba.
      * -------------------- */
     private void esperarMapa(ActivityScenario<MainActivity> screen) throws Exception {
         for (int attempt=0; attempt<30; attempt++) {
@@ -114,8 +120,10 @@ public class HomeMapScreensTest {
 
 
     /** --------------------
-     * Diseño lógico: name: Text --> captura() -->
-     * Descripción: Captura. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: String name --> captura() --> Ninguna (sin retorno).
+     * Entrada: String name.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Guarda una captura de la pantalla de prueba con el nombre recibido para inspección visual.
      * -------------------- */
     private void captura(String name) throws Exception {
         android.app.Instrumentation i=InstrumentationRegistry.getInstrumentation();

@@ -1,10 +1,10 @@
 <!--
 Nombre: section_historial.xml
-Descripción: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+Descripción: Distribuye la vista section_historial mediante LinearLayout y controles history_magnitude, history_o3, history_temperature, history_period, history_day.
 Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
 Fecha: 19/11/2026
 Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
-Aportación: Recursos y configuración del componente android.
+Aportación: Composición y ajuste del recurso section_historial para la interfaz de SENDA.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
 <TextView style="@style/AccountTitle" android:text="Historial"/>
@@ -29,11 +29,6 @@ Aportación: Recursos y configuración del componente android.
 <TextView style="@style/SectionHeader" android:layout_width="0dp" android:layout_weight="1" android:text="MEDICIONES RECIENTES"/>
 <com.google.android.material.button.MaterialButton android:id="@+id/button_refresh_history" style="@style/HomeMapButton" android:layout_height="40dp" android:paddingHorizontal="12dp" android:text="Actualizar" android:textStyle="bold"/>
 </LinearLayout>
-<com.google.android.material.button.MaterialButtonToggleGroup android:id="@+id/history_source" style="@style/SegmentGroup" android:layout_marginBottom="12dp" app:singleSelection="true" app:selectionRequired="true" app:checkedButton="@id/history_phone">
-<com.google.android.material.button.MaterialButton android:id="@+id/history_phone" style="@style/RoutePeriodButton" android:layout_height="38dp" android:textSize="14sp" android:text="Este móvil"/>
-<com.google.android.material.button.MaterialButton android:id="@+id/history_account" style="@style/RoutePeriodButton" android:layout_height="38dp" android:textSize="14sp" android:text="Mi cuenta"/>
-</com.google.android.material.button.MaterialButtonToggleGroup>
-<TextView android:id="@+id/history_hint" android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone"/>
 <ProgressBar android:id="@+id/history_loading" android:layout_width="32dp" android:layout_height="32dp" android:layout_gravity="center" android:indeterminateTint="@color/senda_ink" android:visibility="gone" android:contentDescription="Cargando historial"/>
 <TextView android:id="@+id/text_list_empty" style="@style/AccountDetail" android:text="Todavía no hay lecturas. Vincula tu llavero y comienza un recorrido para registrar el aire de tu entorno." android:accessibilityLiveRegion="polite"/>
 <LinearLayout android:id="@+id/list_history" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@drawable/s_card" android:elevation="1dp"/>

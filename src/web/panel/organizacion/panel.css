@@ -1,0 +1,17 @@
+.organizacion .tabla-parque { overflow-x: auto; }
+.organizacion label { display: grid; gap: .25rem; }
+.organizacion #buscar-parque { max-width: 22rem; }
+.organizacion fieldset { display: grid; gap: .8rem; padding: 0; margin: 0; border: 0; }
+.organizacion-acciones { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .6rem; margin-top: 1rem; }
+.organizacion #dialogo-error { color: #9c2323; }
+.organizacion-comparacion { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1rem; }
+.organizacion-mapa { height: 320px; border-radius: 12px; }
+.organizacion-bloque > h2 { margin: 0 0 .75rem; }
+.organizacion-cupo { display: flex; flex-wrap: wrap; align-items: end; gap: 1rem; }
+.organizacion-cupo p { margin: 0 0 .65rem; }
+.organizacion td button + button { margin-left: .35rem; }
+.organizacion [data-grafico] svg { width: 100%; font-size: 11px; fill: #526e60; }
+.organizacion-rejilla { stroke: #dedfd6; stroke-dasharray: 4 4; }
+.organizacion-area { fill: #dce8dd; }
+.organizacion-linea { fill: none; stroke: #1d3c30; stroke-width: 2.5; stroke-linejoin: round; }
+.organizacion-punto { fill: #1d3c30; stroke: #fff; }

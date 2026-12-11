@@ -1,0 +1,75 @@
+/*
+ * Nombre: mapa.css
+ * Descripción: Estilos del mapa público del ozono de OZORA.
+ * Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
+ * Fecha: 11/12/2026
+ * Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
+ * Aportación: Cabecera con selector de periodo, cifras del periodo, mapa con leyenda y explicación para el público.
+ */
+
+/* Cabecera */
+.mp-cabecera { max-width: var(--ancho); margin: 0 auto; padding: 50px 24px 30px; display: grid; grid-template-columns: 1fr auto; gap: 30px; align-items: end; }
+.mp-intro h1 { font-size: clamp(2.3rem, 4.6vw, 4rem); line-height: 1.05; letter-spacing: -.045em; color: var(--petroleo); margin-bottom: 18px; }
+.mp-intro h1 span { color: #2f8a80; }
+.mp-intro > p:last-child { max-width: 640px; color: var(--gris); font-size: 1.02rem; }
+.mp-intro .aparece:nth-child(2) { animation-delay: .08s; } .mp-intro .aparece:nth-child(3) { animation-delay: .16s; }
+.mp-periodo { display: flex; gap: 4px; padding: 5px; border-radius: 12px; background: var(--blanco); box-shadow: 0 8px 24px #12403f14; animation-delay: .24s; }
+.mp-periodo button { border: 0; border-radius: 9px; padding: 10px 16px; background: transparent; color: var(--petroleo); font-weight: 600; font-size: .88rem; cursor: pointer; transition: background .2s, color .2s; }
+.mp-periodo button:hover { background: var(--menta-suave); }
+.mp-periodo button[aria-pressed="true"] { background: var(--petroleo); color: var(--fondo); }
+
+/* Cifras del periodo */
+.mp-resumen { max-width: var(--ancho); margin: 0 auto 22px; padding: 0 24px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.mp-resumen > div { padding: 20px 22px; border-radius: 14px; background: var(--blanco); box-shadow: 0 10px 30px #12403f12; }
+.mp-resumen strong { display: block; font-family: Sora, sans-serif; font-size: clamp(1.7rem, 3vw, 2.4rem); letter-spacing: -.04em; color: var(--petroleo); line-height: 1.1; }
+.mp-resumen p { font-size: .85rem; color: var(--gris); margin-top: 4px; }
+.mp-nivel { display: inline-block; margin-top: 8px; padding: 3px 10px; border-radius: 20px; font-size: .75rem; font-weight: 700; text-transform: capitalize; }
+.mp-nivel:empty { display: none; }
+.mp-nivel.nivel-buena { background: #e1f4e4; color: #21733a; }
+.mp-nivel.nivel-moderada { background: #fbefd3; color: #8a5a0b; }
+.mp-nivel.nivel-mala { background: #fbe0dc; color: #a3261f; }
+
+/* Mapa */
+.mp-mapa-bloque { position: relative; max-width: 1312px; width: calc(100% - 28px); margin: 0 auto; border-radius: 18px; overflow: hidden; box-shadow: 0 18px 50px #12403f24; isolation: isolate; }
+.mp-mapa { height: min(72vh, 680px); min-height: 420px; background: #dfe9e4; }
+.mp-nubes { filter: blur(3px); mix-blend-mode: multiply; }
+.mp-leyenda { position: absolute; z-index: 500; left: 14px; bottom: 26px; width: min(250px, calc(100% - 28px)); padding: 10px 14px; border-radius: 12px; background: #ffffffeb;
+  box-shadow: 0 6px 20px #12403f1f; font-size: .74rem; color: var(--petroleo); pointer-events: none; }
+.mp-leyenda strong { display: block; font-family: Sora, sans-serif; margin-bottom: 6px; }
+.mp-leyenda i { display: block; height: 9px; border-radius: 5px; background: linear-gradient(90deg, rgb(76,175,96), rgb(107,180,110) 37.5%, rgb(226,181,74) 50%, rgb(230,120,45) 62.5%, rgb(210,50,45)); }
+.mp-leyenda span { display: flex; justify-content: space-between; margin-top: 4px; }
+.mp-leyenda b { font-weight: 600; }
+.mp-leyenda-nivel em { font-style: normal; color: var(--gris); }
+.mp-estado { position: absolute; z-index: 600; left: 50%; top: 50%; transform: translate(-50%, -50%); max-width: calc(100% - 40px); padding: 14px 22px; border-radius: 12px;
+  background: #ffffffed; box-shadow: 0 10px 30px #12403f29; color: var(--petroleo); font-weight: 600; text-align: center; }
+.mp-estado[hidden] { display: none; }
+.mp-pie-mapa { max-width: 1312px; width: calc(100% - 28px); margin: 12px auto 0; padding: 0 6px; font-size: .8rem; color: var(--gris); min-height: 1.2em; }
+.mp-popup { display: grid; gap: 2px; font-family: Manrope, sans-serif; font-size: .8rem; color: var(--gris); min-width: 140px; }
+.mp-popup strong { font-family: Sora, sans-serif; font-size: 1.4rem; color: var(--petroleo); }
+.mp-popup .mp-nivel { justify-self: start; margin-top: 4px; }
+.mp-mapa .leaflet-control-layers, .mp-mapa .leaflet-bar { border: 0; border-radius: 10px; box-shadow: 0 6px 20px #12403f26; }
+
+/* Explicación */
+.mp-explicacion { display: grid; grid-template-columns: .8fr 1.4fr; gap: 60px; align-items: start; }
+.mp-claves { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.mp-claves li { padding: 24px; border-radius: 14px; background: var(--blanco); box-shadow: 0 12px 34px #12403f12; }
+.mp-claves h3 { font-size: 1.08rem; color: var(--petroleo); margin: 14px 0 8px; letter-spacing: -.01em; }
+.mp-claves p { font-size: .9rem; color: var(--gris); }
+.mp-icono { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--menta-suave); }
+.mp-icono svg { width: 24px; height: 24px; fill: none; stroke: var(--petroleo); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+@media (max-width: 960px) {
+  .mp-cabecera { grid-template-columns: 1fr; padding-top: 30px; }
+  .mp-periodo { justify-self: start; }
+  .mp-resumen { grid-template-columns: 1fr 1fr; }
+  .mp-explicacion { grid-template-columns: 1fr; gap: 30px; }
+}
+@media (max-width: 600px) {
+  .mp-periodo { width: 100%; } .mp-periodo button { flex: 1; padding: 10px 6px; }
+  .mp-claves { grid-template-columns: 1fr; }
+  .mp-mapa { height: 62vh; min-height: 360px; }
+  .mp-mapa-bloque, .mp-pie-mapa { width: calc(100% - 16px); }
+  .mp-leyenda { bottom: 22px; }
+}
+.mp-mapa .leaflet-control-layers-expanded { padding: 6px 10px; font-family: Manrope, sans-serif; font-size: .8rem; color: var(--petroleo); }
+.mp-mapa .leaflet-control-layers-base label { display: flex; align-items: center; gap: 2px; cursor: pointer; }

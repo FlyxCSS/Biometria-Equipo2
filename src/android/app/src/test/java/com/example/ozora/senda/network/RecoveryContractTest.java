@@ -1,10 +1,10 @@
 /*
  * Nombre: RecoveryContractTest.java
- * Descripción: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Descripción: Verifica responder, solicitudAceptadaYLimiteDeIntentos con fixtures de la JVM local.
  * Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
  * Fecha: 19/11/2026
  * Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
- * Aportación: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Aportación: Casos de regresión de RecoveryContract y comprobación de sus errores y límites.
  */
 package com.example.ozora.senda.network;
 
@@ -20,9 +20,10 @@ public class RecoveryContractTest {
     /** Servidor HTTP aislado para probar el transporte sin enviar correos reales. */
 
     /** --------------------
-     * Diseño lógico: server: ServerSocket, status: Z, response: Text --> responder() -->
-     * Text <--
-     * Descripción: Responder. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ServerSocket server, int status, String response --> responder() --> String.
+     * Entrada: ServerSocket server, int status, String response.
+     * Salida: String.
+     * Descripción: Comprueba el escenario «responder» mediante las aserciones y fixtures de esta prueba.
      * -------------------- */
     private String responder(ServerSocket server, int status, String response) throws Exception {
         server.setSoTimeout(5000);
@@ -57,8 +58,10 @@ public class RecoveryContractTest {
 
 
     /** --------------------
-     * Diseño lógico: solicitudAceptadaYLimiteDeIntentos() -->
-     * Descripción: Solicitud Aceptada YLimite De Intentos. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> solicitudAceptadaYLimiteDeIntentos() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Invoca la operación remota /api/v1 y propaga su respuesta o error al llamador.
      * -------------------- */
     @Test public void solicitudAceptadaYLimiteDeIntentos() throws Exception {
         ExecutorService executor = Executors.newSingleThreadExecutor();

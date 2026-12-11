@@ -1,10 +1,10 @@
 <!doctype html><!--
 Nombre: home.html
-Descripción: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+Descripción: Implementa el mapa Leaflet de Inicio en WebView, filtros de medidas, posición actual y capa ambiental.
 Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
 Fecha: 19/11/2026
 Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
-Aportación: Recursos y configuración del componente android.
+Aportación: Integración y ajuste de home.html para su uso en SENDA.
 -->
 <html lang="es"><head><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"><style>
 /*LEAFLET_CSS*/
@@ -56,8 +56,17 @@ map.getPanes().overlayPane.appendChild(canvas);
 const context=canvas.getContext('2d');
 
 /* --------------------
- * Diseño lógico: drawHeat() -->
- * Descripción: Actualiza la representación del mapa conforme a los datos recibidos.
+ * Diseño lógico: ppb: R --> colorOzono() --> Text <--
+ * Descripción: Escala FIJA según los umbrales de la UE para el ozono (Directiva 2008/50/CE), no relativa a las
+ * lecturas de la cuenta: verde hasta 40 ppb, amarillo en 60 (valor objetivo, 120 µg/m³), naranja en 90 (umbral de
+ * información, 180 µg/m³) y rojo desde 120 (umbral de alerta, 240 µg/m³).
+ * -------------------- */
+const ESCALA_OZONO=[[0,[76,175,96]],[40,[107,180,110]],[60,[226,181,74]],[90,[230,120,45]],[120,[210,50,45]]];
+/** --------------------
+ * Diseño lógico: ninguna; utiliza el filtro y puntos actuales --> drawHeat() --> Ninguna; actualiza el lienzo superpuesto.
+ * Entrada: ninguna; utiliza el filtro y puntos actuales.
+ * Salida: Ninguna; actualiza el lienzo superpuesto.
+ * Descripción: Dibuja la capa ambiental con concentraciones ponderadas y recorta la cobertura de puntos lejanos.
  * -------------------- */
 function drawHeat(){
  const size=map.getSize(), origin=map.containerPointToLayerPoint([0,0]);
@@ -77,8 +86,7 @@ function drawHeat(){
  });
  cells.forEach(cell=>{
   const x=cell.x/cell.n,y=cell.y/cell.n,value=cell.sum/cell.n;
-  const fraction=maximum>minimum?Math.max(0,Math.min(1,(value-minimum)/(maximum-minimum))):.5;
-  const green=Math.round(235-190*fraction),color='255,'+green+',35';
+  const color=colorOzono(value);
   const gradient=context.createRadialGradient(x,y,0,x,y,65);
   gradient.addColorStop(0,'rgba('+color+',0.68)');
   gradient.addColorStop(.4,'rgba('+color+',0.45)');

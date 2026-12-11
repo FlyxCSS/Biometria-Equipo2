@@ -4,7 +4,7 @@
  * Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
  * Fecha: 19/11/2026
  * Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
- * Aportación: Captura de sensores y publicación de anuncios BLE.
+ * Aportación: Integración de microprocesador en la adquisición y publicación tipada de SENDA; se conserva la base original indicada.
  * Base original: Jordi Bataller i Mascarell
  */
 // -*-c++-*-
@@ -43,8 +43,10 @@ namespace Globales {
 // --------------------------------------------------------------
 
 /** --------------------
- * Diseño lógico: inicializarPlaquita() -->
- * Descripción: Inicializar Plaquita. Captura de sensores y publicación de anuncios BLE
+ * Diseño lógico: ninguna --> inicializarPlaquita() --> void
+ * Entrada: ninguna.
+ * Salida: Ninguna (sin retorno).
+ * Descripción: Prepara las entradas y salidas utilizadas por la placa.
  * -------------------- */
 void inicializarPlaquita () {
   // de momento nada
@@ -55,8 +57,10 @@ void inicializarPlaquita () {
 // --------------------------------------------------------------
 
 /** --------------------
- * Diseño lógico: setup() -->
- * Descripción: Setup. Captura de sensores y publicación de anuncios BLE
+ * Diseño lógico: ninguna --> setup() --> void
+ * Entrada: ninguna.
+ * Salida: Ninguna (sin retorno).
+ * Descripción: Inicializa serie, emisora y medidor antes de empezar los ciclos de captura.
  * -------------------- */
 void setup() {
 
@@ -76,8 +80,10 @@ void setup() {
 // --------------------------------------------------------------
 
 /** --------------------
- * Diseño lógico: lucecitas() -->
- * Descripción: Lucecitas. Captura de sensores y publicación de anuncios BLE
+ * Diseño lógico: ninguna --> lucecitas() --> void
+ * Entrada: ninguna.
+ * Salida: Ninguna (sin retorno).
+ * Descripción: Ejecuta la secuencia de parpadeos que indica actividad de la placa.
  * -------------------- */
 inline void lucecitas() {
   using namespace Globales;
@@ -98,8 +104,10 @@ inline void lucecitas() {
 // Cada dato se anuncia 3000 ms: secuencia de unos 9 s más adquisición.
 
 /** --------------------
- * Diseño lógico: loop() -->
- * Descripción: Loop. Captura de sensores y publicación de anuncios BLE
+ * Diseño lógico: ninguna --> loop() --> void
+ * Entrada: ninguna.
+ * Salida: Ninguna (sin retorno).
+ * Descripción: Adquiere ozono, temperatura y batería y publica secuencialmente sus tramas con contador.
  * -------------------- */
 void loop () {
   using namespace Globales;

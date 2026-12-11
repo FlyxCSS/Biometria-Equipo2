@@ -1,10 +1,10 @@
 /*
  * Nombre: WelcomeActivity.java
- * Descripción: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Descripción: Reproduce la introducción y dirige al acceso o al panel según la sesión vigente.
  * Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
  * Fecha: 19/11/2026
  * Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
- * Aportación: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Aportación: Integración de WelcomeActivity con sus consumidores de SENDA y documentación de sus entradas, resultados y errores.
  */
 package com.example.ozora.senda.ui;
 
@@ -40,8 +40,10 @@ public final class WelcomeActivity extends FieldScreen {
 
 
     /** --------------------
-     * Diseño lógico: state: EstadoVista --> onCreate() -->
-     * Descripción: On Create. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: Bundle state --> onCreate() --> Ninguna (sin retorno).
+     * Entrada: Bundle state.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Inicializa la pantalla o componente, recupera su estado y conecta sus controles y dependencias.
      * -------------------- */
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -57,8 +59,10 @@ public final class WelcomeActivity extends FieldScreen {
 
 
     /** --------------------
-     * Diseño lógico: playIntro() -->
-     * Descripción: Play Intro. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> playIntro() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Oculta temporalmente los controles y ejecuta la animación inicial de marca.
      * -------------------- */
     private void playIntro() {
         View brand = findViewById(R.id.welcome_brand);
@@ -89,8 +93,10 @@ public final class WelcomeActivity extends FieldScreen {
             animator.addListener(new android.animation.AnimatorListenerAdapter() {
 
                 /** --------------------
-                 * Diseño lógico: a: androidanimationAnimator --> onAnimationEnd() -->
-                 * Descripción: On Animation End. Aplicación de campo: acceso, captura, recorridos y presentación Android
+                 * Diseño lógico: android.animation.Animator a --> onAnimationEnd() --> Ninguna (sin retorno).
+                 * Entrada: android.animation.Animator a.
+                 * Salida: Ninguna (sin retorno).
+                 * Descripción: Continúa la navegación al terminar la animación de introducción.
                  * -------------------- */
                 @Override public void onAnimationEnd(android.animation.Animator a) { finishIntro(); }
             });
@@ -101,8 +107,10 @@ public final class WelcomeActivity extends FieldScreen {
     /** Sustituye el lienzo por la pantalla real sin salto visual. */
 
     /** --------------------
-     * Diseño lógico: finishIntro() -->
-     * Descripción: Finish Intro. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> finishIntro() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Retira la vista animada y revela marca y botón con una transición suave.
      * -------------------- */
     private void finishIntro() {
         if (intro == null) return;
@@ -124,8 +132,10 @@ public final class WelcomeActivity extends FieldScreen {
 
 
     /** --------------------
-     * Diseño lógico: enter() -->
-     * Descripción: Enter. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> enter() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Abre el acceso una sola vez y finaliza la introducción sin duplicar la navegación.
      * -------------------- */
     private void enter() {
         if (navigated || isFinishing() || isDestroyed()) return;
@@ -137,8 +147,10 @@ public final class WelcomeActivity extends FieldScreen {
 
 
     /** --------------------
-     * Diseño lógico: onPause() -->
-     * Descripción: On Pause. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> onPause() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Pausa la animación o actividad de la pantalla al perder el primer plano.
      * -------------------- */
     @Override protected void onPause() {
         if (animator != null) animator.pause();
@@ -147,8 +159,10 @@ public final class WelcomeActivity extends FieldScreen {
 
 
     /** --------------------
-     * Diseño lógico: onResume() -->
-     * Descripción: On Resume. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> onResume() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Actualiza la vista al volver de los ajustes o permisos de Android.
      * -------------------- */
     @Override protected void onResume() {
         super.onResume();
@@ -157,8 +171,10 @@ public final class WelcomeActivity extends FieldScreen {
 
 
     /** --------------------
-     * Diseño lógico: onDestroy() -->
-     * Descripción: On Destroy. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> onDestroy() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Libera los recursos y callbacks de la pantalla antes de destruirla.
      * -------------------- */
     @Override protected void onDestroy() {
         if (animator != null) { animator.removeAllListeners(); animator.cancel(); }
@@ -179,9 +195,10 @@ public final class WelcomeActivity extends FieldScreen {
 
 
         /** --------------------
-         * Diseño lógico: context: Entorno --> Intro() -->
-         * Intro <--
-         * Descripción: Construye Intro. Aplicación de campo: acceso, captura, recorridos y presentación Android
+         * Diseño lógico: Context context --> Intro() --> Intro.
+         * Entrada: Context context.
+         * Salida: Intro.
+         * Descripción: Construye la instancia con las dependencias recibidas y prepara su estado inicial.
          * -------------------- */
         Intro(Context context) {
             super(context);
@@ -192,8 +209,10 @@ public final class WelcomeActivity extends FieldScreen {
 
 
         /** --------------------
-         * Diseño lógico: canvas: Canvas --> onDraw() -->
-         * Descripción: On Draw. Aplicación de campo: acceso, captura, recorridos y presentación Android
+         * Diseño lógico: Canvas canvas --> onDraw() --> Ninguna (sin retorno).
+         * Entrada: Canvas canvas.
+         * Salida: Ninguna (sin retorno).
+         * Descripción: Dibuja en el Canvas los datos actuales del componente y sus etiquetas.
          * -------------------- */
         @Override protected void onDraw(Canvas canvas) {
             super.onDraw(canvas);

@@ -1,14 +1,46 @@
 # Diseño de communication
 
+Especificación del Sprint 3, con los adelantos de Sprint 4 indicados en README.
+
 ## Diseño del Componente
 
-Adapta el contrato REST a las operaciones del negocio. Verifica ruta, método, tamaño, contenido, autenticación y formato; traduce los errores de dominio a estados de respuesta.
+`plesk-index.php` carga la aplicación privada desde la entrada pública; `ContextoWeb.php` resuelve la base de instalación y traduce errores; `ServidorRest.php` valida transporte, autentica y despacha rutas conocidas a LogicaNegocio. `src/router.php` es el adaptador de desarrollo local y no constituye una carpeta adicional de componente.
 
-### Operaciones externas
+**Entrada:** método, ruta, Bearer, parámetros y objeto JSON de tamaño limitado. **Salida:** `{ok,data}` o `{ok:false,error:{codigo,mensaje,campos}}`, estado HTTP y cabeceras sin caché para datos autenticados. JSON no objeto, método incorrecto y rutas desconocidas se rechazan antes del negocio. Se preserva la base /senda sin concatenar parámetros del usuario en SQL.
 
-La API cuelga de /api/v1 (prefijo de instalación opcional /senda). POST /sesiones; GET/DELETE /sesiones/actual; POST /usuarios/actual/contrasena; POST /usuarios/actual/foto; POST/DELETE /llaveros/actual; POST /mediciones; GET /usuarios/actual/mediciones; GET /parques/{parque}/mediciones/ultima; POST /trabajadores; POST /recuperaciones; POST /recuperaciones/confirmacion; POST /solicitudes.
+**Familias REST:** sesiones y contraseña; recuperaciones; trabajadores; organizaciones y estado de sus cuentas; parques y cupos; jefes; catálogo y vínculo de llaveros; mediciones propias y por parque; recorridos y detalle autorizado; solicitudes públicas; consultas/mensajes/estado; asistente. Los nombres exactos y métodos permitidos se mantienen en el mapa de atenderApi(), no en una segunda lista de reglas de negocio.
 
-Solo aquí se adaptan estados 400/401/403/404/405/409/413/415/422/429/503. ContextoWeb contiene el mapa de errores y la resolución de rutas. ServidorRest comprueba JSON de hasta 16384 bytes, o 150000 para fotografía. La credencial opaca se resuelve a la identidad autorizada antes de invocar negocio. La respuesta pública preserva ok/data o ok/error; no devuelve mensajes PDO ni secretos.
+**Seguridad:** rol, organización y parque se resuelven desde la sesión; el adaptador no convierte un parámetro de ruta en un permiso. Límite de cuerpo específico para fotos/rutas, validación de JSON y limitación de intentos. No publicar configuración ni archivos de tools mediante la entrada pública.
+
+**Pruebas:** recorrido-integracion-test.php y administracion-test.php --http verifican JSON, errores, permisos, rutas, sesiones y persistencia con HTTP/MySQL locales.
+
+### Tipos y notación
+
+N, Z, R, B y Text representan naturales, enteros, reales, booleanos y texto. [T] es una colección y Nulo indica ausencia. Dato es un valor auxiliar opaco; Datos es una agregación de campos del contrato. Los modelos propios mantienen el nombre de su ficha.
+
+Entorno y Pantalla representan el contexto y la interfaz de la plataforma. Deposito, DepositoLocal y Filas encapsulan la conexión y los resultados de persistencia. Location representa una posición de Android. Resultado, Funcion y los tipos Callback representan funciones de respuesta; BiometricPromptAuthenticationResult es el resultado de la autenticación biométrica. Los tipos opacos no autorizan a mezclar responsabilidades de las capas.
+
+Los diagramas utilizan la disposición vertical de la referencia: atributos junto a la barra, entradas a la izquierda de la operación y salida debajo con `<--`. Una operación sin salida no devuelve un valor. `--x` identifica operaciones estáticas. `-`, `#` y `~` indican miembros privados, protegidos e internos; los demás contratos de operación constituyen la interfaz pública. Las operaciones auxiliares se identifican junto a la barra sin expandir sus firmas. Las sobrecargas públicas conservan sus distintas entradas.
+
+La respuesta lógica de operaciones asíncronas se obtiene mediante callback o promesa en la implementación. No es un valor síncrono ni permite bloquear la interfaz. Los callbacks anónimos pertenecen al flujo que los registra. Leaflet y otras dependencias externas se consumen con su API y licencia, sin rediseñar sus funciones minificadas como clases de SENDA.
+
+### ErrorApi
+
+Implementación: [src/communication/ContextoWeb.php](../src/communication/ContextoWeb.php).
+
+```text
+                 -------- ErrorApi --------
+                 | + estado: Z
+                 | + codigo: Text
+                 | + campos: Datos
+                 |
+                 |
+                 |
+estado: Z, codigo: Text, mensaje: Text, campos: Datos (opcional) --> __construct() -->
+      ErrorApi <--
+                 |
+                 --------------------------------------
+```
 
 ### ContextoWeb
 
@@ -24,26 +56,11 @@ Implementación: [src/communication/ContextoWeb.php](../src/communication/Contex
                  |
                  |
                  rutaPeticionAplicacion() -->
-      Text <--
+      Text | Nulo <--
                  |
                  |
 error: ErrorDominio --> estadoErrorDominio() -->
       Z <--
-                 |
-                 --------------------------------------
-```
-
-### ErrorApi
-
-Implementación: [src/communication/ContextoWeb.php](../src/communication/ContextoWeb.php).
-
-```text
-                 -------- ErrorApi --------
-                 |
-                 |
-                 |
-estado: Z, codigo: Text, mensaje: Text, campos: [Dato] --> __construct() -->
-      Dato <--
                  |
                  --------------------------------------
 ```
@@ -57,37 +74,53 @@ Implementación: [src/communication/ServidorRest.php](../src/communication/Servi
                  |
                  |
                  |
-estado: Z, contenido: [Dato] --> responderJson() -->
+estado: Z, contenido: Datos --> responderJson() -->
+      Dato <--
                  |
                  |
-maximo: Z --> leerJson() -->
-      [Dato] <--
+maximo: Z (opcional) --> leerJson() -->
+      Datos <--
                  |
                  |
                  atenderApi() -->
+      Dato <--
                  |
                  --------------------------------------
 ```
 
-### Diccionario de tipos auxiliares
+### plesk-index
 
-Dato = Text | Z | R | B | Nulo | [Dato]. Datos = [(clave:Text, valor:Dato)]. Los tipos de dominio detallados en el contrato conservan esa estructura.
+Implementación: [src/communication/plesk-index.php](../src/communication/plesk-index.php).
 
-- PHP: abstracción de la entidad o resultado homónimo; su estado y operaciones se detallan en la ficha correspondiente.
+```text
+                 -------- plesk-index --------
+                 |
+                 |
+                 |
+                 |
+                 --------------------------------------
+```
 
 ## Aclaraciones del Diseño
 
-- Se describe el código actual del Sprint 2; el ejemplo del Sprint 0 se usa para notación, no para copiar comportamientos obsoletos.
-- N, Z, R, B y Text son naturales, enteros, reales, booleanos y texto. [T] es una colección; Nulo indica ausencia.
-- Los tipos de plataforma citados en las fichas se consideran adaptadores opacos; no autorizan dependencias entre capas.
-- Las operaciones auxiliares y callbacks completos se trazan en [el inventario](materiales/informes/revision-funciones.md).
+Los contratos de clase se interpretan con las invariantes del componente descritas al comienzo. Los auxiliares privados se mantienen encapsulados; los callbacks y adaptadores de plataforma completan los flujos públicos. Los nombres de tipos de plataforma se mantienen para enlazar adaptadores sin inventar entidades. Las bibliotecas externas se consumen mediante su API pública.
+
+Los ejemplos de Sprint 0 aportan la estructura documental; no sustituyen las firmas ni las reglas actuales del Sprint 3. La implementación remota del sprint anterior se contrasta con los archivos actuales, excluyendo inventarios de funciones minificadas de terceros.
 
 ## Reglas Generales
 
-- Lenguaje objetivo: PHP 8.2 o superior.
-- Cada función o método lleva diseño lógico y descripción en un bloque delimitado por líneas discontinuas.
-- + representa interfaz pública y - implementación privada; --> muta o produce efectos, <-- consulta, --x operación estática.
-- Código legible, responsabilidad única y auxiliares privados mínimos. No inventar getters ni nuevas operaciones públicas.
-- Proteger el estado mutable por confinamiento, transacciones o sincronización explícita según el componente.
-- Generar y ejecutar pruebas automatizadas de operaciones críticas, errores, límites, aislamiento y concurrencia cuando el entorno lo permita. No acceder a campos privados para afirmar resultados.
-- No introducir secretos, autenticación maestra, respuestas ficticias de éxito, commits ni despliegues automáticos.
+- Lenguaje objetivo: PHP 8 y reglas Apache.
+- Ubicación de implementación: `src/communication/`.
+- Mantener la separación de responsabilidades y los contratos entre carpetas. Helpers privados mínimos; no ampliar la API pública sin modificar antes este diseño.
+- Conservar cabeceras, autoría y contratos de entradas, salida y descripción. No modificar código de terceros para imponer documentación propia.
+- No exponer estado privado en pruebas ni introducir credenciales, cuentas maestras, coordenadas personales o respuestas de éxito ficticias.
+- Documentar el propietario del estado mutable: hilo de UI, ejecutor de captura/cola, petición HTTP o transacción de persistencia. No declarar seguridad entre hilos sin el mecanismo que la garantiza.
+- Probar comportamiento público, errores, límites y aislamiento. Informar por separado compilación, pruebas ejecutadas, omitidas y ensayos físicos pendientes.
+- Diferenciar HU del Sprint 3 de adelantos HU-06, HU-08, HU-12 y HU-13 del Sprint 4 según README. No convertir planes de suscripción o carcasa en funcionalidades existentes.
+
+### Referencias
+
+- [Prompt de generación SDD](prompts/communication_prompt.md).
+- [README y validación](../README.md).
+- [Formato de referencia del Sprint 0](https://github.com/FlyxCSS/Sprint-0-Biometria-Fabian/tree/master/doc).
+- [Diseños del sprint anterior](https://github.com/FlyxCSS/Biometria-Equipo2/tree/master/doc).

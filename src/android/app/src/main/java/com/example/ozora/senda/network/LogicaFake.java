@@ -26,9 +26,10 @@ public final class LogicaFake {
 
 
     /** --------------------
-     * Diseño lógico: contexto: Entorno --> LogicaFake() -->
-     * LogicaFake <--
-     * Descripción: Construye LogicaFake. Expone operaciones del negocio y encapsula su invocación remota
+     * Diseño lógico: Context contexto --> LogicaFake() --> LogicaFake.
+     * Entrada: Context contexto.
+     * Salida: LogicaFake.
+     * Descripción: Construye la instancia con las dependencias recibidas y prepara su estado inicial.
      * -------------------- */
     public LogicaFake(Context contexto) {
         this(new ApiClient(contexto));
@@ -36,9 +37,10 @@ public final class LogicaFake {
 
 
     /** --------------------
-     * Diseño lógico: transporte: ApiClient --> LogicaFake() -->
-     * LogicaFake <--
-     * Descripción: Construye LogicaFake. Expone operaciones del negocio y encapsula su invocación remota
+     * Diseño lógico: ApiClient transporte --> LogicaFake() --> LogicaFake.
+     * Entrada: ApiClient transporte.
+     * Salida: LogicaFake.
+     * Descripción: Inicializa transporte con las dependencias y valores recibidos.
      * -------------------- */
     LogicaFake(ApiClient transporte) {
         this.transporte = transporte;
@@ -46,9 +48,10 @@ public final class LogicaFake {
 
 
     /** --------------------
-     * Diseño lógico: datos: Datos --> iniciarSesion() -->
-     * Datos <--
-     * Descripción: Iniciar Sesion. Expone operaciones del negocio y encapsula su invocación remota
+     * Diseño lógico: JSONObject datos --> iniciarSesion() --> JSONObject.
+     * Entrada: JSONObject datos.
+     * Salida: JSONObject.
+     * Descripción: Devuelve transporte.pedir("POST", "/sesiones", null, datos) calculado a partir del estado y parámetros actuales.
      * -------------------- */
     public JSONObject iniciarSesion(JSONObject datos) throws Exception {
         return transporte.pedir("POST", "/sesiones", null, datos);
@@ -56,9 +59,23 @@ public final class LogicaFake {
 
 
     /** --------------------
-     * Diseño lógico: token: Text --> consultarSesion() -->
-     * Datos <--
-     * Descripción: Consultar Sesion. Expone operaciones del negocio y encapsula su invocación remota
+     * Diseño lógico: String token, String pregunta, org.json.JSONArray historial --> preguntarAsistente() --> JSONObject.
+     * Entrada: String token, String pregunta, org.json.JSONArray historial.
+     * Salida: JSONObject.
+     * Descripción: Pregunta al asistente ambiental con los permisos de la sesión.
+     * -------------------- */
+    public JSONObject preguntarAsistente(String token, String pregunta, org.json.JSONArray historial) throws Exception {
+        // Respuesta: { respuesta, modo, fuentes[] }. Puede tardar si consulta varias fuentes.
+        return transporte.pedir("POST", "/asistente", token,
+                new JSONObject().put("pregunta", pregunta).put("historial", historial), 60000);
+    }
+
+
+    /** --------------------
+     * Diseño lógico: String token --> consultarSesion() --> JSONObject.
+     * Entrada: String token.
+     * Salida: JSONObject.
+     * Descripción: Invoca /sesiones/actual mediante el transporte autenticado y devuelve la respuesta o propaga su error.
      * -------------------- */
     public JSONObject consultarSesion(String token) throws Exception {
         return transporte.pedir("GET", "/sesiones/actual", token, null);
@@ -66,9 +83,10 @@ public final class LogicaFake {
 
 
     /** --------------------
-     * Diseño lógico: token: Text --> cerrarSesion() -->
-     * Datos <--
-     * Descripción: Cerrar Sesion. Expone operaciones del negocio y encapsula su invocación remota
+     * Diseño lógico: String token --> cerrarSesion() --> JSONObject.
+     * Entrada: String token.
+     * Salida: JSONObject.
+     * Descripción: Invoca /sesiones/actual mediante el transporte autenticado y devuelve la respuesta o propaga su error.
      * -------------------- */
     public JSONObject cerrarSesion(String token) throws Exception {
         return transporte.pedir("DELETE", "/sesiones/actual", token, null);
@@ -76,9 +94,10 @@ public final class LogicaFake {
 
 
     /** --------------------
-     * Diseño lógico: token: Text, foto: Text --> actualizarFotoPerfil() -->
-     * Datos <--
-     * Descripción: Actualizar Foto Perfil. Expone operaciones del negocio y encapsula su invocación remota
+     * Diseño lógico: String token, String foto --> actualizarFotoPerfil() --> JSONObject.
+     * Entrada: String token, String foto.
+     * Salida: JSONObject.
+     * Descripción: Invoca /usuarios/actual/foto mediante el transporte autenticado y devuelve la respuesta o propaga su error.
      * -------------------- */
     public JSONObject actualizarFotoPerfil(String token, String foto) throws Exception {
         return transporte.pedir("POST", "/usuarios/actual/foto", token,
@@ -87,9 +106,10 @@ public final class LogicaFake {
 
 
     /** --------------------
-     * Diseño lógico: token: Text, identificador: Text --> vincularLlavero() -->
-     * Datos <--
-     * Descripción: Vincular Llavero. Expone operaciones del negocio y encapsula su invocación remota
+     * Diseño lógico: String token, String identificador --> vincularLlavero() --> JSONObject.
+     * Entrada: String token, String identificador.
+     * Salida: JSONObject.
+     * Descripción: Invoca /llaveros/actual mediante el transporte autenticado y devuelve la respuesta o propaga su error.
      * -------------------- */
     public JSONObject vincularLlavero(String token, String identificador) throws Exception {
         return transporte.pedir("POST", "/llaveros/actual", token,
@@ -98,9 +118,10 @@ public final class LogicaFake {
 
 
     /** --------------------
-     * Diseño lógico: token: Text --> desvincularLlavero() -->
-     * Datos <--
-     * Descripción: Desvincular Llavero. Expone operaciones del negocio y encapsula su invocación remota
+     * Diseño lógico: String token --> desvincularLlavero() --> JSONObject.
+     * Entrada: String token.
+     * Salida: JSONObject.
+     * Descripción: Invoca /llaveros/actual mediante el transporte autenticado y devuelve la respuesta o propaga su error.
      * -------------------- */
     public JSONObject desvincularLlavero(String token) throws Exception {
         return transporte.pedir("DELETE", "/llaveros/actual", token, null);
@@ -108,9 +129,10 @@ public final class LogicaFake {
 
 
     /** --------------------
-     * Diseño lógico: token: Text, medicion: MedicionAmbiental --> guardarMedicion() -->
-     * Datos <--
-     * Descripción: Guardar Medicion. Expone operaciones del negocio y encapsula su invocación remota
+     * Diseño lógico: String token, MedicionAmbiental medicion --> guardarMedicion() --> JSONObject.
+     * Entrada: String token, MedicionAmbiental medicion.
+     * Salida: JSONObject.
+     * Descripción: Convierte la lectura de ozono al contrato remoto y exige la confirmación de guardado.
      * -------------------- */
     public JSONObject guardarMedicion(String token, MedicionAmbiental medicion) throws Exception {
         return guardarDatos(token, datosMedicion(medicion));
@@ -118,9 +140,10 @@ public final class LogicaFake {
 
 
     /** --------------------
-     * Diseño lógico: token: Text, medicion: MedicionTemperatura --> guardarTemperatura() -->
-     * Datos <--
-     * Descripción: Guardar Temperatura. Expone operaciones del negocio y encapsula su invocación remota
+     * Diseño lógico: String token, MedicionTemperatura medicion --> guardarTemperatura() --> JSONObject.
+     * Entrada: String token, MedicionTemperatura medicion.
+     * Salida: JSONObject.
+     * Descripción: Convierte las centésimas de temperatura a grados con GPS y exige confirmación remota.
      * -------------------- */
     public JSONObject guardarTemperatura(String token, MedicionTemperatura medicion) throws Exception {
         return guardarDatos(token, datosTemperatura(medicion));
@@ -128,9 +151,10 @@ public final class LogicaFake {
 
 
     /** --------------------
-     * Diseño lógico: token: Text, datos: [Dato] --> guardarDatos() -->
-     * Datos <--
-     * Descripción: Guardar Datos. Expone operaciones del negocio y encapsula su invocación remota
+     * Diseño lógico: String token, Map<String,Object> datos --> guardarDatos() --> JSONObject.
+     * Entrada: String token, Map<String,Object> datos.
+     * Salida: JSONObject.
+     * Descripción: Devuelve respuesta calculado a partir del estado y parámetros actuales.
      * -------------------- */
     private JSONObject guardarDatos(String token, Map<String,Object> datos) throws Exception {
         JSONObject respuesta = transporte.pedir("POST", "/mediciones", token, new JSONObject(datos));
@@ -142,9 +166,10 @@ public final class LogicaFake {
 
 
     /** --------------------
-     * Diseño lógico: m: MedicionTemperatura --> datosTemperatura() --x
-     * [Dato] <--
-     * Descripción: Datos Temperatura. Expone operaciones del negocio y encapsula su invocación remota
+     * Diseño lógico: MedicionTemperatura m --> datosTemperatura() --> Map<String,Object>.
+     * Entrada: MedicionTemperatura m.
+     * Salida: Map<String,Object>.
+     * Descripción: Devuelve datos calculado a partir del estado y parámetros actuales.
      * -------------------- */
     static Map<String,Object> datosTemperatura(MedicionTemperatura m) {
         if (m == null || m.idLlavero == null || m.fechaIso8601 == null
@@ -166,9 +191,10 @@ public final class LogicaFake {
 
 
     /** --------------------
-     * Diseño lógico: token: Text, datos: Datos --> cambiarContrasena() -->
-     * Datos <--
-     * Descripción: Cambiar Contrasena. Expone operaciones del negocio y encapsula su invocación remota
+     * Diseño lógico: String token, JSONObject datos --> cambiarContrasena() --> JSONObject.
+     * Entrada: String token, JSONObject datos.
+     * Salida: JSONObject.
+     * Descripción: Invoca /usuarios/actual/contrasena mediante el transporte autenticado y devuelve la respuesta o propaga su error.
      * -------------------- */
     public JSONObject cambiarContrasena(String token, JSONObject datos) throws Exception {
         return transporte.pedir("POST", "/usuarios/actual/contrasena", token, datos);
@@ -176,20 +202,35 @@ public final class LogicaFake {
 
 
     /** --------------------
-     * Diseño lógico: token: Text, cursor: Text --> historialMediciones() -->
-     * Datos <--
-     * Descripción: Historial Mediciones. Expone operaciones del negocio y encapsula su invocación remota
+     * Diseño lógico: String token, String cursor --> historialMediciones() --> JSONObject.
+     * Entrada: String token, String cursor.
+     * Salida: JSONObject.
+     * Descripción: Consulta el historial autenticado utilizando el cursor y tipo indicados, o el tipo por defecto.
      * -------------------- */
     public JSONObject historialMediciones(String token, String cursor) throws Exception {
-        return transporte.pedir("GET", "/usuarios/actual/mediciones" + (cursor == null ? ""
-                : "?cursor=" + java.net.URLEncoder.encode(cursor, "UTF-8")), token, null);
+        return historialMediciones(token, cursor, null);
+    }
+
+    /** --------------------
+     * Diseño lógico: String token, String cursor, String tipo --> historialMediciones() --> JSONObject.
+     * Entrada: String token, String cursor, String tipo.
+     * Salida: JSONObject.
+     * Descripción: Consulta el historial autenticado utilizando el cursor y tipo indicados, o el tipo por defecto.
+     * -------------------- */
+    public JSONObject historialMediciones(String token, String cursor, String tipo) throws Exception {
+        StringBuilder ruta = new StringBuilder("/usuarios/actual/mediciones");
+        char separador = '?';
+        if (tipo != null) { ruta.append(separador).append("tipo=").append(tipo); separador = '&'; }
+        if (cursor != null) ruta.append(separador).append("cursor=").append(java.net.URLEncoder.encode(cursor, "UTF-8"));
+        return transporte.pedir("GET", ruta.toString(), token, null);
     }
 
 
     /** --------------------
-     * Diseño lógico: datos: Datos --> solicitarRecuperacion() -->
-     * Datos <--
-     * Descripción: Solicitar Recuperacion. Expone operaciones del negocio y encapsula su invocación remota
+     * Diseño lógico: JSONObject datos --> solicitarRecuperacion() --> JSONObject.
+     * Entrada: JSONObject datos.
+     * Salida: JSONObject.
+     * Descripción: Devuelve transporte.pedir("POST", "/recuperaciones", null, datos) calculado a partir del estado y parámetros actuales.
      * -------------------- */
     public JSONObject solicitarRecuperacion(JSONObject datos) throws Exception {
         return transporte.pedir("POST", "/recuperaciones", null, datos);
@@ -197,9 +238,10 @@ public final class LogicaFake {
 
 
     /** --------------------
-     * Diseño lógico: datos: Datos --> restablecerContrasena() -->
-     * Datos <--
-     * Descripción: Restablecer Contrasena. Expone operaciones del negocio y encapsula su invocación remota
+     * Diseño lógico: JSONObject datos --> restablecerContrasena() --> JSONObject.
+     * Entrada: JSONObject datos.
+     * Salida: JSONObject.
+     * Descripción: Devuelve transporte.pedir("POST", "/recuperaciones/confirmacion", null, datos) calculado a partir del estado y parámetros actuales.
      * -------------------- */
     public JSONObject restablecerContrasena(JSONObject datos) throws Exception {
         return transporte.pedir("POST", "/recuperaciones/confirmacion", null, datos);
@@ -208,9 +250,10 @@ public final class LogicaFake {
 
 
     /** --------------------
-     * Diseño lógico: m: MedicionAmbiental --> datosMedicion() --x
-     * [Dato] <--
-     * Descripción: Conserva ppb, fecha UTC y coordenadas; el servidor comprueba la asignación
+     * Diseño lógico: MedicionAmbiental m --> datosMedicion() --> Map<String,Object>.
+     * Entrada: MedicionAmbiental m.
+     * Salida: Map<String,Object>.
+     * Descripción: Conserva ppb, fecha UTC y coordenadas; el servidor comprueba la asignación.
      * -------------------- */
     static Map<String,Object> datosMedicion(MedicionAmbiental m) {
         if (m == null || m.idLlavero == null || m.fechaIso8601 == null
@@ -228,5 +271,14 @@ public final class LogicaFake {
         datos.put("fecha_hora", m.fechaIso8601);
         datos.put("simulada", false);
         return datos;
+    }
+    /** --------------------
+     * Diseño lógico: String token, JSONObject datos --> guardarRecorrido() --> JSONObject.
+     * Entrada: String token, JSONObject datos.
+     * Salida: JSONObject.
+     * Descripción: Confirmación del negocio real; ejecutar fuera del hilo de interfaz.
+     * -------------------- */
+    public JSONObject guardarRecorrido(String token, JSONObject datos) throws Exception {
+        return transporte.pedir("POST", "/recorridos", token, datos);
     }
 }

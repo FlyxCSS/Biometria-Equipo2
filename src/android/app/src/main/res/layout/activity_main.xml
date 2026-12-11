@@ -1,10 +1,10 @@
 <!--
 Nombre: activity_main.xml
-Descripción: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+Descripción: Distribuye la vista activity_main mediante FrameLayout y controles main_root, home_host, fixed_header, main_scroll, main_content.
 Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
 Fecha: 19/11/2026
 Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
-Aportación: Recursos y configuración del componente android.
+Aportación: Composición y ajuste del recurso activity_main para la interfaz de SENDA.
 -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
 android:id="@+id/main_root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/senda_surface">
@@ -23,4 +23,9 @@ android:id="@+id/main_root" android:layout_width="match_parent" android:layout_h
 <TextView android:id="@+id/main_feedback" style="@style/SendaSectionText" android:paddingStart="20dp" android:paddingEnd="20dp" android:textSize="14sp" android:textColor="@color/senda_muted" android:visibility="gone" android:accessibilityLiveRegion="polite"/>
 <include layout="@layout/main_bottom_navigation"/>
 </LinearLayout>
+<!-- Asistente ambiental: burbuja redonda abajo a la derecha. En Inicio va junto a los controles del mapa
+     (home_assistant) y en Rutas se oculta porque ahí está el botón de ruta. -->
+<ImageButton android:id="@+id/main_assistant" android:layout_width="56dp" android:layout_height="56dp" android:layout_gravity="bottom|end"
+    android:layout_marginEnd="20dp" android:layout_marginBottom="112dp" android:background="@drawable/s_chat_button" android:src="@drawable/ic_s_chat"
+    android:padding="14dp" android:scaleType="fitCenter" android:elevation="0dp" android:stateListAnimator="@null" android:contentDescription="Abrir el asistente ambiental"/>
 </FrameLayout>

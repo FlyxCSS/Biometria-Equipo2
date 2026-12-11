@@ -1,10 +1,10 @@
 /*
  * Nombre: AuthScreen.java
- * Descripción: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Descripción: Construye los controles comunes de acceso y recuperación, incluidos errores y espera accesibles.
  * Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
  * Fecha: 19/11/2026
  * Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
- * Aportación: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Aportación: Integración de AuthScreen con sus consumidores de SENDA y documentación de sus entradas, resultados y errores.
  */
 package com.example.ozora.senda.auth;
 
@@ -22,8 +22,10 @@ public abstract class AuthScreen extends FieldScreen {
 
 
     /** --------------------
-     * Diseño lógico: mostrarFormulario() -->
-     * Descripción: Mostrar Formulario. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> mostrarFormulario() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Infla el formulario de acceso, configura los campos y protege el contenido de las barras del sistema.
      * -------------------- */
     protected void mostrarFormulario() {
         setContentView(R.layout.activity_auth);
@@ -44,8 +46,10 @@ public abstract class AuthScreen extends FieldScreen {
 
 
     /** --------------------
-     * Diseño lógico: titulo: Text --> pagina() -->
-     * Descripción: Pagina. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: String titulo --> pagina() --> Ninguna (sin retorno).
+     * Entrada: String titulo.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Retira la referencia al aviso del formulario y construye la página base con el título solicitado.
      * -------------------- */
     @Override protected void pagina(String titulo) {
         feedback = null;
@@ -54,8 +58,10 @@ public abstract class AuthScreen extends FieldScreen {
 
 
     /** --------------------
-     * Diseño lógico: texto: Text --> mensaje() -->
-     * Descripción: Mensaje. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: String texto --> mensaje() --> Ninguna (sin retorno).
+     * Entrada: String texto.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Actualiza el texto accesible del aviso del formulario y oculta la región cuando el mensaje está vacío.
      * -------------------- */
     @Override protected void mensaje(String texto) {
         if (feedback == null) {
@@ -69,8 +75,10 @@ public abstract class AuthScreen extends FieldScreen {
 
 
     /** --------------------
-     * Diseño lógico: esperando: B --> mostrarEspera() -->
-     * Descripción: Mostrar Espera. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: boolean esperando --> mostrarEspera() --> Ninguna (sin retorno).
+     * Entrada: boolean esperando.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Muestra el progreso y bloquea los controles que podrían duplicar la petición.
      * -------------------- */
     protected void mostrarEspera(boolean esperando) {
         View progress = findViewById(R.id.auth_progress);

@@ -34,9 +34,10 @@ public final class RouteMap {
 
 
     /** --------------------
-     * Diseño lógico: activity: Activity, web: WebView, status: Text, active: B --> RouteMap() -->
-     * RouteMap <--
-     * Descripción: Construye RouteMap. Representa el trazado y conserva la interacción táctil del mapa
+     * Diseño lógico: Activity activity, WebView web, TextView status, boolean active --> RouteMap() --> RouteMap.
+     * Entrada: Activity activity, WebView web, TextView status, boolean active.
+     * Salida: RouteMap.
+     * Descripción: Inicializa web, status, active con las dependencias y valores recibidos.
      * -------------------- */
     public RouteMap(Activity activity, WebView web, TextView status, boolean active) {
         this.web = web;
@@ -56,8 +57,10 @@ public final class RouteMap {
         web.setWebViewClient(new WebViewClient() {
 
             /** --------------------
-             * Diseño lógico: view: WebView, url: Text --> onPageFinished() -->
-             * Descripción: On Page Finished. Representa el trazado y conserva la interacción táctil del mapa
+             * Diseño lógico: WebView view, String url --> onPageFinished() --> Ninguna (sin retorno).
+             * Entrada: WebView view, String url.
+             * Salida: Ninguna (sin retorno).
+             * Descripción: Marca la cartografía como preparada y representa los puntos de ruta pendientes.
              * -------------------- */
             @Override public void onPageFinished(WebView view, String url) {
                 if (disposed) return;
@@ -67,9 +70,10 @@ public final class RouteMap {
 
 
             /** --------------------
-             * Diseño lógico: view: WebView, request: WebResourceRequest --> shouldOverrideUrlLoading() -->
-             * B <--
-             * Descripción: Should Override Url Loading. Representa el trazado y conserva la interacción táctil del mapa
+             * Diseño lógico: WebView view, WebResourceRequest request --> shouldOverrideUrlLoading() --> boolean.
+             * Entrada: WebView view, WebResourceRequest request.
+             * Salida: boolean.
+             * Descripción: Devuelve true calculado a partir del estado y parámetros actuales.
              * -------------------- */
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 if ("https".equals(request.getUrl().getScheme())
@@ -91,8 +95,10 @@ public final class RouteMap {
 
 
     /** --------------------
-     * Diseño lógico: points: [Dato], readings: [Dato], top: Z, bottom: Z --> update() -->
-     * Descripción: Update. Representa el trazado y conserva la interacción táctil del mapa
+     * Diseño lógico: List<RoutePoint> points, JSONArray readings, int top, int bottom --> update() --> Ninguna (sin retorno).
+     * Entrada: List<RoutePoint> points, JSONArray readings, int top, int bottom.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Sustituye los puntos y marcadores del recorrido y refresca el mapa cuando está listo.
      * -------------------- */
     public void update(List<RoutePoint> points, JSONArray readings, int top, int bottom) {
         JSONArray segments = new JSONArray();
@@ -118,8 +124,10 @@ public final class RouteMap {
 
 
     /** --------------------
-     * Diseño lógico: render() -->
-     * Descripción: Render. Representa el trazado y conserva la interacción táctil del mapa
+     * Diseño lógico: ninguna --> render() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Entrega a Leaflet los puntos y lecturas para dibujar el recorrido sin unir segmentos separados.
      * -------------------- */
     private void render() {
         if (ready && !disposed && draw != null) web.evaluateJavascript(draw, null);
@@ -127,8 +135,10 @@ public final class RouteMap {
 
 
     /** --------------------
-     * Diseño lógico: checkTiles() -->
-     * Descripción: Check Tiles. Representa el trazado y conserva la interacción táctil del mapa
+     * Diseño lógico: ninguna --> checkTiles() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Comprueba el estado de las teselas para informar si falta cartografía.
      * -------------------- */
     public void checkTiles() {
         if (ready && !disposed && hasPoints) {
@@ -142,8 +152,10 @@ public final class RouteMap {
 
 
     /** --------------------
-     * Diseño lógico: showStatus() -->
-     * Descripción: Show Status. Representa el trazado y conserva la interacción táctil del mapa
+     * Diseño lógico: ninguna --> showStatus() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Actualiza el aviso visible sobre carga o indisponibilidad de cartografía.
      * -------------------- */
     private void showStatus() {
         status.setText(offline ? R.string.route_map_offline : (active ? R.string.route_wait_gps : R.string.route_no_gps));
@@ -152,8 +164,10 @@ public final class RouteMap {
 
 
     /** --------------------
-     * Diseño lógico: destroy() -->
-     * Descripción: Destroy. Representa el trazado y conserva la interacción táctil del mapa
+     * Diseño lógico: ninguna --> destroy() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Detiene y destruye WebView para liberar los recursos de la cartografía.
      * -------------------- */
     public void destroy() {
         disposed = true;

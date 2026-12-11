@@ -19,19 +19,19 @@ import android.os.Looper;
 /** Obtención de ubicaciones; la Activity gestiona los permisos y el ciclo de vida. */
 public final class LocationTracker implements LocationListener {
     public interface Oyente {
-        // Diseño lógico: (Location) -> alRecibirUbicacion() -> (void)
-
-        /** --------------------
-         * Diseño lógico: ubicacion: Posicion --> alRecibirUbicacion() -->
-         * Descripción: Al Recibir Ubicacion. Aplicación de campo: acceso, captura, recorridos y presentación Android
-         * -------------------- */
+                /** --------------------
+                 * Diseño lógico: Location ubicacion --> alRecibirUbicacion() --> Ninguna (sin retorno).
+                 * Entrada: Location ubicacion.
+                 * Salida: Ninguna (sin retorno).
+                 * Descripción: Entrega al consumidor una posición recibida por el rastreador.
+                 * -------------------- */
         void alRecibirUbicacion(Location ubicacion);
-        // Diseño lógico: (String) -> alOcurrirError() -> (void)
-
-        /** --------------------
-         * Diseño lógico: mensaje: Text --> alOcurrirError() -->
-         * Descripción: Al Ocurrir Error. Aplicación de campo: acceso, captura, recorridos y presentación Android
-         * -------------------- */
+                /** --------------------
+                 * Diseño lógico: String mensaje --> alOcurrirError() --> Ninguna (sin retorno).
+                 * Entrada: String mensaje.
+                 * Salida: Ninguna (sin retorno).
+                 * Descripción: Entrega al consumidor la causa por la que no puede obtenerse ubicación.
+                 * -------------------- */
         void alOcurrirError(String mensaje);
     }
 
@@ -40,27 +40,24 @@ public final class LocationTracker implements LocationListener {
     private final Oyente oyente;
     private boolean activo;
 
-    // Diseño lógico: (Context, Oyente) -> LocationTracker() -> (LocationTracker)
-
-    /** --------------------
-     * Diseño lógico: contexto: Entorno, oyente: Oyente --> LocationTracker() -->
-     * LocationTracker <--
-     * Descripción: Construye LocationTracker. Solicita posiciones recientes aunque el teléfono permanezca quieto
-     * -------------------- */
+        /** --------------------
+         * Diseño lógico: Context contexto, Oyente oyente --> LocationTracker() --> LocationTracker.
+         * Entrada: Context contexto, Oyente oyente.
+         * Salida: LocationTracker.
+         * Descripción: Inicializa contexto, oyente, gestor con las dependencias y valores recibidos.
+         * -------------------- */
     public LocationTracker(Context contexto, Oyente oyente) {
         this.contexto = contexto.getApplicationContext();
         this.oyente = oyente;
         this.gestor = (LocationManager) this.contexto.getSystemService(Context.LOCATION_SERVICE);
     }
 
-    // Diseño lógico: () -> iniciar() -> (boolean)
-    // Descripción: Escucha ubicaciones nuevas mediante GPS y red, si están habilitados.
-
-    /** --------------------
-     * Diseño lógico: iniciar() -->
-     * B <--
-     * Descripción: Iniciar. Solicita posiciones recientes aunque el teléfono permanezca quieto
-     * -------------------- */
+        /** --------------------
+         * Diseño lógico: ninguna --> iniciar() --> boolean.
+         * Entrada: ninguna.
+         * Salida: boolean.
+         * Descripción: Registra actualizaciones GPS/red cada dos segundos sin exigir desplazamiento; informa si faltan permiso o proveedores.
+         * -------------------- */
     public boolean iniciar() {
         if (activo) return true;
         if (gestor == null) {
@@ -105,13 +102,12 @@ public final class LocationTracker implements LocationListener {
         }
     }
 
-    // Diseño lógico: () -> detener() -> (void)
-    // Descripción: Deja de recibir actualizaciones de todos los proveedores.
-
-    /** --------------------
-     * Diseño lógico: detener() -->
-     * Descripción: Detener. Solicita posiciones recientes aunque el teléfono permanezca quieto
-     * -------------------- */
+        /** --------------------
+         * Diseño lógico: ninguna --> detener() --> Ninguna (sin retorno).
+         * Entrada: ninguna.
+         * Salida: Ninguna (sin retorno).
+         * Descripción: Cancela las actualizaciones de todos los proveedores y marca el rastreador como detenido.
+         * -------------------- */
     public void detener() {
         if (gestor != null) {
             try { gestor.removeUpdates(this); }
@@ -120,24 +116,22 @@ public final class LocationTracker implements LocationListener {
         activo = false;
     }
 
-    // Diseño lógico: (Location) -> onLocationChanged() -> (void)
-    // Descripción: Entrega ubicaciones nuevas sin simular ni reutilizar posiciones antiguas.
-
-    /** --------------------
-     * Diseño lógico: ubicacion: Posicion --> onLocationChanged() -->
-     * Descripción: On Location Changed. Solicita posiciones recientes aunque el teléfono permanezca quieto
-     * -------------------- */
+        /** --------------------
+         * Diseño lógico: Location ubicacion --> onLocationChanged() --> Ninguna (sin retorno).
+         * Entrada: Location ubicacion.
+         * Salida: Ninguna (sin retorno).
+         * Descripción: Reenvía la nueva posición únicamente cuando el rastreador está activo y la posición existe.
+         * -------------------- */
     @Override public void onLocationChanged(Location ubicacion) {
         if (activo && ubicacion != null) oyente.alRecibirUbicacion(ubicacion);
     }
 
-    // Diseño lógico: (String) -> onProviderDisabled() -> (void)
-    // Descripción: Informa cuando ambos proveedores dejan de estar disponibles.
-
-    /** --------------------
-     * Diseño lógico: proveedor: Text --> onProviderDisabled() -->
-     * Descripción: On Provider Disabled. Solicita posiciones recientes aunque el teléfono permanezca quieto
-     * -------------------- */
+        /** --------------------
+         * Diseño lógico: String proveedor --> onProviderDisabled() --> Ninguna (sin retorno).
+         * Entrada: String proveedor.
+         * Salida: Ninguna (sin retorno).
+         * Descripción: Comprueba ambos proveedores y avisa si ya no queda ninguno habilitado.
+         * -------------------- */
     @Override public void onProviderDisabled(String proveedor) {
         boolean gps = gestor.isProviderEnabled(LocationManager.GPS_PROVIDER);
         boolean red = gestor.isProviderEnabled(LocationManager.NETWORK_PROVIDER);

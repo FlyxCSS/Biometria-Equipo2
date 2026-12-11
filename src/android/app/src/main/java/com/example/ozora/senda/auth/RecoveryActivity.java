@@ -1,10 +1,10 @@
 /*
  * Nombre: RecoveryActivity.java
- * Descripción: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Descripción: Presenta la solicitud de correo y el establecimiento de contraseña por enlace de un uso.
  * Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
  * Fecha: 19/11/2026
  * Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
- * Aportación: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Aportación: Integración de RecoveryActivity con sus consumidores de SENDA y documentación de sus entradas, resultados y errores.
  */
 package com.example.ozora.senda.auth;
 
@@ -27,8 +27,10 @@ public final class RecoveryActivity extends FieldScreen {
     private RecoveryViewModel.Step step = RecoveryViewModel.Step.EMAIL;
 
     /** --------------------
-     * Diseño lógico: state: EstadoVista --> onCreate() -->
-     * Descripción: On Create. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: Bundle state --> onCreate() --> Ninguna (sin retorno).
+     * Entrada: Bundle state.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Inicializa la pantalla o componente, recupera su estado y conecta sus controles y dependencias.
      * -------------------- */
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -60,8 +62,10 @@ public final class RecoveryActivity extends FieldScreen {
     }
 
     /** --------------------
-     * Diseño lógico: state: RecoveryViewModelState --> render() -->
-     * Descripción: Render. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: RecoveryViewModel.State state --> render() --> Ninguna (sin retorno).
+     * Entrada: RecoveryViewModel.State state.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Muestra el paso de correo, enlace o confirmación y sus errores según el estado del modelo.
      * -------------------- */
     private void render(RecoveryViewModel.State state) {
         step = state.step;
@@ -92,8 +96,10 @@ public final class RecoveryActivity extends FieldScreen {
     }
 
     /** --------------------
-     * Diseño lógico: submit() -->
-     * Descripción: Submit. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> submit() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Valida el paso actual y solicita enlace o restablecimiento; tras completarlo vuelve al acceso.
      * -------------------- */
     private void submit() {
         if (model.state.getValue().busy) return;
@@ -116,8 +122,9 @@ public final class RecoveryActivity extends FieldScreen {
         }
         String password = next.getText().toString();
         int length = password.getBytes(StandardCharsets.UTF_8).length;
-        if (length < 12 || length > 72 || password.indexOf(0) >= 0) {
-            next.setError(getString(R.string.recovery_password_invalid)); next.requestFocus(); return;
+        String problema = ReglasContrasena.problema(password, email.getText().toString().trim());
+        if (length < 12 || length > 72 || problema != null) {
+            next.setError(problema != null ? problema : getString(R.string.recovery_password_invalid)); next.requestFocus(); return;
         }
         if (!password.equals(repeat.getText().toString())) {
             repeat.setError(getString(R.string.recovery_mismatch)); repeat.requestFocus(); return;
@@ -126,8 +133,10 @@ public final class RecoveryActivity extends FieldScreen {
     }
 
     /** --------------------
-     * Diseño lógico: clearSecrets() -->
-     * Descripción: Clear Secrets. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> clearSecrets() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Vacía token y contraseñas de los controles tras consumir el enlace.
      * -------------------- */
     private void clearSecrets() { token.setText(""); next.setText(""); repeat.setText(""); }
 }

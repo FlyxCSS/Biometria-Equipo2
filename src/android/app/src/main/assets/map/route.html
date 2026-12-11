@@ -1,11 +1,11 @@
 <!doctype html>
 <!--
 Nombre: route.html
-Descripción: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+Descripción: Implementa el mapa Leaflet de un recorrido con segmentos GPS, marcadores de lectura y diagnóstico de teselas.
 Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
 Fecha: 19/11/2026
 Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
-Aportación: Recursos y configuración del componente android.
+Aportación: Integración y ajuste de route.html para su uso en SENDA.
 -->
 <html lang="es">
 <meta charset="utf-8">
@@ -37,6 +37,12 @@ tiles.on('tileerror', () => { if (!tileLoaded) window.tilesUnavailable = true; }
 /* --------------------
  * Diseño lógico: segments: Dato, readings: Dato, active: Dato, top: Dato, bottom: Dato --> draw() -->
  * Descripción: Actualiza la representación del mapa conforme a los datos recibidos.
+ * -------------------- */
+/** --------------------
+ * Diseño lógico: segments, readings, active, top, bottom --> draw() --> Ninguna; actualiza capas y encuadre.
+ * Entrada: segments, readings, active, top, bottom.
+ * Salida: Ninguna; actualiza capas y encuadre.
+ * Descripción: Dibuja los segmentos GPS y lecturas del recorrido y ajusta los márgenes de los paneles de la vista.
  * -------------------- */
 function draw(segments, readings, active, top, bottom) {
   document.documentElement.style.setProperty('--bottom', bottom + 'px');

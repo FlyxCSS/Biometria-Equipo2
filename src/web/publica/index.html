@@ -1,0 +1,171 @@
+<!doctype html>
+<!--
+Nombre: index.html
+Descripción: Web pública de OZORA según el diseño "landing page" del equipo.
+Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
+Fecha: 20/11/2026
+Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
+Aportación: Presentación de SENDA (llavero, app y web), beneficios y solicitud real de demo.
+-->
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="OZORA presenta SENDA: llaveros de medición, app Android y web para monitorizar el ozono en parques naturales.">
+  <title>OZORA · Conoce el aire. Protege el entorno.</title>
+  <link rel="icon" href="/assets/favicon-ozora.ico?v=20261211" sizes="any">
+  <link rel="icon" href="/assets/favicon-ozora.svg?v=20261211" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon-ozora.png?v=20261211">
+  <link rel="stylesheet" href="/publica/publica.css?v=20261211-2">
+  <script src="/publica/efectos.js?v=20261211" defer></script>
+  <script src="/publica/publica.js?v=20261211" defer></script>
+  <script src="/publica/visor-3d.js?v=20261211" defer></script>
+</head>
+<body>
+  <a class="salto" href="#contenido">Saltar al contenido</a>
+  <header class="navegacion">
+    <a class="logo-ozora" href="/" aria-label="OZORA · Inicio"><img src="/assets/ozora.svg?v=20261104-2" alt="OZORA" width="134" height="64"></a>
+    <nav aria-label="Navegación principal"><a href="#solucion">Solución</a><a href="/producto">Producto</a><a href="/mapa">Mapa</a><a href="/contacto">Contacto</a></nav>
+    <a class="boton contorno" href="/acceso">Acceso clientes</a>
+  </header>
+
+  <main id="contenido">
+    <section class="hero" aria-labelledby="titulo">
+      <img class="hero-foto" src="/assets/ozora-montana.jpg" alt="" fetchpriority="high">
+      <div class="hero-contenido">
+        <h1 id="titulo">Conoce el aire.<br><span>Protege</span> el<br>entorno.</h1>
+        <p>Convertimos recorridos en información ambiental útil mediante sensórica hiperlocal y cartografía de dispersión de ozono troposférico.</p>
+        <a class="boton menta" href="#solucion">Descubre cómo funciona</a>
+      </div>
+    </section>
+
+    <section class="seccion ozono-invisible" aria-labelledby="titulo-ozono">
+      <div class="ozono-texto" data-revelar>
+        <p class="ceja">Por qué medirlo</p>
+        <h2 id="titulo-ozono">El ozono no se ve,<br>pero se respira</h2>
+        <p>El ozono troposférico se forma con la luz del sol a partir de otros contaminantes y viaja con el viento. Por eso los picos llegan en las tardes de verano y pueden darse en plena montaña, lejos de las ciudades y de las estaciones fijas de medición.</p>
+        <p>Los equipos de campo pasan allí toda la jornada. SENDA mide justo donde trabajan, sin que tengan que hacer nada.</p>
+      </div>
+      <ul class="ozono-datos">
+        <li data-revelar><strong><span data-contador="90">90</span> ppb</strong><p>Umbral de información a la población de la UE (180 µg/m³ en una hora).</p></li>
+        <li data-revelar><strong><span data-contador="120">120</span> ppb</strong><p>Umbral de alerta (240 µg/m³): se recomienda evitar el esfuerzo al aire libre.</p></li>
+        <li data-revelar><strong><span data-contador="9">9</span> s</strong><p>Cada cuánto el llavero envía una lectura completa mientras el agente camina.</p></li>
+      </ul>
+    </section>
+
+    <section id="solucion" class="seccion solucion" aria-labelledby="titulo-solucion">
+      <p class="ceja">Nuestra solución</p>
+      <h2 id="titulo-solucion">SENDA, datos monitorizados<br>de parques naturales</h2>
+      <div class="pestanas" role="tablist" aria-label="Partes de SENDA">
+        <button role="tab" id="tab-llavero" aria-controls="panel-llavero" aria-selected="true">1 - El llavero</button>
+        <button role="tab" id="tab-app" aria-controls="panel-app" aria-selected="false" tabindex="-1">2 - La app</button>
+        <button role="tab" id="tab-web" aria-controls="panel-web" aria-selected="false" tabindex="-1">3 - La web</button>
+      </div>
+
+      <div class="paneles">
+        <article id="panel-llavero" class="panel" role="tabpanel" aria-labelledby="tab-llavero">
+          <figure class="imagen-llavero">
+            <div id="visor-portada" class="visor" data-modelo="/assets/llavero-senda-rev07.glb" data-distancia="0.95" role="img" aria-label="Modelo 3D del llavero SENDA REV07 con tapa deslizante, ventilación, símbolo SENDA grabado y anilla">
+              <img class="visor-respaldo" src="/assets/ozora-llavero.jpg" alt="" width="800" height="908" loading="lazy">
+              <p class="visor-pista">Arrastra para girar</p>
+            </div>
+          </figure>
+          <div class="texto-panel">
+            <h3>El llavero SENDA</h3>
+            <p>Diseñado específicamente para acoplarse con clip táctico al uniforme, mochila o arnés de las cuadrillas de campo. Mide de forma continua y pasiva la concentración de ozono troposférico (O₃) durante las jornadas de vigilancia sin requerir ninguna interacción por parte del agente.</p>
+            <div class="rasgos">
+              <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2.5v2.5H14zM18.5 14H20M14 19h2M18.5 17.5V20H20"/></svg><h4>Vinculación por QR</h4><p>Asocia el dispositivo al trabajador desde la aplicación.</p></div>
+              <div><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5" class="relleno"/></svg><h4>Medición durante la ruta</h4><p>Recopila lecturas ambientales mientras se realiza el recorrido.</p></div>
+            </div>
+          </div>
+        </article>
+
+        <article id="panel-app" class="panel" role="tabpanel" aria-labelledby="tab-app" hidden>
+          <figure class="imagen-app"><img src="/assets/ozora-app.jpg" alt="Pantalla de inicio de la app SENDA con el mapa y la última medición de ozono" width="520" height="1125" loading="lazy"></figure>
+          <div class="texto-panel">
+            <h3>La app SENDA</h3>
+            <p>La aplicación Android recibe por Bluetooth las lecturas del llavero, les añade la ubicación y el momento de registro y las envía a la plataforma. El agente inicia y finaliza cada recorrido y consulta su historial en el móvil.</p>
+            <div class="rasgos">
+              <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.5-7-11.5a7 7 0 0 1 14 0C19 14.5 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><h4>Recorridos geolocalizados</h4><p>Cada medición queda unida a su punto del mapa.</p></div>
+              <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9.5Q12 2.5 20.5 9.5M6.5 12.8Q12 8.3 17.5 12.8M9.5 16Q12 14 14.5 16M12 19.3v.1"/></svg><h4>Envío sin pérdidas</h4><p>Sin conexión, las lecturas se guardan y se envían después.</p></div>
+            </div>
+          </div>
+        </article>
+
+        <article id="panel-web" class="panel" role="tabpanel" aria-labelledby="tab-web" hidden>
+          <figure class="imagen-web"><img src="/assets/ozora-web.jpg" alt="Pantalla de acceso a SENDA en la web de OZORA" width="1200" height="701" loading="lazy"></figure>
+          <div class="texto-panel">
+            <h3>La web SENDA</h3>
+            <p>El responsable del parque entra con su cuenta para dar de alta a los trabajadores y consultar las mediciones recibidas, siempre dentro del ámbito de su parque.</p>
+            <div class="rasgos">
+              <div><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c0-4.2 3.5-6.5 7.5-6.5s7.5 2.3 7.5 6.5"/></svg><h4>Gestión del equipo</h4><p>Registra a los trabajadores de tu parque.</p></div>
+              <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h16M8 15l3-4 3 2 4-6"/></svg><h4>Últimas mediciones</h4><p>Consulta la lectura más reciente de tus llaveros.</p></div>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <div class="pie-paneles">
+        <div class="puntos" aria-hidden="true"><i class="activo"></i><i></i><i></i></div>
+        <a class="boton" href="/contacto">Solicitar prueba SENDA</a>
+      </div>
+    </section>
+
+    <section class="seccion como-funciona" aria-labelledby="titulo-como">
+      <div class="como-cabecera" data-revelar>
+        <p class="ceja">Cómo funciona</p>
+        <h2 id="titulo-como">De la ruta al mapa<br>en cuatro pasos</h2>
+      </div>
+      <ol class="como-pasos">
+        <li data-revelar><span>01</span><h3>Vincula</h3><p>El agente escanea el QR del llavero con la app y queda asociado a su cuenta.</p></li>
+        <li data-revelar><span>02</span><h3>Camina</h3><p>Durante la ruta el llavero mide ozono y temperatura de forma pasiva, sin pulsar nada.</p></li>
+        <li data-revelar><span>03</span><h3>Envía</h3><p>La app añade la ubicación y la hora y sube las lecturas; sin cobertura, las guarda para después.</p></li>
+        <li data-revelar><span>04</span><h3>Decide</h3><p>El parque ve recorridos, series diarias y nubes de ozono en su panel para planificar la jornada.</p></li>
+      </ol>
+    </section>
+
+    <section id="beneficios" class="seccion beneficios" aria-labelledby="titulo-beneficios">
+      <div>
+        <p class="ceja">Beneficios y usuarios</p>
+        <h2 id="titulo-beneficios">Datos más útiles<br>para cuidar el<br>territorio</h2>
+      </div>
+      <ul class="tarjeta-beneficios">
+        <li data-revelar><h3>Información geolocalizada</h3><p>Relaciona cada medición con el lugar y el momento en que se registró.</p></li>
+        <li data-revelar><h3>Visualización clara</h3><p>Consulta series y mapas orientativos, señalando áreas sin datos suficientes.</p></li>
+        <li data-revelar><h3>Gestión por parque</h3><p>El jefe administra trabajadores y sensores de su parque desde un mismo lugar.</p></li>
+        <li data-revelar><h3>Asistente ambiental</h3><p>Pregunta en lenguaje natural por tus mediciones y recibe un resumen al momento en el panel.</p></li>
+        <li data-revelar><h3>Datos que se comparten</h3><p>Las medias por zona alimentan el mapa público, sin rutas ni personas.</p></li>
+      </ul>
+    </section>
+
+    <section class="seccion mapa-invitacion" aria-labelledby="titulo-mapa-publico">
+      <div class="mapa-tarjeta" data-revelar>
+        <div class="mapa-nubes" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <div class="mapa-texto">
+          <p class="ceja">Mapa público</p>
+          <h2 id="titulo-mapa-publico">Mira cómo está el aire<br>en los parques</h2>
+          <p>Publicamos las nubes de ozono que miden los llaveros SENDA, agrupadas por zonas y sin recorridos ni datos personales. Abierto a cualquiera.</p>
+          <a class="boton menta" href="/mapa">Ver el mapa del ozono</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="contacto" class="contacto contacto-llamada" aria-labelledby="titulo-contacto">
+      <img class="contacto-foto" src="/assets/ozora-bosque.jpg" alt="" loading="lazy">
+      <div class="contacto-texto">
+        <p class="ceja">Contacto</p>
+        <h2 id="titulo-contacto">Pon a prueba SENDA<br>en tu territorio</h2>
+        <p>Iniciamos la colaboración con un piloto acotado para que tu organismo valide resultados antes de escalar.</p>
+      </div>
+      <div class="contacto-acciones"><a class="boton menta" href="/contacto">Solicitar una demo</a><a class="boton contorno-claro" href="/producto#packs">Ver los packs</a></div>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <div class="pie-marca"><img src="/assets/ozora.svg?v=20261104-2" alt="OZORA" width="200" height="96"><p>El aire, con más contexto</p></div>
+    <nav aria-label="Explorar"><h4>Explorar</h4><a href="#solucion">Soluciones</a><a href="/producto">Producto</a><a href="/mapa">Mapa del ozono</a><a href="#beneficios">Beneficios</a></nav>
+    <nav aria-label="Información"><h4>Información</h4><a href="/contacto">Contacto</a><a href="/acceso">Área privada de clientes</a></nav>
+    <p class="copyright">Copyright © 2026 OZORA</p>
+  </footer>
+</body>
+</html>

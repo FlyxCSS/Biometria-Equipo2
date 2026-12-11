@@ -4,7 +4,7 @@
  * Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
  * Fecha: 19/11/2026
  * Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
- * Aportación: Adquiere O3 y temperatura reales y ofrece valores ficticios explícitos.
+ * Aportación: Integración de Medidor en la adquisición y publicación tipada de SENDA; se conserva la base original indicada.
  * Base original: Jordi Bataller i Mascarell
  */
 // -*- mode: c++ -*-
@@ -47,9 +47,10 @@ private:
 
 
   /** --------------------
-   * Diseño lógico: raw: R --> rawAVoltios() -->
-   * R <--
-   * Descripción: Raw AVoltios. Adquiere O3 y temperatura reales y ofrece valores ficticios explícitos
+   * Diseño lógico: float raw --> rawAVoltios() --> float
+   * Entrada: float raw.
+   * Salida: float.
+   * Descripción: Convierte una lectura ADC a tensión según resolución y referencia configuradas.
    * -------------------- */
   float rawAVoltios( float raw ) {
     return ( raw * ADC_V ) / ADC_MAX;
@@ -59,9 +60,10 @@ public:
 
 
   /** --------------------
-   * Diseño lógico: medidaFakeO3() -->
-   * R <--
-   * Descripción: Medida Fake O3. Adquiere O3 y temperatura reales y ofrece valores ficticios explícitos
+   * Diseño lógico: ninguna --> medidaFakeO3() --> float
+   * Entrada: ninguna.
+   * Salida: float.
+   * Descripción: Devuelve el ozono fijo seleccionado explícitamente para las pruebas de firmware.
    * -------------------- */
  
 float medidaFakeO3() const {
@@ -74,9 +76,10 @@ float medidaFakeO3() const {
 }// ppm: 33 ppb.
 
   /** --------------------
-   * Diseño lógico: medidaFakeTemperatura() -->
-   * R <--
-   * Descripción: Medida Fake Temperatura. Adquiere O3 y temperatura reales y ofrece valores ficticios explícitos
+   * Diseño lógico: ninguna --> medidaFakeTemperatura() --> float
+   * Entrada: ninguna.
+   * Salida: float.
+   * Descripción: Devuelve la temperatura fija seleccionada explícitamente para pruebas.
    * -------------------- */
 
 
@@ -90,9 +93,10 @@ float medidaFakeTemperatura() const {
 }
 
 /** --------------------
- * Diseño lógico: Medidor() -->
- * Dato <--
- * Descripción: Construye Medidor. Adquiere O3 y temperatura reales y ofrece valores ficticios explícitos
+ * Diseño lógico: ninguna --> Medidor() --> Medidor
+ * Entrada: ninguna.
+ * Salida: Medidor.
+ * Descripción: Prepara el medidor y sus parámetros de adquisición sin alterar la calibración del montaje.
  * -------------------- */
 Medidor() {
   } // ()
@@ -104,8 +108,10 @@ Medidor() {
   // ----------------------------------------------------
 
   /** --------------------
-   * Diseño lógico: iniciarMedidor() -->
-   * Descripción: Iniciar Medidor. Adquiere O3 y temperatura reales y ofrece valores ficticios explícitos
+   * Diseño lógico: ninguna --> iniciarMedidor() --> void
+   * Entrada: ninguna.
+   * Salida: Ninguna (sin retorno).
+   * Descripción: Configura las entradas y la referencia de adquisición del sensor.
    * -------------------- */
   void iniciarMedidor() {
 
@@ -153,9 +159,10 @@ Medidor() {
   // ----------------------------------------------------
 
   /** --------------------
-   * Diseño lógico: medirO3() -->
-   * R <--
-   * Descripción: Medir O3. Adquiere O3 y temperatura reales y ofrece valores ficticios explícitos
+   * Diseño lógico: ninguna --> medirO3() --> float
+   * Entrada: ninguna.
+   * Salida: float.
+   * Descripción: Adquiere el sensor de ozono y aplica la conversión existente a concentración.
    * -------------------- */
   float medirO3() {
 
@@ -218,9 +225,10 @@ Medidor() {
   // Devuelve la temperatura de la misma tanda de muestras que medirO3().
 
   /** --------------------
-   * Diseño lógico: medirTemperatura() -->
-   * R <--
-   * Descripción: Medir Temperatura. Adquiere O3 y temperatura reales y ofrece valores ficticios explícitos
+   * Diseño lógico: ninguna --> medirTemperatura() --> float
+   * Entrada: ninguna.
+   * Salida: float.
+   * Descripción: Adquiere la señal del sensor y la convierte a temperatura con las constantes del montaje.
    * -------------------- */
   float medirTemperatura() const { return ultimaTemperatura; }
 

@@ -1,0 +1,34 @@
+/* HU-01/02: ajustes sobre el panel compartido. Referencia Figma 950:2. */
+.admin { --parque-fondo:#f5f5ef; --parque-verde:#203f32; --parque-texto:#172e25; --parque-suave:#eaf1e7; --parque-activo:#d3dece; }
+.admin .parque-titulo { min-height:82px; margin-bottom:18px; }
+.admin .parque-metricas { gap:20px; }
+.admin .parque-metricas .tarjeta { min-height:132px; }
+.admin #navegacion-privada a { display:flex; background:transparent; color:white; border-radius:22px; align-items:center; }
+.admin #navegacion-privada a[aria-current], .admin #navegacion-privada a:hover { background:var(--parque-activo); color:var(--parque-verde); }
+.admin .admin-icono { display:inline-flex; flex-shrink:0; }
+.admin .admin-icono img { display:block; }
+.admin .admin-icono-llaveros { mask:url('/assets/admin-inicio-imggroup.svg') center / 19.091px 18px no-repeat; }
+.admin[data-vista="organizaciones"] .admin-icono-llaveros { mask-image:url('/assets/admin-organizaciones-imggroup.svg'); }
+.admin[data-vista="llaveros"] .admin-icono-llaveros { mask-image:url('/assets/admin-llaveros-imggroup.svg'); }
+.admin-cuenta-icono { vertical-align:middle; margin-right:12px; }
+.admin .tabla-parque { overflow-x:auto; }
+.admin table { width:100%; border-collapse:collapse; }
+.admin .tabla-parque td { height:62px; overflow-wrap:anywhere; }
+.admin .admin-dos-campos { display:grid; grid-template-columns:1.6fr 1fr; gap:10px; }
+.admin-campo { display:grid; gap:4px; }
+.admin .requisitos-contrasena { display:grid; grid-template-columns:1fr 1fr; gap:4px 12px; }
+.admin .parque-nota { margin:6px 0; }
+.admin .ver-contrasena { padding:0; margin:0; min-height:0; color:var(--parque-verde); background:transparent; }
+.admin .ver-contrasena svg { flex-shrink:0; }
+.admin .lanzador-asistente { padding:0; }
+.admin .lanzador-asistente svg { flex-shrink:0; }
+.admin .parque-badge:not(.inactivo) { background:var(--parque-suave); color:var(--parque-verde); }
+.admin form { margin-top:14px; gap:12px; }
+.admin form h3 { font-size:1rem; margin:4px 0 0; }
+.admin .admin-filtro { display:block; max-width:380px; margin:0 0 18px; }
+.admin-filtro select { margin-top:6px; }
+.admin #exito-admin { width:min(448px, calc(100% - 32px)); text-align:center; padding:32px; }
+.admin-confirmacion { display:grid; place-items:center; width:64px; height:64px; border-radius:50%; margin:0 auto 20px; background:var(--parque-suave); color:var(--parque-verde); font-size:32px; }
+.admin #cargando-admin, .admin #reintentar-sesion { margin:24px; }
+.solo-lectores { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0; }
+@media(max-width:690px) { .admin .admin-dos-campos { grid-template-columns:1fr; } .admin .parque-metricas { gap:8px; } .admin .parque-metricas .tarjeta { min-height:110px; } }

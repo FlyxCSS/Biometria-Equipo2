@@ -15,50 +15,60 @@ import com.example.ozora.senda.auth.SessionManager;
 import com.example.ozora.senda.model.MedicionAmbiental;
 import com.example.ozora.senda.model.MedicionTemperatura;
 import com.example.ozora.senda.routes.RouteManager;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.ExecutorService;
+import org.json.JSONArray;
+import org.json.JSONObject;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 public final class MeasurementSync {
     private static final ExecutorService RED = Executors.newSingleThreadExecutor();
     private static final AtomicBoolean EN_CURSO = new AtomicBoolean();
+    private static final AtomicBoolean REPETIR_RUTAS = new AtomicBoolean();
     public static volatile String estado = "Sincronización pendiente.";
     private static volatile SessionManager owner;
 
     /** --------------------
-     * Diseño lógico: MeasurementSync() -->
-     * MeasurementSync <--
-     * Descripción: Construye MeasurementSync. Envía la cola local por cuenta y conserva las lecturas no confirmadas
+     * Diseño lógico: ninguna --> MeasurementSync() --> MeasurementSync.
+     * Entrada: ninguna.
+     * Salida: MeasurementSync.
+     * Descripción: Impide instanciar directamente esta clase de utilidades.
      * -------------------- */
     private MeasurementSync() {}
 
     /** --------------------
-     * Diseño lógico: enCurso() --x
-     * B <--
-     * Descripción: En Curso. Envía la cola local por cuenta y conserva las lecturas no confirmadas
+     * Diseño lógico: ninguna --> enCurso() --> boolean.
+     * Entrada: ninguna.
+     * Salida: boolean.
+     * Descripción: Consulta el indicador atómico que impide sincronizaciones simultáneas.
      * -------------------- */
     public static boolean enCurso() { return EN_CURSO.get(); }
 
     /** --------------------
-     * Diseño lógico: session: SessionManager --> estado() --x
-     * Text <--
-     * Descripción: Estado. Envía la cola local por cuenta y conserva las lecturas no confirmadas
+     * Diseño lógico: SessionManager session --> estado() --> String.
+     * Entrada: SessionManager session.
+     * Salida: String.
+     * Descripción: Devuelve el mensaje de sincronización solo a la sesión que lo originó.
      * -------------------- */
     public static String estado(SessionManager session) {
         return owner == session ? estado : "Sincronización pendiente.";
     }
 
     /** --------------------
-     * Diseño lógico: context: Entorno --> reintentar() --x
-     * B <--
-     * Descripción: Reintentar. Envía la cola local por cuenta y conserva las lecturas no confirmadas
+     * Diseño lógico: Context context --> reintentar() --> boolean.
+     * Entrada: Context context.
+     * Salida: boolean.
+     * Descripción: Solicita otro intento de envío de la cola y de los recorridos pendientes.
      * -------------------- */
     public static boolean reintentar(Context context) { return comenzar(context, true); }
 
     /** --------------------
-     * Diseño lógico: context: Entorno, retry: B --> comenzar() --x
-     * B <--
-     * Descripción: Comenzar. Envía la cola local por cuenta y conserva las lecturas no confirmadas
+     * Diseño lógico: Context context, boolean retry --> comenzar() --> boolean.
+     * Entrada: Context context, boolean retry.
+     * Salida: boolean.
+     * Descripción: Programa la sincronización en el ejecutor único si no hay otra en curso.
      * -------------------- */
     private static boolean comenzar(Context context, boolean retry) {
         SessionManager session = SessionManager.current();
@@ -73,11 +83,75 @@ public final class MeasurementSync {
 
 
     /** --------------------
-     * Diseño lógico: contexto: Entorno --> sincronizar() --x
-     * Descripción: Reintenta un lote de la cuenta actual
+     * Diseño lógico: Context contexto --> sincronizar() --> Ninguna (sin retorno).
+     * Entrada: Context contexto.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Descarga el historial de la cuenta y envía la cola local sin mezclar otra sesión.
      * -------------------- */
     public static void sincronizar(Context contexto) {
         comenzar(contexto, false);
+    }
+
+    /** --------------------
+     * Diseño lógico: Context contexto --> sincronizarRecorridos() --> Ninguna (sin retorno).
+     * Entrada: Context contexto.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Envía las rutas finalizadas de la cuenta y conserva las no confirmadas.
+     * -------------------- */
+    public static void sincronizarRecorridos(Context contexto) {
+        REPETIR_RUTAS.set(true);
+        comenzar(contexto,false);
+    }
+
+    /** Sesión cuyos recorridos ya se descargaron del servidor. */
+    private static volatile SessionManager descargada;
+
+    /** Límite de páginas (20 lecturas cada una) por magnitud al descargar la cuenta. */
+    private static final int PAGINAS_MAXIMAS = 250;
+
+    /** --------------------
+     * Diseño lógico: RouteManager rutas, LogicaFake logica, SessionManager sesion --> descargarCuenta() --> String.
+     * Entrada: RouteManager rutas, LogicaFake logica, SessionManager sesion.
+     * Salida: String.
+     * Descripción: Importa las lecturas remotas de la sesión actual en su historial local.
+     * -------------------- */
+    private static String descargarCuenta(RouteManager rutas, LogicaFake logica, SessionManager sesion) {
+        try {
+            List<RouteManager.LecturaServidor> ozono = descargarTipo(logica, sesion, "O3");
+            List<RouteManager.LecturaServidor> temperaturas = descargarTipo(logica, sesion, "TEMPERATURA");
+            if (ozono == null || temperaturas == null) return null;
+            int recorridos = rutas.importarDelServidor(sesion.worker, ozono, temperaturas);
+            return recorridos == 0 ? "Tu cuenta no tiene recorridos de otros móviles."
+                    : recorridos + " recorridos de tu cuenta descargados del servidor.";
+        } catch (Exception error) {
+            android.util.Log.w("SendaSync", "Descarga de la cuenta", error);
+            return null;
+        }
+    }
+
+    /** --------------------
+     * Diseño lógico: LogicaFake logica, SessionManager sesion, String tipo --> descargarTipo() --> List<RouteManager.LecturaServidor>.
+     * Entrada: LogicaFake logica, SessionManager sesion, String tipo.
+     * Salida: List<RouteManager.LecturaServidor>.
+     * Descripción: Pagina la descarga de un tipo de medida y conserva la identidad de la cuenta.
+     * -------------------- */
+    private static List<RouteManager.LecturaServidor> descargarTipo(LogicaFake logica, SessionManager sesion,
+                                                                    String tipo) throws Exception {
+        List<RouteManager.LecturaServidor> lecturas = new ArrayList<>();
+        String cursor = null;
+        for (int pagina = 0; pagina < PAGINAS_MAXIMAS; pagina++) {
+            if (SessionManager.current() != sesion) return null;
+            JSONObject datos = logica.historialMediciones(sesion.token, cursor, tipo);
+            JSONArray items = datos.getJSONArray("mediciones");
+            for (int i = 0; i < items.length(); i++) {
+                JSONObject m = items.getJSONObject(i);
+                lecturas.add(new RouteManager.LecturaServidor(m.getString("fecha_hora"), m.getString("nombre_micro"),
+                        m.getDouble("valor"), m.getDouble("latitud"), m.getDouble("longitud")));
+            }
+            if (datos.isNull("siguiente")) break;
+            cursor = datos.getString("siguiente");
+        }
+        return lecturas;
     }
 
     /** Recuento compartido de un envío: lecturas confirmadas y rechazadas. */
@@ -86,8 +160,10 @@ public final class MeasurementSync {
 
 
     /** --------------------
-     * Diseño lógico: contexto: Entorno, sesion: SessionManager, retry: B --> enviarPendientes() --x
-     * Descripción: Marca enviada solo tras confirmación; conserva la lectura incluso si se rechaza
+     * Diseño lógico: Context contexto, SessionManager sesion, boolean retry --> enviarPendientes() --> Ninguna (sin retorno).
+     * Entrada: Context contexto, SessionManager sesion, boolean retry.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Recorre los lotes pendientes de ozono y temperatura del trabajador.
      * -------------------- */
     private static void enviarPendientes(Context contexto, SessionManager sesion, boolean retry) {
         try(RouteManager rutas = new RouteManager(contexto,"recorridos.db")) {
@@ -100,17 +176,27 @@ public final class MeasurementSync {
             if (!enviarTabla(db, logica, sesion, true, recuento)) return;
             estado = recuento.sent == 0 && recuento.rejected == 0 ? "No hay lecturas pendientes de envío."
                     : recuento.sent + " enviadas · " + recuento.rejected + " rechazadas. Las lecturas se conservan en el móvil.";
+            try {
+                int exportadas=RouteSync.enviar(contexto,db,logica,sesion);
+                if(exportadas>0) estado += "\n"+exportadas+" recorridos sincronizados con el parque.";
+            } catch(Exception error) { estado += "\nNo se pudo sincronizar el recorrido: "+error.getMessage(); }
+            // Con la cola vacía, trae los recorridos de la cuenta (una vez por sesión o al reintentar).
+            if (retry || descargada != sesion) {
+                String resultado = descargarCuenta(rutas, logica, sesion);
+                if (resultado != null) { descargada = sesion; estado = estado + "\n" + resultado; }
+            }
         } catch(Exception error) {
             estado="No se pudo abrir la cola local. Vuelve a entrar para reintentar.";
-        } finally { EN_CURSO.set(false); }
+        } finally { EN_CURSO.set(false); if(REPETIR_RUTAS.getAndSet(false)) comenzar(contexto,false); }
     }
 
     /** Recorre por lotes de 50 hasta el último id existente al empezar, sin quedarse en bucle con lecturas nuevas. */
 
     /** --------------------
-     * Diseño lógico: db: DepositoLocal, logica: LogicaFake, sesion: SessionManager, temperatura: B, recuento: Recuento --> enviarTabla() --x
-     * B <--
-     * Descripción: Enviar Tabla. Envía la cola local por cuenta y conserva las lecturas no confirmadas
+     * Diseño lógico: SQLiteDatabase db, LogicaFake logica, SessionManager sesion, boolean temperatura, Recuento recuento --> enviarTabla() --> boolean.
+     * Entrada: SQLiteDatabase db, LogicaFake logica, SessionManager sesion, boolean temperatura, Recuento recuento.
+     * Salida: boolean.
+     * Descripción: Envía las filas de la tabla indicada y las marca enviadas solo tras confirmación del servidor.
      * -------------------- */
     private static boolean enviarTabla(SQLiteDatabase db, LogicaFake logica, SessionManager sesion,
                                        boolean temperatura, Recuento recuento) throws Exception {

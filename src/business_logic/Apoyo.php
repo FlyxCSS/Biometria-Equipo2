@@ -15,9 +15,10 @@ final class ErrorDominio extends RuntimeException
 {
 
     /** --------------------
-     * Diseño lógico: codigo: Text, mensaje: Text, campos: [Dato] --> __construct() -->
-     * Dato <--
-     * Descripción: Construye ErrorDominio. Reglas de negocio, autorización y persistencia de SENDA
+     * Diseño lógico: public string $codigo, string $mensaje, public array $campos = [] --> __construct() --> Dato.
+     * Entrada: public string $codigo, string $mensaje, public array $campos = [].
+     * Salida: Dato.
+     * Descripción: Construye ErrorDominio. Reglas de negocio, autorización y persistencia de SENDA.
      * -------------------- */
     public function __construct(public string $codigo, string $mensaje, public array $campos = [])
     {
@@ -28,9 +29,10 @@ final class ErrorDominio extends RuntimeException
 
 
 /** --------------------
- * Diseño lógico: configuracion() -->
- * [Dato] <--
- * Descripción: Lee la configuración privada local, nunca servida por HTTP
+ * Diseño lógico: ninguna --> configuracion() --> array.
+ * Entrada: ninguna.
+ * Salida: array.
+ * Descripción: Lee la configuración privada local, nunca servida por HTTP.
  * -------------------- */
 function configuracion(): array
 {
@@ -61,7 +63,7 @@ function configuracion(): array
         throw new RuntimeException('APP URL inválida');
     }
     if (($config['environment'] ?? 'production') !== 'local'
-        && (($url['scheme'] ?? '') !== 'https' || ($config['mail_transport'] ?? '') !== 'mail')) {
+        && (($url['scheme'] ?? '') !== 'https' || !in_array($config['mail_transport'] ?? '', ['mail', 'smtp'], true))) {
         throw new RuntimeException('Producción requiere HTTPS y correo real');
     }
     return $config;
@@ -70,9 +72,10 @@ function configuracion(): array
 
 
 /** --------------------
- * Diseño lógico: config: [Dato] --> conectar() -->
- * Deposito <--
- * Descripción: Abre MySQL con parámetros reales y fechas UTC
+ * Diseño lógico: array $config --> conectar() --> PDO.
+ * Entrada: array $config.
+ * Salida: PDO.
+ * Descripción: Abre MySQL con parámetros reales y fechas UTC.
  * -------------------- */
 function conectar(array $config): PDO
 {
@@ -88,8 +91,10 @@ function conectar(array $config): PDO
 
 
 /** --------------------
- * Diseño lógico: datos: [Dato], campos: [Dato] --> exigirCampos() -->
- * Descripción: Rechaza campos ausentes y desconocidos para evitar contratos ambiguos
+ * Diseño lógico: array $datos, array $campos --> exigirCampos() --> Ninguna (sin retorno).
+ * Entrada: array $datos, array $campos.
+ * Salida: Ninguna (sin retorno).
+ * Descripción: Rechaza campos ausentes y desconocidos para evitar contratos ambiguos.
  * -------------------- */
 function exigirCampos(array $datos, array $campos): void
 {
@@ -101,9 +106,10 @@ function exigirCampos(array $datos, array $campos): void
 
 
 /** --------------------
- * Diseño lógico: valor: Dato --> validarCorreo() -->
- * Text <--
- * Descripción: Valida el correo ASCII y respeta el tamaño del esquema del equipo
+ * Diseño lógico: mixed $valor --> validarCorreo() --> string.
+ * Entrada: mixed $valor.
+ * Salida: string.
+ * Descripción: Valida el correo ASCII y respeta el tamaño del esquema del equipo.
  * -------------------- */
 function validarCorreo(mixed $valor): string
 {
@@ -116,14 +122,39 @@ function validarCorreo(mixed $valor): string
 
 
 /** --------------------
- * Diseño lógico: valor: Dato --> validarContrasena() -->
- * Text <--
- * Descripción: Impide contraseñas demasiado cortas o truncadas por bcrypt
+ * Diseño lógico: mixed $valor, string $correo = '' --> validarContrasena() --> string.
+ * Entrada: mixed $valor, string $correo = ''.
+ * Salida: string.
+ * Descripción: Impide contraseñas demasiado cortas o truncadas por bcrypt.
  * -------------------- */
-function validarContrasena(mixed $valor): string
+function validarContrasena(mixed $valor, string $correo = ''): string
 {
     if (!is_string($valor) || strlen($valor) < 12 || strlen($valor) > 72 || str_contains($valor, "\0")) {
-        throw new ErrorDominio('DATOS_INVALIDOS', 'La contraseña debe ocupar entre 12 y 72 bytes UTF-8.');
+        throw new ErrorDominio('DATOS_INVALIDOS', 'La contraseña debe tener entre 12 y 72 caracteres.',
+            ['contrasena' => 'Entre 12 y 72 caracteres.']);
+    }
+    // Contraseña segura: mayúscula, minúscula, número y símbolo; sin repetir el correo ni secuencias obvias.
+    $faltan = [];
+    if (!preg_match('/\p{Lu}/u', $valor)) $faltan[] = 'una mayúscula';
+    if (!preg_match('/\p{Ll}/u', $valor)) $faltan[] = 'una minúscula';
+    if (!preg_match('/\d/', $valor)) $faltan[] = 'un número';
+    if (!preg_match('/[^\p{L}\d]/u', $valor)) $faltan[] = 'un símbolo (por ejemplo ! ? # . -)';
+    if ($faltan) {
+        throw new ErrorDominio('CONTRASENA_DEBIL', 'La contraseña no es segura: le falta ' . implode(', ', $faltan) . '.',
+            ['contrasena' => 'Añade ' . implode(', ', $faltan) . '.']);
+    }
+    $minusculas = mb_strtolower($valor, 'UTF-8');
+    $usuarioCorreo = $correo !== '' ? mb_strtolower(strstr($correo, '@', true) ?: '', 'UTF-8') : '';
+    // Cada parte del nombre del correo (pepito.lopez -> pepito, lopez) cuenta como dato personal.
+    $contieneCorreo = false;
+    foreach (preg_split('/[._+\-\d]+/', $usuarioCorreo) as $parte) {
+        if (strlen($parte) >= 4 && str_contains($minusculas, $parte)) $contieneCorreo = true;
+    }
+    if ($contieneCorreo
+        || preg_match('/(.)\1{3,}/u', $valor)
+        || preg_match('/(1234|2345|3456|4567|5678|6789|abcd|qwer|asdf|password|contrase|senda|ozora)/u', $minusculas)) {
+        throw new ErrorDominio('CONTRASENA_DEBIL', 'La contraseña es fácil de adivinar: evita tu correo, el nombre de la app, secuencias (1234, abcd) o caracteres repetidos.',
+            ['contrasena' => 'Demasiado fácil de adivinar.']);
     }
     return $valor;
 }
@@ -131,9 +162,28 @@ function validarContrasena(mixed $valor): string
 
 
 /** --------------------
- * Diseño lógico: fecha: Text --> fechaJson() -->
- * Text <--
- * Descripción: Conserva los milisegundos al responder a Android
+ * Diseño lógico: string $correo --> validarCorreoEntregable() --> string.
+ * Entrada: string $correo.
+ * Salida: string.
+ * Descripción: Comprueba que el dominio del correo existe y admite correo (MX o A) antes de enviarle nada.
+ * -------------------- */
+function validarCorreoEntregable(string $correo): string
+{
+    $dominio = substr(strrchr($correo, '@') ?: '', 1);
+    if ($dominio === '' || !(checkdnsrr($dominio, 'MX') || checkdnsrr($dominio, 'A'))) {
+        throw new ErrorDominio('CORREO_INEXISTENTE', 'El dominio del correo (' . $dominio . ') no existe o no recibe correos. Revisa que esté bien escrito.',
+            ['correo' => 'Dominio sin servidor de correo.']);
+    }
+    return $correo;
+}
+
+
+
+/** --------------------
+ * Diseño lógico: string $fecha --> fechaJson() --> string.
+ * Entrada: string $fecha.
+ * Salida: string.
+ * Descripción: Conserva los milisegundos al responder a Android.
  * -------------------- */
 function fechaJson(string $fecha): string
 {
@@ -143,9 +193,10 @@ function fechaJson(string $fecha): string
 
 
 /** --------------------
- * Diseño lógico: datos: [Dato] --> validarMedicion() -->
- * [Dato] <--
- * Descripción: Valida una captura geolocalizada O3 sin inventar ubicación ni unidad
+ * Diseño lógico: array $datos --> validarMedicion() --> array.
+ * Entrada: array $datos.
+ * Salida: array.
+ * Descripción: Valida una captura geolocalizada O3 sin inventar ubicación ni unidad.
  * -------------------- */
 function validarMedicion(array $datos): array
 {
@@ -165,8 +216,8 @@ function validarMedicion(array $datos): array
             || abs($datos['valor'] * 100 - round($datos['valor'] * 100)) > 0.000001) {
             $errores['valor'] = 'Temperatura entre -40 y 50 C, con hasta dos decimales.';
         }
-    } elseif (!is_int($datos['valor']) || $datos['valor'] < 0 || $datos['valor'] > 65535) {
-        $errores['valor'] = 'Debe ser un entero entre 0 y 65535.';
+    } elseif (!is_int($datos['valor']) || $datos['valor'] < 0 || $datos['valor'] > 500) {
+        $errores['valor'] = 'Ozono entre 0 y 500 ppb (entero); un valor mayor es un error del sensor.';
     }
     foreach (['latitud' => 90, 'longitud' => 180] as $campo => $limite) {
         if ((!is_int($datos[$campo]) && !is_float($datos[$campo]))

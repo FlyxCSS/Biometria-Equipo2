@@ -1,10 +1,10 @@
 /*
  * Nombre: BleScanner.java
- * Descripción: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Descripción: Escanea anuncios BLE, decodifica iBeacon y notifica tramas o errores al controlador de captura.
  * Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
  * Fecha: 02/11/2026
  * Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
- * Aportación: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Aportación: Integración de BleScanner con sus consumidores de SENDA y documentación de sus entradas, resultados y errores.
  */
 package com.example.ozora.senda.bluetooth;
 
@@ -29,22 +29,20 @@ public final class BleScanner {
 
     /** Recibe las medidas identificadas como anuncios SENDA y posibles errores. */
     public interface Oyente {
-        // Diseño lógico: (IBeaconParser.Resultado, String) -> alRecibirTrama() -> (void)
-        // Descripción: Notifica una trama válida y la dirección del emisor.
-
-        /** --------------------
-         * Diseño lógico: medida: IBeaconParserResultado, direccionMac: Text --> alRecibirTrama() -->
-         * Descripción: Al Recibir Trama. Aplicación de campo: acceso, captura, recorridos y presentación Android
-         * -------------------- */
+                /** --------------------
+                 * Diseño lógico: IBeaconParser.Resultado medida, String direccionMac --> alRecibirTrama() --> Ninguna (sin retorno).
+                 * Entrada: IBeaconParser.Resultado medida, String direccionMac.
+                 * Salida: Ninguna (sin retorno).
+                 * Descripción: Notifica una trama válida y la dirección del emisor.
+                 * -------------------- */
         void alRecibirTrama(IBeaconParser.Resultado medida, String direccionMac);
 
-        // Diseño lógico: (String) -> alOcurrirError() -> (void)
-        // Descripción: Comunica un error al componente que inició el escaneo.
-
-        /** --------------------
-         * Diseño lógico: mensaje: Text --> alOcurrirError() -->
-         * Descripción: Al Ocurrir Error. Aplicación de campo: acceso, captura, recorridos y presentación Android
-         * -------------------- */
+                /** --------------------
+                 * Diseño lógico: String mensaje --> alOcurrirError() --> Ninguna (sin retorno).
+                 * Entrada: String mensaje.
+                 * Salida: Ninguna (sin retorno).
+                 * Descripción: Comunica un error al componente que inició el escaneo.
+                 * -------------------- */
         void alOcurrirError(String mensaje);
     }
 
@@ -58,8 +56,10 @@ public final class BleScanner {
     private final ScanCallback callback = new ScanCallback() {
 
         /** --------------------
-         * Diseño lógico: callbackType: Z, resultado: ScanResult --> onScanResult() -->
-         * Descripción: On Scan Result. Aplicación de campo: acceso, captura, recorridos y presentación Android
+         * Diseño lógico: int callbackType, ScanResult resultado --> onScanResult() --> Ninguna (sin retorno).
+         * Entrada: int callbackType, ScanResult resultado.
+         * Salida: Ninguna (sin retorno).
+         * Descripción: Comunica un error al componente que inició el escaneo.
          * -------------------- */
         @Override
         // Diseño lógico: (int, ScanResult) -> onScanResult() -> (void)
@@ -92,8 +92,10 @@ public final class BleScanner {
 
 
         /** --------------------
-         * Diseño lógico: codigoError: Z --> onScanFailed() -->
-         * Descripción: On Scan Failed. Aplicación de campo: acceso, captura, recorridos y presentación Android
+         * Diseño lógico: int codigoError --> onScanFailed() --> Ninguna (sin retorno).
+         * Entrada: int codigoError.
+         * Salida: Ninguna (sin retorno).
+         * Descripción: Notifica el código de fallo del escáner y deja de presentar la recepción como activa.
          * -------------------- */
         @Override
         // Diseño lógico: (int) -> onScanFailed() -> (void)
@@ -104,14 +106,12 @@ public final class BleScanner {
         }
     };
 
-    // Diseño lógico: (Context, Oyente) -> BleScanner() -> (BleScanner)
-    // Descripción: Prepara el escáner sin iniciarlo.
-
-    /** --------------------
-     * Diseño lógico: contexto: Entorno, oyente: Oyente --> BleScanner() -->
-     * BleScanner <--
-     * Descripción: Construye BleScanner. Aplicación de campo: acceso, captura, recorridos y presentación Android
-     * -------------------- */
+        /** --------------------
+         * Diseño lógico: Context contexto, Oyente oyente --> BleScanner() --> BleScanner.
+         * Entrada: Context contexto, Oyente oyente.
+         * Salida: BleScanner.
+         * Descripción: Prepara el escáner sin iniciarlo.
+         * -------------------- */
     public BleScanner(Context contexto, Oyente oyente) {
         if (contexto == null || oyente == null) {
             throw new IllegalArgumentException("El contexto y el oyente son obligatorios");
@@ -123,9 +123,10 @@ public final class BleScanner {
 
 
     /** --------------------
-     * Diseño lógico: iniciarEscaneo() -->
-     * B <--
-     * Descripción: Inicia escaneo BLE de baja latencia. Devuelve false y
+     * Diseño lógico: ninguna --> iniciarEscaneo() --> boolean.
+     * Entrada: ninguna.
+     * Salida: boolean.
+     * Descripción: Prepara el escáner sin iniciarlo.
      * -------------------- */
     public boolean iniciarEscaneo() {
         if (escaneando) {
@@ -168,8 +169,10 @@ public final class BleScanner {
 
 
     /** --------------------
-     * Diseño lógico: detenerEscaneo() -->
-     * Descripción: Detiene la exploración activa y libera la referencia al escáner
+     * Diseño lógico: ninguna --> detenerEscaneo() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Detiene la exploración activa y libera la referencia al escáner.
      * -------------------- */
     public void detenerEscaneo() {
         escaneando = false;
@@ -191,9 +194,10 @@ public final class BleScanner {
 
 
     /** --------------------
-     * Diseño lógico: estaEscaneando() -->
-     * B <--
-     * Descripción: Indica si se ha solicitado un escaneo activo
+     * Diseño lógico: ninguna --> estaEscaneando() --> boolean.
+     * Entrada: ninguna.
+     * Salida: boolean.
+     * Descripción: Indica si se ha solicitado un escaneo activo.
      * -------------------- */
     public boolean estaEscaneando() {
         return escaneando;
@@ -202,9 +206,10 @@ public final class BleScanner {
 
 
     /** --------------------
-     * Diseño lógico: tienePermisos() -->
-     * B <--
-     * Descripción: Comprueba los permisos BLE/ubicación vigentes según la API
+     * Diseño lógico: ninguna --> tienePermisos() --> boolean.
+     * Entrada: ninguna.
+     * Salida: boolean.
+     * Descripción: Comprueba los permisos BLE/ubicación vigentes según la API.
      * -------------------- */
     private boolean tienePermisos() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {

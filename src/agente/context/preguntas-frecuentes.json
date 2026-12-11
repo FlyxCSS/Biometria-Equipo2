@@ -1,0 +1,862 @@
+{
+  "_instrucciones": "Base de conocimiento del asistente. Cada entrada: claves (2 puntos cada una) y relacionadas (1 punto), en minúsculas y SIN tildes; se buscan al principio de una palabra de la pregunta (así \"finaliz\" encuentra finalizar y finalizo, pero \"ble\" no encuentra fiable). Gana la entrada con más puntos (mínimo 3; basta con 2 si la pregunta es una duda —cómo, dónde, no funciona…— o no trata de datos). 'roles' es opcional: si está, la entrada solo vale para esos roles. La respuesta admite **negrita** y listas con '- '. Usa los nombres exactos de botones y pestañas.",
+  "preguntas": [
+    {
+      "id": "tomar-mediciones",
+      "ambito": "app",
+      "claves": [
+        "tomar medic",
+        "tomo medic",
+        "hacer medic",
+        "hago medic",
+        "registrar medic",
+        "registro medic",
+        "medir",
+        "mido",
+        "iniciar recorrido",
+        "empezar recorrido",
+        "empezar ruta",
+        "empiezo",
+        "comenzar",
+        "grabar",
+        "capturar",
+        "iniciar ruta",
+        "hacer una ruta",
+        "hago una ruta",
+        "empez",
+        "comienz",
+        "inicio un recorrido",
+        "inicio una ruta",
+        "hacer un recorrido",
+        "como uso la app",
+        "como funciona la app",
+        "como se usa",
+        "que tengo que hacer",
+        "primeros pasos",
+        "empezar a usar"
+      ],
+      "relacionadas": [
+        "ruta",
+        "recorrido",
+        "medicion",
+        "llavero",
+        "datos"
+      ],
+      "respuesta": "Para tomar mediciones con la app:\n- **Vincula tu llavero** una vez: pestaña **Llavero** → **Escanear QR del llavero** (o introduce el código a mano, tipo S-001).\n- Acepta los permisos de **ubicación precisa** y **dispositivos cercanos** (Bluetooth). Sin ubicación precisa no se guardan lecturas.\n- En **Inicio**, pulsa **Iniciar recorrido** y lleva el llavero encendido cerca del móvil mientras andas. Arriba verás **● Recibiendo** cuando llegan lecturas.\n- Para terminar, pulsa **Finalizar recorrido** (en **Rutas** o en la pantalla del recorrido) y confirma.\n\nLas lecturas se guardan primero en el móvil y se envían solas al servidor cuando hay conexión."
+    },
+    {
+      "id": "finalizar-recorrido",
+      "ambito": "app",
+      "claves": [
+        "finalizar",
+        "terminar",
+        "acabar",
+        "parar el recorrido",
+        "parar la ruta",
+        "detener",
+        "cerrar el recorrido",
+        "finaliz",
+        "termin",
+        "acab",
+        "paro el recorrido",
+        "paro la ruta"
+      ],
+      "relacionadas": [
+        "ruta",
+        "recorrido",
+        "captura"
+      ],
+      "respuesta": "Para terminar un recorrido pulsa **Finalizar recorrido** (está en la pestaña **Rutas**, abajo, o en la pantalla del recorrido en curso) y confirma con **Finalizar**. Se cierra la captura y podrás ver el resumen: duración, distancia, mediciones y la calidad del aire media. Si prefieres seguir, pulsa **Continuar**."
+    },
+    {
+      "id": "captura-interrumpida",
+      "ambito": "app",
+      "claves": [
+        "interrumpid",
+        "reanudar",
+        "se ha parado",
+        "se para",
+        "se corta",
+        "se cortó",
+        "se detuvo",
+        "dejo de grabar",
+        "deja de grabar",
+        "cortad",
+        "corta la ruta",
+        "se ha parado la ruta",
+        "dejado de grabar",
+        "se apago la ruta",
+        "se cerro la app"
+      ],
+      "relacionadas": [
+        "ruta",
+        "recorrido",
+        "captura",
+        "gps"
+      ],
+      "respuesta": "Si ves **Captura interrumpida**, el móvil dejó de registrar (normalmente porque se quitó el permiso de ubicación precisa o el sistema cerró la app para ahorrar batería). Para seguir:\n- Concede de nuevo la **ubicación precisa**.\n- Ve a **Rutas** y pulsa **Reanudar captura**, o en **Ajustes** → **Ajustes de campo** → **Reanudar captura**.\n\nLo que ya se había medido no se pierde. En móviles Xiaomi y similares conviene quitar el ahorro de batería a SENDA."
+    },
+    {
+      "id": "vincular-llavero",
+      "ambito": "app",
+      "claves": [
+        "vincul",
+        "emparej",
+        "anadir llavero",
+        "agregar llavero",
+        "poner el llavero",
+        "conectar el llavero",
+        "conecto el llavero",
+        "asociar",
+        "conect",
+        "configur",
+        "enlaz",
+        "sincronizar el llavero",
+        "usar el llavero",
+        "poner en marcha el llavero",
+        "activar el llavero",
+        "encender el llavero",
+        "registrar el llavero"
+      ],
+      "relacionadas": [
+        "llavero",
+        "sensor",
+        "qr"
+      ],
+      "respuesta": "Para vincular el llavero:\n- Abre la pestaña **Llavero** y pulsa **Escanear QR del llavero**.\n- Pulsa **Abrir cámara** y enfoca el código del llavero (se usa el lector seguro de Google).\n- Si la cámara falla, usa **Introducir código manualmente**: es S- seguido de 3 a 6 dígitos, por ejemplo **S-001**.\n\nEl servidor comprueba que el llavero es de tu parque y que no lo tiene otra persona. Cuando está vinculado, la pestaña lo muestra como **Vinculado**, y **Conectado** cuando recibe señal durante un recorrido."
+    },
+    {
+      "id": "qr-no-funciona",
+      "ambito": "app",
+      "claves": [
+        "qr",
+        "camara",
+        "lector",
+        "codigo manual",
+        "manualmente",
+        "no lee",
+        "no escanea",
+        "escanear"
+      ],
+      "relacionadas": [
+        "llavero",
+        "codigo",
+        "no funciona"
+      ],
+      "respuesta": "Si el QR no se lee:\n- Comprueba que hay luz y que el código está entero en el recuadro.\n- El lector usa Google Play Services: necesita conexión y que esté actualizado.\n- Siempre puedes pulsar **Introducir código manualmente** y escribir el código del llavero (S- y de 3 a 6 dígitos, como **S-001**).\n- Si el servidor dice que el llavero no está disponible, puede ser de otro parque o estar vinculado a otra persona: avisa a tu jefe de parque."
+    },
+    {
+      "id": "solo-gps",
+      "ambito": "app",
+      "claves": [
+        "solo gps",
+        "sin llavero",
+        "no tengo llavero",
+        "no tengo el sensor",
+        "sin sensor",
+        "olvidado el llavero",
+        "no tengo el llavero",
+        "sin el llavero",
+        "no llevo el llavero",
+        "olvide el llavero"
+      ],
+      "relacionadas": [
+        "ruta",
+        "recorrido",
+        "gps"
+      ],
+      "respuesta": "Puedes hacer un recorrido sin llavero: en la pantalla de vincular pulsa **Continuar solo con GPS**. Se guardará el camino recorrido, pero **no habrá mediciones de ozono**, porque las da el llavero."
+    },
+    {
+      "id": "desvincular-llavero",
+      "ambito": "app",
+      "claves": [
+        "desvincul",
+        "quitar el llavero",
+        "cambiar de llavero",
+        "cambiar el llavero",
+        "otro llavero",
+        "liberar",
+        "devolver el llavero"
+      ],
+      "relacionadas": [
+        "llavero"
+      ],
+      "respuesta": "En la pestaña **Llavero** pulsa **Desvincular llavero**. Quedará libre para otro trabajador del parque y luego podrás escanear otro. Si tienes un recorrido en marcha, primero tienes que **finalizarlo**. Las lecturas ya guardadas se conservan."
+    },
+    {
+      "id": "senal-bluetooth",
+      "ambito": "app",
+      "claves": [
+        "sin senal",
+        "no recibe",
+        "no llegan lecturas",
+        "no llegan datos",
+        "bluetooth",
+        "ble",
+        "no detecta",
+        "no encuentra",
+        "no conecta",
+        "desconect",
+        "no me conecta",
+        "no recibo",
+        "no me llega",
+        "no conecta el llavero",
+        "no se conecta",
+        "no lo detecta",
+        "no lo encuentra",
+        "no aparece el llavero",
+        "no sale el llavero",
+        "no funciona el llavero",
+        "el llavero no funciona",
+        "no va el llavero"
+      ],
+      "relacionadas": [
+        "llavero",
+        "sensor",
+        "senal",
+        "lecturas"
+      ],
+      "respuesta": "Si el llavero no envía lecturas:\n- Las lecturas solo llegan **durante un recorrido**: pulsa **Iniciar recorrido** primero.\n- Activa el **Bluetooth** y el permiso de **dispositivos cercanos** de SENDA.\n- Mantén el llavero encendido y cerca del móvil.\n- En la pestaña **Llavero**, **Comprobar recepción Bluetooth** te dice si llega señal.\n\nEn el mapa verás **● Recibiendo** o **Sin señal BLE**. El tiempo que espera antes de avisar se cambia en **Ajustes** → **Ajustes de campo** → **Tiempo sin anuncios BLE** (20 segundos por defecto)."
+    },
+    {
+      "id": "bateria-llavero",
+      "ambito": "app",
+      "claves": [
+        "bateria",
+        "firmware",
+        "carga del llavero",
+        "cargar el llavero",
+        "se ha apagado"
+      ],
+      "relacionadas": [
+        "llavero",
+        "sensor"
+      ],
+      "respuesta": "La pestaña **Llavero** muestra la **batería** aproximada solo si el llavero la envía; con el protocolo actual a menudo sale **No disponible**, igual que el firmware. Si el llavero deja de dar señal, revisa que esté encendido y cargado."
+    },
+    {
+      "id": "temperatura",
+      "ambito": "app",
+      "claves": [
+        "temperatura del llavero",
+        "mide temperatura",
+        "temperatura del recorrido",
+        "grafica de temperatura"
+      ],
+      "relacionadas": [
+        "temperatura",
+        "llavero",
+        "ruta"
+      ],
+      "respuesta": "Además de ozono, el llavero mide **temperatura**. La verás en la pestaña **Llavero** y en el detalle de cada ruta, en la gráfica de **Temperatura** (si ese recorrido tiene datos; si no, aparece «Este recorrido no tiene mediciones de temperatura»)."
+    },
+    {
+      "id": "mapa-calor",
+      "ambito": "app",
+      "claves": [
+        "mapa de calor",
+        "zonas rojas",
+        "zonas peores",
+        "donde hay mas ozono",
+        "colores del mapa"
+      ],
+      "relacionadas": [
+        "mapa",
+        "inicio",
+        "zona"
+      ],
+      "respuesta": "En **Inicio** pulsa **Mostrar mapa de calor** para ver dónde has medido más ozono, con las lecturas de **Hoy** o de los últimos **7 días**. Es un mapa orientativo con las lecturas de tu cuenta que tienen posición GPS. Si sale «Sin lecturas geolocalizadas en este periodo», aún no tienes mediciones con ubicación en esas fechas."
+    },
+    {
+      "id": "mapa-inicio",
+      "ambito": "app",
+      "claves": [
+        "mi ubicacion",
+        "centrar el mapa",
+        "el mapa no carga",
+        "no sale el mapa",
+        "no se ve el mapa",
+        "pantalla de inicio"
+      ],
+      "relacionadas": [
+        "mapa",
+        "inicio",
+        "ubicacion"
+      ],
+      "respuesta": "La pantalla de **Inicio** muestra un mapa con tu posición. **Mi ubicación** lo centra en ti (necesita ubicación precisa). Si pone «No se pudo cargar el mapa», revisa la conexión: el mapa base se descarga de internet, pero las mediciones se siguen guardando aunque no cargue."
+    },
+    {
+      "id": "ver-rutas",
+      "ambito": "app",
+      "claves": [
+        "ver mis rutas",
+        "ver rutas",
+        "mis recorridos",
+        "rutas anteriores",
+        "recorridos anteriores",
+        "rutas de ayer",
+        "donde estan mis rutas",
+        "pestana rutas",
+        "veo mis rutas",
+        "veo las rutas",
+        "ver las rutas",
+        "mis rutas",
+        "no aparece la ruta",
+        "no sale la ruta",
+        "donde esta mi ruta",
+        "donde esta el recorrido"
+      ],
+      "relacionadas": [
+        "ruta",
+        "recorrido",
+        "ver",
+        "donde"
+      ],
+      "respuesta": "En la pestaña **Rutas** tienes tus recorridos. Arriba eliges el periodo: **Hoy**, **Ayer**, **Semana** (de lunes a domingo) o **7 días** (hoy y los seis anteriores). Cada tarjeta muestra duración, distancia, mediciones y el color de calidad del aire. Pulsa una para ver el detalle."
+    },
+    {
+      "id": "detalle-ruta",
+      "ambito": "app",
+      "claves": [
+        "detalle de la ruta",
+        "informacion de la ruta",
+        "grafica",
+        "promedio",
+        "puntos medidos",
+        "ver todos",
+        "cargar mas"
+      ],
+      "relacionadas": [
+        "ruta",
+        "recorrido",
+        "maximo",
+        "minimo"
+      ],
+      "respuesta": "Al abrir una ruta ves **Información de la ruta**: el mapa del camino, la hora de inicio, la duración, el número de mediciones, el ozono **Promedio**, **Máximo** y **Mínimo**, la gráfica de O₃ y la de temperatura. En **Puntos medidos** pulsa **Ver todos** o **Cargar más** para ver cada lectura."
+    },
+    {
+      "id": "historial",
+      "ambito": "app",
+      "claves": [
+        "historial",
+        "todas mis mediciones",
+        "lista de mediciones",
+        "mediciones una a una",
+        "mediciones locales",
+        "veo mis mediciones",
+        "ver mis mediciones",
+        "ver las mediciones"
+      ],
+      "relacionadas": [
+        "mediciones",
+        "ver",
+        "donde"
+      ],
+      "respuesta": "La pestaña **Historial** lista tus **mediciones de ozono** una a una (valor en ppb, hora, llavero y ruta), de más nueva a más antigua; usa **Anterior** y **Siguiente** para pasar de página. También puedes pedirme un resumen, por ejemplo «resume mis mediciones de ayer»."
+    },
+    {
+      "id": "envios-pendientes",
+      "ambito": "app",
+      "claves": [
+        "no se envian",
+        "no se envia",
+        "no se suben",
+        "no se sincroniz",
+        "pendiente",
+        "sin conexion",
+        "sin internet",
+        "sin cobertura",
+        "sin datos moviles",
+        "envio al servidor",
+        "reintentar",
+        "no se guardan",
+        "se han perdido",
+        "se pierden",
+        "no aparecen mis mediciones",
+        "no salen mis mediciones"
+      ],
+      "relacionadas": [
+        "datos",
+        "mediciones",
+        "servidor",
+        "subir"
+      ],
+      "respuesta": "Sin conexión, las mediciones **se guardan en el móvil y no se pierden**; se envían solas cuando vuelve la red. En **Ajustes** → **Envío al servidor** ves cuántas quedan pendientes y puedes pulsar **Reintentar envíos pendientes**. Si siguen sin subir, cierra sesión y vuelve a entrar: puede que la sesión haya caducado."
+    },
+    {
+      "id": "permisos",
+      "ambito": "app",
+      "claves": [
+        "permiso",
+        "ubicacion precisa",
+        "dispositivos cercanos",
+        "localizacion",
+        "gps no funciona",
+        "no me pide"
+      ],
+      "relacionadas": [
+        "ubicacion",
+        "gps",
+        "bluetooth"
+      ],
+      "respuesta": "SENDA necesita:\n- **Ubicación precisa**: para saber dónde se toma cada medición. Sin ella no se guardan lecturas.\n- **Dispositivos cercanos**: para recibir el llavero por Bluetooth.\n- **Notificaciones** (recomendado): para los avisos durante el recorrido.\n\nPuedes revisarlos en **Ajustes** → **Permisos de ubicación** y **Notificaciones**, o en los ajustes de Android → Aplicaciones → SENDA → Permisos."
+    },
+    {
+      "id": "avisos-calidad",
+      "ambito": "app",
+      "claves": [
+        "aviso",
+        "notificacion",
+        "alerta",
+        "me avisa",
+        "me ha avisado",
+        "me salta"
+      ],
+      "relacionadas": [
+        "calidad",
+        "ozono",
+        "recorrido"
+      ],
+      "respuesta": "Durante un recorrido SENDA muestra una notificación fija mientras graba y te **avisa si la calidad del aire cambia**: con calidad mala te recomienda limitar el esfuerzo intenso. Al finalizar ves un resumen con la calidad media. Si no te llegan avisos, activa **Notificaciones** en **Ajustes**."
+    },
+    {
+      "id": "umbral",
+      "ambito": "app",
+      "claves": [
+        "umbral",
+        "cambiar el aviso",
+        "nivel de aviso",
+        "sensibilidad",
+        "a partir de cuanto",
+        "configurar el aviso"
+      ],
+      "relacionadas": [
+        "aviso",
+        "ppb",
+        "ozono"
+      ],
+      "respuesta": "El aviso usa un **umbral orientativo de ozono** de 60 ppb por defecto: calidad **buena** por debajo de 45 ppb, **moderada** entre 45 y 75 y **mala** desde 75 (son 0,75 y 1,25 veces el umbral). Puedes cambiarlo en **Ajustes** → **Ajustes de campo** → **Umbral orientativo de ozono**."
+    },
+    {
+      "id": "colores",
+      "ambito": "app",
+      "claves": [
+        "colores",
+        "color verde",
+        "color amarillo",
+        "color rojo",
+        "que significa el color",
+        "verde",
+        "amarillo",
+        "naranja",
+        "rojo"
+      ],
+      "relacionadas": [
+        "calidad",
+        "tarjeta",
+        "ruta"
+      ],
+      "respuesta": "Los colores indican la calidad del aire por ozono según el umbral: **verde** = buena (menos de 45 ppb), **amarillo/naranja** = moderada (45–75 ppb), **rojo** = mala (75 ppb o más). Son orientativos: el llavero no es una estación oficial."
+    },
+    {
+      "id": "perfil",
+      "ambito": "app",
+      "claves": [
+        "foto",
+        "perfil",
+        "cambiar mi nombre",
+        "nombre visible",
+        "telefono",
+        "avatar",
+        "mi foto",
+        "cambiar foto",
+        "cambio la foto"
+      ],
+      "relacionadas": [
+        "cambiar",
+        "ajustes"
+      ],
+      "respuesta": "En **Ajustes** → **Gestionar perfil** puedes **Cambiar foto** (cámara o galería), el nombre visible y el teléfono, y pulsar **Guardar cambios**. La foto se guarda en tu cuenta del servidor; el nombre visible y el teléfono solo en este móvil."
+    },
+    {
+      "id": "cambiar-correo-parque",
+      "ambito": "app",
+      "claves": [
+        "cambiar mi correo",
+        "cambiar el correo",
+        "cambiar de correo",
+        "cambiar email",
+        "cambiar de parque",
+        "otro parque",
+        "mi parque"
+      ],
+      "relacionadas": [
+        "correo",
+        "parque",
+        "cuenta"
+      ],
+      "respuesta": "El correo de acceso y el parque los gestiona la organización: pídeselo a tu **jefe de parque**. Desde la app no se pueden cambiar."
+    },
+    {
+      "id": "cambiar-contrasena",
+      "ambito": "app",
+      "claves": [
+        "cambiar la contrasena",
+        "cambiar contrasena",
+        "cambiar mi contrasena",
+        "nueva contrasena",
+        "cambiar la clave",
+        "cambio la contrasena",
+        "cambio mi contrasena",
+        "cambiar mi clave"
+      ],
+      "relacionadas": [
+        "contrasena",
+        "seguridad"
+      ],
+      "respuesta": "Para cambiar la contraseña ve a **Ajustes** → **Contraseña y seguridad**. Desde la web también puedes hacerlo con **Recuperar contraseña**. La nueva debe tener al menos 12 caracteres, con mayúscula, minúscula, número y símbolo (! ? # . -)."
+    },
+    {
+      "id": "contrasena-olvidada",
+      "ambito": "app",
+      "claves": [
+        "olvid",
+        "no recuerdo la contrasena",
+        "recuperar",
+        "restablecer",
+        "no me acuerdo"
+      ],
+      "relacionadas": [
+        "contrasena",
+        "clave",
+        "acceso",
+        "entrar"
+      ],
+      "respuesta": "Si has olvidado la contraseña:\n- En la pantalla de acceso pulsa **¿Has olvidado tu contraseña?**, escribe tu correo y pulsa **Enviar enlace**.\n- Te llegará un correo de SENDA (mira también en **spam**). El enlace caduca en **30 minutos** y solo sirve una vez.\n- Ábrelo o pégalo en la app y elige una contraseña nueva.\n\nSi el correo no existe en SENDA, te lo dirá: revisa que esté bien escrito."
+    },
+    {
+      "id": "primera-contrasena",
+      "ambito": "app",
+      "claves": [
+        "contrasena inicial",
+        "primer acceso",
+        "primera vez",
+        "me pide cambiar",
+        "correo de bienvenida",
+        "contrasena temporal"
+      ],
+      "relacionadas": [
+        "contrasena",
+        "entrar",
+        "cuenta nueva"
+      ],
+      "respuesta": "Cuando tu jefe de parque te da de alta, recibes un **correo de bienvenida** con una contraseña inicial. La primera vez que entres te pedirá **cambiarla por una propia** antes de usar la cuenta: escribe la inicial y la nueva dos veces."
+    },
+    {
+      "id": "reglas-contrasena",
+      "ambito": "app",
+      "claves": [
+        "requisitos",
+        "contrasena valida",
+        "contrasena segura",
+        "no me deja poner",
+        "no acepta la contrasena",
+        "contrasena debil",
+        "caracteres"
+      ],
+      "relacionadas": [
+        "contrasena"
+      ],
+      "respuesta": "La contraseña debe tener **mínimo 12 caracteres**, con **mayúscula**, **minúscula**, **número** y un **símbolo** (! ? # . -). No puede contener tu nombre ni secuencias fáciles como 1234 o abcd."
+    },
+    {
+      "id": "error-acceso",
+      "ambito": "app",
+      "claves": [
+        "no puedo entrar",
+        "no me deja entrar",
+        "contrasena incorrecta",
+        "no existe esa cuenta",
+        "no existe ninguna cuenta",
+        "no puedo iniciar sesion"
+      ],
+      "relacionadas": [
+        "entrar",
+        "acceso",
+        "login",
+        "cuenta"
+      ],
+      "respuesta": "Si no puedes entrar, fíjate en el mensaje:\n- **No existe ninguna cuenta con ese correo**: revisa que el correo esté bien escrito o pide el alta a tu jefe de parque.\n- **La contraseña no es correcta**: inténtalo de nuevo o usa **¿Has olvidado tu contraseña?**.\n- **Demasiados intentos**: espera quince minutos."
+    },
+    {
+      "id": "biometria",
+      "ambito": "app",
+      "claves": [
+        "huella",
+        "biometr",
+        "face",
+        "cara",
+        "entrar sin contrasena"
+      ],
+      "relacionadas": [
+        "entrar",
+        "acceso",
+        "rapido"
+      ],
+      "respuesta": "Para entrar con la huella:\n- Configura primero una huella en los ajustes de Android.\n- Inicia sesión con tu contraseña y en **Ajustes** → **Autenticación biométrica** pulsa **Activar biometría**.\n- Desde entonces, en el acceso pulsa **Acceder con biometría**.\n\nLa huella nunca sale del móvil. Si escribes un correo distinto del de la cuenta guardada, la app te avisa en lugar de entrar en otra cuenta."
+    },
+    {
+      "id": "cerrar-sesion",
+      "ambito": "app",
+      "claves": [
+        "cerrar sesion",
+        "salir de la cuenta",
+        "cambiar de cuenta",
+        "otra cuenta",
+        "logout"
+      ],
+      "relacionadas": [
+        "sesion",
+        "cuenta"
+      ],
+      "respuesta": "En **Ajustes**, al final, pulsa **Cerrar sesión**. Si tienes envíos pendientes, mejor espera a que se suban antes de cerrar sesión."
+    },
+    {
+      "id": "sesion-caducada",
+      "ambito": "app",
+      "claves": [
+        "sesion caducada",
+        "me echa",
+        "me saca",
+        "vuelve a identificarte",
+        "inicia sesion de nuevo",
+        "me echa de la app",
+        "se cierra la sesion",
+        "me cierra la sesion",
+        "me desconecta"
+      ],
+      "relacionadas": [
+        "sesion",
+        "app"
+      ],
+      "respuesta": "Por seguridad la sesión caduca pasado un tiempo. Si la app te pide **Vuelve a identificarte**, entra de nuevo con tu contraseña o con la huella. Las mediciones pendientes no se pierden."
+    },
+    {
+      "id": "privacidad",
+      "ambito": "app",
+      "claves": [
+        "privacidad",
+        "quien ve mis datos",
+        "quien puede ver",
+        "me rastrea",
+        "me localiza",
+        "se guarda mi ubicacion",
+        "datos personales"
+      ],
+      "relacionadas": [
+        "datos",
+        "ubicacion",
+        "gps"
+      ],
+      "respuesta": "SENDA solo registra tu ubicación **durante un recorrido**, junto a cada medición. Tú ves tus propias mediciones; tu jefe de parque ve la última medición del parque y gestiona las cuentas. La huella nunca sale del móvil y la contraseña se guarda cifrada. Este asistente tampoco envía tus datos a servicios externos: para el aire y el tiempo usa solo la zona aproximada."
+    },
+    {
+      "id": "fiabilidad",
+      "ambito": "aire",
+      "claves": [
+        "fiable",
+        "preciso",
+        "exacto",
+        "oficial",
+        "calibr",
+        "de verdad",
+        "me puedo fiar",
+        "fiab",
+        "precis",
+        "se equivoca",
+        "mide mal"
+      ],
+      "relacionadas": [
+        "llavero",
+        "sensor",
+        "medicion",
+        "ozono"
+      ],
+      "respuesta": "El llavero es un sensor de bajo coste: sus mediciones son **orientativas**, útiles para ver tendencias y comparar zonas y horas, pero **no sustituyen a una estación oficial**. Para valores oficiales consulta la red de vigilancia de la Generalitat Valenciana. Por eso también puedo compararlo con el modelo europeo CAMS."
+    },
+    {
+      "id": "simuladas",
+      "ambito": "app",
+      "claves": [
+        "simulad",
+        "ficticia",
+        "de prueba",
+        "modo prueba",
+        "datos falsos"
+      ],
+      "relacionadas": [
+        "medicion",
+        "lectura"
+      ],
+      "respuesta": "Las lecturas **simuladas** vienen del modo de prueba del firmware del llavero y no representan aire real. Se marcan como tales y no cuento con ellas al resumir tus mediciones."
+    },
+    {
+      "id": "que-mide",
+      "ambito": "aire",
+      "claves": [
+        "que mide",
+        "que es el llavero",
+        "para que sirve el llavero",
+        "que hace el llavero",
+        "que sensor",
+        "que mide el llavero",
+        "como funciona el llavero"
+      ],
+      "relacionadas": [
+        "llavero",
+        "sensor"
+      ],
+      "respuesta": "El llavero mide **ozono troposférico (O₃)** en **ppb** y la **temperatura**, y los envía por Bluetooth al móvil, que les añade la posición GPS y los guarda. Con eso SENDA muestra tus rutas, el mapa de calor y la calidad del aire por zonas y horas."
+    },
+    {
+      "id": "que-es-senda",
+      "ambito": "proyecto",
+      "claves": [
+        "que es senda",
+        "que es ozora",
+        "ozora",
+        "quien ha hecho",
+        "quien hizo",
+        "el proyecto",
+        "para que sirve la app",
+        "para que sirve senda"
+      ],
+      "relacionadas": [
+        "senda",
+        "app"
+      ],
+      "respuesta": "**SENDA** es la plataforma de **OZORA** para medir el ozono que respiran los trabajadores de un parque. Cada trabajador lleva un llavero que mide ozono y temperatura; la app Android lo une con la posición GPS y lo envía al servidor; y la web permite al jefe de parque ver la última medición, dar de alta trabajadores y pedir soporte. La ha desarrollado el Equipo 2 de Biometría y Medio Ambiente (UPV)."
+    },
+    {
+      "id": "web-ultima-medicion",
+      "ambito": "web",
+      "roles": [
+        "jefe_parque"
+      ],
+      "claves": [
+        "panel web",
+        "panel del parque",
+        "boton actualizar",
+        "donde veo la ultima medicion",
+        "en la web veo"
+      ],
+      "relacionadas": [
+        "web",
+        "panel"
+      ],
+      "respuesta": "En la web (**/acceso**) el panel del parque muestra la **Última medición**: la lectura más reciente de ozono entre todos los llaveros del parque, con el llavero, la hora de captura, la de recepción y la ubicación. Pulsa **Actualizar** para refrescarla."
+    },
+    {
+      "id": "registrar-trabajador",
+      "ambito": "web",
+      "claves": [
+        "registrar trabajador",
+        "dar de alta",
+        "alta de trabajador",
+        "anadir trabajador",
+        "nuevo trabajador",
+        "crear cuenta",
+        "crear un trabajador",
+        "de alta",
+        "doy de alta",
+        "alta a un",
+        "registro a un",
+        "registrar a un",
+        "crear trabajador",
+        "nuevo usuario"
+      ],
+      "relacionadas": [
+        "trabajador",
+        "cuenta"
+      ],
+      "respuesta": "Los trabajadores los da de alta el **jefe de parque** desde la web: en el panel, **Registrar trabajador** → nombre, correo y una **contraseña inicial** (mínimo 12 caracteres, con mayúscula, minúscula, número y símbolo) → **Crear cuenta**. Al trabajador le llega un correo de bienvenida y tendrá que cambiar la contraseña al entrar. El alta no asigna llavero: lo vincula el trabajador con el QR."
+    },
+    {
+      "id": "soporte",
+      "ambito": "web",
+      "claves": [
+        "soporte",
+        "incidencia",
+        "abrir una consulta",
+        "nueva consulta",
+        "hablar con el tecnico",
+        "contactar con el tecnico",
+        "reportar",
+        "un problema con la app"
+      ],
+      "relacionadas": [
+        "ayuda",
+        "tecnico",
+        "problema"
+      ],
+      "respuesta": "Para hablar con el equipo técnico:\n- **Jefes de parque y organizaciones**: en la web, apartado **Soporte técnico** → **Nueva consulta** (asunto y descripción) → **Enviar consulta**. Verás la conversación y su estado (**Pendiente**, **Respondida**, **Cerrada**) y te llegará un correo cuando respondan.\n- **Trabajadores**: comentadlo a vuestro jefe de parque, que puede abrir la consulta. En la app, **Ajustes** → **Ayuda y soporte** tiene consejos rápidos.\n- Desde la web pública de OZORA también hay un formulario de contacto."
+    },
+    {
+      "id": "tecnico-bandeja",
+      "ambito": "web",
+      "roles": [
+        "proveedor"
+      ],
+      "claves": [
+        "bandeja",
+        "responder consulta",
+        "cerrar consulta",
+        "reabrir",
+        "filtrar consultas",
+        "consultas pendientes"
+      ],
+      "relacionadas": [
+        "consulta",
+        "soporte"
+      ],
+      "respuesta": "Como técnico ves **todas las consultas**: las de jefes de parque y organizaciones y las del formulario de contacto. Filtra por **Estado** (Pendientes, Respondidas, Cerradas), abre una, escribe tu respuesta (al usuario le llega un correo) y usa el botón para **cerrarla** o **reabrirla**."
+    },
+    {
+      "id": "web-o-app",
+      "ambito": "web",
+      "claves": [
+        "la web o la app",
+        "diferencia entre la web",
+        "que puedo hacer en la web",
+        "la web para que",
+        "direccion de la web",
+        "pagina web",
+        "diferencia",
+        "web y la app",
+        "app y la web"
+      ],
+      "relacionadas": [
+        "web",
+        "app"
+      ],
+      "respuesta": "La **app Android** es para los trabajadores: vincular el llavero, hacer recorridos y ver rutas e historial. La **web** (jvaldeo.upv.edu.es/senda/acceso) es para jefes de parque, organizaciones y el técnico: última medición del parque, alta de trabajadores y soporte técnico. Este asistente está en las dos."
+    },
+    {
+      "id": "asistente",
+      "ambito": "app",
+      "claves": [
+        "quien eres",
+        "que eres",
+        "eres una ia",
+        "eres un robot",
+        "como funcionas",
+        "asistente"
+      ],
+      "relacionadas": [
+        "chat"
+      ],
+      "respuesta": "Soy el **asistente de SENDA**. Ahora funciono en **modo demostración**: reconozco temas por palabras clave y respondo con datos reales (tus mediciones, el modelo europeo CAMS de calidad del aire y el tiempo) y con esta guía de uso de la app. No razono como una IA ni busco en internet, así que las preguntas cortas y directas funcionan mejor."
+    }
+  ]
+}

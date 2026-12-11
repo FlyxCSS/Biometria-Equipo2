@@ -14,9 +14,10 @@ require_once dirname(__DIR__) . '/business_logic/Apoyo.php';
 
 
 /** --------------------
- * Diseño lógico: rutaBaseAplicacion() -->
- * Text <--
- * Descripción: Permite instalar SENDA en su propia carpeta, sin cambiar otras webs del dominio
+ * Diseño lógico: ninguna --> rutaBaseAplicacion() --> string.
+ * Entrada: ninguna.
+ * Salida: string.
+ * Descripción: Permite instalar SENDA en su propia carpeta, sin cambiar otras webs del dominio.
  * -------------------- */
 function rutaBaseAplicacion(): string
 {
@@ -30,9 +31,10 @@ function rutaBaseAplicacion(): string
 
 
 /** --------------------
- * Diseño lógico: rutaPeticionAplicacion() -->
- * Text <--
- * Descripción: Retira únicamente el prefijo de esta instalación, respetando los demás proyectos
+ * Diseño lógico: ninguna --> rutaPeticionAplicacion() --> ?string.
+ * Entrada: ninguna.
+ * Salida: ?string.
+ * Descripción: Retira únicamente el prefijo de esta instalación, respetando los demás proyectos.
  * -------------------- */
 function rutaPeticionAplicacion(): ?string
 {
@@ -47,9 +49,10 @@ final class ErrorApi extends RuntimeException
 {
 
     /** --------------------
-     * Diseño lógico: estado: Z, codigo: Text, mensaje: Text, campos: [Dato] --> __construct() -->
-     * Dato <--
-     * Descripción: Construye ErrorApi. Adaptación de entradas y salidas entre clientes y negocio
+     * Diseño lógico: public int $estado, public string $codigo, string $mensaje, public array $campos = [] --> __construct() --> Dato.
+     * Entrada: public int $estado, public string $codigo, string $mensaje, public array $campos = [].
+     * Salida: Dato.
+     * Descripción: Construye ErrorApi. Adaptación de entradas y salidas entre clientes y negocio.
      * -------------------- */
     public function __construct(public int $estado, public string $codigo, string $mensaje, public array $campos = [])
     { parent::__construct($mensaje); }
@@ -57,9 +60,10 @@ final class ErrorApi extends RuntimeException
 
 
 /** --------------------
- * Diseño lógico: error: ErrorDominio --> estadoErrorDominio() -->
- * Z <--
- * Descripción: Estado Error Dominio. Resuelve rutas de instalación y adapta errores al transporte
+ * Diseño lógico: ErrorDominio $error --> estadoErrorDominio() --> int.
+ * Entrada: ErrorDominio $error.
+ * Salida: int.
+ * Descripción: Devuelve match ($error->codigo) { calculado a partir del estado y parámetros actuales.
  * -------------------- */
 function estadoErrorDominio(ErrorDominio $error): int
 {
@@ -67,6 +71,12 @@ function estadoErrorDominio(ErrorDominio $error): int
         'DATOS_INVALIDOS' => 422,
         'DEMASIADOS_INTENTOS' => 429,
         'CREDENCIALES_INVALIDAS' => 401,
+        'CUENTA_NO_EXISTE' => 404,
+        'CONTRASENA_INCORRECTA' => 401,
+        'CUENTA_DESACTIVADA' => 403,
+        'CONTRASENA_DEBIL' => 422,
+        'CORREO_INEXISTENTE' => 422,
+        'HILO_NO_EXISTE' => 404,
         'SESION_INVALIDA' => 401,
         'SIN_PERMISO' => 403,
         'FOTO_INVALIDA' => 422,
@@ -79,6 +89,9 @@ function estadoErrorDominio(ErrorDominio $error): int
         'CURSOR_INVALIDO' => 422,
         'PARQUE_NO_DISPONIBLE' => 404,
         'ALTA_NO_DISPONIBLE' => 409,
+        'LLAVERO_DUPLICADO', 'LIMITE_CONTRATADO', 'CUPO_INFERIOR', 'PARQUE_CON_DATOS' => 409,
+        'ESQUEMA_PARQUE_REQUERIDO' => 409,
+        'ORGANIZACION_NO_EXISTE' => 404,
         'CONTRASENA_ACTUAL_INVALIDA' => 403,
         'ENLACE_INVALIDO' => 422,
         default => 422,

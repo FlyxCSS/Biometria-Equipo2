@@ -1,7 +1,7 @@
 <?php
 /*
  * Nombre: gestionar.php
- * Descripción: Operaciones locales de instalación y administración.
+ * Descripción: Ejecuta instalación, migraciones y operaciones administrativas desde CLI sobre la configuración seleccionada.
  * Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
  * Fecha: 02/11/2026
  * Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
@@ -20,8 +20,10 @@ require_once dirname(__DIR__) . '/business_logic/Correo.php';
 
 
 /** --------------------
- * Diseño lógico: db: Deposito --> instalarEsquema() -->
- * Descripción: Importa tablas solo en una base vacía; nunca elimina tablas existentes
+ * Diseño lógico: PDO $db --> instalarEsquema() --> Ninguna (sin retorno).
+ * Entrada: PDO $db.
+ * Salida: Ninguna (sin retorno).
+ * Descripción: Importa tablas solo en una base vacía; nunca elimina tablas existentes.
  * -------------------- */
 function instalarEsquema(PDO $db): void
 {
@@ -33,6 +35,8 @@ function instalarEsquema(PDO $db): void
     actualizarContacto($db);
     actualizarContrasenas($db);
     actualizarRoles($db);
+    actualizarSoporte($db);
+    actualizarPaneles($db);
     echo "Esquema instalado.\n";
 }
 
@@ -41,6 +45,65 @@ function instalarEsquema(PDO $db): void
 /** --------------------
  * Diseño lógico: db: Deposito --> actualizarContacto() -->
  * Descripción: Añade la tabla de contacto a una instalación anterior sin borrar ni alterar datos
+ * -------------------- */
+/** --------------------
+ * Diseño lógico: PDO $db --> actualizarPaneles() --> Ninguna (sin retorno).
+ * Entrada: PDO $db.
+ * Salida: Ninguna (sin retorno).
+ * Descripción: Prepara rutas, compatibilidad del usuario e inventario sin parque; elimina ORGANIZACIONES.estado si todavía existe.
+ * -------------------- */
+function actualizarPaneles(PDO $db): void {
+    $db->exec('ALTER TABLE LLAVEROS MODIFY id_parque INT NULL');
+    if (!$db->query("SHOW COLUMNS FROM USUARIOS LIKE 'eliminado_en'")->fetch()) $db->exec('ALTER TABLE USUARIOS ADD COLUMN eliminado_en DATETIME(3) NULL');
+    $db->exec(file_get_contents(dirname(__DIR__) . '/database/migrations/008_paneles_rutas.sql'));
+    if ($db->query("SHOW COLUMNS FROM ORGANIZACIONES LIKE 'estado'")->fetch()) $db->exec('ALTER TABLE ORGANIZACIONES DROP COLUMN estado');
+    echo "Paneles y rutas preparados.\n";
+}
+
+/** --------------------
+ * Diseño lógico: PDO $db --> actualizarSoporte() --> Ninguna (sin retorno).
+ * Entrada: PDO $db.
+ * Salida: Ninguna (sin retorno).
+ * Descripción: Crea de forma idempotente las tablas de consultas y mensajes en la base configurada.
+ * -------------------- */
+function actualizarSoporte(PDO $db): void
+{
+    // Tablas del soporte técnico tipo foro. Idempotente: no toca datos existentes.
+    $db->exec(file_get_contents(dirname(__DIR__) . '/database/migrations/007_soporte.sql'));
+    echo "Tablas de soporte preparadas.\n";
+}
+
+
+
+/** --------------------
+ * Diseño lógico: PDO $db, string $correo, string $nombre --> crearTecnico() --> Ninguna (sin retorno).
+ * Entrada: PDO $db, string $correo, string $nombre.
+ * Salida: Ninguna (sin retorno).
+ * Descripción: Crea una cuenta de técnico (rol proveedor) con contraseña temporal segura; debe cambiarla al entrar.
+ * -------------------- */
+function crearTecnico(PDO $db, string $correo, string $nombre): void
+{
+    $correo = validarCorreo($correo);
+    $nombre = trim($nombre) !== '' ? trim($nombre) : 'Soporte técnico OZORA';
+    // Contraseña temporal que cumple las reglas (mayúscula, minúscula, número y símbolo).
+    do {
+        $temporal = 'Ar-' . strtoupper(bin2hex(random_bytes(3))) . '#' . bin2hex(random_bytes(3)) . 'k';
+        try { validarContrasena($temporal, $correo); $valida = true; } catch (ErrorDominio $e) { $valida = false; }
+    } while (!$valida);
+    $q = $db->prepare('INSERT INTO USUARIOS (nombre, email, password_hash, debe_cambiar_contrasena, id_rol)
+        VALUES (?, ?, ?, 1, (SELECT id_rol FROM ROLES WHERE codigo = ?))');
+    $q->execute([$nombre, $correo, password_hash($temporal, PASSWORD_BCRYPT), 'proveedor']);
+    echo "Cuenta de técnico creada: $correo\nContraseña temporal: $temporal\n"
+        . "Entra en /acceso con ella; te pedirá cambiarla por una propia.\n";
+}
+
+
+
+/** --------------------
+ * Diseño lógico: PDO $db --> actualizarContacto() --> Ninguna (sin retorno).
+ * Entrada: PDO $db.
+ * Salida: Ninguna (sin retorno).
+ * Descripción: Crea o actualiza el almacenamiento de solicitudes del formulario público.
  * -------------------- */
 function actualizarContacto(PDO $db): void
 {
@@ -55,8 +118,10 @@ function actualizarContacto(PDO $db): void
 
 
 /** --------------------
- * Diseño lógico: db: Deposito --> actualizarContrasenas() -->
- * Descripción: Añade el estado de contraseña inicial sin modificar las contraseñas existentes
+ * Diseño lógico: PDO $db --> actualizarContrasenas() --> Ninguna (sin retorno).
+ * Entrada: PDO $db.
+ * Salida: Ninguna (sin retorno).
+ * Descripción: Añade el estado de contraseña inicial sin modificar las contraseñas existentes.
  * -------------------- */
 function actualizarContrasenas(PDO $db): void
 {
@@ -71,8 +136,10 @@ function actualizarContrasenas(PDO $db): void
 
 
 /** --------------------
- * Diseño lógico: db: Deposito --> actualizarRoles() -->
- * Descripción: Migra una instalación anterior; no repite una migración completada o parcial
+ * Diseño lógico: PDO $db --> actualizarRoles() --> Ninguna (sin retorno).
+ * Entrada: PDO $db.
+ * Salida: Ninguna (sin retorno).
+ * Descripción: Migra una instalación anterior; no repite una migración completada o parcial.
  * -------------------- */
 function actualizarRoles(PDO $db): void
 {
@@ -92,8 +159,10 @@ function actualizarRoles(PDO $db): void
 
 
 /** --------------------
- * Diseño lógico: db: Deposito, config: [Dato] --> crearDemo() -->
- * Descripción: Añade un parque ficticio y dos cuentas con contraseña suministrada por entorno
+ * Diseño lógico: PDO $db, array $config --> crearDemo() --> Ninguna (sin retorno).
+ * Entrada: PDO $db, array $config.
+ * Salida: Ninguna (sin retorno).
+ * Descripción: Añade un parque ficticio y dos cuentas con contraseña suministrada por entorno.
  * -------------------- */
 function crearDemo(PDO $db, array $config): void
 {
@@ -153,6 +222,9 @@ try {
         case 'correo': echo entregarCorreos($db, $config) . " correos entregados.\n"; break;
         case 'actualizar-contacto': actualizarContacto($db); break;
         case 'actualizar-contrasenas': actualizarContrasenas($db); break;
+        case 'actualizar-paneles': actualizarPaneles($db); break;
+        case 'actualizar-soporte': actualizarSoporte($db); break;
+        case 'crear-tecnico': crearTecnico($db, $argv[2] ?? '', $argv[3] ?? ''); break;
         case 'solicitudes':
             // Solo consola del administrador. Nunca publicar solicitudes mediante una ruta GET.
             echo json_encode($db->query('SELECT * FROM SOLICITUDES_CONTACTO ORDER BY recibida_en DESC LIMIT 50')->fetchAll(), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE) . "\n";
@@ -165,7 +237,7 @@ try {
             $db->exec('DELETE FROM CORREOS_PENDIENTES WHERE enviado_en IS NOT NULL AND enviado_en < UTC_TIMESTAMP(3) - INTERVAL 1 DAY');
             echo "Registros técnicos caducados eliminados.\n";
             break;
-        default: echo "Uso: php src/tools/gestionar.php instalar|demo|correo|limpiar|actualizar-contacto|actualizar-contrasenas|actualizar-roles|actualizar-perfil|solicitudes\n"; exit(1);
+        default: echo "Uso: php src/tools/gestionar.php instalar|demo|correo|limpiar|actualizar-contacto|actualizar-contrasenas|actualizar-roles|actualizar-perfil|actualizar-soporte|crear-tecnico <correo> <nombre>|solicitudes\n"; exit(1);
     }
 } catch (Throwable $error) {
     fwrite(STDERR, 'Error de administración: ' . $error->getMessage() . "\n");

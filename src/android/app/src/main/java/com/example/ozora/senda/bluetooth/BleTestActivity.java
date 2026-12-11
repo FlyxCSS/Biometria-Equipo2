@@ -1,10 +1,10 @@
 /*
  * Nombre: BleTestActivity.java
- * Descripción: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Descripción: Ofrece una pantalla de diagnóstico para inspeccionar anuncios BLE y permisos en un teléfono.
  * Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
  * Fecha: 02/11/2026
  * Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
- * Aportación: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Aportación: Integración de BleTestActivity con sus consumidores de SENDA y documentación de sus entradas, resultados y errores.
  */
 package com.example.ozora.senda.bluetooth;
 
@@ -34,8 +34,10 @@ public final class BleTestActivity extends Activity implements BleScanner.Oyente
 
 
     /** --------------------
-     * Diseño lógico: savedInstanceState: EstadoVista --> onCreate() -->
-     * Descripción: Inicializa la vista de prueba y configura sus botones
+     * Diseño lógico: Bundle savedInstanceState --> onCreate() --> Ninguna (sin retorno).
+     * Entrada: Bundle savedInstanceState.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Inicializa la vista de prueba y configura sus botones.
      * -------------------- */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -54,8 +56,10 @@ public final class BleTestActivity extends Activity implements BleScanner.Oyente
 
 
     /** --------------------
-     * Diseño lógico: comprobarEIniciar() -->
-     * Descripción: Verifica Bluetooth y solicita permisos de forma previa al escaneo
+     * Diseño lógico: ninguna --> comprobarEIniciar() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Verifica Bluetooth y solicita permisos de forma previa al escaneo.
      * -------------------- */
     private void comprobarEIniciar() {
         BluetoothManager gestor = (BluetoothManager) getSystemService(Context.BLUETOOTH_SERVICE);
@@ -92,8 +96,10 @@ public final class BleTestActivity extends Activity implements BleScanner.Oyente
 
 
     /** --------------------
-     * Diseño lógico: pendientes: [Dato], permiso: Text --> anadirSiFalta() -->
-     * Descripción: Añade un permiso a la solicitud si Android no lo ha concedido
+     * Diseño lógico: List<String> pendientes, String permiso --> anadirSiFalta() --> Ninguna (sin retorno).
+     * Entrada: List<String> pendientes, String permiso.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Añade un permiso a la solicitud si Android no lo ha concedido.
      * -------------------- */
     private void anadirSiFalta(List<String> pendientes, String permiso) {
         if (checkSelfPermission(permiso) != PackageManager.PERMISSION_GRANTED) {
@@ -104,8 +110,10 @@ public final class BleTestActivity extends Activity implements BleScanner.Oyente
 
 
     /** --------------------
-     * Diseño lógico: codigo: Z, permisos: [Dato], resultados: [Dato] --> onRequestPermissionsResult() -->
-     * Descripción: Continua el escaneo solo si se concedieron los permisos
+     * Diseño lógico: int codigo, String[] permisos, int[] resultados --> onRequestPermissionsResult() --> Ninguna (sin retorno).
+     * Entrada: int codigo, String[] permisos, int[] resultados.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Continua el escaneo solo si se concedieron los permisos.
      * -------------------- */
     @Override
     public void onRequestPermissionsResult(int codigo, String[] permisos, int[] resultados) {
@@ -127,8 +135,10 @@ public final class BleTestActivity extends Activity implements BleScanner.Oyente
 
 
     /** --------------------
-     * Diseño lógico: medida: IBeaconParserResultado, direccionMac: Text --> alRecibirTrama() -->
-     * Descripción: Muestra el contenido de una trama iBeacon válida en pantalla
+     * Diseño lógico: IBeaconParser.Resultado medida, String direccionMac --> alRecibirTrama() --> Ninguna (sin retorno).
+     * Entrada: IBeaconParser.Resultado medida, String direccionMac.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Muestra el contenido de una trama iBeacon válida en pantalla.
      * -------------------- */
     @Override
     public void alRecibirTrama(IBeaconParser.Resultado medida, String direccionMac) {
@@ -154,8 +164,10 @@ public final class BleTestActivity extends Activity implements BleScanner.Oyente
 
 
     /** --------------------
-     * Diseño lógico: mensaje: Text --> alOcurrirError() -->
-     * Descripción: Muestra los errores informados por el escáner
+     * Diseño lógico: String mensaje --> alOcurrirError() --> Ninguna (sin retorno).
+     * Entrada: String mensaje.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Muestra los errores informados por el escáner.
      * -------------------- */
     @Override
     public void alOcurrirError(String mensaje) {
@@ -165,8 +177,10 @@ public final class BleTestActivity extends Activity implements BleScanner.Oyente
 
 
     /** --------------------
-     * Diseño lógico: mensaje: Text --> mostrarEstado() -->
-     * Descripción: Actualiza el texto de estado de la prueba BLE
+     * Diseño lógico: String mensaje --> mostrarEstado() --> Ninguna (sin retorno).
+     * Entrada: String mensaje.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Actualiza el texto de estado de la prueba BLE.
      * -------------------- */
     private void mostrarEstado(String mensaje) {
         textoEstado.setText(mensaje);
@@ -175,8 +189,10 @@ public final class BleTestActivity extends Activity implements BleScanner.Oyente
 
 
     /** --------------------
-     * Diseño lógico: detener() -->
-     * Descripción: Detiene el escaneo si está activo
+     * Diseño lógico: ninguna --> detener() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Detiene el escaneo si está activo.
      * -------------------- */
     private void detener() {
         if (escaner != null) escaner.detenerEscaneo();
@@ -186,8 +202,10 @@ public final class BleTestActivity extends Activity implements BleScanner.Oyente
 
 
     /** --------------------
-     * Diseño lógico: onStop() -->
-     * Descripción: Detiene el escaneo cuando la pantalla deja de ser visible
+     * Diseño lógico: ninguna --> onStop() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Detiene el escaneo cuando la pantalla deja de ser visible.
      * -------------------- */
     @Override
     protected void onStop() {

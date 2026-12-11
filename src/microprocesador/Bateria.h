@@ -4,7 +4,7 @@
  * Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
  * Fecha: 19/11/2026
  * Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
- * Aportación: Estima batería solo si existe el divisor externo configurado.
+ * Aportación: Integración de Bateria en la adquisición y publicación tipada de SENDA; se conserva la base original indicada.
  * Base original: Jordi Bataller i Mascarell
  */
 #ifndef BATERIA_H_INCLUIDO
@@ -25,9 +25,10 @@ class Bateria {
 public:
 
   /** --------------------
-   * Diseño lógico: medirPorcentaje() -->
-   * N <--
-   * Descripción: Medir Porcentaje. Estima batería solo si existe el divisor externo configurado
+   * Diseño lógico: ninguna --> medirPorcentaje() --> uint16_t
+   * Entrada: ninguna.
+   * Salida: uint16_t.
+   * Descripción: Lee el divisor de batería si está configurado, limita el porcentaje y devuelve ausencia cuando no existe medición válida.
    * -------------------- */
   uint16_t medirPorcentaje() {
     if (!ConfiguracionBateria::DIVISOR_INSTALADO) return 0xFFFF;

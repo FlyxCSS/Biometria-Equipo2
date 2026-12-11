@@ -18,9 +18,10 @@ public final class ControlContadores {
 
 
     /** --------------------
-     * Diseño lógico: llavero: Text, contador: Z, ahoraMs: Z --> aceptar() -->
-     * B <--
-     * Descripción: Descarta el mismo contador solo si aparece inmediatamente otra vez
+     * Diseño lógico: String llavero, int contador, long ahoraMs --> aceptar() --> boolean.
+     * Entrada: String llavero, int contador, long ahoraMs.
+     * Salida: boolean.
+     * Descripción: Descarta el mismo contador solo si aparece inmediatamente otra vez.
      * -------------------- */
     public boolean aceptar(String llavero, int contador, long ahoraMs) {
         if (llavero == null || contador < 0 || contador > 255 || ahoraMs < 0) return false;
@@ -36,8 +37,10 @@ public final class ControlContadores {
 
 
     /** --------------------
-     * Diseño lógico: reiniciar() -->
-     * Descripción: Reiniciar. Filtra contadores repetidos en una ventana temporal
+     * Diseño lógico: ninguna --> reiniciar() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Borra la identidad, contador e instante usados para detectar anuncios repetidos.
      * -------------------- */
     public void reiniciar() { ultimoLlavero = null; ultimoContador = -1; ultimoInstante = -1L; }
 }

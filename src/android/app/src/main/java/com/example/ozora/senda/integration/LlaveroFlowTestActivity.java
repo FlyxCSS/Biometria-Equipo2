@@ -1,10 +1,10 @@
 /*
  * Nombre: LlaveroFlowTestActivity.java
- * Descripción: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Descripción: Permite probar en un móvil la vinculación QR y la captura conjunta BLE/GPS con diagnóstico visible.
  * Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
  * Fecha: 02/11/2026
  * Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
- * Aportación: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Aportación: Integración de LlaveroFlowTestActivity con sus consumidores de SENDA y documentación de sus entradas, resultados y errores.
  */
 package com.example.ozora.senda.integration;
 
@@ -32,8 +32,10 @@ public final class LlaveroFlowTestActivity extends Activity implements CapturaLl
 
 
     /** --------------------
-     * Diseño lógico: b: EstadoVista --> onCreate() -->
-     * Descripción: On Create. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: Bundle b --> onCreate() --> Ninguna (sin retorno).
+     * Entrada: Bundle b.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Inicializa la pantalla o componente, recupera su estado y conecta sus controles y dependencias.
      * -------------------- */
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -51,8 +53,10 @@ public final class LlaveroFlowTestActivity extends Activity implements CapturaLl
 
 
     /** --------------------
-     * Diseño lógico: leerQr() -->
-     * Descripción: Leer Qr. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> leerQr() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Comprueba el escenario «leer qr» mediante las aserciones y fixtures de esta prueba.
      * -------------------- */
     private void leerQr() {
         GmsBarcodeScannerOptions op = new GmsBarcodeScannerOptions.Builder()
@@ -72,8 +76,10 @@ public final class LlaveroFlowTestActivity extends Activity implements CapturaLl
 
 
     /** --------------------
-     * Diseño lógico: solicitarEIniciar() -->
-     * Descripción: Solicitar EIniciar. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> solicitarEIniciar() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Comprueba el escenario «solicitar einiciar» mediante las aserciones y fixtures de esta prueba.
      * -------------------- */
     private void solicitarEIniciar() {
         if (controlador.getLlaveroSeleccionado() == null) {
@@ -92,8 +98,10 @@ public final class LlaveroFlowTestActivity extends Activity implements CapturaLl
 
 
     /** --------------------
-     * Diseño lógico: f: [Dato], permiso: Text --> siFalta() -->
-     * Descripción: Si Falta. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: List<String> f, String permiso --> siFalta() --> Ninguna (sin retorno).
+     * Entrada: List<String> f, String permiso.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Comprueba el escenario «si falta» mediante las aserciones y fixtures de esta prueba.
      * -------------------- */
     private void siFalta(List<String> f, String permiso) {
         if (checkSelfPermission(permiso) != PackageManager.PERMISSION_GRANTED) f.add(permiso);
@@ -101,8 +109,10 @@ public final class LlaveroFlowTestActivity extends Activity implements CapturaLl
 
 
     /** --------------------
-     * Diseño lógico: request: Z, p: [Dato], res: [Dato] --> onRequestPermissionsResult() -->
-     * Descripción: On Request Permissions Result. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: int request, String[] p, int[] res --> onRequestPermissionsResult() --> Ninguna (sin retorno).
+     * Entrada: int request, String[] p, int[] res.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Revisa el resultado de permisos y continúa únicamente con los recursos autorizados.
      * -------------------- */
     @Override public void onRequestPermissionsResult(int request, String[] p, int[] res) {
         super.onRequestPermissionsResult(request, p, res);
@@ -116,15 +126,19 @@ public final class LlaveroFlowTestActivity extends Activity implements CapturaLl
 
 
     /** --------------------
-     * Diseño lógico: texto: Text --> alCambiarEstado() -->
-     * Descripción: Al Cambiar Estado. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: String texto --> alCambiarEstado() --> Ninguna (sin retorno).
+     * Entrada: String texto.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Publica el nuevo estado de captura y el diagnóstico de permisos o recepción.
      * -------------------- */
     @Override public void alCambiarEstado(String texto) { runOnUiThread(() -> estado.setText(texto)); }
 
 
     /** --------------------
-     * Diseño lógico: loc: Posicion --> alRecibirUbicacion() -->
-     * Descripción: Al Recibir Ubicacion. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: Location loc --> alRecibirUbicacion() --> Ninguna (sin retorno).
+     * Entrada: Location loc.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Entrega o procesa una posición GPS recibida sin crear coordenadas ficticias.
      * -------------------- */
     @Override public void alRecibirUbicacion(Location loc) {
         gps.setText(String.format(Locale.ROOT,
@@ -135,8 +149,10 @@ public final class LlaveroFlowTestActivity extends Activity implements CapturaLl
 
 
     /** --------------------
-     * Diseño lógico: m: MedicionAmbiental, rssi: Z --> alPrepararMedicion() -->
-     * Descripción: Al Preparar Medicion. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: MedicionAmbiental m, int rssi --> alPrepararMedicion() --> Ninguna (sin retorno).
+     * Entrada: MedicionAmbiental m, int rssi.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Recibe una lectura de ozono validada para guardarla en la ruta y actualizar su estado.
      * -------------------- */
     @Override public void alPrepararMedicion(MedicionAmbiental m, int rssi) {
         lectura.setText(String.format(Locale.ROOT,
@@ -147,22 +163,28 @@ public final class LlaveroFlowTestActivity extends Activity implements CapturaLl
 
 
     /** --------------------
-     * Diseño lógico: motivo: Text --> alDescartarMedicion() -->
-     * Descripción: Al Descartar Medicion. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: String motivo --> alDescartarMedicion() --> Ninguna (sin retorno).
+     * Entrada: String motivo.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Informa del motivo por el que una lectura no supera la validación de captura.
      * -------------------- */
     @Override public void alDescartarMedicion(String motivo) { lectura.setText("Esperando medición válida: " + motivo); }
 
 
     /** --------------------
-     * Diseño lógico: detener() -->
-     * Descripción: Detener. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> detener() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Comprueba el escenario «detener» mediante las aserciones y fixtures de esta prueba.
      * -------------------- */
     private void detener() { controlador.detener(); estado.setText("Captura detenida."); }
 
 
     /** --------------------
-     * Diseño lógico: onStop() -->
-     * Descripción: On Stop. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> onStop() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Detiene las escuchas o refrescos asociados a la pantalla al dejar de estar visible.
      * -------------------- */
     @Override protected void onStop() { controlador.detener(); super.onStop(); }
 }

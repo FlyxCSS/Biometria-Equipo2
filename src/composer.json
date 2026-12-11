@@ -1,0 +1,9 @@
+{
+    "name": "equipo2/senda",
+    "description": "SENDA · servidor PHP. Única dependencia: el SDK de Anthropic para el asistente ambiental (opcional).",
+    "require": {
+        "php": ">=8.1",
+        "anthropic-ai/sdk": "^1.0"
+    },
+    "config": { "vendor-dir": "vendor" }
+}

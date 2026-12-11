@@ -1,10 +1,10 @@
 /*
  * Nombre: PermissionsActivity.java
- * Descripción: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Descripción: Muestra y solicita los permisos de ubicación, BLE y notificaciones y el estado del GPS.
  * Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
  * Fecha: 19/11/2026
  * Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
- * Aportación: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Aportación: Integración de PermissionsActivity con sus consumidores de SENDA y documentación de sus entradas, resultados y errores.
  */
 package com.example.ozora.senda.ui;
 
@@ -28,8 +28,10 @@ public final class PermissionsActivity extends FieldScreen {
     private SessionManager session;
 
     /** --------------------
-     * Diseño lógico: state: EstadoVista --> onCreate() -->
-     * Descripción: On Create. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: Bundle state --> onCreate() --> Ninguna (sin retorno).
+     * Entrada: Bundle state.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Inicializa la pantalla o componente, recupera su estado y conecta sus controles y dependencias.
      * -------------------- */
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -49,8 +51,10 @@ public final class PermissionsActivity extends FieldScreen {
     }
 
     /** --------------------
-     * Diseño lógico: onResume() -->
-     * Descripción: On Resume. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> onResume() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Actualiza la vista al volver de los ajustes o permisos de Android.
      * -------------------- */
     @Override protected void onResume() {
         super.onResume();
@@ -59,16 +63,18 @@ public final class PermissionsActivity extends FieldScreen {
     }
 
     /** --------------------
-     * Diseño lógico: permission: Text --> granted() -->
-     * B <--
-     * Descripción: Granted. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: String permission --> granted() --> boolean.
+     * Entrada: String permission.
+     * Salida: boolean.
+     * Descripción: Devuelve checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED calculado a partir del estado y parámetros actuales.
      * -------------------- */
     private boolean granted(String permission) { return checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED; }
 
     /** --------------------
-     * Diseño lógico: gps() -->
-     * B <--
-     * Descripción: Gps. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> gps() --> boolean.
+     * Entrada: ninguna.
+     * Salida: boolean.
+     * Descripción: Devuelve manager != null && (manager.isProviderEnabled(LocationManager.GPS_PROVIDER) calculado a partir del estado y parámetros actuales.
      * -------------------- */
     private boolean gps() {
         LocationManager manager = (LocationManager)getSystemService(LOCATION_SERVICE);
@@ -77,14 +83,18 @@ public final class PermissionsActivity extends FieldScreen {
     }
 
     /** --------------------
-     * Diseño lógico: id: Z, value: Text --> text() -->
-     * Descripción: Text. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: int id, String value --> text() --> Ninguna (sin retorno).
+     * Entrada: int id, String value.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Crea u obtiene el control de texto utilizado por la pantalla con el identificador o estilo solicitado.
      * -------------------- */
     private void text(int id, String value) { ((TextView)findViewById(id)).setText(value); }
 
     /** --------------------
-     * Diseño lógico: refresh() -->
-     * Descripción: Refresh. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> refresh() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Consulta permisos y GPS y actualiza mensajes, indicadores y botones de configuración.
      * -------------------- */
     private void refresh() {
         boolean ready = notifications ? NotificationManagerCompat.from(this).areNotificationsEnabled()
@@ -104,8 +114,10 @@ public final class PermissionsActivity extends FieldScreen {
     }
 
     /** --------------------
-     * Diseño lógico: enable() -->
-     * Descripción: Enable. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> enable() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Solicita el permiso de notificaciones o ubicación que requiere el modo actual.
      * -------------------- */
     private void enable() {
         if (notifications) {
@@ -118,8 +130,10 @@ public final class PermissionsActivity extends FieldScreen {
     }
 
     /** --------------------
-     * Diseño lógico: system() -->
-     * Descripción: System. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> system() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Construye la navegación a ajustes de notificaciones de SENDA o a su ficha de aplicación.
      * -------------------- */
     private void system() {
         open(notifications && Build.VERSION.SDK_INT >= 26
@@ -128,8 +142,10 @@ public final class PermissionsActivity extends FieldScreen {
     }
 
     /** --------------------
-     * Diseño lógico: intent: Navegacion --> open() -->
-     * Descripción: Open. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: Intent intent --> open() --> Ninguna (sin retorno).
+     * Entrada: Intent intent.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Abre el Intent de ajustes y muestra una alternativa legible si Android no lo admite.
      * -------------------- */
     private void open(Intent intent) {
         try { startActivity(intent); }
@@ -137,8 +153,10 @@ public final class PermissionsActivity extends FieldScreen {
     }
 
     /** --------------------
-     * Diseño lógico: code: Z, permissions: [Dato], results: [Dato] --> onRequestPermissionsResult() -->
-     * Descripción: On Request Permissions Result. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: int code, String[] permissions, int[] results --> onRequestPermissionsResult() --> Ninguna (sin retorno).
+     * Entrada: int code, String[] permissions, int[] results.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Revisa el resultado de permisos y continúa únicamente con los recursos autorizados.
      * -------------------- */
     @Override public void onRequestPermissionsResult(int code, String[] permissions, int[] results) {
         super.onRequestPermissionsResult(code, permissions, results);

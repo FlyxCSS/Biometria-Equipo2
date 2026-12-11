@@ -1,10 +1,10 @@
 /*
  * Nombre: RouteScreensTest.java
- * Descripción: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Descripción: Verifica finalizarAbreElResumenConLasLecturasDeLaRuta con fixtures de instrumentación Android.
  * Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
  * Fecha: 19/11/2026
  * Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
- * Aportación: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Aportación: Casos de regresión de RouteScreens y comprobación de sus errores y límites.
  */
 package com.example.ozora.senda;
 
@@ -33,8 +33,10 @@ import static androidx.test.espresso.matcher.ViewMatchers.withText;
 public class RouteScreensTest {
 
     /** --------------------
-     * Diseño lógico: finalizarAbreElResumenConLasLecturasDeLaRuta() -->
-     * Descripción: Finalizar Abre El Resumen Con Las Lecturas De La Ruta. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> finalizarAbreElResumenConLasLecturasDeLaRuta() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Comprueba el escenario «finalizar abre el resumen con las lecturas de la ruta» mediante las aserciones y fixtures de esta prueba.
      * -------------------- */
     @Test public void finalizarAbreElResumenConLasLecturasDeLaRuta() {
         android.content.Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();

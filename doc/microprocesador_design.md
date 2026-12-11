@@ -1,18 +1,28 @@
 # Diseño de microprocesador
 
+Especificación del Sprint 3, con los adelantos de Sprint 4 indicados en README.
+
 ## Diseño del Componente
 
-Programa para SparkFun Pro nRF52840 Mini. Separa adquisición, codificación, publicidad BLE, batería y diagnóstico. El bucle principal publica O3, temperatura y batería sin contactar al servidor.
+El sketch microprocesador.ino compone Medidor, Publicador, EmisoraBLE, Bateria, LED y PuertoSerie. Se conserva la base de Jordi Bataller i Mascarell y su atribución. El equipo integra medidas tipadas, contador, adquisición y diagnóstico; no atribuye como propia toda la biblioteca Bluefruit.
 
-### Contrato de medidas y modo de prueba
+**Flujo:** adquisición real o fake explícito → codificación → major con tipo en byte alto y contador bajo → minor con valor → anuncio iBeacon. Ozono en ppb entero; temperatura en centésimas con signo; batería solo cuando el divisor externo permite una lectura válida. Android valida UUID, tipo y disponibilidad antes de preparar mediciones.
 
-- Solo microprocesador.ino contiene setup y loop. No necesita conexión USB serie para funcionar.
-- USAR_MEDIDA_FAKE=false conserva la adquisición real y calibración existentes. true omite la calibración y usa Medidor.medidaFakeO3()=0.033 ppm y medidaFakeTemperatura()=23.45 C. Cambiar el booleano requiere recompilar y cargar firmware.
-- Publicador conserva el espacio ProtocoloBLE en su propio archivo: O3=11, TEMPERATURA=12, BATERIA=14; Major=(tipo << 8)|contador. O3 en Minor es ppm × 1000; temperatura es entero con signo × 100, codificado en 16 bits. No disponibles: 0xFFFF para O3/batería y 0x8000 para temperatura.
-- Nombre S-001 y UUID ASCII OZORA-GTI-3A-BIO. Cada tipo se anuncia 3000 ms; el ciclo completo dura unos 9 s más adquisición. La duración es el último argumento de las tres llamadas a publicarMedida en loop. Para aproximar una secuencia a 4 s, usar 1250 ms en cada llamada; para unos 30 s, usar 10000 ms en cada una. El tiempo de adquisición se suma y la recepción en Android no está garantizada para cada anuncio.
-- Se mantiene Bateria.h: la app interpreta este tipo. Sin divisor externo configurado devuelve no disponible, nunca un porcentaje inventado.
-- Base original: Jordi Bataller i Mascarell. Se retiran servicios GATT no utilizados; se conserva la publicidad iBeacon.
-- Medidas ficticias son una opción de firmware; la trama actual no transmite una marca de simulación. No usar este modo para introducir datos como observaciones reales de campo.
+`USAR_MEDIDA_FAKE=false` conserva el sensor real; true selecciona 33 ppb y 23.45 C. La trama no transporta un flag de simulación, por lo que un ensayo ficticio no se presenta como observación ambiental real. Los tres intervalos de publicarMedida son secuenciales; no existe un periodo global adicional.
+
+**Límites:** calibración, alimentación, divisor de batería, carcasa, resistencia a agua/caídas y flujo de aire se verifican con montaje físico. El software o el modelo GLB de la carcasa no certifican esos ensayos. Objetivo de compilación: SparkFun Pro nRF52840 Mini con núcleo Adafruit nRF52/Bluefruit.
+
+**Prueba:** arduino-cli compile --fqbn adafruit:nrf52:sparkfunnrf52840mini src/microprocesador. Compilar no flashea la placa.
+
+### Tipos y notación
+
+N, Z, R, B y Text representan naturales, enteros, reales, booleanos y texto. [T] es una colección y Nulo indica ausencia. Dato es un valor auxiliar opaco; Datos es una agregación de campos del contrato. Los modelos propios mantienen el nombre de su ficha.
+
+Entorno y Pantalla representan el contexto y la interfaz de la plataforma. Deposito, DepositoLocal y Filas encapsulan la conexión y los resultados de persistencia. Location representa una posición de Android. Resultado, Funcion y los tipos Callback representan funciones de respuesta; BiometricPromptAuthenticationResult es el resultado de la autenticación biométrica. Los tipos opacos no autorizan a mezclar responsabilidades de las capas.
+
+Los diagramas utilizan la disposición vertical de la referencia: atributos junto a la barra, entradas a la izquierda de la operación y salida debajo con `<--`. Una operación sin salida no devuelve un valor. `--x` identifica operaciones estáticas. `-`, `#` y `~` indican miembros privados, protegidos e internos; los demás contratos de operación constituyen la interfaz pública. Las operaciones auxiliares se identifican junto a la barra sin expandir sus firmas. Las sobrecargas públicas conservan sus distintas entradas.
+
+La respuesta lógica de operaciones asíncronas se obtiene mediante callback o promesa en la implementación. No es un valor síncrono ni permite bloquear la interfaz. Los callbacks anónimos pertenecen al flujo que los registra. Leaflet y otras dependencias externas se consumen con su API y licencia, sin rediseñar sus funciones minificadas como clases de SENDA.
 
 ### Bateria
 
@@ -35,11 +45,14 @@ Implementación: [src/microprocesador/EmisoraBLE.h](../src/microprocesador/Emiso
 
 ```text
                  -------- EmisoraBLE --------
+                 | - * nombreEmisora: Text
+                 | - fabricanteID: N
+                 | - txPower: Z
                  |
                  |
                  |
-nombreEmisora_: Text, fabricanteID_: N, txPower_: Z --> EmisoraBLE() -->
-      Dato <--
+nombreEmisora_: [Text], fabricanteID_: N, txPower_: Z --> EmisoraBLE() -->
+      EmisoraBLE <--
                  |
                  |
                  encenderEmisora() -->
@@ -55,10 +68,10 @@ cbce: CallbackConexionEstablecida, cbct: CallbackConexionTerminada --> encenderE
       B <--
                  |
                  |
-beaconUUID: N, major: N, minor: N, rssi: Z --> emitirAnuncioIBeacon() -->
+beaconUUID: [N], major: N, minor: N, rssi: Z --> emitirAnuncioIBeacon() -->
                  |
                  |
-carga: Text, tamanyoCarga: N --> emitirAnuncioIBeaconLibre() -->
+carga: [Text], tamanyoCarga: N --> emitirAnuncioIBeaconLibre() -->
                  |
                  |
 cb: CallbackConexionEstablecida --> instalarCallbackConexionEstablecida() -->
@@ -79,14 +92,13 @@ Implementación: [src/microprocesador/LED.h](../src/microprocesador/LED.h).
 
 ```text
                  -------- LED --------
+                 | - numeroLED: Z
+                 | - encendido: B
                  |
-                 |
-                 |
-tiempo: Z --> esperar() -->
                  |
                  |
 numero: Z --> LED() -->
-      Dato <--
+      LED <--
                  |
                  |
                  encender() -->
@@ -103,17 +115,38 @@ tiempo: Z --> brillar() -->
                  --------------------------------------
 ```
 
+### LED
+
+Implementación: [src/microprocesador/LED.h](../src/microprocesador/LED.h).
+
+```text
+                 -------- LED --------
+                 |
+                 |
+                 |
+tiempo: Z --> esperar() -->
+                 |
+                 --------------------------------------
+```
+
 ### Medidor
 
 Implementación: [src/microprocesador/Medidor.h](../src/microprocesador/Medidor.h).
 
 ```text
                  -------- Medidor --------
+                 | - PIN_VGAS: Z
+                 | - PIN_VREF: Z
+                 | - PIN_VTEMP: Z
+                 | - ADC_MAX: R
+                 | - ADC_V: R
+                 | - SENSIBILIDAD_O3: R
+                 | - NUM_MUESTRAS: Z
+                 | - offsetCero: R
+                 | - ultimaTemperatura: R
+                 | - ALIMENTACION_SENSOR_V: R
                  |
-                 |
-                 |
-raw: R --> rawAVoltios() -->
-      R <--
+                 | - rawAVoltios: operación auxiliar privada
                  |
                  |
                  medidaFakeO3() -->
@@ -125,7 +158,7 @@ raw: R --> rawAVoltios() -->
                  |
                  |
                  Medidor() -->
-      Dato <--
+      Medidor <--
                  |
                  |
                  iniciarMedidor() -->
@@ -137,6 +170,67 @@ raw: R --> rawAVoltios() -->
                  |
                  medirTemperatura() -->
       R <--
+                 |
+                 --------------------------------------
+```
+
+### Publicador
+
+Implementación: [src/microprocesador/Publicador.h](../src/microprocesador/Publicador.h).
+
+```text
+                 -------- Publicador --------
+                 | - beaconUUID[16]: N
+                 | + laEmisora: EmisoraBLE
+                 |
+                 |
+                 |
+                 encenderEmisora() -->
+                 |
+                 |
+tipo: Dato, valor: N, contador: N, tiempo: Dato --> publicarMedida() -->
+                 |
+                 --------------------------------------
+```
+
+### Publicador
+
+Implementación: [src/microprocesador/Publicador.h](../src/microprocesador/Publicador.h).
+
+```text
+                 -------- Publicador --------
+                 |
+                 |
+                 |
+ppm: R --> ozono() -->
+      N <--
+                 |
+                 |
+grados: R --> temperatura() -->
+      N <--
+                 |
+                 |
+tipo: Dato, contador: N --> construirMajor() -->
+      N <--
+                 |
+                 --------------------------------------
+```
+
+### PuertoSerie
+
+Implementación: [src/microprocesador/PuertoSerie.h](../src/microprocesador/PuertoSerie.h).
+
+```text
+                 -------- PuertoSerie --------
+                 |
+                 |
+                 |
+baudios: Z --> PuertoSerie() -->
+      PuertoSerie <--
+                 |
+                 |
+                 esperarDisponible() -->
+                 | - escribir: operación auxiliar privada
                  |
                  --------------------------------------
 ```
@@ -164,87 +258,26 @@ Implementación: [src/microprocesador/microprocesador.ino](../src/microprocesado
                  --------------------------------------
 ```
 
-### Publicador
-
-Implementación: [src/microprocesador/Publicador.h](../src/microprocesador/Publicador.h).
-
-```text
-                 -------- Publicador --------
-                 |
-                 |
-                 |
-ppm: R --> ozono() -->
-      N <--
-                 |
-                 |
-grados: R --> temperatura() -->
-      N <--
-                 |
-                 |
-                 encenderEmisora() -->
-                 |
-                 |
-tipo: TipoMedicion, valor: N, contador: N, tiempo: Z --> publicarMedida() -->
-                 |
-                 --------------------------------------
-```
-
-### PuertoSerie
-
-Implementación: [src/microprocesador/PuertoSerie.h](../src/microprocesador/PuertoSerie.h).
-
-```text
-                 -------- PuertoSerie --------
-                 |
-                 |
-                 |
-baudios: Z --> PuertoSerie() -->
-      Dato <--
-                 |
-                 |
-                 esperarDisponible() -->
-                 |
-                 |
-mensaje: T --> escribir() -->
-                 |
-                 --------------------------------------
-```
-
-### Diccionario de tipos auxiliares
-
-Dato = Text | Z | R | B | Nulo | [Dato]. Datos = [(clave:Text, valor:Dato)]. Los tipos de dominio detallados en el contrato conservan esa estructura.
-
-- BLEConnection: abstracción de la entidad o resultado homónimo; su estado y operaciones se detallan en la ficha correspondiente.
-- C: abstracción de la entidad o resultado homónimo; su estado y operaciones se detallan en la ficha correspondiente.
-- CallbackConexionEstablecida: abstracción de la entidad o resultado homónimo; su estado y operaciones se detallan en la ficha correspondiente.
-- CallbackConexionTerminada: abstracción de la entidad o resultado homónimo; su estado y operaciones se detallan en la ficha correspondiente.
-- Jordi: abstracción de la entidad o resultado homónimo; su estado y operaciones se detallan en la ficha correspondiente.
-- O3: abstracción de la entidad o resultado homónimo; su estado y operaciones se detallan en la ficha correspondiente.
-- T: abstracción de la entidad o resultado homónimo; su estado y operaciones se detallan en la ficha correspondiente.
-- TipoMedicion: abstracción de estado o recurso de plataforma, encapsulado por el adaptador del componente.
-
-### Construcción de Major
-
-```text
-tipo: TipoMedicion, contador: N --> construirMajor() --x
-N <--
-```
-
-Operación auxiliar privada del módulo Publicador; comprobación estática O3/5 = 2821.
-
 ## Aclaraciones del Diseño
 
-- Se describe el código actual del Sprint 2; el ejemplo del Sprint 0 se usa para notación, no para copiar comportamientos obsoletos.
-- N, Z, R, B y Text son naturales, enteros, reales, booleanos y texto. [T] es una colección; Nulo indica ausencia.
-- Los tipos de plataforma citados en las fichas se consideran adaptadores opacos; no autorizan dependencias entre capas.
-- Las operaciones auxiliares y callbacks completos se trazan en [el inventario](materiales/informes/revision-funciones.md).
+Los contratos de clase se interpretan con las invariantes del componente descritas al comienzo. Los auxiliares privados se mantienen encapsulados; los callbacks y adaptadores de plataforma completan los flujos públicos. Los nombres de tipos de plataforma se mantienen para enlazar adaptadores sin inventar entidades. Las bibliotecas externas se consumen mediante su API pública.
+
+Los ejemplos de Sprint 0 aportan la estructura documental; no sustituyen las firmas ni las reglas actuales del Sprint 3. La implementación remota del sprint anterior se contrasta con los archivos actuales, excluyendo inventarios de funciones minificadas de terceros.
 
 ## Reglas Generales
 
-- Lenguaje objetivo: C++ para Arduino y Bluefruit nRF52.
-- Cada función o método lleva diseño lógico y descripción en un bloque delimitado por líneas discontinuas.
-- + representa interfaz pública y - implementación privada; --> muta o produce efectos, <-- consulta, --x operación estática.
-- Código legible, responsabilidad única y auxiliares privados mínimos. No inventar getters ni nuevas operaciones públicas.
-- Proteger el estado mutable por confinamiento, transacciones o sincronización explícita según el componente.
-- Generar y ejecutar pruebas automatizadas de operaciones críticas, errores, límites, aislamiento y concurrencia cuando el entorno lo permita. No acceder a campos privados para afirmar resultados.
-- No introducir secretos, autenticación maestra, respuestas ficticias de éxito, commits ni despliegues automáticos.
+- Lenguaje objetivo: C++/Arduino para nRF52840.
+- Ubicación de implementación: `src/microprocesador/`.
+- Mantener la separación de responsabilidades y los contratos entre carpetas. Helpers privados mínimos; no ampliar la API pública sin modificar antes este diseño.
+- Conservar cabeceras, autoría y contratos de entradas, salida y descripción. No modificar código de terceros para imponer documentación propia.
+- No exponer estado privado en pruebas ni introducir credenciales, cuentas maestras, coordenadas personales o respuestas de éxito ficticias.
+- Documentar el propietario del estado mutable: hilo de UI, ejecutor de captura/cola, petición HTTP o transacción de persistencia. No declarar seguridad entre hilos sin el mecanismo que la garantiza.
+- Probar comportamiento público, errores, límites y aislamiento. Informar por separado compilación, pruebas ejecutadas, omitidas y ensayos físicos pendientes.
+- Diferenciar HU del Sprint 3 de adelantos HU-06, HU-08, HU-12 y HU-13 del Sprint 4 según README. No convertir planes de suscripción o carcasa en funcionalidades existentes.
+
+### Referencias
+
+- [Prompt de generación SDD](prompts/microprocesador_prompt.md).
+- [README y validación](../README.md).
+- [Formato de referencia del Sprint 0](https://github.com/FlyxCSS/Sprint-0-Biometria-Fabian/tree/master/doc).
+- [Diseños del sprint anterior](https://github.com/FlyxCSS/Biometria-Equipo2/tree/master/doc).

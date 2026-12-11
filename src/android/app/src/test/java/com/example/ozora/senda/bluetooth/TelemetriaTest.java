@@ -1,10 +1,10 @@
 /*
  * Nombre: TelemetriaTest.java
- * Descripción: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Descripción: Verifica trama, majorDirectoYUnidades, recibeLaSecuenciaRealDelMicroConContador, valoresDesconocidosYLimites, caducaCadaLecturaYSeparaLlaveros con fixtures de la JVM local.
  * Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
  * Fecha: 19/11/2026
  * Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
- * Aportación: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Aportación: Casos de regresión de Telemetria y comprobación de sus errores y límites.
  */
 package com.example.ozora.senda.bluetooth;
 import org.junit.Test;
@@ -12,9 +12,10 @@ import static org.junit.Assert.*;
 public class TelemetriaTest {
 
     /** --------------------
-     * Diseño lógico: tipo: Z, valor: Z, nombre: Text --> trama() -->
-     * IBeaconParserResultado <--
-     * Descripción: Trama. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: int tipo, int valor, String nombre --> trama() --> IBeaconParser.Resultado.
+     * Entrada: int tipo, int valor, String nombre.
+     * Salida: IBeaconParser.Resultado.
+     * Descripción: Construye una trama iBeacon de prueba con el tipo, contador y valor solicitados.
      * -------------------- */
     private IBeaconParser.Resultado trama(int tipo, int valor, String nombre) {
         byte[] b = new byte[23]; b[0] = 2; b[1] = 0x15;
@@ -26,8 +27,10 @@ public class TelemetriaTest {
     }
 
     /** --------------------
-     * Diseño lógico: majorDirectoYUnidades() -->
-     * Descripción: Major Directo YUnidades. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> majorDirectoYUnidades() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Comprueba el escenario «major directo yunidades» mediante las aserciones y fixtures de esta prueba.
      * -------------------- */
     @Test public void majorDirectoYUnidades() {
         IBeaconParser.Resultado o3=trama(11,347,"S-001");
@@ -40,8 +43,10 @@ public class TelemetriaTest {
     }
 
     /** --------------------
-     * Diseño lógico: recibeLaSecuenciaRealDelMicroConContador() -->
-     * Descripción: Recibe La Secuencia Real Del Micro Con Contador. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> recibeLaSecuenciaRealDelMicroConContador() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Comprueba el escenario «recibe la secuencia real del micro con contador» mediante las aserciones y fixtures de esta prueba.
      * -------------------- */
     @Test public void recibeLaSecuenciaRealDelMicroConContador() {
         EstadoLlavero estado = new EstadoLlavero();
@@ -69,8 +74,10 @@ public class TelemetriaTest {
     }
 
     /** --------------------
-     * Diseño lógico: valoresDesconocidosYLimites() -->
-     * Descripción: Valores Desconocidos YLimites. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> valoresDesconocidosYLimites() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Comprueba el escenario «valores desconocidos ylimites» mediante las aserciones y fixtures de esta prueba.
      * -------------------- */
     @Test public void valoresDesconocidosYLimites() {
         assertNull(trama(11,65535,"S-001").obtenerOzonoPpb());
@@ -84,8 +91,10 @@ public class TelemetriaTest {
     }
 
     /** --------------------
-     * Diseño lógico: caducaCadaLecturaYSeparaLlaveros() -->
-     * Descripción: Caduca Cada Lectura YSepara Llaveros. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> caducaCadaLecturaYSeparaLlaveros() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Comprueba el escenario «caduca cada lectura ysepara llaveros» mediante las aserciones y fixtures de esta prueba.
      * -------------------- */
     @Test public void caducaCadaLecturaYSeparaLlaveros() {
         EstadoLlavero e=new EstadoLlavero();

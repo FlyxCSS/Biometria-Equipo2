@@ -1,10 +1,10 @@
 /*
  * Nombre: SessionPersistenceTest.java
- * Descripción: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Descripción: Verifica restauraLaSesionYElCierreLaElimina con fixtures de instrumentación Android.
  * Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
  * Fecha: 19/11/2026
  * Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
- * Aportación: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Aportación: Casos de regresión de SessionPersistence y comprobación de sus errores y límites.
  */
 package com.example.ozora.senda.auth;
 
@@ -20,8 +20,10 @@ import static org.junit.Assert.*;
 public class SessionPersistenceTest {
 
     /** --------------------
-     * Diseño lógico: restauraLaSesionYElCierreLaElimina() -->
-     * Descripción: Restaura La Sesion YEl Cierre La Elimina. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> restauraLaSesionYElCierreLaElimina() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Comprueba el escenario «restaura la sesion yel cierre la elimina» mediante las aserciones y fixtures de esta prueba.
      * -------------------- */
     @Test public void restauraLaSesionYElCierreLaElimina() {
         Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();

@@ -1,9 +1,9 @@
 -- Nombre: database.sql
--- Descripción: Esquema relacional, integridad y evolución de datos.
+-- Descripción: Define el esquema canónico de organizaciones, parques, cuentas, llaveros, mediciones, credenciales y correo transaccional.
 -- Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
--- Fecha: 19/11/2026
+-- Fecha: 19/11/2026 (actualizado 11/12/2026: incluye contacto, soporte, recorridos y ozono 0-500 ppb)
 -- Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
--- Aportación: Recursos y configuración del componente database.
+-- Aportación: Evolución y validación del esquema para database sin introducir credenciales.
 -- Importar en una BD vacía elegida previamente. No elimina tablas existentes.
 SET NAMES utf8mb4;
 SET time_zone = '+00:00';
@@ -13,7 +13,6 @@ CREATE TABLE ORGANIZACIONES (
     nombre VARCHAR(100) NOT NULL,
     llaveros_contratados INT NOT NULL,
     email_contacto VARCHAR(100) NOT NULL,
-    estado VARCHAR(20) NOT NULL DEFAULT 'activo',
     CHECK (llaveros_contratados >= 0)
 ) ENGINE=InnoDB;
 
@@ -57,6 +56,7 @@ CREATE TABLE USUARIOS (
     id_rol TINYINT UNSIGNED NOT NULL,
     id_parque INT,
     activo BOOLEAN NOT NULL DEFAULT TRUE,
+    eliminado_en DATETIME(3) NULL,
     id_organizacion INT,
     UNIQUE KEY usuario_parque (id_usuario, id_parque),
     CONSTRAINT fk_usuario_rol FOREIGN KEY (id_rol) REFERENCES ROLES(id_rol),
@@ -69,7 +69,7 @@ CREATE TABLE USUARIOS (
 CREATE TABLE LLAVEROS (
     id_llavero VARCHAR(100) PRIMARY KEY,
     identificador_ble VARCHAR(100) NOT NULL UNIQUE,
-    id_parque INT NOT NULL,
+    id_parque INT NULL,
     id_organizacion INT NOT NULL,
     estado BOOLEAN NOT NULL DEFAULT TRUE,
     codigo_activacion_hash VARCHAR(255),
@@ -98,7 +98,7 @@ CREATE TABLE MEDICIONES (
     FOREIGN KEY (id_usuario) REFERENCES USUARIOS(id_usuario),
     FOREIGN KEY (id_parque) REFERENCES PARQUES(id_parque),
     CONSTRAINT medicion_tipo_unidad CHECK ((tipo = 'O3' AND unidad = 'ppb') OR (tipo = 'TEMPERATURA' AND unidad = 'C')),
-    CONSTRAINT medicion_valor CHECK ((tipo = 'O3' AND valor BETWEEN 0 AND 65535 AND valor = FLOOR(valor))
+    CONSTRAINT medicion_valor CHECK ((tipo = 'O3' AND valor BETWEEN 0 AND 500 AND valor = FLOOR(valor))
         OR (tipo = 'TEMPERATURA' AND valor BETWEEN -40 AND 50 AND ABS(valor * 100 - ROUND(valor * 100)) < 0.000001)),
     CONSTRAINT medicion_posicion CHECK (latitud IS NOT NULL AND longitud IS NOT NULL),
     CHECK (latitud BETWEEN -90 AND 90),
@@ -140,4 +140,63 @@ CREATE TABLE LIMITES (
     clave CHAR(64) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY,
     ventana DATETIME NOT NULL,
     intentos INT NOT NULL
+) ENGINE=InnoDB;
+
+-- Formulario público de contacto (antes solo en la migración 001).
+CREATE TABLE SOLICITUDES_CONTACTO (
+    id_solicitud INT PRIMARY KEY AUTO_INCREMENT,
+    nombre VARCHAR(100) NOT NULL,
+    correo VARCHAR(100) NOT NULL,
+    organizacion VARCHAR(100) NOT NULL,
+    mensaje TEXT NOT NULL,
+    recibida_en DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Soporte técnico tipo foro: consultas y sus mensajes (antes solo en la migración 007).
+CREATE TABLE SOPORTE_HILOS (
+    id_hilo INT PRIMARY KEY AUTO_INCREMENT,
+    -- Autor con cuenta (jefe de parque u organización). NULL si llega del formulario público.
+    id_autor INT NULL,
+    -- Datos de contacto del formulario público (o copia de los del autor).
+    nombre_contacto VARCHAR(100) NOT NULL,
+    correo_contacto VARCHAR(100) NOT NULL,
+    organizacion_contacto VARCHAR(100) NOT NULL DEFAULT '',
+    asunto VARCHAR(150) NOT NULL,
+    origen ENUM('contacto', 'soporte') NOT NULL,
+    estado ENUM('abierto', 'respondido', 'cerrado') NOT NULL DEFAULT 'abierto',
+    creado_en DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    actualizado_en DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    KEY hilos_estado (estado, actualizado_en),
+    KEY hilos_autor (id_autor, actualizado_en),
+    CONSTRAINT fk_hilo_autor FOREIGN KEY (id_autor) REFERENCES USUARIOS(id_usuario) ON DELETE SET NULL
+) ENGINE=InnoDB;
+CREATE TABLE SOPORTE_MENSAJES (
+    id_mensaje INT PRIMARY KEY AUTO_INCREMENT,
+    id_hilo INT NOT NULL,
+    -- NULL en el primer mensaje del formulario público.
+    id_autor INT NULL,
+    es_tecnico BOOLEAN NOT NULL DEFAULT FALSE,
+    texto TEXT NOT NULL,
+    creado_en DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    KEY mensajes_hilo (id_hilo, id_mensaje),
+    CONSTRAINT fk_mensaje_hilo FOREIGN KEY (id_hilo) REFERENCES SOPORTE_HILOS(id_hilo) ON DELETE CASCADE,
+    CONSTRAINT fk_mensaje_autor FOREIGN KEY (id_autor) REFERENCES USUARIOS(id_usuario) ON DELETE SET NULL
+) ENGINE=InnoDB;
+
+-- Recorridos de los guardabosques con su trazado GPS (antes solo en la migración 008).
+CREATE TABLE RUTAS (
+ id_ruta BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ id_usuario INT NOT NULL,
+ id_parque INT NOT NULL,
+ clave_cliente VARCHAR(64) NOT NULL,
+ inicio DATETIME(3) NOT NULL,
+ fin DATETIME(3) NOT NULL,
+ sensor VARCHAR(100) NULL,
+ metros DOUBLE NOT NULL,
+ puntos JSON NOT NULL,
+ UNIQUE KEY ruta_cliente(id_usuario,clave_cliente),
+ KEY rutas_parque(id_parque,inicio),
+ FOREIGN KEY(id_usuario) REFERENCES USUARIOS(id_usuario),
+ FOREIGN KEY(id_parque) REFERENCES PARQUES(id_parque),
+ CHECK(fin>=inicio), CHECK(metros>=0)
 ) ENGINE=InnoDB;

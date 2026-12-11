@@ -1,9 +1,9 @@
 -- Nombre: 003_roles.sql
--- Descripción: Esquema relacional, integridad y evolución de datos.
+-- Descripción: Normaliza el catálogo de roles y relaciona las cuentas con su rol autorizado.
 -- Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
 -- Fecha: 19/11/2026
 -- Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
--- Aportación: Recursos y configuración del componente database.
+-- Aportación: Evolución y validación del esquema para 003_roles sin introducir credenciales.
 -- Ejecutar por consola con src/tools/gestionar.php actualizar-roles, con copia previa.
 -- No importar este archivo completo con phpMyAdmin: su analizador puede cambiar
 -- el contexto a information_schema al inspeccionar las restricciones antiguas.

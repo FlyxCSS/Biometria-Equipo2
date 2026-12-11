@@ -1,10 +1,10 @@
 /*
  * Nombre: RecoveryToken.java
- * Descripción: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Descripción: Extrae un token hexadecimal válido de un código o enlace de recuperación sin contactar con su host.
  * Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
  * Fecha: 19/11/2026
  * Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
- * Aportación: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Aportación: Integración de RecoveryToken con sus consumidores de SENDA y documentación de sus entradas, resultados y errores.
  */
 package com.example.ozora.senda.auth;
 
@@ -16,16 +16,18 @@ import java.nio.charset.StandardCharsets;
 public final class RecoveryToken {
 
     /** --------------------
-     * Diseño lógico: RecoveryToken() -->
-     * RecoveryToken <--
-     * Descripción: Construye RecoveryToken. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> RecoveryToken() --> RecoveryToken.
+     * Entrada: ninguna.
+     * Salida: RecoveryToken.
+     * Descripción: Impide instanciar directamente esta clase de utilidades.
      * -------------------- */
     private RecoveryToken() {}
 
     /** --------------------
-     * Diseño lógico: input: Text --> extract() --x
-     * Text <--
-     * Descripción: Extract. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: String input --> extract() --> String.
+     * Entrada: String input.
+     * Salida: String.
+     * Descripción: Acepta token hexadecimal completo o enlace HTTPS válido y rechaza formatos ambiguos sin realizar peticiones de red.
      * -------------------- */
     public static String extract(String input) {
         if (input == null) return null;

@@ -1,7 +1,7 @@
 <?php
 /*
  * Nombre: index.php
- * Descripción: Operaciones locales de instalación y administración.
+ * Descripción: Presenta un visor local de solo lectura de tablas de la base configurada; no es una herramienta pública de administración.
  * Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
  * Fecha: 03/11/2026
  * Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
@@ -29,9 +29,10 @@ require_once dirname(__DIR__, 2) . '/business_logic/Apoyo.php';
 
 
 /** --------------------
- * Diseño lógico: valor: Dato --> escapar() -->
- * Text <--
- * Descripción: Presenta los datos como texto, sin interpretar contenido guardado
+ * Diseño lógico: mixed $valor --> escapar() --> string.
+ * Entrada: mixed $valor.
+ * Salida: string.
+ * Descripción: Presenta los datos como texto, sin interpretar contenido guardado.
  * -------------------- */
 function escapar(mixed $valor): string
 {

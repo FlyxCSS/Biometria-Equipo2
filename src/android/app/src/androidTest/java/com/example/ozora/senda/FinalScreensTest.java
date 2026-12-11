@@ -1,10 +1,10 @@
 /*
  * Nombre: FinalScreensTest.java
- * Descripción: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Descripción: Verifica setup, cleanup, waitSync, retryDrainsMoreThanOneBatchAndPreservesOtherAccounts, networkFailurePreservesQueueAndRetryConfirms con fixtures de instrumentación Android.
  * Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
  * Fecha: 19/11/2026
  * Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
- * Aportación: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Aportación: Casos de regresión de FinalScreens y comprobación de sus errores y límites.
  */
 package com.example.ozora.senda;
 
@@ -41,8 +41,10 @@ public class FinalScreensTest {
     private volatile String history="{\"mediciones\":[{\"valor\":42,\"fecha_hora\":\"2026-11-19T10:00:00.000Z\",\"nombre_micro\":\"S-PRUEBA\",\"simulada\":false}],\"siguiente\":null}";
 
     /** --------------------
-     * Diseño lógico: setup() -->
-     * Descripción: Setup. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> setup() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Prepara el entorno y las dependencias aisladas requeridas por las comprobaciones de esta suite.
      * -------------------- */
     @Before public void setup() throws Exception {
         Assume.assumeTrue("Solo instalación aislada",context.getPackageName().endsWith(".elia.validation"));
@@ -68,8 +70,10 @@ public class FinalScreensTest {
     }
 
     /** --------------------
-     * Diseño lógico: cleanup() -->
-     * Descripción: Cleanup. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> cleanup() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Libera el estado y los recursos de prueba para no afectar al siguiente escenario.
      * -------------------- */
     @After public void cleanup() throws Exception {
         if(server==null)return;
@@ -81,8 +85,10 @@ public class FinalScreensTest {
     }
 
     /** --------------------
-     * Diseño lógico: waitSync() -->
-     * Descripción: Wait Sync. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> waitSync() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Comprueba el escenario «wait sync» mediante las aserciones y fixtures de esta prueba.
      * -------------------- */
     private void waitSync() throws Exception {
         long end=System.currentTimeMillis()+15000;
@@ -91,8 +97,10 @@ public class FinalScreensTest {
     }
 
     /** --------------------
-     * Diseño lógico: retryDrainsMoreThanOneBatchAndPreservesOtherAccounts() -->
-     * Descripción: Retry Drains More Than One Batch And Preserves Other Accounts. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> retryDrainsMoreThanOneBatchAndPreservesOtherAccounts() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Comprueba el escenario «retry drains more than one batch and preserves other accounts» mediante las aserciones y fixtures de esta prueba.
      * -------------------- */
     @Test public void retryDrainsMoreThanOneBatchAndPreservesOtherAccounts() throws Exception {
         try(RouteManager db=new RouteManager(context)) {
@@ -110,8 +118,10 @@ public class FinalScreensTest {
     }
 
     /** --------------------
-     * Diseño lógico: networkFailurePreservesQueueAndRetryConfirms() -->
-     * Descripción: Network Failure Preserves Queue And Retry Confirms. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> networkFailurePreservesQueueAndRetryConfirms() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Comprueba el escenario «network failure preserves queue and retry confirms» mediante las aserciones y fixtures de esta prueba.
      * -------------------- */
     @Test public void networkFailurePreservesQueueAndRetryConfirms() throws Exception {
         try(RouteManager db=new RouteManager(context)) {
@@ -125,8 +135,10 @@ public class FinalScreensTest {
     }
 
     /** --------------------
-     * Diseño lógico: securityAndPermissionsRenderWithBackNavigation() -->
-     * Descripción: Security And Permissions Render With Back Navigation. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> securityAndPermissionsRenderWithBackNavigation() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Comprueba el escenario «security and permissions render with back navigation» mediante las aserciones y fixtures de esta prueba.
      * -------------------- */
     @Test public void securityAndPermissionsRenderWithBackNavigation() throws Exception {
         try(ActivityScenario<AccountActivity> screen=ActivityScenario.launch(new Intent(context,AccountActivity.class).putExtra("security",true))) {
@@ -145,14 +157,14 @@ public class FinalScreensTest {
     }
 
     /** --------------------
-     * Diseño lógico: historyReadsServerAndEmptyState() -->
-     * Descripción: History Reads Server And Empty State. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> historyReadsServerAndEmptyState() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Comprueba el escenario «history reads server and empty state» mediante las aserciones y fixtures de esta prueba.
      * -------------------- */
     @Test public void historyReadsServerAndEmptyState() throws Exception {
         try(ActivityScenario<MainActivity> screen=ActivityScenario.launch(new Intent(context,MainActivity.class).putExtra(MainActivity.EXTRA_SECTION,R.id.tab_historial))) {
-            awaitHistory(screen);
-            capture("history-empty.png");
-            screen.onActivity(a -> a.findViewById(R.id.history_account).performClick());
+            // El historial abre directamente con la cuenta (servidor): ya no hay selector «Este móvil».
             awaitHistory(screen);
             screen.onActivity(a -> assertEquals(1,((android.widget.LinearLayout)a.findViewById(R.id.list_history)).getChildCount()));
             capture("history-server.png");
@@ -164,8 +176,10 @@ public class FinalScreensTest {
     }
 
     /** --------------------
-     * Diseño lógico: screen: ActivityScenarioMainActivity --> awaitHistory() -->
-     * Descripción: Await History. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ActivityScenario<MainActivity> screen --> awaitHistory() --> Ninguna (sin retorno).
+     * Entrada: ActivityScenario<MainActivity> screen.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Comprueba el escenario «await history» mediante las aserciones y fixtures de esta prueba.
      * -------------------- */
     private void awaitHistory(ActivityScenario<MainActivity> screen) throws Exception {
         long end=System.currentTimeMillis()+12000; java.util.concurrent.atomic.AtomicBoolean done=new java.util.concurrent.atomic.AtomicBoolean();
@@ -174,8 +188,10 @@ public class FinalScreensTest {
     }
 
     /** --------------------
-     * Diseño lógico: name: Text --> capture() -->
-     * Descripción: Capture. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: String name --> capture() --> Ninguna (sin retorno).
+     * Entrada: String name.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Guarda una captura de la pantalla de prueba con el nombre recibido para inspección visual.
      * -------------------- */
     private void capture(String name) throws Exception {
         InstrumentationRegistry.getInstrumentation().waitForIdleSync();

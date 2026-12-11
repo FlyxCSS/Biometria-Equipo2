@@ -1,10 +1,10 @@
 /*
  * Nombre: KeyringScreen.java
- * Descripción: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Descripción: Presenta vinculación y última telemetría del llavero, con estados reales de recepción.
  * Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
  * Fecha: 19/11/2026
  * Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
- * Aportación: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Aportación: Integración de KeyringScreen con sus consumidores de SENDA y documentación de sus entradas, resultados y errores.
  */
 package com.example.ozora.senda.ui;
 
@@ -33,15 +33,18 @@ public final class KeyringScreen {
     private final Context context;
 
     /** --------------------
-     * Diseño lógico: root: Vista --> KeyringScreen() -->
-     * KeyringScreen <--
-     * Descripción: Construye KeyringScreen. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: View root --> KeyringScreen() --> KeyringScreen.
+     * Entrada: View root.
+     * Salida: KeyringScreen.
+     * Descripción: Inicializa root con las dependencias y valores recibidos.
      * -------------------- */
     public KeyringScreen(View root) { this.root = root; context = root.getContext(); }
 
     /** --------------------
-     * Diseño lógico: id: Z, value: Text --> text() -->
-     * Descripción: Text. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: int id, String value --> text() --> Ninguna (sin retorno).
+     * Entrada: int id, String value.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Crea u obtiene el control de texto utilizado por la pantalla con el identificador o estilo solicitado.
      * -------------------- */
     private void text(int id, String value) {
         TextView view = root.findViewById(id);
@@ -49,16 +52,19 @@ public final class KeyringScreen {
     }
 
     /** --------------------
-     * Diseño lógico: id: Z --> color() -->
-     * Z <--
-     * Descripción: Color. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: int id --> color() --> int.
+     * Entrada: int id.
+     * Salida: int.
+     * Descripción: Devuelve context.getColor(id) calculado a partir del estado y parámetros actuales.
      * -------------------- */
     private int color(int id) { return context.getColor(id); }
 
 
     /** --------------------
-     * Diseño lógico: session: SessionManager, routes: RouteManager, prefs: Preferencias, sensor: Text, active: B, receiving: B, state: Text --> refresh() -->
-     * Descripción: Refresh. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: SessionManager session, RouteManager routes, SharedPreferences prefs, String sensor, boolean active, boolean receiving, String state --> refresh() --> Ninguna (sin retorno).
+     * Entrada: SessionManager session, RouteManager routes, SharedPreferences prefs, String sensor, boolean active, boolean receiving, String state.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Consulta telemetría vigente y recepción del servicio para actualizar vinculación, batería, temperatura y última actividad.
      * -------------------- */
     public void refresh(SessionManager session, RouteManager routes, SharedPreferences prefs,
                         String sensor, boolean active, boolean receiving, String state) {
@@ -157,9 +163,10 @@ public final class KeyringScreen {
 
 
     /** --------------------
-     * Diseño lógico: instant: Z --> cuando() --x
-     * Text <--
-     * Descripción: Cuando. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: long instant --> cuando() --> String.
+     * Entrada: long instant.
+     * Salida: String.
+     * Descripción: Formatea un instante indicando su hora y su relación con el día actual.
      * -------------------- */
     private static String cuando(long instant) {
         Calendar today = Calendar.getInstance();

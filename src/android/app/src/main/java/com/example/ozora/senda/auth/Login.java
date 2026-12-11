@@ -38,8 +38,10 @@ public final class Login extends AuthScreen {
 
 
     /** --------------------
-     * Diseño lógico: state: EstadoVista --> onCreate() -->
-     * Descripción: Reutiliza la sesión vigente; la biometría valida su credencial con el servidor al acceder de nuevo
+     * Diseño lógico: Bundle state --> onCreate() --> Ninguna (sin retorno).
+     * Entrada: Bundle state.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Reutiliza la sesión vigente; la biometría valida su credencial con el servidor al acceder de nuevo.
      * -------------------- */
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -51,8 +53,10 @@ public final class Login extends AuthScreen {
 
 
     /** --------------------
-     * Diseño lógico: abrirPanel() -->
-     * Descripción: Abre el cuaderno tras un login sin cambio pendiente
+     * Diseño lógico: ninguna --> abrirPanel() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Abre el cuaderno tras un login sin cambio pendiente.
      * -------------------- */
     private void abrirPanel() {
         startActivity(new Intent(this,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));
@@ -61,14 +65,18 @@ public final class Login extends AuthScreen {
 
 
     /** --------------------
-     * Diseño lógico: onDestroy() -->
-     * Descripción: Cancela la biometría y descarta el token temporal de primer acceso
+     * Diseño lógico: ninguna --> onDestroy() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Cancela la biometría y descarta el token temporal de primer acceso.
      * -------------------- */
     @Override protected void onDestroy() { tokenInicial=null; bio.cancelar(); super.onDestroy(); }
 
     /** --------------------
-     * Diseño lógico: acceso() -->
-     * Descripción: Acceso. Gestiona acceso, errores y primer cambio de contraseña
+     * Diseño lógico: ninguna --> acceso() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Conecta el formulario de correo y contraseña con envío, recuperación y desbloqueo biométrico.
      * -------------------- */
     private void acceso() {
         mostrarFormulario();
@@ -89,14 +97,22 @@ public final class Login extends AuthScreen {
             bio.abrir(new BiometricHelper.Resultado() {
 
                 /** --------------------
-                 * Diseño lógico: token: Text --> aceptar() -->
-                 * Descripción: Aceptar. Gestiona acceso, errores y primer cambio de contraseña
+                 * Diseño lógico: String token --> aceptar() --> Ninguna (sin retorno).
+                 * Entrada: String token.
+                 * Salida: Ninguna (sin retorno).
+                 * Descripción: Usa la credencial biométrica solo para la cuenta compatible con el correo introducido.
                  * -------------------- */
-                public void aceptar(String token) { autenticar(null, null, token); }
+                public void aceptar(String token) {
+                    // La huella abre la cuenta con la que se activó: si se ha escrito otro correo, no se usa.
+                    String escrito = email.getText().toString().trim();
+                    autenticar(escrito.isEmpty() ? null : escrito, null, token);
+                }
 
                 /** --------------------
-                 * Diseño lógico: texto: Text --> error() -->
-                 * Descripción: Error. Gestiona acceso, errores y primer cambio de contraseña
+                 * Diseño lógico: String texto --> error() --> Ninguna (sin retorno).
+                 * Entrada: String texto.
+                 * Salida: Ninguna (sin retorno).
+                 * Descripción: Presenta el error de acceso recibido sin crear una sesión.
                  * -------------------- */
                 public void error(String texto) { mensaje(texto); }
             });
@@ -105,8 +121,10 @@ public final class Login extends AuthScreen {
 
 
     /** --------------------
-     * Diseño lógico: texto: Text --> mensaje() -->
-     * Descripción: Mensaje. Gestiona acceso, errores y primer cambio de contraseña
+     * Diseño lógico: String texto --> mensaje() --> Ninguna (sin retorno).
+     * Entrada: String texto.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Muestra los fallos de acceso mediante un aviso y evita repetir el mensaje de espera.
      * -------------------- */
     @Override protected void mensaje(String texto) {
         super.mensaje(null);
@@ -115,8 +133,10 @@ public final class Login extends AuthScreen {
 
 
     /** --------------------
-     * Diseño lógico: entrar() -->
-     * Descripción: Entrar. Gestiona acceso, errores y primer cambio de contraseña
+     * Diseño lógico: ninguna --> entrar() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Valida correo y contraseña antes de iniciar la autenticación e impide envíos simultáneos.
      * -------------------- */
     private void entrar() {
         if (ocupado || bio.enCurso()) return;
@@ -143,6 +163,24 @@ public final class Login extends AuthScreen {
      * Diseño lógico: correo: Text, clave: Text, guardado: Text --> autenticar() -->
      * Descripción: Verifica sesión y deriva al primer cambio antes de guardar el acceso al panel
      * -------------------- */
+    /** --------------------
+     * Diseño lógico: String correo --> ocultarCorreo() --> String.
+     * Entrada: String correo.
+     * Salida: String.
+     * Descripción: "julia.valen@upv.es" -> "ju•••@upv.es": identifica la cuenta sin mostrar el correo completo.
+     * -------------------- */
+    private static String ocultarCorreo(String correo) {
+        int arroba=correo.indexOf('@');
+        if(arroba<=0) return correo;
+        return correo.substring(0,Math.min(2,arroba))+"•••"+correo.substring(arroba);
+    }
+
+    /** --------------------
+     * Diseño lógico: String correo,String clave,String guardado --> autenticar() --> Ninguna (sin retorno).
+     * Entrada: String correo,String clave,String guardado.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Autentica por credenciales o sesión guardada en segundo plano y navega solo con respuesta válida.
+     * -------------------- */
     private void autenticar(String correo,String clave,String guardado) {
         if(ocupado) return;
         ocupado=true; mostrarEspera(true); mensaje(getString(R.string.auth_busy));
@@ -151,6 +189,15 @@ public final class Login extends AuthScreen {
                 JSONObject d=guardado==null ? logica.iniciarSesion(new JSONObject().put("correo",correo).put("contrasena",clave))
                     : logica.consultarSesion(guardado);
                 JSONObject u=d.getJSONObject("usuario");
+                String cuentaBio=u.optString("email","");
+                if(guardado!=null && correo!=null && cuentaBio.isEmpty()) {
+                    throw new ApiClient.Error(409,"No se ha podido verificar la cuenta de la biometría. Usa tu contraseña.");
+                }
+                if(guardado!=null && correo!=null && !cuentaBio.isEmpty() && !correo.equalsIgnoreCase(cuentaBio)) {
+                    // 409: no borra la biometría guardada, solo impide entrar en una cuenta distinta a la escrita.
+                    throw new ApiClient.Error(409,"La biometría de este móvil pertenece a otra cuenta ("+ocultarCorreo(cuentaBio)
+                            +"). Para entrar como "+correo+", usa tu contraseña.");
+                }
                 if(!"trabajador".equals(u.getString("rol"))) throw new ApiClient.Error(403,"Esta aplicación requiere una cuenta de trabajador.");
                 String nuevo=guardado==null ? d.getString("token") : guardado;
                 long fin=SessionManager.instante(d.getString("expira_en"));
@@ -196,8 +243,10 @@ public final class Login extends AuthScreen {
 
 
     /** --------------------
-     * Diseño lógico: clave: Text --> agregarClave() -->
-     * Descripción: Añade un icono de ojo con nombre accesible sin cambiar el texto escrito
+     * Diseño lógico: EditText clave --> agregarClave() --> Ninguna (sin retorno).
+     * Entrada: EditText clave.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Añade un icono de ojo con nombre accesible sin cambiar el texto escrito.
      * -------------------- */
     private void agregarClave(EditText clave) {
         LinearLayout fila=new LinearLayout(this);
@@ -219,8 +268,10 @@ public final class Login extends AuthScreen {
 
 
     /** --------------------
-     * Diseño lógico: correo: Text --> primerAcceso() -->
-     * Descripción: Solicita la clave actual y la nueva; el token temporal no abre recorridos ni biometría
+     * Diseño lógico: String correo --> primerAcceso() --> Ninguna (sin retorno).
+     * Entrada: String correo.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Solicita la clave actual y la nueva; el token temporal no abre recorridos ni biometría.
      * -------------------- */
     private void primerAcceso(String correo) {
         // Misma estética que el resto del acceso: bosque, tarjeta blanca, campos con ojo y botón menta.
@@ -250,11 +301,10 @@ public final class Login extends AuthScreen {
         guardar.setOnClickListener(v->{
             if(ocupado) return;
             String valor=nueva.getText().toString(), anterior=actual.getText().toString();
-            int bytes=valor.getBytes(StandardCharsets.UTF_8).length;
-            if(bytes<12 || bytes>72 || !valor.equals(repetir.getText().toString()) || valor.equals(anterior)) {
-                mensaje("La nueva clave debe coincidir en ambos campos, ser distinta de la inicial y ocupar entre 12 y 72 bytes UTF-8.");
-                return;
-            }
+            String problema=ReglasContrasena.problema(valor, correo);
+            if(problema!=null) { nueva.setError(problema); nueva.requestFocus(); mensaje(problema); return; }
+            if(valor.equals(anterior)) { nueva.setError("Debe ser distinta de la inicial."); mensaje("La nueva contraseña debe ser distinta de la inicial."); return; }
+            if(!valor.equals(repetir.getText().toString())) { repetir.setError("No coincide."); repetir.requestFocus(); mensaje("Las dos contraseñas nuevas no coinciden."); return; }
             if(tokenInicial==null || System.currentTimeMillis()>=venceInicial) {
                 tokenInicial=null; acceso(); mensaje("La sesión ha caducado. Vuelve a entrar con tu contraseña inicial."); return;
             }

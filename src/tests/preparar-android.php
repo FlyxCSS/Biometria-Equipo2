@@ -1,11 +1,11 @@
 <?php
 /*
  * Nombre: preparar-android.php
- * Descripción: Comprobación automática de contratos, límites y aislamiento.
+ * Descripción: Genera datos y sesiones ficticios locales para las pruebas instrumentadas Android.
  * Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
  * Fecha: 03/11/2026.
  * Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
- * Aportación: Comprobación automática de contratos, límites y aislamiento.
+ * Aportación: Preparación aislada de fixtures Android; no ejecuta pruebas.
  */
 
 

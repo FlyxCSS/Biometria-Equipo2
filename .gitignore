@@ -14,3 +14,6 @@
 *.tmp
 .DS_Store
 __MACOSX/
+
+# Dependencias PHP del asistente (se instalan con Composer en el servidor).
+/src/vendor/

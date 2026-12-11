@@ -1,10 +1,10 @@
 /*
  * Nombre: LogicaFakeTest.java
- * Descripción: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Descripción: Verifica preparar, cerrar, linea, historialAutenticadoConservaCursorSinAlterarlo, guardarMedicionConservaContratoYConfirmacion con fixtures de la JVM local.
  * Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
  * Fecha: 19/11/2026
  * Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
- * Aportación: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Aportación: Casos de regresión de LogicaFake y comprobación de sus errores y límites.
  */
 package com.example.ozora.senda.network;
 
@@ -35,8 +35,10 @@ public class LogicaFakeTest {
 
 
     /** --------------------
-     * Diseño lógico: preparar() -->
-     * Descripción: Preparar. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> preparar() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Prepara el entorno y las dependencias aisladas requeridas por las comprobaciones de esta suite.
      * -------------------- */
     @Before public void preparar() throws Exception {
         servidor = new ServerSocket(0, 10, java.net.InetAddress.getByName("127.0.0.1"));
@@ -79,8 +81,10 @@ public class LogicaFakeTest {
 
 
     /** --------------------
-     * Diseño lógico: cerrar() -->
-     * Descripción: Cerrar. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> cerrar() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Libera el estado y los recursos de prueba para no afectar al siguiente escenario.
      * -------------------- */
     @After public void cerrar() throws Exception {
         if (servidor != null) servidor.close();
@@ -90,9 +94,10 @@ public class LogicaFakeTest {
 
 
     /** --------------------
-     * Diseño lógico: entrada: BufferedInputStream --> linea() -->
-     * Text <--
-     * Descripción: Linea. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: BufferedInputStream entrada --> linea() --> String.
+     * Entrada: BufferedInputStream entrada.
+     * Salida: String.
+     * Descripción: Comprueba el escenario «linea» mediante las aserciones y fixtures de esta prueba.
      * -------------------- */
     private String linea(BufferedInputStream entrada) throws IOException {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
@@ -105,8 +110,10 @@ public class LogicaFakeTest {
 
 
     /** --------------------
-     * Diseño lógico: historialAutenticadoConservaCursorSinAlterarlo() -->
-     * Descripción: Historial Autenticado Conserva Cursor Sin Alterarlo. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> historialAutenticadoConservaCursorSinAlterarlo() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Comprueba el escenario «historial autenticado conserva cursor sin alterarlo» mediante las aserciones y fixtures de esta prueba.
      * -------------------- */
     @Test public void historialAutenticadoConservaCursorSinAlterarlo() throws Exception {
         respuesta = "{\"ok\":true,\"data\":{\"mediciones\":[],\"siguiente\":null}}";
@@ -118,8 +125,10 @@ public class LogicaFakeTest {
 
 
     /** --------------------
-     * Diseño lógico: guardarMedicionConservaContratoYConfirmacion() -->
-     * Descripción: Guardar Medicion Conserva Contrato YConfirmacion. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> guardarMedicionConservaContratoYConfirmacion() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Comprueba el escenario «guardar medicion conserva contrato yconfirmacion» mediante las aserciones y fixtures de esta prueba.
      * -------------------- */
     @Test public void guardarMedicionConservaContratoYConfirmacion() throws Exception {
         MedicionAmbiental m = new MedicionAmbiental("S-001", 2, 39, -0.1, 5,
@@ -140,8 +149,10 @@ public class LogicaFakeTest {
 
 
     /** --------------------
-     * Diseño lógico: sesionYRecuperacionUsanLasRutasYCredencialesAdecuadas() -->
-     * Descripción: Sesion YRecuperacion Usan Las Rutas YCredenciales Adecuadas. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> sesionYRecuperacionUsanLasRutasYCredencialesAdecuadas() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Comprueba el escenario «sesion yrecuperacion usan las rutas ycredenciales adecuadas» mediante las aserciones y fixtures de esta prueba.
      * -------------------- */
     @Test public void sesionYRecuperacionUsanLasRutasYCredencialesAdecuadas() throws Exception {
         JSONObject datos = new JSONObject().put("correo", "test@example.org");
@@ -165,8 +176,10 @@ public class LogicaFakeTest {
 
 
     /** --------------------
-     * Diseño lógico: propagaErroresDelServidorSinConfirmarGuardado() -->
-     * Descripción: Propaga Errores Del Servidor Sin Confirmar Guardado. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> propagaErroresDelServidorSinConfirmarGuardado() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Comprueba el escenario «propaga errores del servidor sin confirmar guardado» mediante las aserciones y fixtures de esta prueba.
      * -------------------- */
     @Test public void propagaErroresDelServidorSinConfirmarGuardado() throws Exception {
         estado = 401;
@@ -182,8 +195,10 @@ public class LogicaFakeTest {
 
 
     /** --------------------
-     * Diseño lógico: requiereConfirmacionExplicitaAntesDeDarPorGuardadaUnaLectura() -->
-     * Descripción: Requiere Confirmacion Explicita Antes De Dar Por Guardada Una Lectura. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> requiereConfirmacionExplicitaAntesDeDarPorGuardadaUnaLectura() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Comprueba el escenario «requiere confirmacion explicita antes de dar por guardada una lectura» mediante las aserciones y fixtures de esta prueba.
      * -------------------- */
     @Test public void requiereConfirmacionExplicitaAntesDeDarPorGuardadaUnaLectura() throws Exception {
         MedicionAmbiental m = new MedicionAmbiental("S-001", 2, 39, -0.1, 5,
@@ -203,8 +218,10 @@ public class LogicaFakeTest {
 
 
     /** --------------------
-     * Diseño lógico: perfilYLlaveroUsanCuentaAutenticada() -->
-     * Descripción: Perfil YLlavero Usan Cuenta Autenticada. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> perfilYLlaveroUsanCuentaAutenticada() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Comprueba el escenario «perfil yllavero usan cuenta autenticada» mediante las aserciones y fixtures de esta prueba.
      * -------------------- */
     @Test public void perfilYLlaveroUsanCuentaAutenticada() throws Exception {
         logica.actualizarFotoPerfil("token-test", "data:image/jpeg;base64,imagen");
@@ -222,8 +239,10 @@ public class LogicaFakeTest {
 
 
     /** --------------------
-     * Diseño lógico: temperaturaUsaElEndpointAutenticadoYExigeConfirmacion() -->
-     * Descripción: Temperatura Usa El Endpoint Autenticado YExige Confirmacion. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> temperaturaUsaElEndpointAutenticadoYExigeConfirmacion() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Comprueba el escenario «temperatura usa el endpoint autenticado yexige confirmacion» mediante las aserciones y fixtures de esta prueba.
      * -------------------- */
     @Test public void temperaturaUsaElEndpointAutenticadoYExigeConfirmacion() throws Exception {
         MedicionTemperatura m=new MedicionTemperatura("S-001",2939,"2026-11-19T10:00:00.000Z",39.123456789,-0.376312345);
@@ -244,8 +263,10 @@ public class LogicaFakeTest {
 
 
     /** --------------------
-     * Diseño lógico: esperado: Text, destino: Text, token: Text --> comprobar() -->
-     * Descripción: Comprobar. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: String esperado, String destino, String token --> comprobar() --> Ninguna (sin retorno).
+     * Entrada: String esperado, String destino, String token.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Comprueba el escenario «comprobar» mediante las aserciones y fixtures de esta prueba.
      * -------------------- */
     private void comprobar(String esperado, String destino, String token) {
         assertEquals(esperado, metodo);

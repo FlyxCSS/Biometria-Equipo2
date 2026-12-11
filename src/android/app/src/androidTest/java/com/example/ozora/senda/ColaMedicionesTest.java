@@ -1,10 +1,10 @@
 /*
  * Nombre: ColaMedicionesTest.java
- * Descripción: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Descripción: Verifica actualizaSinBorrarLecturasAntiguas con fixtures de instrumentación Android.
  * Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
  * Fecha: 03/11/2026.
  * Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
- * Aportación: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Aportación: Casos de regresión de ColaMediciones y comprobación de sus errores y límites.
  */
 package com.example.ozora.senda;
 
@@ -22,8 +22,10 @@ public class ColaMedicionesTest {
 
 
     /** --------------------
-     * Diseño lógico: actualizaSinBorrarLecturasAntiguas() -->
-     * Descripción: Las lecturas v1 permanecen locales y las nuevas guardan identidad BLE y estado
+     * Diseño lógico: ninguna --> actualizaSinBorrarLecturasAntiguas() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Las lecturas v1 permanecen locales y las nuevas guardan identidad BLE y estado.
      * -------------------- */
     @Test public void actualizaSinBorrarLecturasAntiguas() {
         Context contexto=InstrumentationRegistry.getInstrumentation().getTargetContext();

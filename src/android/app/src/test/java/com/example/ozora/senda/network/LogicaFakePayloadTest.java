@@ -1,10 +1,10 @@
 /*
  * Nombre: LogicaFakePayloadTest.java
- * Descripción: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Descripción: Verifica temperaturaSeEnviaEnGradosConSignoYCoordenadas, noEnviaTemperaturaNoDisponible, rechazaTemperaturaSinCoordenadasValidas, contratoConservaFechaUnidadYPrecision, rechazaCoordenadaNoFinita con fixtures de la JVM local.
  * Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
  * Fecha: 03/11/2026.
  * Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
- * Aportación: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Aportación: Casos de regresión de LogicaFakePayload y comprobación de sus errores y límites.
  */
 package com.example.ozora.senda.network;
 
@@ -17,8 +17,10 @@ import static org.junit.Assert.*;
 public class LogicaFakePayloadTest {
 
     /** --------------------
-     * Diseño lógico: temperaturaSeEnviaEnGradosConSignoYCoordenadas() -->
-     * Descripción: Temperatura Se Envia En Grados Con Signo YCoordenadas. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> temperaturaSeEnviaEnGradosConSignoYCoordenadas() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Comprueba el escenario «temperatura se envia en grados con signo ycoordenadas» mediante las aserciones y fixtures de esta prueba.
      * -------------------- */
     @Test public void temperaturaSeEnviaEnGradosConSignoYCoordenadas() throws Exception {
         for (int centesimas : new int[]{2939,-525,-4000,0,5000}) {
@@ -36,8 +38,10 @@ public class LogicaFakePayloadTest {
 
 
     /** --------------------
-     * Diseño lógico: noEnviaTemperaturaNoDisponible() -->
-     * Descripción: No Envia Temperatura No Disponible. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> noEnviaTemperaturaNoDisponible() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Comprueba el escenario «no envia temperatura no disponible» mediante las aserciones y fixtures de esta prueba.
      * -------------------- */
     @Test(expected=IllegalArgumentException.class) public void noEnviaTemperaturaNoDisponible() {
         LogicaFake.datosTemperatura(new MedicionTemperatura("S-001",-32768,"fecha",39,-0.1));
@@ -45,8 +49,10 @@ public class LogicaFakePayloadTest {
 
 
     /** --------------------
-     * Diseño lógico: rechazaTemperaturaSinCoordenadasValidas() -->
-     * Descripción: Rechaza Temperatura Sin Coordenadas Validas. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> rechazaTemperaturaSinCoordenadasValidas() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Comprueba el escenario «rechaza temperatura sin coordenadas validas» mediante las aserciones y fixtures de esta prueba.
      * -------------------- */
     @Test(expected=IllegalArgumentException.class) public void rechazaTemperaturaSinCoordenadasValidas() {
         LogicaFake.datosTemperatura(new MedicionTemperatura("S-001",2939,"fecha",Double.NaN,-0.3));
@@ -54,8 +60,10 @@ public class LogicaFakePayloadTest {
 
 
     /** --------------------
-     * Diseño lógico: contratoConservaFechaUnidadYPrecision() -->
-     * Descripción: Comprueba el contrato real, sin contador ni precisión GPS adicionales
+     * Diseño lógico: ninguna --> contratoConservaFechaUnidadYPrecision() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Comprueba el contrato real, sin contador ni precisión GPS adicionales.
      * -------------------- */
     @Test public void contratoConservaFechaUnidadYPrecision() {
         MedicionAmbiental m=new MedicionAmbiental("S-001",123,39.1234567890123,-0.1234567890123,5,"2026-11-03T12:00:00.123Z",17);
@@ -69,8 +77,10 @@ public class LogicaFakePayloadTest {
 
 
     /** --------------------
-     * Diseño lógico: rechazaCoordenadaNoFinita() -->
-     * Descripción: No deja construir JSON con valores GPS no representables
+     * Diseño lógico: ninguna --> rechazaCoordenadaNoFinita() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: No deja construir JSON con valores GPS no representables.
      * -------------------- */
     @Test(expected=IllegalArgumentException.class) public void rechazaCoordenadaNoFinita() {
         LogicaFake.datosMedicion(new MedicionAmbiental("S-001",1,Double.NaN,0,5,"fecha",1));

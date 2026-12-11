@@ -1,53 +1,28 @@
 # Diseño de tools
 
+Especificación del Sprint 3, con los adelantos de Sprint 4 indicados en README.
+
 ## Diseño del Componente
 
-Operaciones administrativas y herramientas locales: instalación, migraciones, datos de prueba, correo y visor local restringido. No forman parte del acceso público ordinario.
+gestionar.php está restringido a CLI: instalación en base vacía, migraciones incrementales, cuentas técnicas, envío de correo y operaciones explícitas de administración. No se expone por el router web. Su configuración decide el destino; comprobarla antes de cualquier operación de escritura.
 
-### Ejecución administrativa
+iniciar-local.ps1 inicia herramientas portables locales ya preparadas; no instala ni reemplaza una base. tools/bbdd/index.php es un visor local de solo lectura y no se publica bajo la web. enviar-demo.php prepara/envía datos de demostración según sus argumentos; sembrar-simuladas.php genera lecturas marcadas simulada para cuentas concretas y exige autorización/destino explícitos.
 
-gestionar.php es solo CLI. instalar exige una base vacía; actualizar-contacto, actualizar-contrasenas, actualizar-roles y actualizar-perfil son operaciones explícitas de evolución. demo requiere environment=local. correo procesa la cola transaccional. limpiar solo elimina registros técnicos caducados. El visor bbdd es de consulta y restringe dirección local, nombre de host y ruta; no debe desplegarse públicamente. No ejecutar utilidades de escritura contra producción para probarlas.
+**Entrada:** comando CLI, argumentos y configuración privada. **Salida:** mensajes de operación/código de salida o servidor local. Los scripts de administración no constituyen una prueba de aceptación y no deben mezclarse con los casos automatizados de tests.
 
-### enviar-demo
+**Actualización:** instalar se niega a sobrescribir una base con tablas. actualizar-paneles prepara rutas e inventario y retira estado de organización si existe. Las migraciones de reconciliación se revisan aparte antes de importarlas. Nunca imprimir contraseñas o tokens en informes compartidos.
 
-Implementación: [src/tools/enviar-demo.php](../src/tools/enviar-demo.php).
+**Pruebas:** sintaxis PHP/PowerShell y comprobación de rutas privadas en integración. No iniciar automáticamente tareas contra Plesk ni enviar correos reales al revisar esta documentación.
 
-```text
-                 -------- enviar-demo --------
-                 |
-                 |
-                 |
-ruta: Text, datos: [Dato], token: Text --> enviarDemo() -->
-      [Dato] <--
-                 |
-                 --------------------------------------
-```
+### Tipos y notación
 
-### gestionar
+N, Z, R, B y Text representan naturales, enteros, reales, booleanos y texto. [T] es una colección y Nulo indica ausencia. Dato es un valor auxiliar opaco; Datos es una agregación de campos del contrato. Los modelos propios mantienen el nombre de su ficha.
 
-Implementación: [src/tools/gestionar.php](../src/tools/gestionar.php).
+Entorno y Pantalla representan el contexto y la interfaz de la plataforma. Deposito, DepositoLocal y Filas encapsulan la conexión y los resultados de persistencia. Location representa una posición de Android. Resultado, Funcion y los tipos Callback representan funciones de respuesta; BiometricPromptAuthenticationResult es el resultado de la autenticación biométrica. Los tipos opacos no autorizan a mezclar responsabilidades de las capas.
 
-```text
-                 -------- gestionar --------
-                 |
-                 |
-                 |
-db: Deposito --> instalarEsquema() -->
-                 |
-                 |
-db: Deposito --> actualizarContacto() -->
-                 |
-                 |
-db: Deposito --> actualizarContrasenas() -->
-                 |
-                 |
-db: Deposito --> actualizarRoles() -->
-                 |
-                 |
-db: Deposito, config: [Dato] --> crearDemo() -->
-                 |
-                 --------------------------------------
-```
+Los diagramas utilizan la disposición vertical de la referencia: atributos junto a la barra, entradas a la izquierda de la operación y salida debajo con `<--`. Una operación sin salida no devuelve un valor. `--x` identifica operaciones estáticas. `-`, `#` y `~` indican miembros privados, protegidos e internos; los demás contratos de operación constituyen la interfaz pública. Las operaciones auxiliares se identifican junto a la barra sin expandir sus firmas. Las sobrecargas públicas conservan sus distintas entradas.
+
+La respuesta lógica de operaciones asíncronas se obtiene mediante callback o promesa en la implementación. No es un valor síncrono ni permite bloquear la interfaz. Los callbacks anónimos pertenecen al flujo que los registra. Leaflet y otras dependencias externas se consumen con su API y licencia, sin rediseñar sus funciones minificadas como clases de SENDA.
 
 ### index
 
@@ -64,26 +39,103 @@ valor: Dato --> escapar() -->
                  --------------------------------------
 ```
 
-### Diccionario de tipos auxiliares
+### enviar-demo
 
-Dato = Text | Z | R | B | Nulo | [Dato]. Datos = [(clave:Text, valor:Dato)]. Los tipos de dominio detallados en el contrato conservan esa estructura.
+Implementación: [src/tools/enviar-demo.php](../src/tools/enviar-demo.php).
 
-- Deposito: abstracción de estado o recurso de plataforma, encapsulado por el adaptador del componente.
-- PHP: abstracción de la entidad o resultado homónimo; su estado y operaciones se detallan en la ficha correspondiente.
+```text
+                 -------- enviar-demo --------
+                 |
+                 |
+                 |
+ruta: Text, datos: Datos, token: Text (opcional) --> enviarDemo() -->
+      Datos <--
+                 |
+                 --------------------------------------
+```
+
+### gestionar
+
+Implementación: [src/tools/gestionar.php](../src/tools/gestionar.php).
+
+```text
+                 -------- gestionar --------
+                 |
+                 |
+                 |
+db: Deposito --> instalarEsquema() -->
+                 |
+                 |
+db: Deposito --> actualizarPaneles() -->
+                 |
+                 |
+db: Deposito --> actualizarSoporte() -->
+                 |
+                 |
+db: Deposito, correo: Text, nombre: Text --> crearTecnico() -->
+                 |
+                 |
+db: Deposito --> actualizarContacto() -->
+                 |
+                 |
+db: Deposito --> actualizarContrasenas() -->
+                 |
+                 |
+db: Deposito --> actualizarRoles() -->
+                 |
+                 |
+db: Deposito, config: Datos --> crearDemo() -->
+                 |
+                 --------------------------------------
+```
+
+### sembrar-simuladas
+
+Implementación: [src/tools/sembrar-simuladas.php](../src/tools/sembrar-simuladas.php).
+
+```text
+                 -------- sembrar-simuladas --------
+                 |
+                 |
+                 |
+                 aleatorio() -->
+      R <--
+                 |
+                 |
+db: Deposito, usuario: Datos --> llaveroParaSimular() -->
+      Datos <--
+                 |
+                 |
+db: Deposito, correo: Text --> sembrar() -->
+      Z <--
+                 |
+                 --------------------------------------
+```
+
+### Recursos y archivos de soporte
+
+- [`src/tools/iniciar-local.ps1`](../src/tools/iniciar-local.ps1).
 
 ## Aclaraciones del Diseño
 
-- Se describe el código actual del Sprint 2; el ejemplo del Sprint 0 se usa para notación, no para copiar comportamientos obsoletos.
-- N, Z, R, B y Text son naturales, enteros, reales, booleanos y texto. [T] es una colección; Nulo indica ausencia.
-- Los tipos de plataforma citados en las fichas se consideran adaptadores opacos; no autorizan dependencias entre capas.
-- Las operaciones auxiliares y callbacks completos se trazan en [el inventario](materiales/informes/revision-funciones.md).
+Los contratos de clase se interpretan con las invariantes del componente descritas al comienzo. Los auxiliares privados se mantienen encapsulados; los callbacks y adaptadores de plataforma completan los flujos públicos. Los nombres de tipos de plataforma se mantienen para enlazar adaptadores sin inventar entidades. Las bibliotecas externas se consumen mediante su API pública.
+
+Los ejemplos de Sprint 0 aportan la estructura documental; no sustituyen las firmas ni las reglas actuales del Sprint 3. La implementación remota del sprint anterior se contrasta con los archivos actuales, excluyendo inventarios de funciones minificadas de terceros.
 
 ## Reglas Generales
 
-- Lenguaje objetivo: PHP 8.2 o superior y PowerShell.
-- Cada función o método lleva diseño lógico y descripción en un bloque delimitado por líneas discontinuas.
-- + representa interfaz pública y - implementación privada; --> muta o produce efectos, <-- consulta, --x operación estática.
-- Código legible, responsabilidad única y auxiliares privados mínimos. No inventar getters ni nuevas operaciones públicas.
-- Proteger el estado mutable por confinamiento, transacciones o sincronización explícita según el componente.
-- Generar y ejecutar pruebas automatizadas de operaciones críticas, errores, límites, aislamiento y concurrencia cuando el entorno lo permita. No acceder a campos privados para afirmar resultados.
-- No introducir secretos, autenticación maestra, respuestas ficticias de éxito, commits ni despliegues automáticos.
+- Lenguaje objetivo: PHP para utilidades CLI.
+- Ubicación de implementación: `src/tools/`.
+- Mantener la separación de responsabilidades y los contratos entre carpetas. Helpers privados mínimos; no ampliar la API pública sin modificar antes este diseño.
+- Conservar cabeceras, autoría y contratos de entradas, salida y descripción. No modificar código de terceros para imponer documentación propia.
+- No exponer estado privado en pruebas ni introducir credenciales, cuentas maestras, coordenadas personales o respuestas de éxito ficticias.
+- Documentar el propietario del estado mutable: hilo de UI, ejecutor de captura/cola, petición HTTP o transacción de persistencia. No declarar seguridad entre hilos sin el mecanismo que la garantiza.
+- Probar comportamiento público, errores, límites y aislamiento. Informar por separado compilación, pruebas ejecutadas, omitidas y ensayos físicos pendientes.
+- Diferenciar HU del Sprint 3 de adelantos HU-06, HU-08, HU-12 y HU-13 del Sprint 4 según README. No convertir planes de suscripción o carcasa en funcionalidades existentes.
+
+### Referencias
+
+- [Prompt de generación SDD](prompts/tools_prompt.md).
+- [README y validación](../README.md).
+- [Formato de referencia del Sprint 0](https://github.com/FlyxCSS/Sprint-0-Biometria-Fabian/tree/master/doc).
+- [Diseños del sprint anterior](https://github.com/FlyxCSS/Biometria-Equipo2/tree/master/doc).

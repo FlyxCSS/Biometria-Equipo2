@@ -24,9 +24,10 @@ public final class PreparadorTemperaturas {
 
 
     /** --------------------
-     * Diseño lógico: sensor: Text, trama: IBeaconParserResultado, ubicacion: Posicion --> preparar() -->
-     * MedicionTemperatura <--
-     * Descripción: Preparar. Valida ubicación y deduplica temperatura de forma independiente
+     * Diseño lógico: String sensor, IBeaconParser.Resultado trama, Location ubicacion --> preparar() --> MedicionTemperatura.
+     * Entrada: String sensor, IBeaconParser.Resultado trama, Location ubicacion.
+     * Salida: MedicionTemperatura.
+     * Descripción: Exige identidad coincidente, temperatura disponible y GPS válido; deduplica antes de crear la muestra geolocalizada.
      * -------------------- */
     public MedicionTemperatura preparar(String sensor, IBeaconParser.Resultado trama, Location ubicacion) {
         if (sensor == null || trama == null || !sensor.equalsIgnoreCase(trama.nombreBle)
@@ -45,8 +46,10 @@ public final class PreparadorTemperaturas {
 
 
     /** --------------------
-     * Diseño lógico: reiniciar() -->
-     * Descripción: Reiniciar. Valida ubicación y deduplica temperatura de forma independiente
+     * Diseño lógico: ninguna --> reiniciar() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Reinicia ambos controles de duplicados de temperatura sin afectar al preparador de ozono.
      * -------------------- */
     public void reiniciar() { contadores.reiniciar(); sinContador.reiniciar(); }
 }

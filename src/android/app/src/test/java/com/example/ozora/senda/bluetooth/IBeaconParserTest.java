@@ -1,10 +1,10 @@
 /*
  * Nombre: IBeaconParserTest.java
- * Descripción: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Descripción: Verifica trama, conservaIdentidadContadorYUnidades, rechazaUuidFormatoYLongitudAjenos, noInventaNombreNiConvierteOtroTipoEnOzono con fixtures de la JVM local.
  * Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
  * Fecha: 19/11/2026
  * Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
- * Aportación: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Aportación: Casos de regresión de IBeaconParser y comprobación de sus errores y límites.
  */
 package com.example.ozora.senda.bluetooth;
 import org.junit.Test;
@@ -12,9 +12,10 @@ import static org.junit.Assert.*;
 public class IBeaconParserTest {
 
     /** --------------------
-     * Diseño lógico: trama() -->
-     * [Dato] <--
-     * Descripción: Trama. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> trama() --> byte[].
+     * Entrada: ninguna.
+     * Salida: byte[].
+     * Descripción: Construye una trama iBeacon de prueba con el tipo, contador y valor solicitados.
      * -------------------- */
     private byte[] trama() {
         byte[] b=new byte[23]; b[0]=2; b[1]=0x15;
@@ -25,8 +26,10 @@ public class IBeaconParserTest {
     }
 
     /** --------------------
-     * Diseño lógico: conservaIdentidadContadorYUnidades() -->
-     * Descripción: Conserva Identidad Contador YUnidades. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> conservaIdentidadContadorYUnidades() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Comprueba el escenario «conserva identidad contador yunidades» mediante las aserciones y fixtures de esta prueba.
      * -------------------- */
     @Test public void conservaIdentidadContadorYUnidades() {
         IBeaconParser.Resultado r=IBeaconParser.interpretar(trama(),"S-001",-70);
@@ -35,8 +38,10 @@ public class IBeaconParserTest {
     }
 
     /** --------------------
-     * Diseño lógico: rechazaUuidFormatoYLongitudAjenos() -->
-     * Descripción: Rechaza Uuid Formato YLongitud Ajenos. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> rechazaUuidFormatoYLongitudAjenos() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Comprueba el escenario «rechaza uuid formato ylongitud ajenos» mediante las aserciones y fixtures de esta prueba.
      * -------------------- */
     @Test public void rechazaUuidFormatoYLongitudAjenos() {
         byte[] b=trama(); b[2]^=1; assertNull(IBeaconParser.interpretar(b,"S-001",-70));
@@ -45,8 +50,10 @@ public class IBeaconParserTest {
     }
 
     /** --------------------
-     * Diseño lógico: noInventaNombreNiConvierteOtroTipoEnOzono() -->
-     * Descripción: No Inventa Nombre Ni Convierte Otro Tipo En Ozono. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> noInventaNombreNiConvierteOtroTipoEnOzono() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Comprueba el escenario «no inventa nombre ni convierte otro tipo en ozono» mediante las aserciones y fixtures de esta prueba.
      * -------------------- */
     @Test public void noInventaNombreNiConvierteOtroTipoEnOzono() {
         byte[] b=trama(); b[18]=12;

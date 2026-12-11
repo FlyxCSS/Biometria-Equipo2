@@ -1,0 +1,62 @@
+/*
+ * Nombre: mapa.css
+ * Descripción: Organiza el componente ambiental y sus estados en escritorio y móvil.
+ * Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen De Oliveira; Soufiane Belfquih El Khalfi
+ * Fecha: 07/12/2026
+ * Aportación: Barra accesible de ozono, leyenda separada del mapa y estadísticas alineadas.
+ */
+
+.senda-ambiental { display:grid; gap:16px; min-width:0; }
+.calidad-ozono { display:grid; gap:8px; padding:16px; border:1px solid #d5ded6; border-radius:12px; background:#f7faf6; }
+.calidad-ozono p { margin:0; }
+.calidad-ozono [data-valor] { font-size:1.3rem; font-weight:750; }
+.senda-ambiental .parque-mapa { display:grid; gap:12px; }
+.senda-ambiental .parque-leyenda { position:static; width:min(100%,360px); padding:0; background:transparent; }
+.senda-ambiental .parque-escala { background:linear-gradient(90deg,#4caf60,#6bb46e 37.5%,#e2b54a 50%,#e6782d 62.5%,#d2322d); }
+.senda-ambiental .parque-leyenda.temperatura .parque-escala { background:linear-gradient(90deg,#345bca,#71c2e0,#f8d774,#c7392e); }
+.estadisticas-mapa { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+.estadisticas-mapa p { margin:0; padding:12px; background:#edf2eb; border-radius:10px; }
+.estadisticas-mapa strong { display:block; }
+@media(max-width:500px) { .estadisticas-mapa { grid-template-columns:1fr; } }
+
+
+/* Indicador compacto: escala fija y marcador nativo accesible; no es un porcentaje de llenado. */
+.calidad-ozono [data-indicador] { appearance:none; -webkit-appearance:none; width:100%; height:12px; padding:0; margin:8px 0; border:0; border-radius:12px; background:linear-gradient(90deg,#26a65b 0%,#a7ca43 35%,#f3d23b 50%,#f29127 65%,#df3036 100%); opacity:1; }
+.calidad-ozono [data-indicador]::-webkit-slider-thumb { appearance:none; width:22px; height:22px; border:3px solid white; border-radius:50%; background:#1d3c30; box-shadow:0 0 0 1px #526e60; }
+.calidad-ozono [data-indicador]::-moz-range-thumb { width:17px; height:17px; border:3px solid white; border-radius:50%; background:#1d3c30; }
+.senda-ambiental .parque-mapa { position:relative; }
+.senda-ambiental .parque-leyenda { position:absolute; z-index:500; bottom:28px; right:12px; width:min(240px,calc(100% - 65px)); padding:8px 10px; background:#fffE; border-radius:8px; }
+.detalle-interpolacion,.detalle-ambiental { font-size:.78rem; color:#526e60; }
+.parque[data-vista="inicio"] .senda-ambiental { gap:12px; }
+.parque[data-vista="inicio"] .calidad-ozono { padding:12px; gap:4px; }
+.parque[data-vista="inicio"] .calidad-ozono [data-valor],.parque[data-vista="inicio"] .detalle-ambiental,.parque[data-vista="inicio"] .detalle-interpolacion,.parque[data-vista="inicio"] #estadisticas-mapa,.parque[data-vista="inicio"] #grafico-mapa { display:none; }
+.parque[data-vista="inicio"] #mapa-historial { height:210px; }
+.parque[data-vista="mapa"] [data-tipo-mapa] { display:none; }
+
+/* Jerarquía y controles aislados: las reglas de formularios del panel no afectan a Leaflet. */
+.parque .calidad-ozono { grid-template-columns:minmax(0,1fr) auto; align-items:center; }
+.parque .titulo-calidad { font-size:clamp(1.15rem,2vw,1.55rem); line-height:1.35; }
+.calidad-ozono [data-nivel] { color:#526e60; }
+.calidad-ozono[data-nivel="buena"] [data-nivel] { color:#21833e; }
+.calidad-ozono[data-nivel="moderada"] [data-nivel] { color:#9b6500; }
+.calidad-ozono[data-nivel="mala"] [data-nivel] { color:#cf2835; }
+.parque .calidad-ozono [data-valor] { display:block; font-size:.95rem; text-align:right; color:#526e60; }
+.calidad-ozono [data-indicador],.calidad-ozono .periodo-mapa,.detalle-ambiental { grid-column:1 / -1; }
+.calidad-ozono .periodo-mapa { font-size:.75rem; color:#526e60; margin:0; }
+.parque .senda-ambiental .parque-mapa { isolation:isolate; z-index:0; border-radius:12px; overflow:hidden; }
+.parque .senda-ambiental .parque-leyenda { left:10px; right:auto; bottom:26px; z-index:400; max-width:210px; font-size:.65rem; pointer-events:none; }
+.parque .leaflet-control-layers { position:relative; z-index:1100; font-size:.8rem; }
+.parque .leaflet-control-layers-expanded { padding:10px; max-width:210px; }
+.parque .leaflet-control-layers-list { max-height:220px; overflow:auto; }
+.parque[data-vista="inicio"] .leaflet-control-layers-list { max-height:115px; }
+.parque .leaflet-control-layers label { display:flex; align-items:center; gap:7px; margin:6px 0; font:inherit; }
+.parque .leaflet-control-layers input { width:auto; min-height:0; padding:0; margin:0 6px 0 0; flex:none; }
+.parque .leaflet-control-layers-toggle { background-image:none; display:grid; place-items:center; width:36px; height:36px; color:#1d3c30; }
+.parque .leaflet-control-layers-toggle::before { content:'▱'; font-size:30px; line-height:1; font-weight:800; }
+.senda-punto { display:grid; place-items:center; border-radius:50%; border:2px solid #fff; box-shadow:0 1px 5px #142f2880; color:white; background:#cf2835; font:bold 17px/1 system-ui; }
+.senda-punto.nivel-buena { background:#21833e; }
+.senda-punto.nivel-moderada { background:#b77700; }
+.senda-punto.nivel-temperatura { background:#247ba0; }
+.senda-calor { filter:blur(2px); }
+.parque .parque-sidebar nav a { align-items:center; min-height:44px; box-sizing:border-box; }
+@media(max-width:500px) { .parque .calidad-ozono { grid-template-columns:1fr; } .parque .calidad-ozono [data-valor] { text-align:left; } }

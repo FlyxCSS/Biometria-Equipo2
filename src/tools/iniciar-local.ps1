@@ -1,10 +1,10 @@
 <#
 Nombre: iniciar-local.ps1
-Descripción: Operaciones locales de instalación y administración.
+Descripción: Arranca MySQL portable y servidores PHP de web y visor local si sus puertos aún no están escuchando.
 Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
 Fecha: 19/11/2026
 Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
-Aportación: Recursos y configuración del componente tools.
+Aportación: Integración y ajuste de iniciar-local.ps1 para su uso en SENDA.
 #>
 # Nombre: iniciar-local.ps1
 # Descripción: Arranca las herramientas portables ya preparadas para la demo local.

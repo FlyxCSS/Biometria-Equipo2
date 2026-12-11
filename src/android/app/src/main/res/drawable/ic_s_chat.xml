@@ -1,0 +1,17 @@
+<!--
+Nombre: ic_s_chat.xml
+Descripción: Define el icono vectorial ic_s_chat mediante sus trazados, dimensiones y colores Android.
+Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
+Fecha: 30/11/2026
+Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
+Aportación: Composición y ajuste del recurso ic_s_chat para la interfaz de SENDA.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <!-- Burbuja redonda con la cola abajo a la izquierda -->
+    <path android:fillColor="#00000000" android:strokeColor="#FFFFFF" android:strokeWidth="1.9" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M12,3.2C16.9,3.2 20.8,6.9 20.8,11.5C20.8,16.1 16.9,19.8 12,19.8C10.6,19.8 9.3,19.5 8.1,18.9L3.6,20.4L5,16.3C4,14.9 3.2,13.3 3.2,11.5C3.2,6.9 7.1,3.2 12,3.2Z"/>
+    <!-- Tres puntos de "escribiendo" -->
+    <path android:fillColor="#FFFFFF" android:pathData="M8.3,11.5m-1.15,0a1.15,1.15 0,1 1,2.3 0a1.15,1.15 0,1 1,-2.3 0"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M12,11.5m-1.15,0a1.15,1.15 0,1 1,2.3 0a1.15,1.15 0,1 1,-2.3 0"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M15.7,11.5m-1.15,0a1.15,1.15 0,1 1,2.3 0a1.15,1.15 0,1 1,-2.3 0"/>
+</vector>

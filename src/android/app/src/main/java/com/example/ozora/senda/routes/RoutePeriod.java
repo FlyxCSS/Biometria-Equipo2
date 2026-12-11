@@ -1,10 +1,10 @@
 /*
  * Nombre: RoutePeriod.java
- * Descripción: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Descripción: Calcula límites de periodos del calendario local, incluidos cambios de hora y comienzo de semana.
  * Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
  * Fecha: 19/11/2026
  * Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
- * Aportación: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Aportación: Integración de RoutePeriod con sus consumidores de SENDA y documentación de sus entradas, resultados y errores.
  */
 package com.example.ozora.senda.routes;
 
@@ -17,9 +17,10 @@ public enum RoutePeriod {
 
 
     /** --------------------
-     * Diseño lógico: now: Z, zone: TimeZone --> bounds() -->
-     * [Dato] <--
-     * Descripción: Bounds. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: long now, TimeZone zone --> bounds() --> long[].
+     * Entrada: long now, TimeZone zone.
+     * Salida: long[].
+     * Descripción: Devuelve new long[]{start.getTimeInMillis(),end.getTimeInMillis()} calculado a partir del estado y parámetros actuales.
      * -------------------- */
     public long[] bounds(long now, TimeZone zone) {
         Calendar start=Calendar.getInstance(zone);

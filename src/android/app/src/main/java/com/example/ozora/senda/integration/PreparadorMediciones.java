@@ -27,9 +27,10 @@ public final class PreparadorMediciones {
 
 
     /** --------------------
-     * Diseño lógico: seleccionado: Text, trama: IBeaconParserResultado, ubicacion: Posicion --> preparar() -->
-     * Resultado <--
-     * Descripción: Rechaza otra emisora, tramas no O3, ubicación antigua o imprecisa y duplicados recientes
+     * Diseño lógico: String seleccionado, IBeaconParser.Resultado trama, Location ubicacion --> preparar() --> Resultado.
+     * Entrada: String seleccionado, IBeaconParser.Resultado trama, Location ubicacion.
+     * Salida: Resultado.
+     * Descripción: Rechaza otra emisora, tramas no O3, ubicación antigua o imprecisa y duplicados recientes.
      * -------------------- */
     public Resultado preparar(String seleccionado, IBeaconParser.Resultado trama, Location ubicacion) {
         if (seleccionado == null || trama == null || trama.nombreBle == null
@@ -58,9 +59,10 @@ public final class PreparadorMediciones {
 
 
     /** --------------------
-     * Diseño lógico: ubicacion: Posicion --> errorUbicacion() --x
-     * Text <--
-     * Descripción: Error Ubicacion. Valida ubicación y deduplica lecturas de ozono
+     * Diseño lógico: Location ubicacion --> errorUbicacion() --> String.
+     * Entrada: Location ubicacion.
+     * Salida: String.
+     * Descripción: Devuelve la causa de rechazo si falta posición, tiene más de diez segundos, precisión mayor de cien metros o coordenadas inválidas.
      * -------------------- */
     static String errorUbicacion(Location ubicacion) {
         if (ubicacion == null) return "Esperando la primera ubicación.";
@@ -79,8 +81,10 @@ public final class PreparadorMediciones {
 
 
     /** --------------------
-     * Diseño lógico: reiniciar() -->
-     * Descripción: Limpia los controles de duplicados al comenzar otra prueba
+     * Diseño lógico: ninguna --> reiniciar() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Limpia los controles de duplicados al comenzar otra prueba.
      * -------------------- */
     public void reiniciar() { contadores.reiniciar(); sinContador.reiniciar(); }
 
@@ -90,9 +94,10 @@ public final class PreparadorMediciones {
         public final String mensaje;
 
         /** --------------------
-         * Diseño lógico: medicion: MedicionAmbiental, mensaje: Text --> Resultado() -->
-         * Resultado <--
-         * Descripción: Construye Resultado. Aplicación de campo: acceso, captura, recorridos y presentación Android
+         * Diseño lógico: MedicionAmbiental medicion, String mensaje --> Resultado() --> Resultado.
+         * Entrada: MedicionAmbiental medicion, String mensaje.
+         * Salida: Resultado.
+         * Descripción: Inicializa medicion, mensaje con las dependencias y valores recibidos.
          * -------------------- */
         private Resultado(MedicionAmbiental medicion, String mensaje) {
             this.medicion = medicion;
@@ -101,17 +106,19 @@ public final class PreparadorMediciones {
 
 
         /** --------------------
-         * Diseño lógico: medicion: MedicionAmbiental --> ok() --x
-         * Resultado <--
-         * Descripción: Ok. Aplicación de campo: acceso, captura, recorridos y presentación Android
+         * Diseño lógico: MedicionAmbiental medicion --> ok() --> Resultado.
+         * Entrada: MedicionAmbiental medicion.
+         * Salida: Resultado.
+         * Descripción: Devuelve new Resultado(medicion, "Medición preparada (NO enviada).") calculado a partir del estado y parámetros actuales.
          * -------------------- */
         public static Resultado ok(MedicionAmbiental medicion) { return new Resultado(medicion, "Medición preparada (NO enviada)."); }
 
 
         /** --------------------
-         * Diseño lógico: motivo: Text --> error() --x
-         * Resultado <--
-         * Descripción: Error. Aplicación de campo: acceso, captura, recorridos y presentación Android
+         * Diseño lógico: String motivo --> error() --> Resultado.
+         * Entrada: String motivo.
+         * Salida: Resultado.
+         * Descripción: Devuelve new Resultado(null, motivo) calculado a partir del estado y parámetros actuales.
          * -------------------- */
         public static Resultado error(String motivo) { return new Resultado(null, motivo); }
     }

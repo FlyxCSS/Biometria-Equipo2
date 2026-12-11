@@ -1,10 +1,10 @@
 /*
  * Nombre: BarChartView.java
- * Descripción: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Descripción: Dibuja barras de lecturas ambientales y etiquetas de ejes con Canvas.
  * Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
  * Fecha: 19/11/2026
  * Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
- * Aportación: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Aportación: Integración de BarChartView con sus consumidores de SENDA y documentación de sus entradas, resultados y errores.
  */
 package com.example.ozora.senda.ui;
 
@@ -28,9 +28,10 @@ public final class BarChartView extends View {
 
 
     /** --------------------
-     * Diseño lógico: context: Entorno, attrs: AttributeSet --> BarChartView() -->
-     * BarChartView <--
-     * Descripción: Construye BarChartView. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: Context context, AttributeSet attrs --> BarChartView() --> BarChartView.
+     * Entrada: Context context, AttributeSet attrs.
+     * Salida: BarChartView.
+     * Descripción: Construye la instancia con las dependencias recibidas y prepara su estado inicial.
      * -------------------- */
     public BarChartView(Context context, AttributeSet attrs) {
         super(context, attrs);
@@ -43,8 +44,10 @@ public final class BarChartView extends View {
     /** NaN indica un intervalo sin lecturas. */
 
     /** --------------------
-     * Diseño lógico: values: [Dato], labels: [Dato], highlightLast: B, emptyMessage: Text --> setData() -->
-     * Descripción: Set Data. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: float[] values, String[] labels, boolean highlightLast, String emptyMessage --> setData() --> Ninguna (sin retorno).
+     * Entrada: float[] values, String[] labels, boolean highlightLast, String emptyMessage.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Sustituye los datos y etiquetas del gráfico y solicita su redibujado.
      * -------------------- */
     public void setData(float[] values, String[] labels, boolean highlightLast, String emptyMessage) {
         this.values = values; this.labels = labels; this.highlightLast = highlightLast;
@@ -58,8 +61,10 @@ public final class BarChartView extends View {
 
 
     /** --------------------
-     * Diseño lógico: canvas: Canvas --> onDraw() -->
-     * Descripción: On Draw. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: Canvas canvas --> onDraw() --> Ninguna (sin retorno).
+     * Entrada: Canvas canvas.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Dibuja en el Canvas los datos actuales del componente y sus etiquetas.
      * -------------------- */
     @Override protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);

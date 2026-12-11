@@ -1,10 +1,10 @@
 /*
  * Nombre: ApiContractTest.java
- * Descripción: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Descripción: Verifica entrar, trabajadorEnviaYJefeRecibe, releaseRechazaHttp con fixtures de la JVM local.
  * Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
  * Fecha: 03/11/2026.
  * Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
- * Aportación: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Aportación: Casos de regresión de ApiContract y comprobación de sus errores y límites.
  */
 package com.example.ozora.senda.network;
 
@@ -23,9 +23,10 @@ public class ApiContractTest {
 
 
     /** --------------------
-     * Diseño lógico: api: ApiClient, correo: Text, clave: Text --> entrar() -->
-     * Datos <--
-     * Descripción: Usa exactamente el transporte HTTP de Android sin imprimir tokens
+     * Diseño lógico: ApiClient api,String correo,String clave --> entrar() --> JSONObject.
+     * Entrada: ApiClient api,String correo,String clave.
+     * Salida: JSONObject.
+     * Descripción: Usa exactamente el transporte HTTP de Android sin imprimir tokens.
      * -------------------- */
     private JSONObject entrar(ApiClient api,String correo,String clave) throws Exception {
         return api.pedir("POST","/sesiones",null,new JSONObject().put("correo",correo).put("contrasena",clave));
@@ -33,8 +34,10 @@ public class ApiContractTest {
 
 
     /** --------------------
-     * Diseño lógico: trabajadorEnviaYJefeRecibe() -->
-     * Descripción: Solo se ejecuta con la fixture local explícita; las cuentas son distintas por variante
+     * Diseño lógico: ninguna --> trabajadorEnviaYJefeRecibe() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Solo se ejecuta con la fixture local explícita; las cuentas son distintas por variante.
      * -------------------- */
     @Test public void trabajadorEnviaYJefeRecibe() throws Exception {
         String ruta=System.getProperty("senda.contract.fixture");
@@ -75,8 +78,10 @@ public class ApiContractTest {
 
 
     /** --------------------
-     * Diseño lógico: releaseRechazaHttp() -->
-     * Descripción: La excepción de HTTP local requiere explícitamente depuración
+     * Diseño lógico: ninguna --> releaseRechazaHttp() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: La excepción de HTTP local requiere explícitamente depuración.
      * -------------------- */
     @Test public void releaseRechazaHttp() throws Exception {
         try { new ApiClient("http://127.0.0.1:8081/api/v1",false).pedir("GET","/sesiones/actual",null,null); fail(); }

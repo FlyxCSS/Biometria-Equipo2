@@ -44,6 +44,7 @@ import com.example.ozora.senda.routes.RouteActivity;
 import com.example.ozora.senda.routes.RouteManager;
 import com.example.ozora.senda.routes.RoutePeriod;
 import com.example.ozora.senda.ui.RouteCardView;
+import com.example.ozora.senda.ui.CalidadAire;
 import com.example.ozora.senda.ui.KeyringScreen;
 import com.example.ozora.senda.ui.KeyringStatus;
 import com.example.ozora.senda.ui.AccountActivity;
@@ -100,13 +101,16 @@ public final class      MainActivity extends FieldScreen {
     private com.example.ozora.senda.ui.HistoryScreen history;
     private boolean heatEnabled, heatWeek, mapPermissionAsked;
     private boolean operacionLlavero;
+    private boolean cerrando;
     private static final java.util.concurrent.ExecutorService REMOTO = java.util.concurrent.Executors.newSingleThreadExecutor();
 
     private final Runnable tick = new Runnable() {
 
         /** --------------------
-         * Diseño lógico: run() -->
-         * Descripción: Run. Coordina cinco secciones, permisos y acciones del trabajador
+         * Diseño lógico: ninguna --> run() --> Ninguna (sin retorno).
+         * Entrada: ninguna.
+         * Salida: Ninguna (sin retorno).
+         * Descripción: Actualiza los indicadores de Inicio y programa el siguiente refresco mientras la actividad siga visible.
          * -------------------- */
         @Override public void run() {
             if (SessionManager.current() != session) {
@@ -124,8 +128,10 @@ public final class      MainActivity extends FieldScreen {
 
 
     /** --------------------
-     * Diseño lógico: state: EstadoVista --> onCreate() -->
-     * Descripción: On Create. Coordina cinco secciones, permisos y acciones del trabajador
+     * Diseño lógico: Bundle state --> onCreate() --> Ninguna (sin retorno).
+     * Entrada: Bundle state.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Inicializa la pantalla o componente, recupera su estado y conecta sus controles y dependencias.
      * -------------------- */
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -145,8 +151,10 @@ public final class      MainActivity extends FieldScreen {
         backToHome = new OnBackPressedCallback(false) {
 
             /** --------------------
-             * Diseño lógico: handleOnBackPressed() -->
-             * Descripción: Handle On Back Pressed. Coordina cinco secciones, permisos y acciones del trabajador
+             * Diseño lógico: ninguna --> handleOnBackPressed() --> Ninguna (sin retorno).
+             * Entrada: ninguna.
+             * Salida: Ninguna (sin retorno).
+             * Descripción: Aplica la navegación de retorno y las confirmaciones de la pantalla en lugar de abandonar el flujo sin control.
              * -------------------- */
             @Override public void handleOnBackPressed() {
                 navigation.setSelectedItemId(R.id.tab_inicio);
@@ -180,8 +188,10 @@ public final class      MainActivity extends FieldScreen {
 
 
     /** --------------------
-     * Diseño lógico: intent: Navegacion --> onNewIntent() -->
-     * Descripción: On New Intent. Coordina cinco secciones, permisos y acciones del trabajador
+     * Diseño lógico: Intent intent --> onNewIntent() --> Ninguna (sin retorno).
+     * Entrada: Intent intent.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Procesa la navegación recibida desde la notificación de recorrido y selecciona su pantalla.
      * -------------------- */
     @Override protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
@@ -198,8 +208,10 @@ public final class      MainActivity extends FieldScreen {
 
 
     /** --------------------
-     * Diseño lógico: state: EstadoVista --> onSaveInstanceState() -->
-     * Descripción: On Save Instance State. Coordina cinco secciones, permisos y acciones del trabajador
+     * Diseño lógico: Bundle state --> onSaveInstanceState() --> Ninguna (sin retorno).
+     * Entrada: Bundle state.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Guarda los campos de estado de esta pantalla para recuperarlos tras una recreación.
      * -------------------- */
     @Override protected void onSaveInstanceState(Bundle state) {
         super.onSaveInstanceState(state);
@@ -215,8 +227,10 @@ public final class      MainActivity extends FieldScreen {
 
 
     /** --------------------
-     * Diseño lógico: onStart() -->
-     * Descripción: On Start. Coordina cinco secciones, permisos y acciones del trabajador
+     * Diseño lógico: ninguna --> onStart() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Reanuda las escuchas o refrescos que deben ejecutarse mientras la pantalla está visible.
      * -------------------- */
     @Override protected void onStart() {
         super.onStart();
@@ -235,8 +249,10 @@ public final class      MainActivity extends FieldScreen {
 
 
     /** --------------------
-     * Diseño lógico: onStop() -->
-     * Descripción: On Stop. Coordina cinco secciones, permisos y acciones del trabajador
+     * Diseño lógico: ninguna --> onStop() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Detiene las escuchas o refrescos asociados a la pantalla al dejar de estar visible.
      * -------------------- */
     @Override protected void onStop() {
         reloj.removeCallbacks(tick);
@@ -246,8 +262,10 @@ public final class      MainActivity extends FieldScreen {
 
 
     /** --------------------
-     * Diseño lógico: onDestroy() -->
-     * Descripción: On Destroy. Coordina cinco secciones, permisos y acciones del trabajador
+     * Diseño lógico: ninguna --> onDestroy() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Libera los recursos y callbacks de la pantalla antes de destruirla.
      * -------------------- */
     @Override protected void onDestroy() {
         if (bio != null) bio.cancelar();
@@ -259,8 +277,10 @@ public final class      MainActivity extends FieldScreen {
 
 
     /** --------------------
-     * Diseño lógico: destino: Z --> mostrar() -->
-     * Descripción: Mostrar. Coordina cinco secciones, permisos y acciones del trabajador
+     * Diseño lógico: int destino --> mostrar() --> Ninguna (sin retorno).
+     * Entrada: int destino.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Compone la sección seleccionada y conecta los controles con la sesión del trabajador.
      * -------------------- */
     private void mostrar(int destino) {
         if (history != null) { history.close(); history = null; }
@@ -285,6 +305,11 @@ public final class      MainActivity extends FieldScreen {
         section = findViewById(destino == R.id.tab_inicio ? R.id.home_host : R.id.section_host);
         routeCards.clear();
         findViewById(R.id.routes_primary_action).setVisibility(destino==R.id.tab_rutas?View.VISIBLE:View.GONE);
+        // Asistente: en Inicio va bajo los controles del mapa (home_assistant, en la sección);
+        // en Rutas se oculta (ahí está el botón de ruta); en el resto, burbuja abajo a la derecha.
+        View asistente = findViewById(R.id.main_assistant);
+        asistente.setVisibility(destino==R.id.tab_rutas || destino==R.id.tab_inicio ? View.GONE : View.VISIBLE);
+        asistente.setOnClickListener(v -> abrirAsistente());
         tab = destino;
         backToHome.setEnabled(destino != R.id.tab_inicio);
         section.removeAllViews();
@@ -306,6 +331,7 @@ public final class      MainActivity extends FieldScreen {
             homeMap = new HomeMapController(this, section, session, heatEnabled, heatWeek);
             homeMap.start();
             accion(R.id.home_recenter, this::centrarMapa);
+            accion(R.id.home_assistant, this::abrirAsistente);
             accion(R.id.home_avatar_button, () -> startActivity(new Intent(this, AccountActivity.class)));
             ajustarPanelInicio();
             navigation.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> { if (t != ot) ajustarPanelInicio(); });
@@ -369,8 +395,10 @@ public final class      MainActivity extends FieldScreen {
     /** El panel de medidas queda siempre por encima de la barra flotante, mida lo que mida. */
 
     /** --------------------
-     * Diseño lógico: ajustarPanelInicio() -->
-     * Descripción: Ajustar Panel Inicio. Coordina cinco secciones, permisos y acciones del trabajador
+     * Diseño lógico: ninguna --> ajustarPanelInicio() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Ajusta el tamaño y posición del panel inferior para mantener visible la cartografía.
      * -------------------- */
     private void ajustarPanelInicio() {
         navigation.post(() -> {
@@ -386,8 +414,10 @@ public final class      MainActivity extends FieldScreen {
 
 
     /** --------------------
-     * Diseño lógico: viewId: Z, action: Runnable --> accion() -->
-     * Descripción: Accion. Coordina cinco secciones, permisos y acciones del trabajador
+     * Diseño lógico: int viewId, Runnable action --> accion() --> Ninguna (sin retorno).
+     * Entrada: int viewId, Runnable action.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Asocia a una vista identificada la acción de pulsación recibida.
      * -------------------- */
     private void accion(int viewId, Runnable action) {
         section.findViewById(viewId).setOnClickListener(v -> action.run());
@@ -395,8 +425,10 @@ public final class      MainActivity extends FieldScreen {
 
 
     /** --------------------
-     * Diseño lógico: viewId: Z, visible: B --> visible() -->
-     * Descripción: Visible. Coordina cinco secciones, permisos y acciones del trabajador
+     * Diseño lógico: int viewId, boolean visible --> visible() --> Ninguna (sin retorno).
+     * Entrada: int viewId, boolean visible.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Cambia la visibilidad de la vista identificada según la condición recibida.
      * -------------------- */
     private void visible(int viewId, boolean visible) {
         section.findViewById(viewId).setVisibility(visible ? View.VISIBLE : View.GONE);
@@ -404,8 +436,10 @@ public final class      MainActivity extends FieldScreen {
 
 
     /** --------------------
-     * Diseño lógico: viewId: Z, text: Text --> textoEn() -->
-     * Descripción: Texto En. Coordina cinco secciones, permisos y acciones del trabajador
+     * Diseño lógico: int viewId, CharSequence text --> textoEn() --> Ninguna (sin retorno).
+     * Entrada: int viewId, CharSequence text.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Actualiza el texto del control identificado si pertenece a la pantalla actual.
      * -------------------- */
     private void textoEn(int viewId, CharSequence text) {
         TextView view = section.findViewById(viewId);
@@ -414,8 +448,10 @@ public final class      MainActivity extends FieldScreen {
 
 
     /** --------------------
-     * Diseño lógico: texto: Text --> mensaje() -->
-     * Descripción: Mensaje. Coordina cinco secciones, permisos y acciones del trabajador
+     * Diseño lógico: String texto --> mensaje() --> Ninguna (sin retorno).
+     * Entrada: String texto.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Presenta el mensaje de la operación en la región de avisos de la pantalla.
      * -------------------- */
     @Override protected void mensaje(String texto) {
         TextView feedback = findViewById(R.id.main_feedback);
@@ -427,8 +463,10 @@ public final class      MainActivity extends FieldScreen {
 
 
     /** --------------------
-     * Diseño lógico: actualizar() -->
-     * Descripción: Actualizar. Coordina cinco secciones, permisos y acciones del trabajador
+     * Diseño lógico: ninguna --> actualizar() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Refresca los indicadores de recepción, ubicación, cola y última medida del trabajador.
      * -------------------- */
     private void actualizar() {
         Route route = rutas.ultimaRuta(session.worker);
@@ -536,9 +574,10 @@ public final class      MainActivity extends FieldScreen {
 
 
     /** --------------------
-     * Diseño lógico: estadoUbicacion() -->
-     * Text <--
-     * Descripción: Estado Ubicacion. Coordina cinco secciones, permisos y acciones del trabajador
+     * Diseño lógico: ninguna --> estadoUbicacion() --> String.
+     * Entrada: ninguna.
+     * Salida: String.
+     * Descripción: Devuelve getString(permiso(Manifest.permission.ACCESS_FINE_LOCATION) calculado a partir del estado y parámetros actuales.
      * -------------------- */
     private String estadoUbicacion() {
         return getString(permiso(Manifest.permission.ACCESS_FINE_LOCATION)
@@ -547,9 +586,10 @@ public final class      MainActivity extends FieldScreen {
 
 
     /** --------------------
-     * Diseño lógico: permiso: Text --> permiso() -->
-     * B <--
-     * Descripción: Permiso. Coordina cinco secciones, permisos y acciones del trabajador
+     * Diseño lógico: String permiso --> permiso() --> boolean.
+     * Entrada: String permiso.
+     * Salida: boolean.
+     * Descripción: Devuelve checkSelfPermission(permiso) == PackageManager.PERMISSION_GRANTED calculado a partir del estado y parámetros actuales.
      * -------------------- */
     private boolean permiso(String permiso) {
         return checkSelfPermission(permiso) == PackageManager.PERMISSION_GRANTED;
@@ -557,9 +597,10 @@ public final class      MainActivity extends FieldScreen {
 
 
     /** --------------------
-     * Diseño lógico: estadoSensor() -->
-     * Text <--
-     * Descripción: Estado Sensor. Coordina cinco secciones, permisos y acciones del trabajador
+     * Diseño lógico: ninguna --> estadoSensor() --> String.
+     * Entrada: ninguna.
+     * Salida: String.
+     * Descripción: Actualiza la presentación del llavero según vinculación y recepción vigente.
      * -------------------- */
     private String estadoSensor() {
         String estado = sensorRuta == null ? getString(R.string.main_no_device)
@@ -577,8 +618,10 @@ public final class      MainActivity extends FieldScreen {
 
 
     /** --------------------
-     * Diseño lógico: sensor: Text, conAviso: B --> mostrarUltima() -->
-     * Descripción: Mostrar Ultima. Coordina cinco secciones, permisos y acciones del trabajador
+     * Diseño lógico: String sensor, boolean conAviso --> mostrarUltima() --> Ninguna (sin retorno).
+     * Entrada: String sensor, boolean conAviso.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Presenta el valor y fecha de la última medida disponible, respetando la ausencia de datos.
      * -------------------- */
     private void mostrarUltima(String sensor, boolean conAviso) {
         String lectura = getString(R.string.main_no_readings);
@@ -641,8 +684,10 @@ public final class      MainActivity extends FieldScreen {
     /** Nivel orientativo respecto al umbral configurado y posición en la barra 0–120 ppb. */
 
     /** --------------------
-     * Diseño lógico: value: Z --> mostrarNivel() -->
-     * Descripción: Mostrar Nivel. Coordina cinco secciones, permisos y acciones del trabajador
+     * Diseño lógico: int value --> mostrarNivel() --> Ninguna (sin retorno).
+     * Entrada: int value.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Actualiza el texto, color e indicador orientativo de ozono según el umbral del trabajador.
      * -------------------- */
     private void mostrarNivel(int value) {
         TextView level = section.findViewById(R.id.home_level);
@@ -663,9 +708,10 @@ public final class      MainActivity extends FieldScreen {
     /** Hora de la última lectura: "12:46" si es de hoy, "18/11 · 12:46" si no. */
 
     /** --------------------
-     * Diseño lógico: iso: Text --> horaLectura() -->
-     * Text <--
-     * Descripción: Hora Lectura. Coordina cinco secciones, permisos y acciones del trabajador
+     * Diseño lógico: String iso --> horaLectura() --> String.
+     * Entrada: String iso.
+     * Salida: String.
+     * Descripción: Formatea la hora de la última lectura para la tarjeta de Inicio.
      * -------------------- */
     private String horaLectura(String iso) {
         try {
@@ -680,9 +726,10 @@ public final class      MainActivity extends FieldScreen {
 
 
     /** --------------------
-     * Diseño lógico: name: Text, max: Z --> iniciales() --x
-     * Text <--
-     * Descripción: Iniciales. Coordina cinco secciones, permisos y acciones del trabajador
+     * Diseño lógico: String name, int max --> iniciales() --> String.
+     * Entrada: String name, int max.
+     * Salida: String.
+     * Descripción: Obtiene las iniciales del nombre para la identificación visual de la cuenta.
      * -------------------- */
     private static String iniciales(String name, int max) {
         if (name == null) return "";
@@ -695,9 +742,10 @@ public final class      MainActivity extends FieldScreen {
 
 
     /** --------------------
-     * Diseño lógico: iso: Text --> fechaLectura() -->
-     * Text <--
-     * Descripción: Fecha Lectura. Coordina cinco secciones, permisos y acciones del trabajador
+     * Diseño lógico: String iso --> fechaLectura() --> String.
+     * Entrada: String iso.
+     * Salida: String.
+     * Descripción: Formatea la fecha de captura para mostrar cuándo se recibió la lectura.
      * -------------------- */
     private String fechaLectura(String iso) {
         try {
@@ -709,9 +757,10 @@ public final class      MainActivity extends FieldScreen {
 
 
     /** --------------------
-     * Diseño lógico: sensor: Text --> nombreSensor() -->
-     * Text <--
-     * Descripción: Nombre Sensor. Coordina cinco secciones, permisos y acciones del trabajador
+     * Diseño lógico: String sensor --> nombreSensor() --> String.
+     * Entrada: String sensor.
+     * Salida: String.
+     * Descripción: Devuelve sensor == null ? getString(R.string.main_unknown_sensor) : sensor calculado a partir del estado y parámetros actuales.
      * -------------------- */
     private String nombreSensor(String sensor) {
         return sensor == null ? getString(R.string.main_unknown_sensor) : sensor;
@@ -719,8 +768,10 @@ public final class      MainActivity extends FieldScreen {
 
 
     /** --------------------
-     * Diseño lógico: incremento: Z --> cambiarPagina() -->
-     * Descripción: Cambiar Pagina. Coordina cinco secciones, permisos y acciones del trabajador
+     * Diseño lógico: int incremento --> cambiarPagina() --> Ninguna (sin retorno).
+     * Entrada: int incremento.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Selecciona la nueva sección y conserva el estado necesario de la anterior.
      * -------------------- */
     private void cambiarPagina(int incremento) {
         if (tab == R.id.tab_rutas) routePage += incremento;
@@ -730,8 +781,10 @@ public final class      MainActivity extends FieldScreen {
 
 
     /** --------------------
-     * Diseño lógico: desplazar: B --> cargarPagina() -->
-     * Descripción: Cargar Pagina. Coordina cinco secciones, permisos y acciones del trabajador
+     * Diseño lógico: boolean desplazar --> cargarPagina() --> Ninguna (sin retorno).
+     * Entrada: boolean desplazar.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Carga la vista de la sección y configura sus controles sin mezclar otras cuentas.
      * -------------------- */
     private void cargarPagina(boolean desplazar) {
         boolean esRuta = tab == R.id.tab_rutas;
@@ -768,14 +821,17 @@ public final class      MainActivity extends FieldScreen {
 
 
     /** --------------------
-     * Diseño lógico: lista: LinearLayout, ruta: Cursor --> agregarRuta() -->
-     * Descripción: Agregar Ruta. Coordina cinco secciones, permisos y acciones del trabajador
+     * Diseño lógico: LinearLayout lista, Cursor ruta --> agregarRuta() --> Ninguna (sin retorno).
+     * Entrada: LinearLayout lista, Cursor ruta.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Incorpora una tarjeta del recorrido a la lista de rutas del trabajador.
      * -------------------- */
     private void agregarRuta(LinearLayout lista, Cursor ruta) {
         long routeId=ruta.getLong(0);
         RouteCardView card=new RouteCardView(this);
-        card.bind(routeId,ruta.getLong(1),ruta.isNull(2)?null:ruta.getLong(2),ruta.getDouble(3),
+        card.bind(routeId,ruta.getInt(6),ruta.getLong(1),ruta.isNull(2)?null:ruta.getLong(2),ruta.getDouble(3),
                 ruta.getInt(4),rutas.vistaPrevia(session.worker,routeId));
+        if(!ruta.isNull(5)) card.setCalidad(CalidadAire.de(ruta.getDouble(5), CalidadAire.umbral(this, session)));
         boolean rutaActiva=ruta.isNull(2);
         card.setOnClickListener(v -> abrirRuta(rutaActiva ? RouteActivity.class : SummaryActivity.class,routeId));
         LinearLayout.LayoutParams params=new LinearLayout.LayoutParams(-1,-2);
@@ -786,8 +842,10 @@ public final class      MainActivity extends FieldScreen {
 
 
     /** --------------------
-     * Diseño lógico: lista: LinearLayout, lectura: Cursor --> agregarLectura() -->
-     * Descripción: Agregar Lectura. Coordina cinco secciones, permisos y acciones del trabajador
+     * Diseño lógico: LinearLayout lista, Cursor lectura --> agregarLectura() --> Ninguna (sin retorno).
+     * Entrada: LinearLayout lista, Cursor lectura.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Incorpora una lectura y sus metadatos al listado de la pantalla.
      * -------------------- */
     private void agregarLectura(LinearLayout lista, Cursor lectura) {
         TextView fila = new TextView(this);
@@ -800,8 +858,10 @@ public final class      MainActivity extends FieldScreen {
 
 
     /** --------------------
-     * Diseño lógico: pantalla: Class, rutaId: Z --> abrirRuta() -->
-     * Descripción: Abrir Ruta. Coordina cinco secciones, permisos y acciones del trabajador
+     * Diseño lógico: Class<?> pantalla, long rutaId --> abrirRuta() --> Ninguna (sin retorno).
+     * Entrada: Class<?> pantalla, long rutaId.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Abre la ruta seleccionada pasando su identificador a la actividad correspondiente.
      * -------------------- */
     private void abrirRuta(Class<?> pantalla, long rutaId) {
         if (rutaId > 0) startActivity(new Intent(this, pantalla).putExtra(EXTRA_ROUTE_ID, rutaId));
@@ -809,8 +869,10 @@ public final class      MainActivity extends FieldScreen {
 
 
     /** --------------------
-     * Diseño lógico: confirmarSalida() -->
-     * Descripción: Confirmar Salida. Coordina cinco secciones, permisos y acciones del trabajador
+     * Diseño lógico: ninguna --> confirmarSalida() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Solicita confirmación antes de cerrar la sesión y dejar la captura activa.
      * -------------------- */
     private void confirmarSalida() {
         AlertDialog dialog = new AlertDialog.Builder(this)
@@ -823,8 +885,10 @@ public final class      MainActivity extends FieldScreen {
 
 
     /** --------------------
-     * Diseño lógico: mensaje: Text --> acceso() -->
-     * Descripción: Acceso. Coordina cinco secciones, permisos y acciones del trabajador
+     * Diseño lógico: String mensaje --> acceso() --> Ninguna (sin retorno).
+     * Entrada: String mensaje.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Redirige al formulario de acceso y retira el panel que requiere sesión.
      * -------------------- */
     private void acceso(String mensaje) {
         startActivity(new Intent(this,Login.class).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK).putExtra("mensaje",mensaje));
@@ -832,30 +896,36 @@ public final class      MainActivity extends FieldScreen {
     }
 
     /** --------------------
-     * Diseño lógico: ajustes() -->
-     * Preferencias <--
-     * Descripción: Ajustes. Coordina cinco secciones, permisos y acciones del trabajador
+     * Diseño lógico: ninguna --> ajustes() --> SharedPreferences.
+     * Entrada: ninguna.
+     * Salida: SharedPreferences.
+     * Descripción: Devuelve getSharedPreferences("campo-"+session.worker.id+"-"+session.worker.parkId,MODE_PRIVATE) calculado a partir del estado y parámetros actuales.
      * -------------------- */
     private SharedPreferences ajustes() { return getSharedPreferences("campo-"+session.worker.id+"-"+session.worker.parkId,MODE_PRIVATE); }
 
     /** --------------------
-     * Diseño lógico: elegido() -->
-     * Text <--
-     * Descripción: Elegido. Coordina cinco secciones, permisos y acciones del trabajador
+     * Diseño lógico: ninguna --> elegido() --> String.
+     * Entrada: ninguna.
+     * Salida: String.
+     * Descripción: Devuelve ajustes().getString("sensor",null) calculado a partir del estado y parámetros actuales.
      * -------------------- */
     private String elegido() { return ajustes().getString("sensor",null); }
 
     /** --------------------
-     * Diseño lógico: seleccionar() -->
-     * Descripción: Seleccionar. Coordina cinco secciones, permisos y acciones del trabajador
+     * Diseño lógico: ninguna --> seleccionar() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Actualiza la selección visual de la navegación inferior.
      * -------------------- */
     private void seleccionar() {
         startActivityForResult(new Intent(this,QrScannerActivity.class).putExtra("sensor",elegido()),REQUEST_SENSOR);
     }
 
     /** --------------------
-     * Diseño lógico: req: Z, result: Z, data: Navegacion --> onActivityResult() -->
-     * Descripción: On Activity Result. Coordina cinco secciones, permisos y acciones del trabajador
+     * Diseño lógico: int req,int result,Intent data --> onActivityResult() --> Ninguna (sin retorno).
+     * Entrada: int req,int result,Intent data.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Recibe el resultado del lector QR o de la actividad abierta y continúa el flujo correspondiente.
      * -------------------- */
     @Override protected void onActivityResult(int req,int result,Intent data) {
         super.onActivityResult(req,result,data);
@@ -865,8 +935,10 @@ public final class      MainActivity extends FieldScreen {
     }
 
     /** --------------------
-     * Diseño lógico: gestionarLlavero() -->
-     * Descripción: Gestionar Llavero. Coordina cinco secciones, permisos y acciones del trabajador
+     * Diseño lógico: ninguna --> gestionarLlavero() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Presenta las opciones de vinculación o liberación según el llavero de la cuenta.
      * -------------------- */
     private void gestionarLlavero() {
         if (activo || operacionLlavero) { mensaje(getString(R.string.keyring_active_hint)); return; }
@@ -881,8 +953,10 @@ public final class      MainActivity extends FieldScreen {
 
 
     /** --------------------
-     * Diseño lógico: sensor: Text --> cambiarLlavero() -->
-     * Descripción: Cambiar Llavero. Coordina cinco secciones, permisos y acciones del trabajador
+     * Diseño lógico: String sensor --> cambiarLlavero() --> Ninguna (sin retorno).
+     * Entrada: String sensor.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Comprueba que no haya recorrido activo antes de permitir cambiar el dispositivo.
      * -------------------- */
     private void cambiarLlavero(String sensor) {
         actualizar();
@@ -916,8 +990,10 @@ public final class      MainActivity extends FieldScreen {
 
 
     /** --------------------
-     * Diseño lógico: sensor: Text --> guardarLlavero() -->
-     * Descripción: Guardar Llavero. Coordina cinco secciones, permisos y acciones del trabajador
+     * Diseño lógico: String sensor --> guardarLlavero() --> Ninguna (sin retorno).
+     * Entrada: String sensor.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Vincula el identificador validado con la cuenta y actualiza la pantalla tras la respuesta.
      * -------------------- */
     private void guardarLlavero(String sensor) {
         SharedPreferences.Editor editor = ajustes().edit().putString("sensor", sensor);
@@ -930,8 +1006,10 @@ public final class      MainActivity extends FieldScreen {
 
 
     /** --------------------
-     * Diseño lógico: actualizarRemoto() -->
-     * Descripción: Actualizar Remoto. Coordina cinco secciones, permisos y acciones del trabajador
+     * Diseño lógico: ninguna --> actualizarRemoto() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Consulta la sesión y el estado del llavero en el servidor antes de refrescar la cuenta local.
      * -------------------- */
     private void actualizarRemoto() {
         REMOTO.execute(() -> {
@@ -956,8 +1034,10 @@ public final class      MainActivity extends FieldScreen {
     /** Activa pidiendo el permiso aquí mismo; Android solo permite quitarlo desde sus ajustes. */
 
     /** --------------------
-     * Diseño lógico: abrirNotificaciones() -->
-     * Descripción: Abrir Notificaciones. Coordina cinco secciones, permisos y acciones del trabajador
+     * Diseño lógico: ninguna --> abrirNotificaciones() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Abre la pantalla que informa del permiso y ajustes de notificaciones.
      * -------------------- */
     private void abrirNotificaciones() {
         boolean enabled = NotificationManagerCompat.from(this).areNotificationsEnabled();
@@ -976,8 +1056,10 @@ public final class      MainActivity extends FieldScreen {
 
 
     /** --------------------
-     * Diseño lógico: cambiarUbicacion() -->
-     * Descripción: Cambiar Ubicacion. Coordina cinco secciones, permisos y acciones del trabajador
+     * Diseño lógico: ninguna --> cambiarUbicacion() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Abre la configuración de ubicación necesaria para capturar posiciones precisas.
      * -------------------- */
     private void cambiarUbicacion() {
         if (!permiso(Manifest.permission.ACCESS_FINE_LOCATION)
@@ -995,8 +1077,10 @@ public final class      MainActivity extends FieldScreen {
 
 
     /** --------------------
-     * Diseño lógico: abrirAjustesApp() -->
-     * Descripción: Abrir Ajustes App. Coordina cinco secciones, permisos y acciones del trabajador
+     * Diseño lógico: ninguna --> abrirAjustesApp() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Dirige a los ajustes de SENDA en Android para gestionar permisos.
      * -------------------- */
     private void abrirAjustesApp() {
         try {
@@ -1006,8 +1090,21 @@ public final class      MainActivity extends FieldScreen {
 
 
     /** --------------------
-     * Diseño lógico: mostrarAyuda() -->
-     * Descripción: Mostrar Ayuda. Coordina cinco secciones, permisos y acciones del trabajador
+     * Diseño lógico: ninguna --> abrirAsistente() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Abre la conversación ambiental autenticada del trabajador.
+     * -------------------- */
+    private void abrirAsistente() {
+        startActivity(new Intent(this, com.example.ozora.senda.ui.AsistenteActivity.class));
+    }
+
+
+    /** --------------------
+     * Diseño lógico: ninguna --> mostrarAyuda() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Presenta las instrucciones de uso de la sección actual.
      * -------------------- */
     private void mostrarAyuda() {
         new AlertDialog.Builder(this).setTitle(R.string.account_help)
@@ -1016,16 +1113,20 @@ public final class      MainActivity extends FieldScreen {
     }
 
     /** --------------------
-     * Diseño lógico: configurarBiometria() -->
-     * Descripción: Configurar Biometria. Coordina cinco secciones, permisos y acciones del trabajador
+     * Diseño lógico: ninguna --> configurarBiometria() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Abre la configuración de desbloqueo biométrico de la cuenta actual.
      * -------------------- */
     private void configurarBiometria() {
         startActivity(new Intent(this, com.example.ozora.senda.auth.BiometricSetupActivity.class));
     }
 
     /** --------------------
-     * Diseño lógico: configurar() -->
-     * Descripción: Configurar. Coordina cinco secciones, permisos y acciones del trabajador
+     * Diseño lógico: ninguna --> configurar() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Presenta y conserva los ajustes de campo del trabajador y su parque.
      * -------------------- */
     private void configurar() {
         List<String> opciones=new ArrayList<>();
@@ -1042,8 +1143,10 @@ public final class      MainActivity extends FieldScreen {
     }
 
     /** --------------------
-     * Diseño lógico: key: Text, titulo: Text, inicial: Z, max: Z --> ajustarNumero() -->
-     * Descripción: Ajustar Numero. Coordina cinco secciones, permisos y acciones del trabajador
+     * Diseño lógico: String key,String titulo,int inicial,int max --> ajustarNumero() --> Ninguna (sin retorno).
+     * Entrada: String key,String titulo,int inicial,int max.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Solicita un valor numérico para el ajuste y valida sus límites antes de guardarlo.
      * -------------------- */
     private void ajustarNumero(String key,String titulo,int inicial,int max) {
         EditText e=campo(titulo,InputType.TYPE_CLASS_NUMBER); e.setText(String.valueOf(ajustes().getInt(key,inicial)));
@@ -1056,8 +1159,10 @@ public final class      MainActivity extends FieldScreen {
     }
 
     /** --------------------
-     * Diseño lógico: preparar() -->
-     * Descripción: Preparar. Coordina cinco secciones, permisos y acciones del trabajador
+     * Diseño lógico: ninguna --> preparar() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Configura el control identificado antes de incorporar su interacción a la vista.
      * -------------------- */
     private void preparar() {
         List<String> permisos=new ArrayList<>(Arrays.asList(Manifest.permission.ACCESS_COARSE_LOCATION,Manifest.permission.ACCESS_FINE_LOCATION));
@@ -1077,8 +1182,10 @@ public final class      MainActivity extends FieldScreen {
     }
 
     /** --------------------
-     * Diseño lógico: centrarMapa() -->
-     * Descripción: Centrar Mapa. Coordina cinco secciones, permisos y acciones del trabajador
+     * Diseño lógico: ninguna --> centrarMapa() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Solicita al controlador cartográfico centrar la última posición vigente.
      * -------------------- */
     private void centrarMapa() {
         if (!permiso(Manifest.permission.ACCESS_FINE_LOCATION)) {
@@ -1090,8 +1197,10 @@ public final class      MainActivity extends FieldScreen {
 
 
     /** --------------------
-     * Diseño lógico: req: Z, permisos: [Dato], resultados: [Dato] --> onRequestPermissionsResult() -->
-     * Descripción: On Request Permissions Result. Coordina cinco secciones, permisos y acciones del trabajador
+     * Diseño lógico: int req,String[] permisos,int[] resultados --> onRequestPermissionsResult() --> Ninguna (sin retorno).
+     * Entrada: int req,String[] permisos,int[] resultados.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Revisa el resultado de permisos y continúa únicamente con los recursos autorizados.
      * -------------------- */
     @Override public void onRequestPermissionsResult(int req,String[] permisos,int[] resultados) {
         super.onRequestPermissionsResult(req,permisos,resultados);
@@ -1121,8 +1230,10 @@ public final class      MainActivity extends FieldScreen {
     }
 
     /** --------------------
-     * Diseño lógico: iniciar() -->
-     * Descripción: Iniciar. Coordina cinco secciones, permisos y acciones del trabajador
+     * Diseño lógico: ninguna --> iniciar() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Comprueba llavero y permisos antes de crear e iniciar el recorrido de captura.
      * -------------------- */
     private void iniciar() {
         if(System.currentTimeMillis()>=session.expiresAt) { salir(false); return; }
@@ -1153,8 +1264,10 @@ public final class      MainActivity extends FieldScreen {
     }
 
     /** --------------------
-     * Diseño lógico: confirmarFin() -->
-     * Descripción: Confirmar Fin. Coordina cinco secciones, permisos y acciones del trabajador
+     * Diseño lógico: ninguna --> confirmarFin() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Solicita confirmación para detener la captura y finalizar el recorrido activo.
      * -------------------- */
     private void confirmarFin() {
         new AlertDialog.Builder(this).setTitle("¿Finalizar recorrido?").setMessage("Se cerrará la captura y podrás consultar el resumen y el mapa.")
@@ -1168,8 +1281,10 @@ public final class      MainActivity extends FieldScreen {
     }
 
     /** --------------------
-     * Diseño lógico: finalizar() -->
-     * Descripción: Finalizar. Coordina cinco secciones, permisos y acciones del trabajador
+     * Diseño lógico: ninguna --> finalizar() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Cierra el recorrido activo y abre su resumen con los datos conservados.
      * -------------------- */
     private void finalizar() {
         if(activo) {
@@ -1178,10 +1293,16 @@ public final class      MainActivity extends FieldScreen {
     }
 
     /** --------------------
-     * Diseño lógico: revocar: B --> salir() -->
-     * Descripción: Salir. Coordina cinco secciones, permisos y acciones del trabajador
+     * Diseño lógico: boolean revocar --> salir() --> Ninguna (sin retorno).
+     * Entrada: boolean revocar.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Cierra la sesión remota y local y vuelve al acceso sin dejar credenciales reutilizables.
      * -------------------- */
     private void salir(boolean revocar) {
+        // Una sola salida: el reloj o la sesión remota podían volver a llamar a salir() y abrir el acceso dos veces.
+        if (cerrando) return;
+        cerrando = true;
+        reloj.removeCallbacksAndMessages(null);
         String anterior=session.token;
         finalizar();
         // La huella necesita su credencial cifrada vigente tras salir; no se prorroga su caducidad.

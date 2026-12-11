@@ -1,10 +1,10 @@
 /*
  * Nombre: PreparadorTemperaturasTest.java
- * Descripción: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Descripción: Verifica trama, ubicacion, esperaGpsYConservaLaPosicionDeLaMuestraSinDuplicarla, rechazaGpsAntiguoImprecisoInvalidoYOtroLlavero con fixtures de instrumentación Android.
  * Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
  * Fecha: 19/11/2026
  * Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
- * Aportación: Aplicación de campo: acceso, captura, recorridos y presentación Android.
+ * Aportación: Casos de regresión de PreparadorTemperaturas y comprobación de sus errores y límites.
  */
 package com.example.ozora.senda;
 
@@ -19,9 +19,10 @@ import static org.junit.Assert.*;
 public class PreparadorTemperaturasTest {
 
     /** --------------------
-     * Diseño lógico: valor: Z --> trama() -->
-     * IBeaconParserResultado <--
-     * Descripción: Trama. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: int valor --> trama() --> IBeaconParser.Resultado.
+     * Entrada: int valor.
+     * Salida: IBeaconParser.Resultado.
+     * Descripción: Construye una trama iBeacon de prueba con el tipo, contador y valor solicitados.
      * -------------------- */
     private IBeaconParser.Resultado trama(int valor) {
         byte[] b=new byte[23]; b[0]=2; b[1]=0x15;
@@ -32,9 +33,10 @@ public class PreparadorTemperaturasTest {
     }
 
     /** --------------------
-     * Diseño lógico: ubicacion() -->
-     * Posicion <--
-     * Descripción: Ubicacion. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> ubicacion() --> Location.
+     * Entrada: ninguna.
+     * Salida: Location.
+     * Descripción: Comprueba el escenario «ubicacion» mediante las aserciones y fixtures de esta prueba.
      * -------------------- */
     private Location ubicacion() {
         Location p=new Location("test"); p.setLatitude(39.123456789); p.setLongitude(-0.376312345);
@@ -42,8 +44,10 @@ public class PreparadorTemperaturasTest {
     }
 
     /** --------------------
-     * Diseño lógico: esperaGpsYConservaLaPosicionDeLaMuestraSinDuplicarla() -->
-     * Descripción: Espera Gps YConserva La Posicion De La Muestra Sin Duplicarla. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> esperaGpsYConservaLaPosicionDeLaMuestraSinDuplicarla() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Comprueba el escenario «espera gps yconserva la posicion de la muestra sin duplicarla» mediante las aserciones y fixtures de esta prueba.
      * -------------------- */
     @Test public void esperaGpsYConservaLaPosicionDeLaMuestraSinDuplicarla() {
         PreparadorTemperaturas preparador=new PreparadorTemperaturas();
@@ -58,8 +62,10 @@ public class PreparadorTemperaturasTest {
     }
 
     /** --------------------
-     * Diseño lógico: rechazaGpsAntiguoImprecisoInvalidoYOtroLlavero() -->
-     * Descripción: Rechaza Gps Antiguo Impreciso Invalido YOtro Llavero. Aplicación de campo: acceso, captura, recorridos y presentación Android
+     * Diseño lógico: ninguna --> rechazaGpsAntiguoImprecisoInvalidoYOtroLlavero() --> Ninguna (sin retorno).
+     * Entrada: ninguna.
+     * Salida: Ninguna (sin retorno).
+     * Descripción: Comprueba el escenario «rechaza gps antiguo impreciso invalido yotro llavero» mediante las aserciones y fixtures de esta prueba.
      * -------------------- */
     @Test public void rechazaGpsAntiguoImprecisoInvalidoYOtroLlavero() {
         PreparadorTemperaturas preparador=new PreparadorTemperaturas();
