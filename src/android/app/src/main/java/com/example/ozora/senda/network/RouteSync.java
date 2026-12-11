@@ -52,6 +52,8 @@ final class RouteSync {
                         puntos.put(new JSONObject().put("latitud",c.getDouble(0)).put("longitud",c.getDouble(1)).put("fecha",c.getLong(2)).put("segmento",c.getLong(3)));
                     }
                 }
+                // Sin ninguna posición GPS no hay recorrido que mostrar en el panel: se queda solo en el móvil.
+                if(puntos.length()==0) continue;
                 JSONObject respuesta=logica.guardarRecorrido(sesion.token,new JSONObject().put("clave_cliente",origen+":"+id).put("inicio",inicio).put("fin",fin).put("sensor",sensor==null?JSONObject.NULL:sensor).put("puntos",puntos));
                 if(!respuesta.optBoolean("guardada")) throw new java.io.IOException("El servidor no ha confirmado el recorrido.");
                 db.execSQL("INSERT OR IGNORE INTO ruta_exportada(ruta) VALUES (?)",new Object[]{id});enviadas++;

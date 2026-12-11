@@ -79,7 +79,10 @@ const LlaverosParque = {
         const sensores = LlaverosParque.sensores;
         const asignados = sensores.filter(sensor => sensor.id_usuario !== null).length;
         const disponibles = sensores.filter(sensor => sensor.activo && sensor.id_usuario === null).length;
-        metricaParque('asignacion', asignados + ' / ' + sensores.length, disponibles + ' disponibles');
+        // Los desactivados (fuera de servicio) también cuentan en el total del parque: se indican para que cuadre.
+        const desactivados = sensores.filter(sensor => !sensor.activo).length;
+        metricaParque('asignacion', asignados + ' / ' + sensores.length,
+            disponibles + ' disponibles' + (desactivados ? ' · ' + desactivados + (desactivados === 1 ? ' desactivado' : ' desactivados') : ''));
         metricaParque('inventario', sensores.length, 'Inventario del parque');
         metricaParque('asignados', asignados, 'A trabajadores');
         metricaParque('disponibles', disponibles, 'Sin trabajador');
