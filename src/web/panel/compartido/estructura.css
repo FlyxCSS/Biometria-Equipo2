@@ -23,6 +23,9 @@
 .parque-cuenta strong {font-size:14px;display:block;overflow-wrap:anywhere;}
 .parque-cuenta small {display:block;font-size:12px;margin-top:8px;line-height:1.4;}
 .parque-sidebar .cerrar-sesion {background:#9cb99a;color:#10271d;border-radius:30px;width:100%;font-weight:750;min-height:46px;}
+/* Cambiar contraseña: discreto sobre el fondo oscuro del menú, encima de «Cerrar sesión». */
+.parque-sidebar .cambiar-contrasena, .panel-abierto .parque-sidebar button.cambiar-contrasena {background:transparent;color:#dfe9dc;border:1px solid #6f8d77;border-radius:30px;width:100%;font-weight:650;min-height:40px;margin-bottom:-6px;}
+.parque-sidebar .cambiar-contrasena:hover, .panel-abierto .parque-sidebar button.cambiar-contrasena:hover {background:#ffffff14;border-color:#9cb99a;color:#fff;}
 .panel-abierto .parque-layout > main {min-width:0;background:#faf9f5;border-radius:28px;min-height:calc(100dvh - 64px);margin:0;padding:32px;max-width:none;}
 .parque-titulo {margin:0 0 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;}
 .parque-titulo h1 {font-size:clamp(25px,2.4vw,36px);line-height:1.2;margin:0;}

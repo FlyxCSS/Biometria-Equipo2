@@ -18,7 +18,7 @@
  * -------------------- */
 async function entrarEnPanel(usuario) {
     if (usuario.debe_cambiar_contrasena) { location.replace(url('/acceso/cambiar-contrasena-inicial')); return; }
-    if (PANELES[usuario.rol]) { location.replace(url(PANELES[usuario.rol])); return; }
+    if (PANELES[usuario.rol]) { location.replace(destinoTrasAcceso(usuario.rol)); return; }
     // Trabajador: su herramienta es la app. Se cierra la sesión web para no dejarla abierta.
     try { await logica.cerrarSesion(Sesion.token()); } catch { /* La sesión caduca sola. */ }
     Sesion.borrar();
@@ -113,7 +113,7 @@ if (elemento('form-login')) {
     } else {
         elemento('form-login').addEventListener('submit', iniciarSesion);
         elemento('form-login').addEventListener('invalid',()=>mensaje('Completa el correo y la contraseña con un formato válido.',true,'aviso-form-login'),true);
-        // Con una sesión válida abierta en esta pestaña, se entra directamente en el panel.
+        // Con una sesión válida abierta en este navegador, se entra directamente en el panel.
         if (Sesion.token()) {
             logica.consultarSesion(Sesion.token()).then(d => { Sesion.guardar(Sesion.token(), d.usuario); return entrarEnPanel(d.usuario); })
                 .catch(() => Sesion.borrar());

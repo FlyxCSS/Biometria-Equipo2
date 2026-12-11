@@ -22,6 +22,7 @@ $iconosSidebar = ['inicio' => '<path d="m3 10 9-7 9 7v11h-7v-7h-4v7H3z"/>', 'org
   </nav>
   <div class="sidebar-pie">
     <div class="parque-cuenta"><img src="/assets/usuario.svg" alt="" width="32" height="40"><div><strong id="nombre-cuenta">Mi cuenta</strong><small><?= htmlspecialchars($rolSidebar,ENT_QUOTES,'UTF-8') ?></small></div></div>
+    <button id="cambiar-contrasena" class="cambiar-contrasena" type="button">Cambiar contraseña</button>
     <button id="salir" class="cerrar-sesion" type="button">Cerrar sesión</button>
   </div>
 </aside>

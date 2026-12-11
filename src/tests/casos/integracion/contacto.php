@@ -23,3 +23,15 @@ $extra['rol'] = 'proveedor';
 pedir('POST', '/solicitudes', $extra, '', 422);
 pedir('GET', '/solicitudes', null, '', 405);
 comprobar((int)sql('SELECT COUNT(*) FROM SOLICITUDES_CONTACTO WHERE correo = ?', [$solicitud['correo']])->fetchColumn() === 1, 'Los rechazos no añaden solicitudes.');
+// Antispam: la web envía el campo trampa vacío y los segundos en la página. Una persona se guarda;
+// un robot (campo trampa relleno o envío en menos de 3 s) recibe la misma respuesta, pero no se guarda.
+$persona = $solicitud + ['sitio_web' => '', 'segundos' => 25];
+$persona['correo'] = "persona-$sufijo@example.org";
+pedir('POST', '/solicitudes', $persona, '', 201);
+comprobar((int)sql('SELECT COUNT(*) FROM SOLICITUDES_CONTACTO WHERE correo = ?', [$persona['correo']])->fetchColumn() === 1, 'La solicitud de una persona se guarda.');
+foreach ([['sitio_web' => 'https://spam.example', 'segundos' => 25], ['sitio_web' => '', 'segundos' => 1]] as $robot) {
+    $spam = array_merge($solicitud, $robot, ['correo' => "robot-$sufijo@example.org"]);
+    $respuesta = pedir('POST', '/solicitudes', $spam, '', 201);
+    comprobar(($respuesta['data']['mensaje'] ?? '') === ($contacto['data']['mensaje'] ?? '-'), 'El robot recibe la respuesta normal.');
+}
+comprobar((int)sql('SELECT COUNT(*) FROM SOLICITUDES_CONTACTO WHERE correo = ?', ["robot-$sufijo@example.org"])->fetchColumn() === 0, 'El spam no se guarda.');

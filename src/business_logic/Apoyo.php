@@ -216,8 +216,8 @@ function validarMedicion(array $datos): array
             || abs($datos['valor'] * 100 - round($datos['valor'] * 100)) > 0.000001) {
             $errores['valor'] = 'Temperatura entre -40 y 50 C, con hasta dos decimales.';
         }
-    } elseif (!is_int($datos['valor']) || $datos['valor'] < 0 || $datos['valor'] > 65535) {
-        $errores['valor'] = 'Debe ser un entero entre 0 y 65535.';
+    } elseif (!is_int($datos['valor']) || $datos['valor'] < 0 || $datos['valor'] > 500) {
+        $errores['valor'] = 'Ozono entre 0 y 500 ppb (entero); un valor mayor es un error del sensor.';
     }
     foreach (['latitud' => 90, 'longitud' => 180] as $campo => $limite) {
         if ((!is_int($datos[$campo]) && !is_float($datos[$campo]))

@@ -119,11 +119,15 @@ function plantillaCorreoHtml(string $asunto, string $texto, string $urlApp): str
     // El asunto identifica el tipo; una respuesta de soporte no es una recuperación.
     $soporte = $asunto === 'SENDA: respuesta a tu consulta';
     $bienvenida = !$soporte && str_contains($texto, "Contraseña inicial:");
-    $titulo = $bienvenida ? "Bienvenido a SENDA" : "Establece tu contraseña";
-    $textoBoton = $bienvenida ? "Iniciar sesión" : "Establecer contraseña";
-    $resumen = $bienvenida ? "Tu cuenta de SENDA está lista. Dentro tienes tu contraseña inicial." : "Tu enlace para entrar en SENDA. Caduca en 30 minutos.";
+    // Alta de cuenta nueva (enlace de 72 horas) o recuperación (30 minutos).
+    $alta = !$bienvenida && str_contains($texto, 'Caduca en 72 horas');
+    $plazo = $alta ? '72 horas' : '30 minutos';
+    $titulo = $bienvenida ? "Bienvenido a SENDA" : ($alta ? "Crea tu contraseña" : "Establece tu contraseña");
+    $textoBoton = $bienvenida ? "Iniciar sesión" : ($alta ? "Crear contraseña" : "Establecer contraseña");
+    $resumen = $bienvenida ? "Tu cuenta de SENDA está lista. Dentro tienes tu contraseña inicial."
+        : ($alta ? "Ya tienes una cuenta en SENDA. Crea tu contraseña; el enlace caduca en 72 horas." : "Tu enlace para entrar en SENDA. Caduca en 30 minutos.");
     $aviso = $bienvenida ? "<strong>Por seguridad:</strong> esta contraseña es temporal. Al entrar por primera vez tendrás que cambiarla por una propia y segura. OZORA nunca te pedirá tu contraseña por correo."
-        : "<strong>Por seguridad:</strong> el enlace caduca en 30 minutos y solo puede usarse una vez. OZORA nunca te pedirá tu contraseña por correo.";
+        : "<strong>Por seguridad:</strong> el enlace caduca en $plazo y solo puede usarse una vez. OZORA nunca te pedirá tu contraseña por correo.";
     if ($soporte) {
         $titulo = 'Respuesta a tu consulta';
         $textoBoton = 'Ver soporte';

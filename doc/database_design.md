@@ -127,7 +127,7 @@ fecha_hora DATETIME(3) NOT NULL,
     FOREIGN KEY (id_usuario) REFERENCES USUARIOS(id_usuario),
     FOREIGN KEY (id_parque) REFERENCES PARQUES(id_parque),
     CONSTRAINT medicion_tipo_unidad CHECK ((tipo = 'O3' AND unidad = 'ppb') OR (tipo = 'TEMPERATURA' AND unidad = 'C')),
-    CONSTRAINT medicion_valor CHECK ((tipo = 'O3' AND valor BETWEEN 0 AND 65535 AND valor = FLOOR(valor))
+    CONSTRAINT medicion_valor CHECK ((tipo = 'O3' AND valor BETWEEN 0 AND 500 AND valor = FLOOR(valor))
         OR (tipo = 'TEMPERATURA' AND valor BETWEEN -40 AND 50 AND ABS(valor * 100 - ROUND(valor * 100)) < 0.000001)),
     CONSTRAINT medicion_posicion CHECK (latitud IS NOT NULL AND longitud IS NOT NULL),
     CHECK (latitud BETWEEN -90 AND 90),
@@ -276,6 +276,7 @@ Esta carpeta no declara clases propias. Sus tablas, configuración y restriccion
 - [`src/database/migrations/010_organizaciones_sin_estado.sql`](../src/database/migrations/010_organizaciones_sin_estado.sql).
 - [`src/database/migrations/011_reconciliar_cupos.sql`](../src/database/migrations/011_reconciliar_cupos.sql).
 - [`src/database/migrations/012_normalizar_correlativos.sql`](../src/database/migrations/012_normalizar_correlativos.sql).
+- [`src/database/migrations/013_ozono_rango_real.sql`](../src/database/migrations/013_ozono_rango_real.sql).
 
 ## Aclaraciones del Diseño
 

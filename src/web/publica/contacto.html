@@ -16,10 +16,10 @@ Aportación: Formulario de solicitud en su propia página; ?pack=10|25|50 deja e
   <link rel="icon" href="/assets/favicon-ozora.ico?v=20261211" sizes="any">
   <link rel="icon" href="/assets/favicon-ozora.svg?v=20261211" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon-ozora.png?v=20261211">
-  <link rel="stylesheet" href="/publica/publica.css?v=20261211">
+  <link rel="stylesheet" href="/publica/publica.css?v=20261211-2">
   <script src="/publica/efectos.js?v=20261211" defer></script>
   <script src="/js/LogicaFake.js?v=20261210-4" defer></script>
-  <script src="/publica/contacto.js?v=20261211" defer></script>
+  <script src="/publica/contacto.js?v=20261211-2" defer></script>
 </head>
 <body class="pagina-contacto">
   <a class="salto" href="#contenido">Saltar al contenido</a>
@@ -58,6 +58,8 @@ Aportación: Formulario de solicitud en su propia página; ?pack=10|25|50 deja e
         <label for="organizacion-contacto">Institución / Organismo</label><input id="organizacion-contacto" name="organizacion" maxlength="100" autocomplete="organization" placeholder="Nombre de su institución" required>
         <label for="correo-contacto">Correo institucional</label><input id="correo-contacto" name="correo" type="email" maxlength="100" autocomplete="email" placeholder="Ej: ejemplo@correo.com" required>
         <label for="necesidades-contacto">Mensaje</label><textarea id="necesidades-contacto" name="mensaje" rows="5" minlength="10" maxlength="4000" placeholder="Escribe aquí tu mensaje…" required></textarea>
+        <!-- Campo trampa antispam: oculto para las personas; los robots que lo rellenan no envían nada. -->
+        <div class="campo-trampa" aria-hidden="true"><label for="web-contacto">Página web</label><input id="web-contacto" name="sitio_web" tabindex="-1" autocomplete="off"></div>
         <button class="boton" type="submit">Solicitar DEMO</button>
         <p id="resultado-contacto" role="status" aria-live="polite"></p>
       </form>

@@ -12,7 +12,7 @@ $lectura = ['nombre_micro' => 'S-001', 'tipo' => 'O3', 'valor' => 42, 'unidad' =
     'fecha_hora' => '2026-01-02T12:00:00.123Z', 'latitud' => 39.4, 'longitud' => -0.3, 'simulada' => true];
 comprobar(validarMedicion($lectura)['fecha_sql'] === '2026-01-02 12:00:00.123', 'Se conservan milisegundos.');
 comprobar(fechaJson('2026-01-02 12:00:00.123') === $lectura['fecha_hora'], 'Conversión UTC simétrica.');
-foreach ([['valor', -1], ['valor', 65536], ['valor', 42.5], ['valor', '42'], ['valor', true],
+foreach ([['valor', -1], ['valor', 501], ['valor', 65535], ['valor', 42.5], ['valor', '42'], ['valor', true],
     ['latitud', 91], ['latitud', null], ['latitud', INF], ['longitud', -181], ['longitud', '0'],
     ['simulada', 1], ['tipo', 'CO2'], ['unidad', 'ppm'], ['nombre_micro', 's-001'],
     ['fecha_hora', '2026-02-30T00:00:00.000Z'], ['fecha_hora', '2026-01-02T12:00:00Z'],
@@ -27,7 +27,7 @@ esperarRechazo($invalida);
 $invalida = $lectura;
 $invalida['id_parque'] = 999;
 esperarRechazo($invalida);
-foreach ([0, 65535] as $valor) {
+foreach ([0, 500] as $valor) {
     $limite = $lectura;
     $limite['valor'] = $valor;
     $limite['latitud'] = -90;

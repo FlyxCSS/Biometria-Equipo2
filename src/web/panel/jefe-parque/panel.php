@@ -46,7 +46,7 @@ $metricasParque = [
   <?php endif; ?>
   <script src="/js/LogicaFake.js?v=20261210-6" defer></script>
   <script src="/panel/compartido/comun.js?v=20261210-6" defer></script>
-  <script src="/panel/compartido/navegacion/sesion.js?v=20261210-6" defer></script>
+  <script src="/panel/compartido/navegacion/sesion.js?v=20261211-4" defer></script>
   <script src="/panel/compartido/mediciones/mediciones.js?v=20261210-6" defer></script>
   <script src="/panel/compartido/soporte/soporte.js?v=20261211-3" defer></script>
   <script src="/panel/compartido/asistente/asistente.js?v=20261210-6" defer></script>
@@ -54,7 +54,7 @@ $metricasParque = [
   <script src="/panel/jefe-parque/trabajadores/trabajadores.js?v=20261210-6" defer></script>
   <script src="/panel/jefe-parque/llaveros/llaveros.js?v=20261210-6" defer></script>
   <script src="/panel/jefe-parque/inicio.js?v=20261210-6" defer></script>
-  <link rel="stylesheet" href="/panel/compartido/estructura.css?v=20261211">
+  <link rel="stylesheet" href="/panel/compartido/estructura.css?v=20261211-4">
 <script src="/panel/compartido/estadisticas.js?v=20261210-6" defer></script><script src="/panel/compartido/exportaciones.js?v=20261210-6" defer></script><script src="/panel/jefe-parque/rutas/rutas.js?v=20261210-6" defer></script>
 </head>
 <body class="panel-abierto parque" data-vista="<?= $vistaParque ?>">

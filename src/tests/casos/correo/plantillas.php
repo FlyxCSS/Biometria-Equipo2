@@ -12,6 +12,8 @@ $base = 'https://example.org/senda';
 $enlace = $base . '/acceso#token=' . str_repeat('a', 64);
 $html = plantillaCorreoHtml('SENDA: establece tu contraseña', "Recuperación\n\n$enlace", $base);
 comprobar(str_contains($html, 'href="' . $enlace . '"') && str_contains($html, '30 minutos'), 'Recuperación sin enlace o caducidad');
+$html = plantillaCorreoHtml('SENDA: crea tu contraseña', "Cuenta nueva. Caduca en 72 horas y solo puede usarse una vez.\n\n$enlace", $base);
+comprobar(str_contains($html, 'Crea tu contraseña') && str_contains($html, '72 horas') && !str_contains($html, '30 minutos'), 'Alta sin plazo de 72 horas');
 $html = plantillaCorreoHtml('Bienvenida', "Correo: prueba@example.org\nContraseña inicial: Clave<temporal>9!\n\n$base/acceso", $base);
 comprobar(str_contains($html, 'Bienvenido a SENDA') && str_contains($html, 'Clave&lt;temporal&gt;9!'), 'Bienvenida o escape incorrectos');
 foreach (['', "\n\n$base/acceso"] as $acceso) {

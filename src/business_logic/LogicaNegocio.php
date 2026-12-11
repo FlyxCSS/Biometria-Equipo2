@@ -523,17 +523,14 @@ final class LogicaNegocio
             // Hash ficticio válido para realizar también el trabajo de verificación si no existe cuenta.
             $hash = $usuario['password_hash'] ?? '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.';
             $valida = password_verify($datos['contrasena'], $hash);
-            // Mensajes concretos para quien inicia sesión (el límite de intentos frena la enumeración de cuentas).
-            if (!$usuario) {
-                throw new ErrorDominio('CUENTA_NO_EXISTE', 'No existe ninguna cuenta con ese correo. Revisa que esté bien escrito.',
-                    ['correo' => 'No hay ninguna cuenta con este correo.']);
+            // Mismo mensaje si el correo no existe o la contraseña falla: no se revela qué cuentas hay
+            // (igual que la recuperación). El estado de la cuenta solo se dice a quien conoce la contraseña.
+            if (!$usuario || !$usuario['password_hash'] || !$valida) {
+                throw new ErrorDominio('CREDENCIALES_INVALIDAS', 'Correo o contraseña incorrectos. Revísalos o recupera tu contraseña.',
+                    ['contrasena' => 'Correo o contraseña incorrectos.']);
             }
             if (!(bool)$usuario['activo'] || ($usuario['id_organizacion'] !== null && $usuario['organizacion_existente'] === null)) {
                 throw new ErrorDominio('CUENTA_DESACTIVADA', 'Esta cuenta está desactivada. Contacta con el responsable de tu parque.');
-            }
-            if (!$usuario['password_hash'] || !$valida) {
-                throw new ErrorDominio('CONTRASENA_INCORRECTA', 'La contraseña no es correcta. Inténtalo de nuevo o recupérala.',
-                    ['contrasena' => 'Contraseña incorrecta.']);
             }
             $token = bin2hex(random_bytes(32));
             $horas = max(1, min(168, (int)($this->config['session_hours'] ?? 24)));
@@ -1151,13 +1148,17 @@ final class LogicaNegocio
     private function prepararEnlace(array $usuario, string $finalidad): void
     {
         $token = bin2hex(random_bytes(32));
+        // Cuenta nueva: 72 horas (la persona puede tardar en leer el correo). Recuperación: 30 minutos.
+        $alta = $finalidad === 'alta';
         $this->consulta('INSERT INTO TOKENS_ACCESO (token_hash, id_usuario, finalidad, expira_en)
-            VALUES (?, ?, ?, UTC_TIMESTAMP(3) + INTERVAL 30 MINUTE)',
+            VALUES (?, ?, ?, UTC_TIMESTAMP(3) + INTERVAL ' . ($alta ? '72 HOUR' : '30 MINUTE') . ')',
             [hash('sha256', $token), $usuario['id_usuario'], $finalidad]);
         // El fragmento no viaja al servidor al abrir la web; JS lo consume y lo borra de la barra.
         $enlace = rtrim($this->config['app_url'], '/') . '/acceso#token=' . $token;
-        $this->consulta('INSERT INTO CORREOS_PENDIENTES (destinatario, asunto, cuerpo) VALUES (?, ?, ?)',
-            [$usuario['email'], 'SENDA: establece tu contraseña',
+        $this->consulta('INSERT INTO CORREOS_PENDIENTES (destinatario, asunto, cuerpo) VALUES (?, ?, ?)', $alta
+            ? [$usuario['email'], 'SENDA: crea tu contraseña',
+                "Ya tienes una cuenta en SENDA. Abre este enlace para crear tu contraseña. Caduca en 72 horas y solo puede usarse una vez.\n\n$enlace\n\nSi el enlace ha caducado, pide uno nuevo en la página de acceso con «¿Has olvidado tu contraseña?»."]
+            : [$usuario['email'], 'SENDA: establece tu contraseña',
                 "Abre este enlace para establecer tu contraseña. Caduca en 30 minutos y solo puede usarse una vez.\n\n$enlace\n\nSi no lo has solicitado, ignora este correo."]);
     }
 
@@ -1265,6 +1266,14 @@ final class LogicaNegocio
      * -------------------- */
     public function registrarSolicitud(array $datos): array
     {
+        $recibida = ['mensaje' => 'Hemos recibido tu solicitud de información sobre SENDA. El equipo técnico te responderá por correo.'];
+        // Antispam: un robot rellena el campo trampa oculto o envía en menos de 3 s desde que abre la página.
+        // Se le responde igual que a una persona (así no aprende a esquivarlo), pero no se guarda nada.
+        if ((isset($datos['sitio_web']) && (!is_string($datos['sitio_web']) || trim($datos['sitio_web']) !== ''))
+            || (isset($datos['segundos']) && (!is_int($datos['segundos']) || $datos['segundos'] < 3))) {
+            return $recibida;
+        }
+        unset($datos['sitio_web'], $datos['segundos']); // Campos antispam opcionales: no forman parte de la solicitud.
         exigirCampos($datos, ['nombre', 'correo', 'organizacion', 'mensaje']);
         $correo = validarCorreo($datos['correo']);
         foreach (['nombre' => 100, 'organizacion' => 100, 'mensaje' => 4000] as $campo => $maximo) {

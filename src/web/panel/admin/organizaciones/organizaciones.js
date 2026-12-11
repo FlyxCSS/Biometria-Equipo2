@@ -22,7 +22,6 @@ const OrganizacionesAdmin = {
                 nombre: datos.get('nombre'), email_contacto: datos.get('email_contacto'),
                 llaveros_contratados: Number(datos.get('llaveros_contratados')),
                 nombre_responsable: datos.get('nombre_responsable'), correo_responsable: datos.get('correo_responsable'),
-                contrasena_inicial: datos.get('contrasena_inicial'),
             }))));
     },
     /** --------------------

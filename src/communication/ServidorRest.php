@@ -148,7 +148,10 @@ function atenderApi(): never
             $estado = 201;
         } elseif ($ruta === '/api/v1/sesiones' || $ruta === '/api/v1/recuperaciones') {
             $correo = validarCorreo($datos['correo'] ?? null);
-            $logica->limitar($ruta, $_SERVER['REMOTE_ADDR'] ?? 'desconocida', $correo);
+            $ip = $_SERVER['REMOTE_ADDR'] ?? 'desconocida';
+            // Inicio de sesión: el límite de 10 intentos es por cuenta Y equipo (IP), para que nadie pueda
+            // bloquear la cuenta de otra persona tecleando mal su contraseña desde su propio ordenador.
+            $logica->limitar($ruta, $ip, $ruta === '/api/v1/sesiones' ? $correo . '|' . $ip : $correo);
             if ($ruta === '/api/v1/sesiones') {
                 $resultado = $logica->iniciarSesion($datos);
             } else {

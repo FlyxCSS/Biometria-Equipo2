@@ -125,6 +125,8 @@ h2 { font-size: clamp(2rem, 3.3vw, 2.9rem); line-height: 1.1; letter-spacing: -.
 .dato svg { width: 18px; height: 18px; fill: none; stroke: white; stroke-width: 1.6; stroke-linejoin: round; }
 .formulario { display: grid; gap: 8px; padding: 24px; border-radius: 14px; border: 1px solid #ffffff40; background: #ffffff26; backdrop-filter: blur(6px); }
 .formulario label { font-size: .82rem; color: white; margin-top: 4px; }
+/* Campo trampa antispam: fuera de la pantalla (no display:none, que algunos robots detectan). */
+.campo-trampa { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 .formulario input, .formulario textarea { width: 100%; min-width: 0; padding: 13px 15px; border: 0; border-radius: 10px; background: white; color: var(--texto); font-size: .9rem; }
 .formulario input::placeholder, .formulario textarea::placeholder { color: #8aa3a0; }
 .formulario textarea { resize: vertical; min-height: 96px; }

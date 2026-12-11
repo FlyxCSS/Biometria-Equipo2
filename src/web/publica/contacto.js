@@ -82,8 +82,10 @@ async function solicitarInformacion(evento) {
     resultadoContacto.textContent = '';
     resultadoContacto.classList.remove('error');
     try {
-        const { nombre, organizacion, correo, mensaje: texto } = Object.fromEntries(new FormData(formularioContacto));
-        const contenido = await logica.registrarSolicitud({ nombre, organizacion, correo, mensaje: texto });
+        const { nombre, organizacion, correo, mensaje: texto, sitio_web } = Object.fromEntries(new FormData(formularioContacto));
+        // Antispam: campo trampa y segundos que lleva abierta la página (una persona tarda más de 3 s en rellenarlo).
+        const contenido = await logica.registrarSolicitud({ nombre, organizacion, correo, mensaje: texto,
+            sitio_web: sitio_web || '', segundos: Math.round(performance.now() / 1000) });
         resultadoContacto.textContent = contenido.mensaje;
         formularioContacto.reset();
         elegirPack('');
