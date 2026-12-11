@@ -62,6 +62,14 @@ const context=canvas.getContext('2d');
  * información, 180 µg/m³) y rojo desde 120 (umbral de alerta, 240 µg/m³).
  * -------------------- */
 const ESCALA_OZONO=[[0,[76,175,96]],[40,[107,180,110]],[60,[226,181,74]],[90,[230,120,45]],[120,[210,50,45]]];
+function colorOzono(ppb){
+ if(ppb<=ESCALA_OZONO[0][0])return ESCALA_OZONO[0][1].join(',');
+ for(let i=1;i<ESCALA_OZONO.length;i++){
+  const [hasta,c2]=ESCALA_OZONO[i],[desde,c1]=ESCALA_OZONO[i-1];
+  if(ppb<=hasta){const t=(ppb-desde)/(hasta-desde);return c1.map((v,k)=>Math.round(v+(c2[k]-v)*t)).join(',');}
+ }
+ return ESCALA_OZONO[ESCALA_OZONO.length-1][1].join(',');
+}
 /** --------------------
  * Diseño lógico: ninguna; utiliza el filtro y puntos actuales --> drawHeat() --> Ninguna; actualiza el lienzo superpuesto.
  * Entrada: ninguna; utiliza el filtro y puntos actuales.
