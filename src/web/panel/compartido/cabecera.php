@@ -14,14 +14,14 @@
 <link rel="stylesheet" href="/panel/compartido/estilos.css?v=20261211-3">
 <link rel="stylesheet" href="/panel/compartido/panel.css?v=20261210-5">
 <link rel="stylesheet" href="/panel/compartido/mediciones/mapa.css?v=20261210-5">
-<link rel="stylesheet" href="/panel/compartido/estructura.css?v=20261211-5">
+<link rel="stylesheet" href="/panel/compartido/estructura.css?v=20261212-2">
 <?php if($cargarMapas ?? false): ?>
 <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
 <script src="/vendor/leaflet/leaflet.js" defer></script>
-<script src="/panel/compartido/mediciones/mediciones.js?v=20261210-5" defer></script>
+<script src="/panel/compartido/mediciones/mediciones.js?v=20261212-1" defer></script>
 <script src="/panel/compartido/estadisticas.js?v=20261210-5" defer></script>
 <?php endif; ?>
-<script src="/js/LogicaFake.js?v=20261210-5" defer></script>
+<script src="/js/LogicaFake.js?v=20261212-1" defer></script>
 <script src="/panel/compartido/comun.js?v=20261210-5" defer></script>
 <script src="/panel/compartido/navegacion/sesion.js?v=20261211-4" defer></script>
 <script src="/panel/compartido/soporte/soporte.js?v=20261211-3" defer></script>

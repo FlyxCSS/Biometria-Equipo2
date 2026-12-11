@@ -110,9 +110,15 @@ function atenderApi(): never
             '/api/v1/solicitudes' => ['POST'],
             '/api/v1/publico/ozono' => ['GET'],
             '/api/v1/asistente' => ['POST'],
+            '/api/v1/organizacion/suscripcion' => ['GET'],
+            '/api/v1/organizacion/suscripcion/pagos' => ['POST'],
+            '/api/v1/admin/suscripciones' => ['GET'],
         ];
         $rutaDetalle=null;
         if(preg_match('~^/api/v1/parque/rutas/([1-9][0-9]{0,17})$~D',$ruta,$mRuta)) { $rutaDetalle=(int)$mRuta[1];$rutas[$ruta]=['GET']; }
+        // Factura o recibo en PDF: /api/v1/facturas/{id}/factura.pdf o /recibo.pdf.
+        $documento=null;
+        if(preg_match('~^/api/v1/facturas/([1-9][0-9]{0,8})/(factura|recibo)\.pdf$~D',$ruta,$mDoc)) { $documento=[(int)$mDoc[1],$mDoc[2]];$rutas[$ruta]=['GET']; }
         $parque = null;
         if (preg_match('~^/api/v1/parques/([1-9][0-9]{0,8})/mediciones/ultima$~D', $ruta, $coincidencias)) {
             $parque = (int)$coincidencias[1];
@@ -194,6 +200,26 @@ function atenderApi(): never
                 try { entregarCorreos($db,$config); } catch(Throwable $e) { error_log('SENDA: enlace de cuenta pendiente de entrega.'); }
             } elseif ($ruta === '/api/v1/organizacion/jefes-parque/eliminar') {
                 $resultado=$logica->eliminarJefeParqueOrganizacion($usuario, $datos);
+            } elseif ($documento !== null) {
+                // El PDF se genera en memoria y se entrega como descarga; nunca se guarda en disco.
+                $doc = $logica->documentoSuscripcion($usuario, $documento[0], $documento[1]);
+                http_response_code(200);
+                header('Content-Type: application/pdf');
+                header('Content-Disposition: attachment; filename="' . $doc['nombre'] . '"');
+                header('Cache-Control: no-store');
+                header('Content-Length: ' . strlen($doc['pdf']));
+                echo $doc['pdf'];
+                exit;
+            } elseif ($ruta === '/api/v1/organizacion/suscripcion') {
+                $resultado = $logica->suscripcionOrganizacion($usuario);
+            } elseif ($ruta === '/api/v1/organizacion/suscripcion/pagos') {
+                $logica->limitar($ruta, $_SERVER['REMOTE_ADDR'] ?? 'desconocida', (string)$usuario['id_usuario']);
+                $resultado = $logica->pagarSuscripcion($usuario, $datos);
+                $estado = 201;
+                try { entregarCorreos($db, $config); }
+                catch (Throwable $fallo) { error_log('SENDA: correo de pago pendiente de entrega.'); }
+            } elseif ($ruta === '/api/v1/admin/suscripciones') {
+                $resultado = $logica->suscripcionesAdmin($usuario);
             } elseif ($ruta === '/api/v1/organizacion/resumen') {
                 $resultado=$logica->resumenOrganizacion($usuario);
             } elseif ($ruta === '/api/v1/organizacion/guardabosques') {

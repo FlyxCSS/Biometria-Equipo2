@@ -8,13 +8,14 @@
  * Aportación: Estructura común, resumen de consultas y gestión de organizaciones sin contraseñas iniciales.
  */
 $enlacePanel='/panel/admin'; $rolSidebar='Administrador / Técnico';
-$menuSidebar=['inicio'=>['Inicio',$enlacePanel], 'organizaciones'=>['Organizaciones',"$enlacePanel/organizaciones"], 'soporte'=>['Consultas',"$enlacePanel/consultas"]];
+$menuSidebar=['inicio'=>['Inicio',$enlacePanel], 'organizaciones'=>['Organizaciones',"$enlacePanel/organizaciones"], 'suscripciones'=>['Suscripciones',"$enlacePanel/suscripciones"], 'soporte'=>['Consultas',"$enlacePanel/consultas"]];
 $seccionSidebar=$vistaAdmin==='llaveros'?'organizaciones':$vistaAdmin;
-$titulo=['inicio'=>'Inicio','organizaciones'=>'Organizaciones','soporte'=>'Consultas'][$seccionSidebar];
+$titulo=['inicio'=>'Inicio','organizaciones'=>'Organizaciones','suscripciones'=>'Suscripciones','soporte'=>'Consultas'][$seccionSidebar];
 ?>
 <!doctype html><html lang="es"><head>
 <?php require dirname(__DIR__).'/compartido/cabecera.php'; ?>
-<script src="/panel/admin/inicio.js?v=20261210-5" defer></script>
+<script src="/panel/compartido/suscripciones.js?v=20261212-2" defer></script>
+<script src="/panel/admin/inicio.js?v=20261212-1" defer></script>
 </head><body class="panel-abierto parque admin" data-vista="<?= $seccionSidebar ?>">
 <p id="cargando-admin" role="status">Comprobando la sesión…</p>
 <div id="panel-admin" class="parque-layout" hidden>
@@ -30,5 +31,6 @@ $titulo=['inicio'=>'Inicio','organizaciones'=>'Organizaciones','soporte'=>'Consu
 <dl class="parque-metricas"><div class="tarjeta"><dt>Total de organizaciones</dt><dd id="total-organizaciones">—</dd></div><div class="tarjeta"><dt>Llaveros contratados</dt><dd id="llaveros-contratados">—</dd></div></dl>
 <section class="tarjeta"><div class="toolbar"><input id="buscar-admin" type="search" placeholder="Buscar organización por nombre" aria-label="Buscar organización por nombre"><button id="buscar-organizacion" class="secundario" aria-label="Buscar organización"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button><button id="crear-organizacion">+ Crear organización</button></div>
 <div class="tabla-parque"><table><thead><tr><th>Organización</th><th>Correo electrónico</th><th>Llaveros contratados</th><th>Estado de la cuenta</th><th class="acciones-admin-titulo">Acciones</th></tr></thead><tbody id="filas-admin"></tbody></table></div><p id="aviso-listado" role="status"></p></section>
+<?php elseif($seccionSidebar==='suscripciones'): ?><section id="suscripciones" class="suscripcion"><p role="status">Cargando las suscripciones…</p></section>
 <?php else: ?><section id="soporte"></section><?php endif; ?>
 </main></div></body></html>

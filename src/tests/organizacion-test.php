@@ -31,4 +31,8 @@ $suite->caso('Jefes de parque: alta, acceso, permisos y baja', function () use (
     requerirDatos(['parque', 'ajeno'], $contexto);
     ejecutarCaso(__DIR__ . '/casos/organizacion/jefes.php', $contexto);
 });
+$suite->caso('Suscripciones: pago simulado, facturas y avisos', function () use (&$contexto): void {
+    requerirDatos(['primera', 'segunda'], $contexto);
+    ejecutarCaso(__DIR__ . '/casos/organizacion/suscripciones.php', $contexto);
+});
 $suite->terminar();

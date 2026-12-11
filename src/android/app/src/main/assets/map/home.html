@@ -13,7 +13,7 @@ html,body,#map{height:100%;width:100%;padding:0;margin:0;background:#f3f3ee}
 .leaflet-tile-pane{filter:url(#clean-cut)}
 .leaflet-control-attribution{margin-bottom:var(--bottom,200px)!important;font:10px sans-serif;background:rgba(255,255,255,.9)!important}
 .leaflet-control-zoom{display:none}
-.heat-canvas{pointer-events:none}
+.heat-canvas{pointer-events:none;filter:blur(3px)}
 </style></head><body>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute">
 <defs>
@@ -74,33 +74,53 @@ function colorOzono(ppb){
  * Diseño lógico: ninguna; utiliza el filtro y puntos actuales --> drawHeat() --> Ninguna; actualiza el lienzo superpuesto.
  * Entrada: ninguna; utiliza el filtro y puntos actuales.
  * Salida: Ninguna; actualiza el lienzo superpuesto.
- * Descripción: Dibuja la capa ambiental con concentraciones ponderadas y recorta la cobertura de puntos lejanos.
+ * Descripción: Dibuja la capa ambiental con la interpolación fija de 50-100 m, igual en cualquier zoom.
  * -------------------- */
+/* Interpolación fija en metros reales, igual en cualquier zoom (como el panel web): las lecturas a menos de
+ * 50 m pesan del todo y entre 50 y 100 m cada vez menos. Más allá no se mezclan: al alejar el mapa cada zona
+ * conserva su color en vez de promediarse con las vecinas. */
+const ZONA_PLENA=50, ZONA_MAXIMA=100, ZONA_MINIMA_PX=10;
+function pesoZona(m){return m<=ZONA_PLENA?1:m>=ZONA_MAXIMA?0:(ZONA_MAXIMA-m)/(ZONA_MAXIMA-ZONA_PLENA);}
+function metrosEntre(a,b){
+ const f=Math.cos((a[0]+b[0])/2*Math.PI/180), dy=(b[0]-a[0])*111320, dx=(b[1]-a[1])*111320*f;
+ return Math.hypot(dx,dy);
+}
+/* Valor de cada zona: media ponderada de las lecturas a menos de 100 m (rejilla de ~100 m para no ser cuadrático). */
+function valoresDeZona(points){
+ const grid=new Map(), key=(la,lo)=>Math.floor(la/0.001)+':'+Math.floor(lo/0.0013);
+ points.forEach(p=>{const k=key(p[0],p[1]);if(!grid.has(k))grid.set(k,[]);grid.get(k).push(p);});
+ return points.map(p=>{
+  const cy=Math.floor(p[0]/0.001), cx=Math.floor(p[1]/0.0013);let suma=0,pesos=0;
+  for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)(grid.get((cy+i)+':'+(cx+j))||[]).forEach(q=>{const w=pesoZona(metrosEntre(p,q));suma+=q[2]*w;pesos+=w;});
+  return [p[0],p[1],pesos>0?suma/pesos:p[2]];
+ });
+}
+let zones=[];
 function drawHeat(){
  const size=map.getSize(), origin=map.containerPointToLayerPoint([0,0]);
  L.DomUtil.setPosition(canvas,origin);
  canvas.width=size.x;canvas.height=size.y;
- if(!heatEnabled)return;
- // Agrupa por celda visible para que la intensidad represente concentración media,
- // evitando que anuncios numerosos en el mismo lugar parezcan ozono más elevado.
- const cells=new Map();
- readings.forEach(p=>{
-  const point=map.latLngToContainerPoint([p[0],p[1]]);
-  if(point.x< -80||point.y< -80||point.x>size.x+80||point.y>size.y+80)return;
-  const key=Math.floor(point.x/24)+':'+Math.floor(point.y/24);
-  const cell=cells.get(key)||{x:0,y:0,sum:0,n:0};
-  cell.x+=point.x;cell.y+=point.y;cell.sum+=p[2];cell.n++;
-  cells.set(key,cell);
+ if(!heatEnabled||!zones.length)return;
+ // Píxeles por metro en el centro de la vista; el radio nunca baja de ZONA_MINIMA_PX para seguir viéndose.
+ const c=map.getCenter(), a=map.latLngToContainerPoint(c), b=map.latLngToContainerPoint([c.lat,c.lng+0.001]);
+ const pxPorMetro=Math.abs(b.x-a.x)/(111.32*Math.cos(c.lat*Math.PI/180));
+ const radio=Math.max(ZONA_MAXIMA*pxPorMetro,ZONA_MINIMA_PX), plena=radio*ZONA_PLENA/ZONA_MAXIMA;
+ const w=size.x,h=size.y, best=new Float32Array(w*h).fill(Infinity), value=new Float32Array(w*h);
+ zones.forEach(p=>{
+  const q=map.latLngToContainerPoint([p[0],p[1]]);
+  if(q.x<-radio||q.y<-radio||q.x>w+radio||q.y>h+radio)return;
+  const x0=Math.max(0,Math.floor(q.x-radio)),x1=Math.min(w-1,Math.ceil(q.x+radio)),y0=Math.max(0,Math.floor(q.y-radio)),y1=Math.min(h-1,Math.ceil(q.y+radio));
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const d=Math.hypot(x+.5-q.x,y+.5-q.y),i=y*w+x;if(d<radio&&d<best[i]){best[i]=d;value[i]=p[2];}}
  });
- cells.forEach(cell=>{
-  const x=cell.x/cell.n,y=cell.y/cell.n,value=cell.sum/cell.n;
-  const color=colorOzono(value);
-  const gradient=context.createRadialGradient(x,y,0,x,y,65);
-  gradient.addColorStop(0,'rgba('+color+',0.68)');
-  gradient.addColorStop(.4,'rgba('+color+',0.45)');
-  gradient.addColorStop(1,'rgba('+color+',0)');
-  context.fillStyle=gradient;context.fillRect(x-65,y-65,130,130);
- });
+ // La zona más cercana gana: nunca se promedian zonas distintas.
+ const img=context.createImageData(w,h), px=img.data;
+ for(let i=0;i<best.length;i++){
+  const d=best[i];if(d===Infinity)continue;
+  const rgb=colorOzono(value[i]).split(',');
+  px[i*4]=+rgb[0];px[i*4+1]=+rgb[1];px[i*4+2]=+rgb[2];
+  px[i*4+3]=Math.round(255*.62*(d<=plena?1:(radio-d)/(radio-plena)));
+ }
+ context.putImageData(img,0,0);
 }
 map.on('move zoom resize',drawHeat);
 window.clearPosition=function(){if(marker)map.removeLayer(marker);if(accuracy)map.removeLayer(accuracy);marker=null;accuracy=null;};
@@ -113,7 +133,7 @@ window.setPosition=function(lat,lon,meters,recenter){
  if(recenter)map.setView([lat,lon],16);
 };
 window.setReadings=function(points,enabled,min,max){
- readings=points;heatEnabled=enabled;minimum=min;maximum=max;drawHeat();
+ readings=points;zones=valoresDeZona(points);heatEnabled=enabled;minimum=min;maximum=max;drawHeat();
 };
 window.setBottom=function(height){document.documentElement.style.setProperty('--bottom',height+'px');map.invalidateSize();};
 </script></body></html>

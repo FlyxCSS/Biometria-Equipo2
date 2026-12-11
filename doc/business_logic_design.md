@@ -440,6 +440,23 @@ usuario: Datos, id: Z, datos: Datos --> cambiarEstadoHilo() -->
                  --------------------------------------
 ```
 
+### Suscripciones
+
+Implementación: [src/business_logic/Suscripciones.php](../src/business_logic/Suscripciones.php) (trait de LogicaNegocio) y [src/business_logic/DocumentoPdf.php](../src/business_logic/DocumentoPdf.php).
+
+```text
+usuario: Usuario --> suscripcionOrganizacion() --> Datos   (estado, importe, facturas)
+usuario: Usuario, datos: Tarjeta --> pagarSuscripcion() --> Datos   (recibo, factura, periodo)
+usuario: Usuario --> suscripcionesAdmin() --> Datos   (organizaciones, métricas, facturas)
+usuario: Usuario, id: N, tipo: factura|recibo --> documentoSuscripcion() --> {nombre, pdf}
+hoy: Fecha (opcional) --> avisarVencimientos() --> N   (avisos encolados)
+```
+
+- Pack 10/25/50 = 1.490/3.250/5.750 € al año sin IVA (21 %). Se cobra el pack contratado; un año por pago.
+- Pasarela simulada: solo tarjetas de prueba (4242 4242 4242 4242 y 5555 5555 5555 4444 aprobadas; 4000 0000 0000 0002 rechazada). Se guardan solo los 4 últimos dígitos.
+- Renovación: como mucho 60 días antes del vencimiento; el nuevo año empieza al día siguiente del vencimiento. Si ya caducó, empieza hoy.
+- Avisos: `php src/tools/gestionar.php avisar-suscripciones` como tarea diaria; avisa a 30, 7 y 1 días sin repetir.
+
 ### Recorridos
 
 Implementación: [src/business_logic/Recorridos.php](../src/business_logic/Recorridos.php).

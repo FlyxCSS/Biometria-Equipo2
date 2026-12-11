@@ -8,15 +8,16 @@
  * Aportación: Navegación por responsabilidades y gestión de los recursos de la propia organización.
  */
 $enlacePanel='/panel/organizacion';$rolSidebar='Responsable de organización';
-$menuSidebar=['inicio'=>['Inicio',$enlacePanel],'parques'=>['Parques',"$enlacePanel/parques"],'trabajadores'=>['Jefes de parque',"$enlacePanel/jefes-parque"],'mapa'=>['Estadísticas',"$enlacePanel/estadisticas"],'guardabosques'=>['Guardabosques',"$enlacePanel/guardabosques"],'soporte'=>['Consultas',"$enlacePanel/consultas"]];
+$menuSidebar=['inicio'=>['Inicio',$enlacePanel],'parques'=>['Parques',"$enlacePanel/parques"],'trabajadores'=>['Jefes de parque',"$enlacePanel/jefes-parque"],'mapa'=>['Estadísticas',"$enlacePanel/estadisticas"],'guardabosques'=>['Guardabosques',"$enlacePanel/guardabosques"],'suscripcion'=>['Suscripción',"$enlacePanel/suscripcion"],'soporte'=>['Consultas',"$enlacePanel/consultas"]];
 $vistaOrganizacion=$vistaOrganizacion==='llaveros'?'parques':$vistaOrganizacion;
 $seccionSidebar=['jefes-parque'=>'trabajadores','mediciones'=>'mapa'][$vistaOrganizacion]??$vistaOrganizacion;
-$titulo=['inicio'=>'Inicio','parques'=>'Parques','jefes-parque'=>'Jefes de parque','mediciones'=>'Estadísticas','guardabosques'=>'Guardabosques','soporte'=>'Consultas'][$vistaOrganizacion];$cargarMapas=true;
+$titulo=['inicio'=>'Inicio','parques'=>'Parques','jefes-parque'=>'Jefes de parque','mediciones'=>'Estadísticas','guardabosques'=>'Guardabosques','suscripcion'=>'Suscripción','soporte'=>'Consultas'][$vistaOrganizacion];$cargarMapas=true;
 ?>
 <!doctype html><html lang="es"><head>
 <?php require dirname(__DIR__).'/compartido/cabecera.php'; ?>
 <script src="/panel/compartido/exportaciones.js?v=20261210-5" defer></script>
-<script src="/panel/organizacion/inicio.js?v=20261210-5" defer></script>
+<script src="/panel/compartido/suscripciones.js?v=20261212-2" defer></script>
+<script src="/panel/organizacion/inicio.js?v=20261212-1" defer></script>
 </head><body class="panel-abierto parque organizacion" data-vista="<?= $vistaOrganizacion ?>">
 <p id="cargando-organizacion" role="status">Comprobando la sesión…</p>
 <div id="panel-organizacion" class="parque-layout" hidden>
@@ -34,6 +35,7 @@ $titulo=['inicio'=>'Inicio','parques'=>'Parques','jefes-parque'=>'Jefes de parqu
 </div><div class="tabla-parque"><table><thead><tr>
 <?php foreach($vistaOrganizacion==='parques'?['Parque','Ubicación','Cupo de llaveros','Vinculados','Acciones']:($vistaOrganizacion==='guardabosques'?['Nombre','Correo','Parque','Estado']:['Nombre','Correo','Parque','Estado','Acciones']) as $col): ?><th><?= $col ?></th><?php endforeach; ?>
 </tr></thead><tbody id="filas-organizacion"></tbody></table></div><p id="aviso-organizacion"></p></section>
+<?php elseif($vistaOrganizacion==='suscripcion'): ?><section id="suscripcion" class="suscripcion"><p role="status">Cargando la suscripción…</p></section>
 <?php elseif($vistaOrganizacion==='mediciones'): ?><section id="seccion-estadisticas"></section>
 <?php else: ?><section id="soporte"></section><?php endif; ?>
 </main></div></body></html>

@@ -52,22 +52,92 @@ function colorOzono(ppb) {
 function nivelOzono(valor) {
     return valor === null || !Number.isFinite(Number(valor)) ? 'sin datos' : Number(valor)<45 ? 'buena' : Number(valor)<75 ? 'moderada' : 'mala';
 }
+/* Distancia de interpolación fija en metros reales, igual en cualquier zoom: las lecturas a menos de
+ * ZONA_PLENA pesan del todo y, entre ZONA_PLENA y ZONA_MAXIMA, cada vez menos. Más allá no se mezclan,
+ * así que al alejar el mapa las zonas verdes y rojas siguen separadas en vez de promediarse. */
+const ZONA_PLENA = 50, ZONA_MAXIMA = 100;
+/** Radio mínimo en píxeles de pantalla para que una zona siga viéndose al alejar el mapa. */
+const ZONA_MINIMA_PX = 10;
+
 /** --------------------
- * Diseño lógico: x,y,puntos,sigma --> estimarMancha() --> concentración suavizada y opacidad, o null fuera del alcance local.
- * Entrada: x,y,puntos,sigma.
- * Salida: concentración suavizada y opacidad, o null fuera del alcance local.
- * Descripción: Devuelve pesos>0 && cercania>.025 ? {valor:suma/pesos,opacidad:Math.min(.95,cercania*1.5)} : null calculado a partir del estado y parámetros actuales.
+ * Diseño lógico: metros --> pesoZona() --> R en [0, 1].
+ * Entrada: distancia real en metros.
+ * Salida: peso de la lectura: 1 hasta ZONA_PLENA, decrece hasta 0 en ZONA_MAXIMA.
+ * Descripción: Núcleo de la interpolación por distancia fija.
  * -------------------- */
-function estimarMancha(x,y,puntos,sigma) {
+function pesoZona(metros) {
+    return metros <= ZONA_PLENA ? 1 : metros >= ZONA_MAXIMA ? 0 : (ZONA_MAXIMA - metros) / (ZONA_MAXIMA - ZONA_PLENA);
+}
+
+/** --------------------
+ * Diseño lógico: x,y,puntos,factor=1 --> estimarMancha() --> {valor, opacidad} o null.
+ * Entrada: x,y en metros proyectados (EPSG:3857); puntos {x,y,valor}; factor = cos(latitud) para pasar a metros reales.
+ * Salida: media ponderada de las lecturas a menos de ZONA_MAXIMA metros y su cobertura, o null si no hay ninguna.
+ * Descripción: Normaliza por los pesos para que acumular lecturas bajas no simule un foco alto.
+ * -------------------- */
+function estimarMancha(x,y,puntos,factor=1) {
     let suma=0,pesos=0,cercania=0;
+    const alcance=ZONA_MAXIMA/factor;
     for(const p of puntos) {
-        const d2=(p.x-x)**2+(p.y-y)**2;
-        if(d2>9*sigma*sigma) continue;
-        const w=Math.exp(-d2/(2*sigma*sigma));
+        const dx=p.x-x, dy=p.y-y;
+        if(Math.abs(dx)>=alcance || Math.abs(dy)>=alcance) continue;
+        const w=pesoZona(Math.hypot(dx,dy)*factor);
+        if(w<=0) continue;
         suma+=p.valor*w; pesos+=w; cercania=Math.max(cercania,w);
     }
-    // Normalizar evita que acumular lecturas bajas produzca un falso foco de contaminación alta.
-    return pesos>0 && cercania>.025 ? {valor:suma/pesos,opacidad:Math.min(.95,cercania*1.5)} : null;
+    return pesos>0 ? {valor:suma/pesos,opacidad:Math.min(.95,.35+cercania*.6)} : null;
+}
+
+/** --------------------
+ * Diseño lógico: puntos --> valoresDeZona() --> puntos con .local.
+ * Entrada: puntos {x,y,valor,lat} en metros proyectados.
+ * Salida: los mismos puntos con .local = interpolación a 50–100 m alrededor de cada uno (independiente del zoom).
+ * Descripción: Rejilla de 100 m para que el coste sea lineal y no cuadrático.
+ * -------------------- */
+function valoresDeZona(puntos) {
+    const rejilla=new Map(), celda=p=>Math.floor(p.x/200)+':'+Math.floor(p.y/200);
+    for(const p of puntos){const k=celda(p);if(!rejilla.has(k))rejilla.set(k,[]);rejilla.get(k).push(p);}
+    for(const p of puntos) {
+        const factor=Math.max(.087,Math.cos((p.lat??0)*Math.PI/180)), cx=Math.floor(p.x/200), cy=Math.floor(p.y/200), cerca=[];
+        const vecinas=Math.ceil(ZONA_MAXIMA/factor/200);
+        for(let i=-vecinas;i<=vecinas;i++) for(let j=-vecinas;j<=vecinas;j++) cerca.push(...(rejilla.get((cx+i)+':'+(cy+j))||[]));
+        p.local=estimarMancha(p.x,p.y,cerca,factor)?.valor ?? p.valor;
+    }
+    return puntos;
+}
+
+/** --------------------
+ * Diseño lógico: ctx,ancho,alto,puntos,aLienzo,lienzoPorMetro,color --> dibujarZonas() --> número de píxeles pintados.
+ * Entrada: contexto 2D del lienzo, su tamaño, puntos con .local, función que pasa un punto a píxel del lienzo,
+ *          píxeles de lienzo por metro real, píxeles de lienzo mínimos del radio y función de color.
+ * Salida: píxeles pintados.
+ * Descripción: Cada píxel toma el color de la zona más cercana dentro de su radio (100 m, o el mínimo visible).
+ *              Nunca promedia zonas distintas, así que alejar el mapa no mezcla los colores.
+ * -------------------- */
+function dibujarZonas(ctx,ancho,alto,puntos,aLienzo,lienzoPorMetro,minimoLienzo,color) {
+    const radio=Math.max(ZONA_MAXIMA*lienzoPorMetro,minimoLienzo), plena=radio*ZONA_PLENA/ZONA_MAXIMA;
+    const mejor=new Float32Array(ancho*alto).fill(Infinity), valor=new Float32Array(ancho*alto);
+    for(const p of puntos) {
+        const [px,py]=aLienzo(p);
+        if(px<-radio||py<-radio||px>ancho+radio||py>alto+radio) continue;
+        const x0=Math.max(0,Math.floor(px-radio)), x1=Math.min(ancho-1,Math.ceil(px+radio));
+        const y0=Math.max(0,Math.floor(py-radio)), y1=Math.min(alto-1,Math.ceil(py+radio));
+        for(let y=y0;y<=y1;y++) for(let x=x0;x<=x1;x++) {
+            const d=Math.hypot(x+.5-px,y+.5-py), i=y*ancho+x;
+            if(d<radio && d<mejor[i]) { mejor[i]=d; valor[i]=p.local; }
+        }
+    }
+    let pintados=0;
+    for(let i=0;i<mejor.length;i++) {
+        const d=mejor[i];
+        if(d===Infinity) continue;
+        ctx.globalAlpha=d<=plena?.9:.9*(radio-d)/(radio-plena);
+        ctx.fillStyle=color(valor[i]);
+        ctx.fillRect(i%ancho,Math.floor(i/ancho),1,1);
+        pintados++;
+    }
+    ctx.globalAlpha=1;
+    return pintados;
 }
 /** Mapa reutilizable: un objeto por contenedor; puntos registrados y superficie estimada separadas. */
 class MapaMediciones {
@@ -135,7 +205,7 @@ class MapaMediciones {
             limites.extend(coordenadas);
             if(calor) {
                 const m=L.CRS.EPSG3857.project(coordenadas);
-                this.#puntos.push({x:m.x,y:m.y,valor:Number(p.media)});
+                this.#puntos.push({x:m.x,y:m.y,lat:coordenadas.lat,lng:coordenadas.lng,valor:Number(p.media)});
             }
         }
         this.#tipo=tipo;
@@ -177,26 +247,23 @@ class MapaMediciones {
      * Diseño lógico: ninguna --> #interpolar() --> Ninguna (sin valor de retorno).
      * Entrada: ninguna.
      * Salida: Ninguna (sin valor de retorno).
-     * Descripción: Capa de imagen; mezcla gaussiana local de concentraciones en metros, sin bloquear los gestos.
+     * Descripción: Capa de imagen; interpolación fija de 50-100 m (igual en cualquier zoom), sin bloquear los gestos.
      * -------------------- */
     #interpolar() {
         this.#superficie?.clearLayers(); this.#calor=null;
         if(!this.#puntos.length || !this.#mapa.hasLayer(this.#superficie)) return;
+        if(!this.#puntos[0].hasOwnProperty('local')) valoresDeZona(this.#puntos);
         const size=this.#mapa.getSize(), bounds=this.#mapa.getBounds();
+        // Lienzo a un tercio de la pantalla: suficiente para ver zonas de 50-100 m sin coste excesivo.
         const canvas=document.createElement('canvas');
-        canvas.width=Math.max(1,Math.min(100,Math.ceil(size.x/8))); canvas.height=Math.max(1,Math.min(70,Math.ceil(size.y/8)));
-        const ctx=canvas.getContext('2d'); let pintadas=0;
+        canvas.width=Math.max(1,Math.min(480,Math.ceil(size.x/3))); canvas.height=Math.max(1,Math.min(360,Math.ceil(size.y/3)));
+        const escala=canvas.width/size.x, ctx=canvas.getContext('2d');
         const centro=this.#mapa.getCenter(), factor=Math.max(.087,Math.cos(centro.lat*Math.PI/180));
         const esquina=L.CRS.EPSG3857.project(bounds.getNorthEast()), opuesta=L.CRS.EPSG3857.project(bounds.getSouthWest());
-        const sigma=Math.min(140,Math.max(35,(esquina.x-opuesta.x)/Math.max(1,size.x)*factor*22))/factor;
-        for(let y=0;y<canvas.height;y++) for(let x=0;x<canvas.width;x++) {
-            const ll=this.#mapa.containerPointToLatLng([(x+.5)*size.x/canvas.width,(y+.5)*size.y/canvas.height]);
-            const m=L.CRS.EPSG3857.project(ll);
-            const muestra=estimarMancha(m.x,m.y,this.#puntos,sigma);
-            if(muestra) {
-                pintadas++; ctx.fillStyle=this.#color(muestra.valor); ctx.globalAlpha=muestra.opacidad; ctx.fillRect(x,y,1,1);
-            }
-        }
+        const pantallaPorMetro=size.x/Math.max(1e-9,(esquina.x-opuesta.x)*factor);
+        const pintadas=dibujarZonas(ctx,canvas.width,canvas.height,this.#puntos,
+            p=>{const q=this.#mapa.latLngToContainerPoint([p.lat,p.lng]);return [q.x*escala,q.y*escala];},
+            pantallaPorMetro*escala,ZONA_MINIMA_PX*escala,v=>this.#color(v));
         if(!pintadas) return;
         this.#calor=L.imageOverlay(canvas.toDataURL(),bounds,{opacity:.78,interactive:false,className:'senda-calor'}).addTo(this.#superficie);
         this.#calor.bringToBack();

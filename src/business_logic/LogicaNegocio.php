@@ -13,10 +13,11 @@ declare(strict_types=1);
 require_once __DIR__ . '/Apoyo.php';
 require_once __DIR__ . '/GestionPaneles.php';
 require_once __DIR__ . '/Recorridos.php';
+require_once __DIR__ . '/Suscripciones.php';
 
 final class LogicaNegocio
 {
-    use GestionPaneles, Recorridos;
+    use GestionPaneles, Recorridos, Suscripciones;
     /** --------------------
      * Diseño lógico: array $usuario --> idOrganizacionDelResponsable() --> int.
      * Entrada: array $usuario.
@@ -1058,15 +1059,16 @@ final class LogicaNegocio
             . ' AND valor BETWEEN 0 AND 500';
         $resumen = $this->consulta('SELECT COUNT(*) AS total, AVG(valor) AS media, MAX(valor) AS maximo,
             MAX(fecha_hora) AS ultima, COUNT(DISTINCT id_parque) AS zonas, SUM(simulada) AS simuladas' . $condicion)->fetch();
-        $celdas = $this->consulta('SELECT ROUND(latitud, 3) AS latitud, ROUND(longitud, 3) AS longitud,
+        // Celdas de ~55 m (1/2000 de grado): por debajo de la interpolación de 50-100 m del mapa, sin publicar el GPS exacto.
+        $celdas = $this->consulta('SELECT ROUND(latitud * 2000) / 2000 AS latitud, ROUND(longitud * 2000) / 2000 AS longitud,
             COUNT(*) AS total, AVG(valor) AS media' . $condicion
-            . ' GROUP BY ROUND(latitud, 3), ROUND(longitud, 3) ORDER BY COUNT(*) DESC LIMIT 3001')->fetchAll();
+            . ' GROUP BY ROUND(latitud * 2000) / 2000, ROUND(longitud * 2000) / 2000 ORDER BY COUNT(*) DESC LIMIT 6001')->fetchAll();
         $total = (int)$resumen['total'];
         return [
             'periodo' => (int)$periodo,
-            'celdas' => array_map(static fn(array $c): array => ['latitud' => round((float)$c['latitud'], 3),
-                'longitud' => round((float)$c['longitud'], 3), 'total' => (int)$c['total'], 'media' => round((float)$c['media'], 1)],
-                array_slice($celdas, 0, 3000)),
+            'celdas' => array_map(static fn(array $c): array => ['latitud' => round((float)$c['latitud'], 4),
+                'longitud' => round((float)$c['longitud'], 4), 'total' => (int)$c['total'], 'media' => round((float)$c['media'], 1)],
+                array_slice($celdas, 0, 6000)),
             'resumen' => ['total' => $total, 'media' => $total ? round((float)$resumen['media'], 1) : null,
                 'maximo' => $total ? (float)$resumen['maximo'] : null, 'zonas' => (int)$resumen['zonas'],
                 'ultima' => $total ? fechaJson($resumen['ultima']) : null, 'simuladas' => (int)$resumen['simuladas']],

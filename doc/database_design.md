@@ -257,6 +257,79 @@ id_ruta BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
  FOREIGN KEY(id_parque) REFERENCES PARQUES(id_parque),
  CHECK(fin>=inicio), CHECK(metros>=0)
 ```
+
+#### TABLE PAGOS
+
+DESCRIPTION: Intento de cobro de la pasarela simulada (aprobado o rechazado). Solo guarda los 4 últimos dígitos y el titular; nunca el número completo ni el CVC. COLUMNS, PRIMARY KEY, FOREIGN KEYS y CONSTRAINTS efectivos:
+
+```sql
+ id_pago INT PRIMARY KEY AUTO_INCREMENT,
+ id_organizacion INT NOT NULL,
+ referencia VARCHAR(24) NOT NULL UNIQUE,
+ pack INT NOT NULL,
+ importe_cent INT NOT NULL,
+ metodo VARCHAR(30) NOT NULL DEFAULT 'tarjeta_simulada',
+ tarjeta_ultimos4 CHAR(4) NOT NULL,
+ titular VARCHAR(100) NOT NULL,
+ estado VARCHAR(10) NOT NULL,
+ creado_en DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+ KEY pagos_organizacion(id_organizacion, creado_en),
+ FOREIGN KEY(id_organizacion) REFERENCES ORGANIZACIONES(id_organizacion) ON DELETE CASCADE,
+ CHECK(estado IN ('aprobado','rechazado')), CHECK(importe_cent >= 0), CHECK(pack IN (10,25,50))
+```
+
+#### TABLE SUSCRIPCIONES
+
+DESCRIPTION: Año pagado de una organización. Una renovación empieza al día siguiente del vencimiento anterior, por lo que MAX(vencimiento) es el fin de la cobertura. Estado calculado: activa, por vencer (≤ 30 días), caducada o sin suscripción. COLUMNS, PRIMARY KEY, FOREIGN KEYS y CONSTRAINTS efectivos:
+
+```sql
+ id_suscripcion INT PRIMARY KEY AUTO_INCREMENT,
+ id_organizacion INT NOT NULL,
+ id_pago INT NOT NULL UNIQUE,
+ pack INT NOT NULL,
+ inicio DATE NOT NULL,
+ vencimiento DATE NOT NULL,
+ creada_en DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+ KEY suscripciones_organizacion(id_organizacion, vencimiento),
+ FOREIGN KEY(id_organizacion) REFERENCES ORGANIZACIONES(id_organizacion) ON DELETE CASCADE,
+ FOREIGN KEY(id_pago) REFERENCES PAGOS(id_pago) ON DELETE CASCADE,
+ CHECK(vencimiento > inicio)
+```
+
+#### TABLE FACTURAS
+
+DESCRIPTION: Factura automática de cada año pagado, con numeración correlativa anual F-AAAA-NNNN, datos del cliente congelados e importes en céntimos (IVA 21 %). El PDF se genera al descargarla. COLUMNS, PRIMARY KEY, FOREIGN KEYS y CONSTRAINTS efectivos:
+
+```sql
+ id_factura INT PRIMARY KEY AUTO_INCREMENT,
+ numero VARCHAR(20) NOT NULL UNIQUE,
+ id_organizacion INT NOT NULL,
+ id_suscripcion INT NOT NULL UNIQUE,
+ emitida DATE NOT NULL,
+ vence DATE NOT NULL,
+ cliente_nombre VARCHAR(100) NOT NULL,
+ cliente_correo VARCHAR(100) NOT NULL,
+ concepto VARCHAR(150) NOT NULL,
+ base_cent INT NOT NULL,
+ iva_cent INT NOT NULL,
+ total_cent INT NOT NULL,
+ KEY facturas_organizacion(id_organizacion, emitida),
+ FOREIGN KEY(id_organizacion) REFERENCES ORGANIZACIONES(id_organizacion) ON DELETE CASCADE,
+ FOREIGN KEY(id_suscripcion) REFERENCES SUSCRIPCIONES(id_suscripcion) ON DELETE CASCADE,
+ CHECK(total_cent = base_cent + iva_cent)
+```
+
+#### TABLE AVISOS_SUSCRIPCION
+
+DESCRIPTION: Correos de aviso de vencimiento ya enviados (30, 7 y 1 días). La clave primaria impide repetir un aviso aunque la tarea diaria se ejecute varias veces. COLUMNS, PRIMARY KEY, FOREIGN KEYS y CONSTRAINTS efectivos:
+
+```sql
+ id_suscripcion INT NOT NULL,
+ dias INT NOT NULL,
+ enviado_en DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+ PRIMARY KEY(id_suscripcion, dias),
+ FOREIGN KEY(id_suscripcion) REFERENCES SUSCRIPCIONES(id_suscripcion) ON DELETE CASCADE
+```
 ### Unidades declarativas
 
 Esta carpeta no declara clases propias. Sus tablas, configuración y restricciones constituyen el diseño del componente; no crear clases ficticias.
@@ -276,6 +349,7 @@ Esta carpeta no declara clases propias. Sus tablas, configuración y restriccion
 - [`src/database/migrations/010_organizaciones_sin_estado.sql`](../src/database/migrations/010_organizaciones_sin_estado.sql).
 - [`src/database/migrations/011_reconciliar_cupos.sql`](../src/database/migrations/011_reconciliar_cupos.sql).
 - [`src/database/migrations/012_normalizar_correlativos.sql`](../src/database/migrations/012_normalizar_correlativos.sql).
+- [`src/database/migrations/013_suscripciones.sql`](../src/database/migrations/013_suscripciones.sql).
 
 ## Aclaraciones del Diseño
 
@@ -292,7 +366,7 @@ Los ejemplos de Sprint 0 aportan la estructura documental; no sustituyen las fir
 - No exponer estado privado en pruebas ni introducir credenciales, cuentas maestras, coordenadas personales o respuestas de éxito ficticias.
 - Documentar el propietario del estado mutable: hilo de UI, ejecutor de captura/cola, petición HTTP o transacción de persistencia. No declarar seguridad entre hilos sin el mecanismo que la garantiza.
 - Probar comportamiento público, errores, límites y aislamiento. Informar por separado compilación, pruebas ejecutadas, omitidas y ensayos físicos pendientes.
-- Diferenciar HU del Sprint 3 de adelantos HU-06, HU-08, HU-12 y HU-13 del Sprint 4 según README. No convertir planes de suscripción o carcasa en funcionalidades existentes.
+- Diferenciar HU del Sprint 3 de adelantos HU-06, HU-08, HU-12 y HU-13 del Sprint 4 según README. No convertir planes de carcasa en funcionalidades existentes. La suscripción anual (pago simulado, facturas y avisos) sí está implementada en PAGOS, SUSCRIPCIONES, FACTURAS y AVISOS_SUSCRIPCION.
 
 ### Referencias
 

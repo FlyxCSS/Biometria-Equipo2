@@ -169,6 +169,50 @@ class LogicaFake {
     registrarLlaveroAdmin(token, datos) { return this.#pedir('/admin/llaveros', 'POST', token, datos); }
 
     /** --------------------
+     * Diseño lógico: token --> suscripcionOrganizacion() --> Promesa con estado, importe y facturas.
+     * Entrada: token.
+     * Salida: Promesa con estado, importe y facturas de la organización.
+     * Descripción: Consulta la suscripción anual de la propia organización.
+     * -------------------- */
+    suscripcionOrganizacion(token) { return this.#pedir('/organizacion/suscripcion', 'GET', token); }
+
+    /** --------------------
+     * Diseño lógico: token, datos --> pagarSuscripcion() --> Promesa con recibo y factura.
+     * Entrada: token, datos (titular, numero, caducidad, cvc de una tarjeta de prueba).
+     * Salida: Promesa con recibo, factura y periodo pagado.
+     * Descripción: Pasarela simulada: solo acepta tarjetas de prueba.
+     * -------------------- */
+    pagarSuscripcion(token, datos) { return this.#pedir('/organizacion/suscripcion/pagos', 'POST', token, datos); }
+
+    /** --------------------
+     * Diseño lógico: token --> suscripcionesAdmin() --> Promesa con organizaciones, métricas y facturas.
+     * Entrada: token.
+     * Salida: Promesa con el estado de cobro de todas las organizaciones.
+     * Descripción: Gestión de suscripciones del proveedor.
+     * -------------------- */
+    suscripcionesAdmin(token) { return this.#pedir('/admin/suscripciones', 'GET', token); }
+
+    /** --------------------
+     * Diseño lógico: token, id, tipo --> descargarDocumento() --> Promesa con {nombre, blob}.
+     * Entrada: token, id de factura y tipo (factura|recibo).
+     * Salida: Promesa con el PDF.
+     * Descripción: Descarga el PDF con la sesión en la cabecera (sin exponer el token en la URL).
+     * -------------------- */
+    async descargarDocumento(token, id, tipo) {
+        if (!Number.isSafeInteger(id) || id < 1 || !['factura', 'recibo'].includes(tipo)) throw new Error('Documento no válido.');
+        let r;
+        try { r = await fetch(this.#base + '/api/v1/facturas/' + id + '/' + tipo + '.pdf', { headers: { Authorization: 'Bearer ' + token }, cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(15000) }); }
+        catch { throw new Error('No se ha podido contactar con el servidor. Comprueba la conexión antes de reintentar.'); }
+        if (!r.ok || !(r.headers.get('Content-Type') || '').startsWith('application/pdf')) {
+            let texto = 'No se ha podido descargar el documento.';
+            try { texto = (await r.json()).error?.mensaje || texto; } catch { /* respuesta sin JSON */ }
+            const error = new Error(texto); error.status = r.status; throw error;
+        }
+        const nombre = /filename="([^"]+)"/.exec(r.headers.get('Content-Disposition') || '')?.[1] || tipo + '.pdf';
+        return { nombre, blob: await r.blob() };
+    }
+
+    /** --------------------
      * Diseño lógico: rutaBase = '' --> constructor() --> Dato.
      * Entrada: rutaBase = ''.
      * Salida: Dato.

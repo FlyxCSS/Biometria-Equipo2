@@ -108,6 +108,7 @@ const PanelOrganizacion = {
     if(PanelOrganizacion.vista==='inicio')elemento('saludo').textContent='Hola, '+u.nombre;
     try{
         if(PanelOrganizacion.vista==='soporte'){await Soporte.montar(elemento('soporte'),false);return;}
+        if(PanelOrganizacion.vista==='suscripcion'){await Suscripciones.organizacion(elemento('suscripcion'));return;}
         await PanelOrganizacion.cargar();
         if(PanelOrganizacion.vista==='inicio')await PanelOrganizacion.inicio();
         if(PanelOrganizacion.vista==='mediciones')new EstadisticasPanel(elemento('seccion-estadisticas'),PanelOrganizacion.resumen.parques,true);

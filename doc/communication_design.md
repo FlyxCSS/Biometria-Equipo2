@@ -88,6 +88,13 @@ maximo: Z (opcional) --> leerJson() -->
                  --------------------------------------
 ```
 
+Rutas de suscripción (Bearer obligatorio):
+
+- `GET /api/v1/organizacion/suscripcion` (organización): estado, importe, facturas e intentos de pago propios.
+- `POST /api/v1/organizacion/suscripcion/pagos` (organización): pasarela simulada; 201 con recibo y factura, 402 `PAGO_RECHAZADO`, 409 `RENOVACION_ANTICIPADA`, 422 con los campos de la tarjeta. Limitado por cuenta e IP.
+- `GET /api/v1/admin/suscripciones` (proveedor): estado y vencimiento de todas las organizaciones, métricas y facturas.
+- `GET /api/v1/facturas/{id}/factura.pdf` y `/recibo.pdf` (proveedor u organización propietaria): `application/pdf` como descarga; 404 `FACTURA_NO_EXISTE` si no es suya.
+
 ### plesk-index
 
 Implementación: [src/communication/plesk-index.php](../src/communication/plesk-index.php).

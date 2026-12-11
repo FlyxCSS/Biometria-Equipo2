@@ -224,6 +224,17 @@ try {
         case 'actualizar-contrasenas': actualizarContrasenas($db); break;
         case 'actualizar-paneles': actualizarPaneles($db); break;
         case 'actualizar-soporte': actualizarSoporte($db); break;
+        case 'actualizar-suscripciones':
+            // Tablas de suscripciones, pagos, facturas y avisos (idempotente: solo crea las que falten).
+            $db->exec(file_get_contents(dirname(__DIR__) . '/database/migrations/013_suscripciones.sql'));
+            echo "Tablas de suscripciones preparadas.\n";
+            break;
+        case 'avisar-suscripciones':
+            // Tarea programada diaria (Plesk): avisa por correo a 30, 7 y 1 días del vencimiento, sin repetir.
+            require_once dirname(__DIR__) . '/business_logic/LogicaNegocio.php';
+            $avisos = (new LogicaNegocio($db, $config))->avisarVencimientos();
+            echo $avisos . " avisos de vencimiento preparados; " . entregarCorreos($db, $config) . " correos entregados.\n";
+            break;
         case 'crear-tecnico': crearTecnico($db, $argv[2] ?? '', $argv[3] ?? ''); break;
         case 'solicitudes':
             // Solo consola del administrador. Nunca publicar solicitudes mediante una ruta GET.
@@ -237,7 +248,7 @@ try {
             $db->exec('DELETE FROM CORREOS_PENDIENTES WHERE enviado_en IS NOT NULL AND enviado_en < UTC_TIMESTAMP(3) - INTERVAL 1 DAY');
             echo "Registros técnicos caducados eliminados.\n";
             break;
-        default: echo "Uso: php src/tools/gestionar.php instalar|demo|correo|limpiar|actualizar-contacto|actualizar-contrasenas|actualizar-roles|actualizar-perfil|actualizar-soporte|crear-tecnico <correo> <nombre>|solicitudes\n"; exit(1);
+        default: echo "Uso: php src/tools/gestionar.php instalar|demo|correo|limpiar|actualizar-contacto|actualizar-contrasenas|actualizar-roles|actualizar-perfil|actualizar-soporte|actualizar-suscripciones|avisar-suscripciones|crear-tecnico <correo> <nombre>|solicitudes\n"; exit(1);
     }
 } catch (Throwable $error) {
     fwrite(STDERR, 'Error de administración: ' . $error->getMessage() . "\n");

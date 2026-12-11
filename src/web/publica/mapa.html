@@ -5,7 +5,7 @@ Descripción: Mapa público del ozono medido por los llaveros SENDA, para cualqu
 Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
 Fecha: 11/12/2026
 Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
-Aportación: Nubes de concentración de ozono a partir de medias por celdas de ~100 m; sin recorridos, horas ni personas.
+Aportación: Nubes de concentración de ozono a partir de medias por celdas de ~55 m e interpolación fija de 50-100 m; sin recorridos, horas ni personas.
 -->
 <html lang="es">
 <head>
@@ -21,8 +21,8 @@ Aportación: Nubes de concentración de ozono a partir de medias por celdas de ~
   <link rel="stylesheet" href="/publica/mapa.css?v=20261211">
   <script src="/publica/efectos.js?v=20261211" defer></script>
   <script src="/vendor/leaflet/leaflet.js" defer></script>
-  <script src="/panel/compartido/mediciones/mediciones.js?v=20261211" defer></script>
-  <script src="/publica/mapa.js?v=20261211" defer></script>
+  <script src="/panel/compartido/mediciones/mediciones.js?v=20261212-1" defer></script>
+  <script src="/publica/mapa.js?v=20261212-1" defer></script>
 </head>
 <body>
   <a class="salto" href="#contenido">Saltar al contenido</a>
@@ -73,7 +73,7 @@ Aportación: Nubes de concentración de ozono a partir de medias por celdas de ~
       </div>
       <ul class="mp-claves">
         <li data-revelar><span class="mp-icono"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 8.5a4.75 4.75 0 0 1-.5 9.5z"/></svg></span>
-          <h3>Medias por zona</h3><p>Las lecturas se agrupan en celdas de unos 100 m y se mezclan con las vecinas para dibujar una superficie continua. Es una estimación orientativa, no una medición oficial.</p></li>
+          <h3>Medias por zona</h3><p>Cada zona combina solo las lecturas tomadas a menos de 100 m, a cualquier escala: al alejar el mapa, las zonas limpias y las contaminadas siguen separadas en vez de mezclarse. Es una estimación orientativa, no una medición oficial.</p></li>
         <li data-revelar><span class="mp-icono"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8.2 8 9 4.6-.8 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></span>
           <h3>Privacidad primero</h3><p>No se publican rutas, horas, llaveros ni personas: solo la media de cada zona. Nadie puede saber por dónde ha pasado un agente.</p></li>
         <li data-revelar><span class="mp-icono"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span>

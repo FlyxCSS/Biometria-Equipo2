@@ -94,6 +94,9 @@ function estadoErrorDominio(ErrorDominio $error): int
         'ORGANIZACION_NO_EXISTE' => 404,
         'CONTRASENA_ACTUAL_INVALIDA' => 403,
         'ENLACE_INVALIDO' => 422,
+        'PAGO_RECHAZADO' => 402,
+        'RENOVACION_ANTICIPADA', 'PACK_NO_DISPONIBLE' => 409,
+        'FACTURA_NO_EXISTE' => 404,
         default => 422,
     };
 }

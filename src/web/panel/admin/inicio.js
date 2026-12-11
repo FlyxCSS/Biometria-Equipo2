@@ -80,6 +80,7 @@ const PanelAdmin = {
     const vista=document.body.dataset.vista;
     if(vista==='inicio')elemento('saludo').textContent='Hola, '+u.nombre;
     if(vista==='soporte'){await Soporte.montar(elemento('soporte'),true);return;}
+    if(vista==='suscripciones'){try{await Suscripciones.admin(elemento('suscripciones'));}catch(e){mensaje(e.message,true);}return;}
     elemento('crear-organizacion')?.addEventListener('click',()=>PanelAdmin.editar());
     elemento('buscar-admin')?.addEventListener('input',PanelAdmin.mostrar);elemento('buscar-organizacion')?.addEventListener('click',PanelAdmin.mostrar);
     try{await PanelAdmin.cargar();if(vista==='inicio')await PanelAdmin.consultas();}catch(e){mensaje(e.message,true);}

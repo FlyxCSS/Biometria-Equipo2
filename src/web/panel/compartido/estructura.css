@@ -180,3 +180,12 @@ body .panel input:not([type=range]):not([type=checkbox]):not([type=radio]),body 
 .panel-abierto .acciones-admin{display:flex;justify-content:flex-end;flex-wrap:nowrap;gap:8px;}.panel-abierto .acciones-admin-titulo{text-align:right;}.panel-abierto .acciones-admin button{white-space:nowrap;}
 
 .parque-badge.vinculado{background:#dbeafe;color:#1e40af;}
+
+/* Suscripciones: estados, pasarela simulada y recibo. */
+.parque-badge.sin-suscripcion{background:#e7ece8;color:#4a5a52;}.parque-badge.estado-abierto{background:#fff0c9;color:#875800;}
+.suscripcion{display:flex;flex-direction:column;gap:20px;}.suscripcion .parque-metricas{margin:0;}.suscripcion .parque-metricas dd{font-size:22px;line-height:1.25;}.suscripcion .tarjeta h2{margin-top:0;}.suscripcion .parque-metricas dd .parque-badge{font-size:15px;padding:7px 14px;}
+.suscripcion-cobro .parque-acciones{justify-content:flex-start;}.suscripcion td{white-space:nowrap;}.suscripcion .toolbar{display:flex;flex-wrap:wrap;gap:12px;}.suscripcion .toolbar input{flex:1 1 240px;}.suscripcion .toolbar select{flex:0 1 220px;}.suscripcion td .acciones{display:flex;gap:8px;flex-wrap:nowrap;}.suscripcion td .acciones button{white-space:nowrap;padding:8px 12px;font-size:13px;}
+dialog.pasarela form{display:flex;flex-direction:column;gap:12px;}dialog.pasarela h2{margin:0;}dialog.pasarela label{display:flex;flex-direction:column;gap:6px;font-weight:650;font-size:14px;}
+.aviso-simulado{background:#fff6dc;border:1px solid #f0d58a;color:#6b4a00;border-radius:12px;padding:10px 14px;font-size:13px;margin:0;}
+.pasarela-resumen{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:4px 0;padding:12px 14px;background:#f1f5f1;border-radius:12px;font-size:14px;}.pasarela-resumen dt{color:#5b6d64;}.pasarela-resumen dd{margin:0;text-align:right;font-weight:650;}form .pasarela-resumen dd:last-of-type{font-size:16px;}
+.pasarela-fila{display:grid;grid-template-columns:1fr 1fr;gap:12px;}.error-campo{color:#a52733;font-weight:500;font-size:12px;min-height:0;}.error-campo:empty{display:none;}.error-pasarela{color:#a52733;font-weight:650;margin:0;}.error-pasarela:empty{display:none;}

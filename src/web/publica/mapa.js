@@ -4,8 +4,8 @@
  * Copyright: (c) 2026 Equipo 2 - SENDA / OZORA.
  * Fecha: 11/12/2026
  * Autores: Fabián Andrés Useche Rivera; Élia Garcia Pons; Judith Civico Aporta; Julia Valen de Oliveira; Soufiane Belfquih El Khalfi
- * Aportación: Pide a /api/v1/publico/ozono las medias por celdas y dibuja las nubes con la misma mezcla gaussiana y
- *             escala de color que el panel (estimarMancha y colorOzono de mediciones.js). Sin puntos ni recorridos.
+ * Aportación: Pide a /api/v1/publico/ozono las medias por celdas y dibuja las nubes con la misma interpolación fija de 50-100 m y
+ *             escala de color que el panel (dibujarZonas y colorOzono de mediciones.js). Sin puntos ni recorridos.
  */
 'use strict';
 const BASE_MAPA = document.documentElement.dataset.basePath || '';
@@ -40,43 +40,36 @@ function crearMapa() {
 }
 
 /** --------------------
- * Diseño lógico: ninguna --> sigmaActual() --> R (metros proyectados).
+ * Diseño lógico: ninguna --> pantallaPorMetro() --> R.
  * Entrada: ninguna.
- * Salida: R.
- * Descripción: Radio de mezcla según el zoom: ~22 píxeles de pantalla, entre 60 m y 15 km reales.
+ * Salida: píxeles de pantalla por metro real en el centro de la vista.
+ * Descripción: Escala para convertir la distancia fija de interpolación (50-100 m) a píxeles.
  * -------------------- */
-function sigmaActual() {
+function pantallaPorMetro() {
     const tam = mapaPublico.getSize(), limites = mapaPublico.getBounds();
     const factor = Math.max(.087, Math.cos(mapaPublico.getCenter().lat * Math.PI / 180));
     const ne = L.CRS.EPSG3857.project(limites.getNorthEast()), so = L.CRS.EPSG3857.project(limites.getSouthWest());
-    return Math.min(15000, Math.max(60, (ne.x - so.x) / Math.max(1, tam.x) * factor * 22)) / factor;
+    return tam.x / Math.max(1e-9, (ne.x - so.x) * factor);
 }
 
 /** --------------------
  * Diseño lógico: ninguna --> pintarNubes() --> Ninguna (sin valor de retorno).
  * Entrada: ninguna.
  * Salida: Ninguna (sin valor de retorno).
- * Descripción: Rasteriza la vista actual en baja resolución con estimarMancha() y la superpone desenfocada.
+ * Descripción: Dibuja cada zona con su interpolación fija de 50-100 m (dibujarZonas de mediciones.js), igual en
+ *              cualquier zoom: al alejar, las zonas conservan su color en vez de mezclarse en una media.
  * -------------------- */
 function pintarNubes() {
     capaNubes.clearLayers();
     if (!celdasProyectadas.length) return;
-    const tam = mapaPublico.getSize(), limites = mapaPublico.getBounds(), sigma = sigmaActual();
+    const tam = mapaPublico.getSize(), limites = mapaPublico.getBounds();
     const lienzo = document.createElement('canvas');
-    lienzo.width = Math.max(1, Math.min(120, Math.ceil(tam.x / 8)));
-    lienzo.height = Math.max(1, Math.min(90, Math.ceil(tam.y / 8)));
-    const ctx = lienzo.getContext('2d');
-    let pintadas = 0;
-    for (let y = 0; y < lienzo.height; y++) for (let x = 0; x < lienzo.width; x++) {
-        const punto = mapaPublico.containerPointToLatLng([(x + .5) * tam.x / lienzo.width, (y + .5) * tam.y / lienzo.height]);
-        const m = L.CRS.EPSG3857.project(punto);
-        const muestra = estimarMancha(m.x, m.y, celdasProyectadas, sigma);
-        if (!muestra) continue;
-        pintadas++;
-        ctx.globalAlpha = muestra.opacidad;
-        ctx.fillStyle = colorOzono(muestra.valor);
-        ctx.fillRect(x, y, 1, 1);
-    }
+    lienzo.width = Math.max(1, Math.min(480, Math.ceil(tam.x / 3)));
+    lienzo.height = Math.max(1, Math.min(360, Math.ceil(tam.y / 3)));
+    const escala = lienzo.width / tam.x;
+    const pintadas = dibujarZonas(lienzo.getContext('2d'), lienzo.width, lienzo.height, celdasProyectadas,
+        p => { const q = mapaPublico.latLngToContainerPoint([p.lat, p.lng]); return [q.x * escala, q.y * escala]; },
+        pantallaPorMetro() * escala, ZONA_MINIMA_PX * escala, colorOzono);
     if (pintadas) L.imageOverlay(lienzo.toDataURL(), limites, { opacity: .8, interactive: false, className: 'mp-nubes' }).addTo(capaNubes);
 }
 
@@ -84,20 +77,26 @@ function pintarNubes() {
  * Diseño lógico: latlng --> mostrarValor() --> Ninguna (sin valor de retorno).
  * Entrada: coordenadas pulsadas.
  * Salida: Ninguna (sin valor de retorno).
- * Descripción: Abre una ventanita con el ozono estimado en ese punto, o avisa de que no hay datos cerca.
+ * Descripción: Abre una ventanita con el ozono de la zona pulsada (la más cercana dentro de su radio), o avisa de
+ *              que no hay datos cerca.
  * -------------------- */
 function mostrarValor(latlng) {
     if (!celdasProyectadas.length) return;
-    const m = L.CRS.EPSG3857.project(latlng);
-    const muestra = estimarMancha(m.x, m.y, celdasProyectadas, sigmaActual());
+    const pulsado = mapaPublico.latLngToContainerPoint(latlng);
+    const radio = Math.max(ZONA_MAXIMA * pantallaPorMetro(), ZONA_MINIMA_PX);
+    let zona = null, mejor = radio;
+    for (const p of celdasProyectadas) {
+        const d = pulsado.distanceTo(mapaPublico.latLngToContainerPoint([p.lat, p.lng]));
+        if (d < mejor) { mejor = d; zona = p; }
+    }
     const caja = document.createElement('div');
     caja.className = 'mp-popup';
-    if (muestra) {
+    if (zona) {
         const valor = document.createElement('strong');
-        valor.textContent = `${formatoDecimal.format(muestra.valor)} ppb`;
+        valor.textContent = formatoDecimal.format(zona.local) + ' ppb';
         const nivel = document.createElement('span');
-        nivel.className = 'mp-nivel nivel-' + nivelOzono(muestra.valor);
-        nivel.textContent = 'Calidad ' + nivelOzono(muestra.valor);
+        nivel.className = 'mp-nivel nivel-' + nivelOzono(zona.local);
+        nivel.textContent = 'Calidad ' + nivelOzono(zona.local);
         caja.append('Ozono estimado aquí', valor, nivel);
     } else {
         caja.append('Sin mediciones cerca de este punto.');
@@ -152,10 +151,10 @@ async function cargar(periodo) {
         if (peticion !== peticionActual) return;
         const { celdas, resumen } = cuerpo.data;
         pintarResumen(resumen);
-        celdasProyectadas = celdas.map(c => {
+        celdasProyectadas = valoresDeZona(celdas.map(c => {
             const m = L.CRS.EPSG3857.project(L.latLng(c.latitud, c.longitud));
-            return { x: m.x, y: m.y, valor: c.media };
-        });
+            return { x: m.x, y: m.y, lat: c.latitud, lng: c.longitud, valor: c.media };
+        }));
         mapaPublico.closePopup();
         if (celdas.length) {
             estadoMapa.hidden = true;
