@@ -111,7 +111,7 @@ trait Recorridos {
         [$condicion,$parametros]=$this->ambitoRecorridos($usuario);
         $r=$this->consulta("SELECT r.*,u.nombre AS trabajador,p.nombre AS parque FROM RUTAS r JOIN USUARIOS u USING(id_usuario) JOIN PARQUES p ON p.id_parque=r.id_parque WHERE $condicion AND r.id_ruta=?",[...$parametros,$id])->fetch();
         if(!$r) throw new ErrorDominio('PARQUE_NO_DISPONIBLE','Recorrido no disponible.');
-        $lecturas=$this->consulta('SELECT fecha_hora,tipo,valor,unidad,latitud,longitud FROM MEDICIONES WHERE id_usuario=? AND id_parque=? AND nombre_micro=? AND fecha_hora BETWEEN ? AND ? ORDER BY fecha_hora,tipo',[$r['id_usuario'],$r['id_parque'],$r['sensor'],$r['inicio'],$r['fin']])->fetchAll();
+        $lecturas=$this->consulta('SELECT fecha_hora,tipo,valor,unidad,latitud,longitud FROM MEDICIONES WHERE '.$this->lecturaPosible().' AND id_usuario=? AND id_parque=? AND nombre_micro=? AND fecha_hora BETWEEN ? AND ? ORDER BY fecha_hora,tipo',[$r['id_usuario'],$r['id_parque'],$r['sensor'],$r['inicio'],$r['fin']])->fetchAll();
         $r['puntos']=json_decode($r['puntos'],true,16,JSON_THROW_ON_ERROR);$r['kilometros']=(float)$r['metros']/1000;
         $r['inicio']=fechaJson($r['inicio']);$r['fin']=fechaJson($r['fin']);
         return ['ruta'=>$r,'mediciones'=>$lecturas];

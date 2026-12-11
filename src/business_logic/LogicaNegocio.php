@@ -457,6 +457,20 @@ final class LogicaNegocio
 
 
     /** --------------------
+     * Diseño lógico: string $alias = '' --> lecturaPosible() --> string.
+     * Entrada: string $alias = '' (por ejemplo 'm.').
+     * Salida: string (condición SQL fija, sin datos del usuario).
+     * Descripción: Excluye las lecturas de ozono imposibles (más de 500 ppb, fallo del sensor) de lo que se
+     *              muestra y se calcula. No se borran: siguen en la base de datos como registro del fallo.
+     * -------------------- */
+    private function lecturaPosible(string $alias = ''): string
+    {
+        return "({$alias}tipo <> 'O3' OR {$alias}valor <= 500)";
+    }
+
+
+
+    /** --------------------
      * Diseño lógico: array $usuario --> usuarioPublico() --> array.
      * Entrada: array $usuario.
      * Salida: array.
@@ -771,7 +785,7 @@ final class LogicaNegocio
              LEFT JOIN MEDICIONES m ON m.id_llavero = l.id_llavero AND m.id_parque = l.id_parque
                 AND (m.fecha_hora, m.tipo) = (
                     SELECT x.fecha_hora, x.tipo FROM MEDICIONES x
-                    WHERE x.id_llavero = l.id_llavero AND x.id_parque = l.id_parque
+                    WHERE x.id_llavero = l.id_llavero AND x.id_parque = l.id_parque AND ' . $this->lecturaPosible('x.') . '
                     ORDER BY x.recibida_en DESC, x.fecha_hora DESC, x.tipo LIMIT 1
                 )
              WHERE l.id_parque = ? ORDER BY l.id_llavero',
@@ -972,7 +986,7 @@ final class LogicaNegocio
         if (!in_array($tipo, ['O3', 'TEMPERATURA', 'todos'], true)) {
             throw new ErrorDominio('DATOS_INVALIDOS', 'Selecciona un tipo de medición válido.');
         }
-        $condicion = ' FROM MEDICIONES m WHERE ' . ($rol === 'jefe_parque'
+        $condicion = ' FROM MEDICIONES m WHERE ' . $this->lecturaPosible('m.') . ' AND ' . ($rol === 'jefe_parque'
             ? 'm.id_parque = ?' : 'm.id_parque IN (SELECT id_parque FROM PARQUES WHERE id_organizacion = ?)');
         $parametros = [$rol === 'jefe_parque' ? $usuario['id_parque'] : $usuario['id_organizacion']];
         if ($ids) {
@@ -1092,7 +1106,7 @@ final class LogicaNegocio
             $continuacion .= ' AND (fecha_hora < ? OR (fecha_hora = ? AND id_llavero < ?))';
             array_push($parametros, $clave[0], $clave[0], $clave[1]);
         }
-        $filas = $this->consulta('SELECT * FROM MEDICIONES WHERE id_usuario=? AND id_parque=?'
+        $filas = $this->consulta('SELECT * FROM MEDICIONES WHERE ' . $this->lecturaPosible() . ' AND id_usuario=? AND id_parque=?'
             . $continuacion . ' ORDER BY fecha_hora DESC, id_llavero DESC LIMIT 21', $parametros)->fetchAll();
         $siguiente = null;
         if (count($filas) > 20) {
@@ -1125,7 +1139,7 @@ final class LogicaNegocio
         if ($parque !== (int)$usuario['id_parque']) {
             throw new ErrorDominio('PARQUE_NO_DISPONIBLE', 'Parque no disponible.');
         }
-        $fila = $this->consulta('SELECT * FROM MEDICIONES WHERE id_parque = ? AND tipo = \'O3\'
+        $fila = $this->consulta('SELECT * FROM MEDICIONES WHERE id_parque = ? AND tipo = \'O3\' AND valor <= 500
             ORDER BY fecha_hora DESC, nombre_micro ASC, id_llavero ASC LIMIT 1', [$parque])->fetch();
         $medicion = null;
         if ($fila) {

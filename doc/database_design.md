@@ -276,7 +276,6 @@ Esta carpeta no declara clases propias. Sus tablas, configuración y restriccion
 - [`src/database/migrations/010_organizaciones_sin_estado.sql`](../src/database/migrations/010_organizaciones_sin_estado.sql).
 - [`src/database/migrations/011_reconciliar_cupos.sql`](../src/database/migrations/011_reconciliar_cupos.sql).
 - [`src/database/migrations/012_normalizar_correlativos.sql`](../src/database/migrations/012_normalizar_correlativos.sql).
-- [`src/database/migrations/013_ozono_rango_real.sql`](../src/database/migrations/013_ozono_rango_real.sql).
 
 ## Aclaraciones del Diseño
 

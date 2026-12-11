@@ -228,8 +228,8 @@ trait GestionPaneles {
      * -------------------- */
     public function resumenOrganizacion(array $usuario): array {
         $org=$this->idOrganizacionDelResponsable($usuario);
-        $parques=$this->consulta("SELECT p.id_parque,p.nombre,AVG(m.valor) AS media FROM PARQUES p LEFT JOIN MEDICIONES m ON m.id_parque=p.id_parque AND m.tipo='O3' AND m.fecha_hora>=UTC_TIMESTAMP()-INTERVAL 3 MONTH WHERE p.id_organizacion=? GROUP BY p.id_parque ORDER BY p.nombre",[$org])->fetchAll();
-        $serie=$this->consulta("SELECT dia,AVG(media) AS media FROM (SELECT DATE(m.fecha_hora) AS dia,m.id_parque,AVG(m.valor) AS media FROM MEDICIONES m JOIN PARQUES p ON p.id_parque=m.id_parque WHERE p.id_organizacion=? AND m.tipo='O3' AND m.fecha_hora>=UTC_DATE()-INTERVAL 6 DAY GROUP BY DATE(m.fecha_hora),m.id_parque) d GROUP BY dia ORDER BY dia",[$org])->fetchAll();
+        $parques=$this->consulta("SELECT p.id_parque,p.nombre,AVG(m.valor) AS media FROM PARQUES p LEFT JOIN MEDICIONES m ON m.id_parque=p.id_parque AND m.tipo='O3' AND m.valor<=500 AND m.fecha_hora>=UTC_TIMESTAMP()-INTERVAL 3 MONTH WHERE p.id_organizacion=? GROUP BY p.id_parque ORDER BY p.nombre",[$org])->fetchAll();
+        $serie=$this->consulta("SELECT dia,AVG(media) AS media FROM (SELECT DATE(m.fecha_hora) AS dia,m.id_parque,AVG(m.valor) AS media FROM MEDICIONES m JOIN PARQUES p ON p.id_parque=m.id_parque WHERE p.id_organizacion=? AND m.tipo='O3' AND m.valor<=500 AND m.fecha_hora>=UTC_DATE()-INTERVAL 6 DAY GROUP BY DATE(m.fecha_hora),m.id_parque) d GROUP BY dia ORDER BY dia",[$org])->fetchAll();
         return ['parques'=>$parques,'semana'=>$serie];
     }
 }
