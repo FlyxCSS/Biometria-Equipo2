@@ -227,6 +227,8 @@ try {
         case 'actualizar-suscripciones':
             // Tablas de suscripciones, pagos, facturas y avisos (idempotente: solo crea las que falten).
             $db->exec(file_get_contents(dirname(__DIR__) . '/database/migrations/013_suscripciones.sql'));
+            if (!$db->query("SHOW COLUMNS FROM SUSCRIPCIONES LIKE 'periodo'")->fetch())
+                $db->exec(file_get_contents(dirname(__DIR__) . '/database/migrations/014_suscripciones_mensuales.sql'));
             echo "Tablas de suscripciones preparadas.\n";
             break;
         case 'avisar-suscripciones':

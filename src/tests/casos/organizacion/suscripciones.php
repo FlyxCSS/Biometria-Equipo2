@@ -26,7 +26,7 @@ verificar(sql("SELECT estado FROM PAGOS WHERE id_organizacion=?", [$primera['id_
 
 $pago = $logica->pagarSuscripcion($primera, $tarjeta);
 $fin = (new DateTimeImmutable($hoy))->modify('+1 year -1 day')->format('Y-m-d');
-comprobar($pago['suscripcion'] === ['inicio' => $hoy, 'vencimiento' => $fin], 'Un año desde hoy.');
+comprobar($pago['suscripcion'] === ['periodo' => 'anual', 'inicio' => $hoy, 'vencimiento' => $fin], 'Sin modalidad indicada: un año desde hoy.');
 comprobar((bool)preg_match('/^F-' . date('Y') . '-[0-9]{4}$/D', $pago['factura']['numero']) && $pago['recibo']['tarjeta_ultimos4'] === '4242');
 $guardado = sql('SELECT * FROM PAGOS WHERE referencia=?', [$pago['recibo']['referencia']])->fetch();
 verificar($guardado['tarjeta_ultimos4'] === '4242' && !str_contains(json_encode($guardado), '424242'), 'Solo se guardan los 4 últimos dígitos.');
@@ -77,3 +77,28 @@ $logica->avisarVencimientos((new DateTimeImmutable($en6))->modify('-1 day')->for
 verificar(count(sql('SELECT dias FROM AVISOS_SUSCRIPCION a JOIN SUSCRIPCIONES s USING(id_suscripcion) WHERE s.id_organizacion=?', [$segunda['id_organizacion']])->fetchAll()) === 2, 'El día anterior llega el último aviso.');
 // La primera organización ya renovó (cobertura > 30 días): no recibe avisos.
 verificar(!sql('SELECT 1 FROM AVISOS_SUSCRIPCION a JOIN SUSCRIPCIONES s USING(id_suscripcion) WHERE s.id_organizacion=?', [$primera['id_organizacion']])->fetch());
+
+// Pago mensual: una décima parte del año, un mes de cobertura, «por vencer» a 7 días y avisos a 7 y 1 días.
+sql('INSERT INTO ORGANIZACIONES(nombre,llaveros_contratados,email_contacto) VALUES (?,10,?)', ['Mensual ' . $sufijo, 'mensual-' . $sufijo . '@example.org']);
+$mensual = ['rol' => 'organizacion', 'id_organizacion' => (int)$db->lastInsertId()];
+$vista = $logica->suscripcionOrganizacion($mensual);
+comprobar($vista['importes']['mensual'] === ['base_cent' => 14900, 'iva_cent' => 3129, 'total_cent' => 18029], 'Mensual = año / 10 con IVA.');
+rechazar(fn() => $logica->pagarSuscripcion($mensual, ['periodo' => 'semanal'] + $tarjeta), 'DATOS_INVALIDOS', 'periodo');
+$mes = $logica->pagarSuscripcion($mensual, ['periodo' => 'mensual'] + $tarjeta);
+comprobar($mes['suscripcion']['vencimiento'] === (new DateTimeImmutable($hoy))->modify('+1 month -1 day')->format('Y-m-d'), 'Un mes de cobertura.');
+comprobar(str_contains($mes['recibo']['concepto'], 'mensual') && $mes['recibo']['importe_cent'] === 18029);
+$vista = $logica->suscripcionOrganizacion($mensual);
+comprobar($vista['modalidad'] === 'mensual' && $vista['estado'] === 'activa' && !$vista['puede_pagar'], 'Recién pagado: activa y sin renovar todavía.');
+rechaza('RENOVACION_ANTICIPADA', fn() => $logica->pagarSuscripcion($mensual, ['periodo' => 'mensual'] + $tarjeta));
+comprobar(str_contains($logica->documentoSuscripcion($mensual, $mes['factura']['id_factura'], 'factura')['pdf'], '1 mes'), 'La factura indica 1 mes.');
+$en5 = (new DateTimeImmutable($hoy))->modify('+5 days')->format('Y-m-d');
+sql('UPDATE SUSCRIPCIONES SET inicio=?, vencimiento=? WHERE id_pago=(SELECT id_pago FROM PAGOS WHERE referencia=?)',
+    [(new DateTimeImmutable($en5))->modify('-1 month +1 day')->format('Y-m-d'), $en5, $mes['recibo']['referencia']]);
+$vista = $logica->suscripcionOrganizacion($mensual);
+comprobar($vista['estado'] === 'por_vencer' && $vista['puede_pagar']);
+$logica->avisarVencimientos($hoy);
+verificar(sql('SELECT dias FROM AVISOS_SUSCRIPCION a JOIN SUSCRIPCIONES s USING(id_suscripcion) WHERE s.id_organizacion=?', [$mensual['id_organizacion']])->fetchAll(PDO::FETCH_COLUMN) == [7], 'Aviso mensual de 7 días.');
+// Se puede pasar a anual al renovar: el año empieza al día siguiente del último mes pagado.
+$anual = $logica->pagarSuscripcion($mensual, ['periodo' => 'anual'] + $tarjeta);
+comprobar($anual['suscripcion']['inicio'] === (new DateTimeImmutable($en5))->modify('+1 day')->format('Y-m-d') && $anual['suscripcion']['periodo'] === 'anual');
+comprobar($logica->suscripcionOrganizacion($mensual)['modalidad'] === 'anual');

@@ -223,13 +223,14 @@ CREATE TABLE SUSCRIPCIONES (
  id_organizacion INT NOT NULL,
  id_pago INT NOT NULL UNIQUE,
  pack INT NOT NULL,
+ periodo VARCHAR(10) NOT NULL DEFAULT 'anual',
  inicio DATE NOT NULL,
  vencimiento DATE NOT NULL,
  creada_en DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
  KEY suscripciones_organizacion(id_organizacion, vencimiento),
  FOREIGN KEY(id_organizacion) REFERENCES ORGANIZACIONES(id_organizacion) ON DELETE CASCADE,
  FOREIGN KEY(id_pago) REFERENCES PAGOS(id_pago) ON DELETE CASCADE,
- CHECK(vencimiento > inicio)
+ CHECK(vencimiento > inicio), CHECK(periodo IN ('anual','mensual'))
 ) ENGINE=InnoDB;
 
 CREATE TABLE FACTURAS (

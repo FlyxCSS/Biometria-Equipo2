@@ -8,6 +8,7 @@
  */
 
 const Suscripciones = {
+    MODALIDADES: { anual: { titulo: 'Anual', nombre: 'anual' }, mensual: { titulo: 'Mensual', nombre: 'mensual' } },
     ESTADOS: { activa: ['Activa', ''], por_vencer: ['Por vencer', 'estado-abierto'], caducada: ['Caducada', 'inactivo'], sin_suscripcion: ['Sin suscripción', 'sin-suscripcion'] },
 
     /** Entrada: céntimos. Salida: «1.802,90 €». */
@@ -91,21 +92,23 @@ const Suscripciones = {
         const estado = Suscripciones.metrica('Estado', '');
         estado.querySelector('dd').append(Suscripciones.chip(d.estado, d.dias_restantes));
         metricas.append(estado,
-            Suscripciones.metrica('Plan contratado', d.plan ? `${d.plan} · ${d.pack} llaveros` : `${d.pack} llaveros`, d.importe ? Suscripciones.euros(d.importe.total_cent) + ' al año (IVA incl.)' : ''),
+            Suscripciones.metrica('Plan contratado', d.plan ? `${d.plan} · ${d.pack} llaveros` : `${d.pack} llaveros`,
+                d.importes ? `${Suscripciones.euros(d.importes.anual.total_cent)}/año o ${Suscripciones.euros(d.importes.mensual.total_cent)}/mes (IVA incl.)` + (d.modalidad ? ` · pagas ${Suscripciones.MODALIDADES[d.modalidad].nombre}` : '') : ''),
             Suscripciones.metrica(d.estado === 'caducada' ? 'Caducó el' : 'Vence el', Suscripciones.fecha(d.pagado_hasta), d.pagado_hasta ? Suscripciones.restantes(d.dias_restantes) : 'Aún no hay ningún pago'));
         const tarjeta = document.createElement('section'); tarjeta.className = 'tarjeta suscripcion-cobro';
-        const h = document.createElement('h2'); h.textContent = d.estado === 'sin_suscripcion' ? 'Activar la suscripción anual' : 'Renovar la suscripción';
+        const h = document.createElement('h2'); h.textContent = d.estado === 'sin_suscripcion' ? 'Activar la suscripción' : 'Renovar la suscripción';
         tarjeta.append(h);
         if (d.periodo_inicio) tarjeta.append(parrafo(`Periodo actual: del ${Suscripciones.fecha(d.periodo_inicio)} al ${Suscripciones.fecha(d.periodo_fin)}.`));
         if (d.puede_pagar) {
-            tarjeta.append(parrafo(d.estado === 'activa' || d.estado === 'por_vencer'
-                ? `Al renovar ahora, el nuevo año empieza el día siguiente al vencimiento: no pierdes ningún día pagado.`
-                : 'La suscripción empieza hoy y dura un año.', 'subtitulo'));
+            tarjeta.append(parrafo((d.estado === 'activa' || d.estado === 'por_vencer'
+                ? 'Al renovar ahora, el nuevo periodo empieza el día siguiente al vencimiento: no pierdes ningún día pagado.'
+                : 'La suscripción empieza hoy.') + ' Puedes pagar un año (te ahorras dos meses) o mes a mes.', 'subtitulo'));
             const pie = document.createElement('div'); pie.className = 'parque-acciones';
-            pie.append(botonPanel(`Pagar ${d.importe ? Suscripciones.euros(d.importe.total_cent) : ''}`, () => Suscripciones.pasarela(d, () => Suscripciones.organizacion(contenedor)), ''));
+            pie.append(botonPanel('Pagar o renovar', () => Suscripciones.pasarela(d, () => Suscripciones.organizacion(contenedor)), ''));
             tarjeta.append(pie);
         } else {
-            tarjeta.append(parrafo(d.renovable_desde ? `Tu suscripción está pagada. Podrás renovarla a partir del ${Suscripciones.fecha(d.renovable_desde)}; te avisaremos por correo 30, 7 y 1 días antes del vencimiento.`
+            const avisos = d.modalidad === 'mensual' ? '7 y 1 días' : '30, 7 y 1 días';
+            tarjeta.append(parrafo(d.renovable_desde ? `Tu suscripción está pagada. Podrás renovarla a partir del ${Suscripciones.fecha(d.renovable_desde)}; te avisaremos por correo ${avisos} antes del vencimiento.`
                 : 'El pack contratado no tiene tarifa: contacta con el proveedor.', 'subtitulo'));
         }
         const facturas = document.createElement('section'); facturas.className = 'tarjeta';
@@ -122,14 +125,32 @@ const Suscripciones = {
      * Descripción: Formulario de la pasarela simulada; tras el pago muestra el recibo con las descargas.
      * -------------------- */
     pasarela(d, alTerminar) {
+        let pagar = null;
         const dialogo = document.createElement('dialog'), f = document.createElement('form'); dialogo.className = 'pasarela';
         const h = document.createElement('h2'); h.textContent = 'Pasarela de pago';
         const aviso = parrafo('Pasarela SIMULADA del proyecto: no se cobra dinero real. Usa la tarjeta de prueba 4242 4242 4242 4242 (cualquier fecha futura y CVC). La 4000 0000 0000 0002 simula un pago rechazado.', 'aviso-simulado');
-        const resumen = document.createElement('dl'); resumen.className = 'pasarela-resumen';
-        for (const [k, v] of [['Concepto', `Suscripción anual · pack ${d.plan} (${d.pack} llaveros)`], ['Base imponible', Suscripciones.euros(d.importe.base_cent)], ['IVA (21 %)', Suscripciones.euros(d.importe.iva_cent)], ['Total', Suscripciones.euros(d.importe.total_cent)]]) {
-            const dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = k; dd.textContent = v; resumen.append(dt, dd);
+        // Modalidad: anual (por defecto, dos meses gratis) o mensual. Cambia el resumen y el botón.
+        const modalidad = document.createElement('fieldset'); modalidad.className = 'pasarela-modalidad';
+        const leyenda = document.createElement('legend'); leyenda.textContent = 'Modalidad de pago'; modalidad.append(leyenda);
+        for (const p of ['anual', 'mensual']) {
+            const l = document.createElement('label'), r = document.createElement('input'), t = document.createElement('span'), s = document.createElement('small');
+            r.type = 'radio'; r.name = 'periodo'; r.value = p; r.checked = p === 'anual';
+            t.textContent = `${Suscripciones.MODALIDADES[p].titulo} · ${Suscripciones.euros(d.importes[p].total_cent)}`;
+            s.textContent = p === 'anual' ? 'Un pago al año: te ahorras dos meses' : 'Un pago cada mes, sin permanencia';
+            l.append(r, t, s); modalidad.append(l);
         }
-        f.append(h, aviso, resumen);
+        const resumen = document.createElement('dl'); resumen.className = 'pasarela-resumen';
+        const elegido = () => f.querySelector('input[name="periodo"]:checked')?.value || 'anual';
+        const pintarResumen = () => {
+            const p = elegido(), imp = d.importes[p];
+            resumen.replaceChildren();
+            for (const [k, v] of [['Concepto', `Suscripción ${Suscripciones.MODALIDADES[p].nombre} · pack ${d.plan} (${d.pack} llaveros)`], ['Base imponible', Suscripciones.euros(imp.base_cent)], ['IVA (21 %)', Suscripciones.euros(imp.iva_cent)], ['Total', Suscripciones.euros(imp.total_cent)]]) {
+                const dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = k; dd.textContent = v; resumen.append(dt, dd);
+            }
+            if (pagar && !pagar.disabled) pagar.textContent = 'Pagar ' + Suscripciones.euros(imp.total_cent);
+        };
+        modalidad.addEventListener('change', pintarResumen);
+        f.append(h, aviso, modalidad, resumen);
         const campos = [['titular', 'Titular de la tarjeta', 'Nombre y apellidos', 'cc-name', 100], ['numero', 'Número de tarjeta', '4242 4242 4242 4242', 'off', 23],
             ['caducidad', 'Caducidad', 'MM/AA', 'off', 5], ['cvc', 'CVC', '123', 'off', 4]];
         const errores = {};
@@ -147,8 +168,8 @@ const Suscripciones = {
         }
         const error = parrafo('', 'error-pasarela'); error.setAttribute('role', 'alert');
         const pie = document.createElement('div'); pie.className = 'parque-acciones';
-        const cancelar = botonPanel('Cancelar', () => dialogo.close()), pagar = document.createElement('button');
-        pagar.type = 'submit'; pagar.textContent = 'Pagar ' + Suscripciones.euros(d.importe.total_cent);
+        const cancelar = botonPanel('Cancelar', () => dialogo.close());
+        pagar = document.createElement('button'); pagar.type = 'submit'; pintarResumen();
         pie.append(cancelar, pagar); f.append(error, pie); dialogo.append(f); document.body.append(dialogo);
         f.addEventListener('submit', async ev => {
             ev.preventDefault(); if (pagar.disabled || !f.reportValidity()) return;
@@ -161,7 +182,7 @@ const Suscripciones = {
                 for (const [campo, texto] of Object.entries(e.campos || {})) if (errores[campo]) errores[campo].textContent = texto;
                 error.textContent = e.message;
                 if (e.status === 402) await alTerminar();
-            } finally { pagar.disabled = cancelar.disabled = false; pagar.textContent = 'Pagar ' + Suscripciones.euros(d.importe.total_cent); }
+            } finally { pagar.disabled = cancelar.disabled = false; pintarResumen(); }
         });
         dialogo.addEventListener('cancel', e => { if (pagar.disabled) e.preventDefault(); });
         dialogo.addEventListener('close', () => dialogo.remove(), { once: true });
@@ -210,7 +231,7 @@ const Suscripciones = {
         barra.append(buscar, filtro);
         const envoltura = document.createElement('div'); envoltura.className = 'tabla-parque';
         const t = document.createElement('table'), cab = t.createTHead().insertRow();
-        for (const c of ['Organización', 'Plan', 'Estado', 'Cliente desde', 'Vence', 'Quedan', 'Facturado']) { const th = document.createElement('th'); th.textContent = c; cab.append(th); }
+        for (const c of ['Organización', 'Plan', 'Pago', 'Estado', 'Cliente desde', 'Vence', 'Quedan', 'Facturado']) { const th = document.createElement('th'); th.textContent = c; cab.append(th); }
         const cuerpo = t.createTBody(); envoltura.append(t);
         const aviso = parrafo('', 'subtitulo');
         // Primero lo urgente: por vencer, caducadas, sin suscripción y, al final, las activas.
@@ -218,13 +239,13 @@ const Suscripciones = {
         const filas = [...d.organizaciones].sort((a, b) => orden[a.estado] - orden[b.estado] || (a.dias_restantes ?? 1e9) - (b.dias_restantes ?? 1e9));
         const pintar = () => {
             cuerpo.replaceChildren(...filas.filter(o => (!filtro.value || o.estado === filtro.value) && coincidePanel(buscar.value, o.nombre)).map(o => filaPanel([
-                o.nombre, o.plan ? `${o.plan} · ${o.pack}` : String(o.pack), Suscripciones.chip(o.estado, o.dias_restantes), Suscripciones.fecha(o.cliente_desde),
+                o.nombre, o.plan ? `${o.plan} · ${o.pack}` : String(o.pack), o.modalidad ? Suscripciones.MODALIDADES[o.modalidad].titulo : '—', Suscripciones.chip(o.estado, o.dias_restantes), Suscripciones.fecha(o.cliente_desde),
                 Suscripciones.fecha(o.pagado_hasta), Suscripciones.restantes(o.dias_restantes), Suscripciones.euros(o.facturado_cent)])));
             aviso.textContent = cuerpo.childElementCount ? `${cuerpo.childElementCount} organizaciones` : 'No hay organizaciones que coincidan.';
         };
         buscar.addEventListener('input', pintar); filtro.addEventListener('change', pintar); pintar();
         const h = document.createElement('h2'); h.textContent = 'Vencimientos por organización';
-        tarjeta.append(h, parrafo('Las organizaciones reciben un correo automático 30, 7 y 1 días antes del vencimiento.', 'subtitulo'), barra, envoltura, aviso);
+        tarjeta.append(h, parrafo('Las organizaciones reciben un correo automático antes del vencimiento: 30, 7 y 1 días si pagan por años; 7 y 1 días si pagan por meses.', 'subtitulo'), barra, envoltura, aviso);
         const facturas = document.createElement('section'); facturas.className = 'tarjeta';
         const hf = document.createElement('h2'); hf.textContent = 'Facturas emitidas'; facturas.append(hf, Suscripciones.tablaFacturas(d.facturas, true));
         contenedor.append(metricas, tarjeta, facturas);

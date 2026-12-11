@@ -16,7 +16,7 @@ $titulo=['inicio'=>'Inicio','parques'=>'Parques','jefes-parque'=>'Jefes de parqu
 <!doctype html><html lang="es"><head>
 <?php require dirname(__DIR__).'/compartido/cabecera.php'; ?>
 <script src="/panel/compartido/exportaciones.js?v=20261210-5" defer></script>
-<script src="/panel/compartido/suscripciones.js?v=20261212-2" defer></script>
+<script src="/panel/compartido/suscripciones.js?v=20261212-3" defer></script>
 <script src="/panel/organizacion/inicio.js?v=20261212-1" defer></script>
 </head><body class="panel-abierto parque organizacion" data-vista="<?= $vistaOrganizacion ?>">
 <p id="cargando-organizacion" role="status">Comprobando la sesión…</p>

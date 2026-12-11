@@ -280,20 +280,21 @@ DESCRIPTION: Intento de cobro de la pasarela simulada (aprobado o rechazado). So
 
 #### TABLE SUSCRIPCIONES
 
-DESCRIPTION: Año pagado de una organización. Una renovación empieza al día siguiente del vencimiento anterior, por lo que MAX(vencimiento) es el fin de la cobertura. Estado calculado: activa, por vencer (≤ 30 días), caducada o sin suscripción. COLUMNS, PRIMARY KEY, FOREIGN KEYS y CONSTRAINTS efectivos:
+DESCRIPTION: Periodo pagado de una organización: un año o un mes (columna periodo). Una renovación empieza al día siguiente del vencimiento anterior, por lo que MAX(vencimiento) es el fin de la cobertura. Estado calculado: activa, por vencer (≤ 30 días), caducada o sin suscripción. COLUMNS, PRIMARY KEY, FOREIGN KEYS y CONSTRAINTS efectivos:
 
 ```sql
  id_suscripcion INT PRIMARY KEY AUTO_INCREMENT,
  id_organizacion INT NOT NULL,
  id_pago INT NOT NULL UNIQUE,
  pack INT NOT NULL,
+ periodo VARCHAR(10) NOT NULL DEFAULT 'anual',
  inicio DATE NOT NULL,
  vencimiento DATE NOT NULL,
  creada_en DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
  KEY suscripciones_organizacion(id_organizacion, vencimiento),
  FOREIGN KEY(id_organizacion) REFERENCES ORGANIZACIONES(id_organizacion) ON DELETE CASCADE,
  FOREIGN KEY(id_pago) REFERENCES PAGOS(id_pago) ON DELETE CASCADE,
- CHECK(vencimiento > inicio)
+ CHECK(vencimiento > inicio), CHECK(periodo IN ('anual','mensual'))
 ```
 
 #### TABLE FACTURAS
@@ -350,6 +351,7 @@ Esta carpeta no declara clases propias. Sus tablas, configuración y restriccion
 - [`src/database/migrations/011_reconciliar_cupos.sql`](../src/database/migrations/011_reconciliar_cupos.sql).
 - [`src/database/migrations/012_normalizar_correlativos.sql`](../src/database/migrations/012_normalizar_correlativos.sql).
 - [`src/database/migrations/013_suscripciones.sql`](../src/database/migrations/013_suscripciones.sql).
+- [`src/database/migrations/014_suscripciones_mensuales.sql`](../src/database/migrations/014_suscripciones_mensuales.sql).
 
 ## Aclaraciones del Diseño
 

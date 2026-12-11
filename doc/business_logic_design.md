@@ -452,10 +452,10 @@ usuario: Usuario, id: N, tipo: factura|recibo --> documentoSuscripcion() --> {no
 hoy: Fecha (opcional) --> avisarVencimientos() --> N   (avisos encolados)
 ```
 
-- Pack 10/25/50 = 1.490/3.250/5.750 € al año sin IVA (21 %). Se cobra el pack contratado; un año por pago.
+- Pack 10/25/50 = 1.490/3.250/5.750 € al año sin IVA (21 %). Modalidad anual o mensual (la décima parte del año: el pago anual ahorra dos meses). Se cobra el pack contratado; un periodo por pago.
 - Pasarela simulada: solo tarjetas de prueba (4242 4242 4242 4242 y 5555 5555 5555 4444 aprobadas; 4000 0000 0000 0002 rechazada). Se guardan solo los 4 últimos dígitos.
-- Renovación: como mucho 60 días antes del vencimiento; el nuevo año empieza al día siguiente del vencimiento. Si ya caducó, empieza hoy.
-- Avisos: `php src/tools/gestionar.php avisar-suscripciones` como tarea diaria; avisa a 30, 7 y 1 días sin repetir.
+- Renovación: como mucho 60 días antes del vencimiento (7 si se paga por meses); el nuevo año empieza al día siguiente del vencimiento. Si ya caducó, empieza hoy.
+- Avisos: `php src/tools/gestionar.php avisar-suscripciones` como tarea diaria; avisa a 30, 7 y 1 días (7 y 1 en la modalidad mensual) sin repetir. En Plesk está programada a diario a las 9:00 con `senda_s2_privado/src/tools/gestionar.php avisar-suscripciones`.
 
 ### Recorridos
 

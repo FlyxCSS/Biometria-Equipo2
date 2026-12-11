@@ -14,7 +14,7 @@ $titulo=['inicio'=>'Inicio','organizaciones'=>'Organizaciones','suscripciones'=>
 ?>
 <!doctype html><html lang="es"><head>
 <?php require dirname(__DIR__).'/compartido/cabecera.php'; ?>
-<script src="/panel/compartido/suscripciones.js?v=20261212-2" defer></script>
+<script src="/panel/compartido/suscripciones.js?v=20261212-3" defer></script>
 <script src="/panel/admin/inicio.js?v=20261212-1" defer></script>
 </head><body class="panel-abierto parque admin" data-vista="<?= $seccionSidebar ?>">
 <p id="cargando-admin" role="status">Comprobando la sesión…</p>
